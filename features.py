@@ -885,6 +885,7 @@ class SecretRoom(Blank):
             sb(p, materials.Cobweb)
 
 
+
 class Forge(Blank):
     _name = 'forge'
 
@@ -992,6 +993,170 @@ class Pool(Blank):
             self.parent.parent.setblock(p, materials._floor)
             self.parent.parent.setblock(p.up(1), mat)
 
+class CircleOfSkulls(Blank):
+    _name = 'circleofskulls'
+
+    def render (self):
+        if (self.parent.canvasWidth() < 8 or self.parent.canvasLength() < 8):
+            return
+
+        center = self.parent.canvasCenter()
+        size = random.randint(6,
+                                min(self.parent.canvasWidth(),
+                                    self.parent.canvasLength()) - 2)
+        p0 = Vec(center.x - size/2 + 1,
+                 self.parent.canvasHeight(),
+                 center.z - size/2 + 1) + self.parent.loc
+        p1 = p0.trans(size-1, 0, size-1)
+
+        for p in iterate_ellipse(p0, p1):
+            if( random.randint(0,3) == 0 ):
+                self.parent.parent.setblock(p, materials._floor)
+                self.parent.parent.setblock(p.up(1), materials.Fence)
+                self.parent.parent.setblock(p.up(2), materials.Head,1)
+                root_tag = nbt.TAG_Compound()
+                root_tag['id'] = nbt.TAG_String('Skull')
+                root_tag['x'] = nbt.TAG_Int(p.x)
+                root_tag['y'] = nbt.TAG_Int(p.y)
+                root_tag['z'] = nbt.TAG_Int(p.z)
+                root_tag['SkullType'] = nbt.TAG_Byte(random.randint(0,1))
+                root_tag['Rot'] = nbt.TAG_Byte(random.randint(0,15))
+                self.parent.parent.tile_ents[p] = root_tag
+               
+            elif( random.randint(0,3) == 0 ):
+                self.parent.parent.setblock(p, materials._floor)
+                self.parent.parent.setblock(p.up(1), materials.Torch)
+
+
+class Cell(Blank):
+    _name = 'cell'
+
+
+    def render(self):
+        if (self.parent.canvasWidth() < 8 or self.parent.canvasLength() < 8):
+            return
+
+        sb = self.parent.parent.setblock
+
+        mats = [
+            (materials.Air, 0),             # 0
+            (materials._wall, 0),           # 1
+            (materials.IronBars, 0)         # 2
+        ]
+
+        center = self.parent.canvasCenter()
+
+        o = self.parent.loc.trans(center.x-2,
+                                  self.parent.canvasHeight()-1,
+                                  center.z-2)
+
+        locs = [ o ]
+
+        #if it's a bigroom, add more cells
+        if (self.parent.size.x == 2):
+            locs.extend( [ o.trans(5,0,0), o.trans(-5,0,0) ] )
+
+        if (self.parent.size.z == 2):
+            locs.extend( [ o.trans(0,0,5), o.trans(0,0,-5) ] )
+                         
+
+        for loc in locs:
+            #each side has a random chance of being a space, wall, or bars
+            n = random.choice( (0,0,2,2,2,2,1) )
+            e = random.choice( (0,0,2,2,2,2,1) )
+            s = random.choice( (0,0,2,2,2,2,1) )
+            w = random.choice( (0,0,2,2,2,2,1) )
+
+            template = [
+                [1,1,n,n,1,1],
+                [1,0,0,0,0,1],
+                [w,0,0,0,0,e],
+                [w,0,0,0,0,e],
+                [1,0,0,0,0,1],
+                [1,1,s,s,1,1]
+            ]
+
+
+            for x in xrange(6):
+                for z in xrange(6):
+                    p = loc.trans(x,0,z)
+                    sb(p,
+                       mats[template[x][z]][0],
+                       mats[template[x][z]][1])
+                    sb(p.up(1),
+                       mats[template[x][z]][0],
+                       mats[template[x][z]][1])
+                    sb(p.up(2),
+                       materials._wall,
+                       0)
+
+
+
+class Chapel(Blank):
+    _name = 'chapel'
+
+    decos = (  (materials.Cauldron, 2) ,
+               (materials.Head, 1),
+               (materials.Torch, 0),
+               (materials.Chest, 5),
+               (materials.CraftingTable, 0) )
+
+    def render(self):
+        if (self.parent.canvasWidth() < 8 or self.parent.canvasLength() < 8):
+            return
+
+        #choose a carpet color
+        carpetColor = random.randint(0,15)
+
+        sb = self.parent.parent.setblock
+
+        center = self.parent.canvasCenter()
+        o = self.parent.loc.trans(center.x,
+                                  self.parent.canvasHeight()-1,
+                                  center.z)
+
+        #pews
+        for x in xrange( -1 * self.parent.canvasWidth()/2 +1 ,
+                         self.parent.canvasWidth()/2 -3, 1):
+            for z in xrange( -1 * self.parent.canvasLength()/2 +1 ,
+                             self.parent.canvasLength()/2 -1  , 1):
+                p = o.trans(x,0,z)
+                if( z == -1 or z == 0 ):
+                    sb(p.down(1),
+                       materials.Wool, carpetColor)
+                elif( x % 2 == 0):
+                    sb(p,
+                      materials.WoodenStairs, 1)
+
+        #carpet continues in front of pews
+        for x in xrange( self.parent.canvasWidth()/2 -3,
+                         self.parent.canvasWidth()/2 , 1):
+            for z in xrange( -1, 1 , 1):
+                p = o.trans(x,0,z)
+                sb(p.down(1),
+                   materials.Wool, carpetColor)
+
+
+        #altar and deco
+        deco = random.choice(self.decos)
+        
+        mats = [
+            (materials.Air, 0),               # 0
+            deco,                             # 1
+            (materials.StoneBrickStairs, 6),  # 2
+            (materials.StoneBrickStairs, 7)   # 3
+        ]
+
+        template = [1,0,2,3,0,1]
+   
+        for z in xrange(6):
+                p = o.trans(self.parent.canvasWidth()/2 -1,0, z-3)
+                sb(p,
+                   mats[template[z]][0],
+                   mats[template[z]][1])
+
+
+        
 
 # Catalog the features we know about. 
 _features = {}
@@ -1000,6 +1165,7 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
     # Only count the ones that are subclasses if of features.Blank
     if issubclass(obj, Blank):
         _features[obj._name] = obj
+
 
 def new (name, parent):
     '''Return a new instance of the feature of a given name. Supply the parent
