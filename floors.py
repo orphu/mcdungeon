@@ -69,6 +69,18 @@ class WoodTile(Blank):
                     self.parent.parent.setblock(x+self.parent.loc,
                                                 materials.WoodPlanks)
 
+class Glass(Blank):
+    _name = 'glass'
+    def render (self):
+        if (sum_points_inside_flat_poly(*self.parent.canvas) > 4):
+            for x in iterate_points_inside_flat_poly(*self.parent.canvas):
+                self.parent.parent.setblock(x+self.parent.loc,
+                                                materials.Glass)
+                self.parent.parent.setblock(x+self.parent.loc.down(1),
+                                                materials.Glass)
+                self.parent.parent.setblock(x+self.parent.loc.down(2),
+                                                materials.Glass)
+
 
 class MixedWoodTile(Blank):
     _name = 'mixedwoodtile'
@@ -94,11 +106,13 @@ class CheckerRug(Blank):
     colors = (
         (7,8),   # dark grey / light grey
         (9,3),   # cyan / light blue
-        #(14,10), # red / purple
+        (14,10), # red / purple
         (11,9),  # dark blue / cyan
+        (11,10), # dark blue / purple
+        (15,10), # black / purple
         (1,14),  # red / orange
         (7,15),  # dark grey / black
-        #(3,4),   # light blue  / yellow
+        (3,4),   # light blue  / yellow
         (11,10), # dark blue  / purple
         (12,13), # brown  / dark green
         (15,13), # black  / dark green
