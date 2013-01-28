@@ -176,6 +176,13 @@ JungleSlab = Material('Jungle Slab', 'd',RED)
 WoodenStairs = Material('Wooden Stairs', 'L',RED)
 Wool = Material('Wool', 'W',GREY)
 
+#plants
+TallGrass = Material('Tall Grass', 'i',BGREEN)
+Fern = Material('Fern', 'i',GREEN)
+DeadBush = Material('Dead Tall Grass', 'i',GREY)
+NetherWart = Material('Nether Wart Block', 'i', RED)
+FlowerPot = Material('Flower Pot Block', 'u', RED)
+
 # Wools
 OrangeWool = Material('Orange Wool', 'W', YELLOW)
 MagentaWool = Material('Magenta Wool', 'W', BPURPLE)
