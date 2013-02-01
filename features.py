@@ -101,30 +101,184 @@ class Entrance(Blank):
                                        sign['s3'],
                                        sign['s4'])
 
-
+        
 class Stairwell(Blank):
     _name = 'stairwell'
 
+    
     def render (self):
-        if (sum_points_inside_flat_poly(*self.parent.canvas) > 0):
-            start = self.parent.loc.trans(5,self.parent.parent.room_height-3,5)
-            # Clear a stairwell
-            for x in iterate_cube(start.trans(0,0,1), start.trans(5,-5,4)):
-                self.parent.parent.setblock(x, materials.Air)
-            mat = random.choice([
-                (materials.StoneStairs, materials.meta_mossycobble),
-                (materials.WoodenStairs, materials.Wood),
-                (materials.StoneBrickStairs, materials.meta_stonedungeon)
-            ])
-            # Draw the steps
-            for x in xrange(6):
-                for p in iterate_cube(start.trans(x,-x,1),
-                                      start.trans(x,-x,4)):
-                    self.parent.parent.setblock(p,
-                                                mat[0])
-                    self.parent.parent.setblock(p.trans(0,1,0),
-                                                mat[1])
+        sb = self.parent.parent.setblock #create a shortcut to the set block fN
 
+        if (sum_points_inside_flat_poly(*self.parent.canvas) > 0):
+
+            if( random.randint(0,100) < 33 ):
+                # traditionalstairwell
+                start = self.parent.loc.trans(5,self.parent.parent.room_height-3,5)
+                # Clear a stairwell
+                for x in iterate_cube(start.trans(0,0,1), start.trans(5,-5,4)):
+                    self.parent.parent.setblock(x, materials.Air)
+                mat = random.choice([
+                    (materials.StoneStairs, materials.meta_mossycobble),
+                    (materials.WoodenStairs, materials.Wood),
+                    (materials.StoneBrickStairs, materials.meta_stonedungeon)
+                ])
+                # Draw the steps
+                for x in xrange(6):
+                    for p in iterate_cube(start.trans(x,-x,1),
+                                          start.trans(x,-x,4)):
+                        self.parent.parent.setblock(p,
+                                                    mat[0])
+                        self.parent.parent.setblock(p.trans(0,1,0),
+                                                    mat[1])
+
+            elif( random.randint(0,100) < 50 ):
+                #triple staircase
+                center = self.parent.canvasCenter()
+
+                start = self.parent.loc.trans(5,self.parent.parent.room_height-2,5)
+                start = start.trans(0,-6,0)
+
+                #handrail
+                for x in iterate_four_walls( start.trans(-1,-1,-1), start.trans(6, -1, 6), 0 ):
+                    sb( x, materials.IronBars, 0 )
+                sb( start.trans(2,-1,-1) , materials.Air, 0 )
+                sb( start.trans(3,-1,-1) , materials.Air, 0 )
+
+                #add a random deco object at the top
+                decos = (  (materials.Cauldron, 2) ,
+                           (materials.Torch, 0),
+                           (materials.FlowerPot, 10),
+                           (materials.DoubleSlab, 0),
+                           (materials.Air, 0) )
+
+                deco = random.choice(decos)
+
+                sb( start.trans(1,-1,1) , deco[0], deco[1] )
+                sb( start.trans(4,-1,1) , deco[0], deco[1] )
+                    
+                #using the following materials...
+                mats = [
+                    (materials.Air,0),              #0
+                    (materials.StoneBrick,0),            #1
+                    (materials.StoneBrickStairs, 6 ),   #2 upside down ascending south
+                    (materials.StoneBrickStairs, 0 ),   #3 ascending east
+                    (materials.StoneBrickStairs, 1 ),   #4 ascending west
+                    (materials.StoneBrickStairs, 3 ),   #5 ascending north
+                    (materials.StoneBrickStairs, 7 ),   #6 upside down ascending north
+                    (materials.Torch, 3)    #7
+                       ]
+                    
+                #...create the stairs 
+                template = [
+                   [[ 0, 3, 1, 1, 4, 0],
+                    [ 0, 1, 5, 5, 1, 0],
+                    [ 0, 7, 0, 0, 7, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 2, 2, 2, 2, 2, 2]],
+                   
+                   [[ 1, 1, 1, 1, 1, 1],
+                    [ 5, 6, 1, 1, 6, 5],
+                    [ 0, 0, 5, 5, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0]],
+                   
+                   [[ 1, 1, 1, 1, 1, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 5, 0, 1, 1, 0, 5],
+                    [ 0, 0, 5, 5, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0]],
+                   
+                   [[ 1, 1, 1, 1, 1, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 5, 0, 1, 1, 0, 5],
+                    [ 0, 0, 5, 5, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0]],
+                   
+                   [[ 1, 1, 1, 1, 1, 1],
+                    [ 1, 5, 1, 1, 5, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 5, 0, 1, 1, 0, 5],
+                    [ 0, 0, 5, 5, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0]],
+                   
+                   [[ 1, 1, 1, 1, 1, 1],
+                    [ 1, 1, 1, 1, 1, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 1, 0, 1, 1, 0, 1],
+                    [ 5, 0, 1, 1, 0, 5],
+                    [ 0, 0, 5, 5, 0, 0]]
+               ]
+                #place the stuff
+                for y in xrange(6):
+                    for x in xrange(6):
+                        for z in xrange(7):
+                            sb(start.trans(x,y,z),
+                               mats[ template[y][z][x] ][0],
+                               mats[ template[y][z][x] ][1] )
+
+            else:
+                #tower with ladder
+                center = self.parent.canvasCenter()
+
+                start = self.parent.loc.trans(5,self.parent.parent.room_height-2,5)
+                start = start.trans(0,-6,0)
+
+                mats = [
+                    (materials.Air,0),              #0
+                    (materials.StoneBrick,0),            #1
+                    (materials.Ladder, 3 ),   #2 facing south
+                    (materials.Ladder, 2 ),   #3 facing north
+                    (materials.StoneBrickStairs, 6 ),   #4 upside down ascending south
+                    (materials.StoneBrickStairs, 7 ),   #5 upside down ascending north
+                    (materials.IronBars, 0 )   #6 
+                       ]
+
+                template = [
+                    [ 0, 1, 1, 1, 1, 0],
+                    [ 1, 0, 2, 2, 0, 1],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 0, 0, 0, 0, 0, 0],
+                    [ 1, 0, 0, 0, 0, 1],
+                    [ 0, 1, 6, 6, 1, 0]]
+                   
+                top = [
+                    [ 0, 1, 1, 1, 1, 0],
+                    [ 1, 0, 2, 2, 0, 1],
+                    [ 5, 0, 0, 0, 0, 5],
+                    [ 4, 0, 0, 0, 0, 4],
+                    [ 1, 0, 0, 0, 0, 1],
+                    [ 0, 1, 1, 1, 1, 0]]
+                   
+                #place the stuff
+                for y in xrange(2):
+                    for x in xrange(6):
+                        for z in xrange(6):
+                            sb(start.trans(x,y*6-1,z),
+                               mats[ template[z][x] ][0],
+                               mats[ template[z][x] ][1] )
+                            sb(start.trans(x,y*6-2,z),
+                               mats[ template[z][x] ][0],
+                               mats[ template[z][x] ][1] )
+                            sb(start.trans(x,y*6-3,z),
+                               mats[ top[z][x] ][0],
+                               mats[ top[z][x] ][1] )
+
+                #finish ladder
+                for x in iterate_cube(start.trans(2,0,1), start.trans(3,2,1)):
+                    sb(x, materials.Ladder, 3 )
+
+                
+                
 
 class Chasm(Blank):
     _name = 'chasm'
@@ -1009,8 +1163,9 @@ class CircleOfSkulls(Blank):
                  center.z - size/2 + 1) + self.parent.loc
         p1 = p0.trans(size-1, 0, size-1)
 
+        counter = 0
         for p in iterate_ellipse(p0, p1):
-            if( random.randint(0,3) == 0 ):
+            if( random.randint(0,100) < 40 ):
                 self.parent.parent.setblock(p, materials._floor)
                 self.parent.parent.setblock(p.up(1), materials.Fence)
                 self.parent.parent.setblock(p.up(2), materials.Head,1)
@@ -1021,9 +1176,9 @@ class CircleOfSkulls(Blank):
                 root_tag['z'] = nbt.TAG_Int(p.z)
                 root_tag['SkullType'] = nbt.TAG_Byte(random.randint(0,1))
                 root_tag['Rot'] = nbt.TAG_Byte(random.randint(0,15))
-                self.parent.parent.tile_ents[p] = root_tag
+                self.parent.parent.tile_ents[p.up(2)] = root_tag
                
-            elif( random.randint(0,3) == 0 ):
+            elif( random.randint(0,100) < 33 ):
                 self.parent.parent.setblock(p, materials._floor)
                 self.parent.parent.setblock(p.up(1), materials.Torch)
 
