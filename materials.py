@@ -112,6 +112,7 @@ IronBars = Material('Iron Bars', 'o',CYAN)
 IronDoor = Material('Iron Door Block', 'D',CYAN)
 IronOre = Material('Iron Ore', 'o',PURPLE)
 Jungle = Material('Jungle', 'W',RED)
+Ladder = Material('Ladder', 'H',YELLOW)
 LapisBlock = Material('Lapis Lazuli Block', 'L',BBLUE)
 LapisOre = Material('Lapis Lazuli Ore', 'o',BBLUE)
 Lava = Material('Lava', 'L',BRED)
@@ -175,6 +176,13 @@ BirchSlab = Material('Birch Slab', 'd',RED)
 JungleSlab = Material('Jungle Slab', 'd',RED)
 WoodenStairs = Material('Wooden Stairs', 'L',RED)
 Wool = Material('Wool', 'W',GREY)
+
+#plants
+TallGrass = Material('Tall Grass', 'i',BGREEN)
+Fern = Material('Fern', 'i',GREEN)
+DeadBush = Material('Dead Tall Grass', 'i',GREY)
+NetherWart = Material('Nether Wart Block', 'i', RED)
+FlowerPot = Material('Flower Pot Block', 'u', RED)
 
 # Wools
 OrangeWool = Material('Orange Wool', 'W', YELLOW)
