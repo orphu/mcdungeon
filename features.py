@@ -1157,7 +1157,7 @@ class CircleOfSkulls(Blank):
         center = self.parent.canvasCenter()
         size = random.randint(6,
                                 min(self.parent.canvasWidth(),
-                                    self.parent.canvasLength()) - 2)
+                                    self.parent.canvasLength()) - 1)
         p0 = Vec(center.x - size/2 + 1,
                  self.parent.canvasHeight(),
                  center.z - size/2 + 1) + self.parent.loc
@@ -1165,14 +1165,14 @@ class CircleOfSkulls(Blank):
 
         counter = 0
         for p in iterate_ellipse(p0, p1):
-            if( random.randint(0,100) < 40 ):
+            if( (p.x + p.z) % 2 == 0 ):
                 self.parent.parent.setblock(p, materials._floor)
                 self.parent.parent.setblock(p.up(1), materials.Fence)
                 self.parent.parent.setblock(p.up(2), materials.Head,1)
                 root_tag = nbt.TAG_Compound()
                 root_tag['id'] = nbt.TAG_String('Skull')
                 root_tag['x'] = nbt.TAG_Int(p.x)
-                root_tag['y'] = nbt.TAG_Int(p.y)
+                root_tag['y'] = nbt.TAG_Int(p.y-2)
                 root_tag['z'] = nbt.TAG_Int(p.z)
                 root_tag['SkullType'] = nbt.TAG_Byte(random.randint(0,1))
                 root_tag['Rot'] = nbt.TAG_Byte(random.randint(0,15))
