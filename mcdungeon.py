@@ -1045,7 +1045,7 @@ if (args.command == 'delete'):
               ' when deleting dungeons or treasure hunts.'
         sys.exit(1)
     # Get a list of known dungeons and their size.
-    if dungeons == []:
+    if dungeons == [] and tHunts == []:
         dungeons, tHunts = loadCaches(world, oworld)
     # No dungeons. Exit.
     if len(dungeons) == 0 and len(tHunts) == 0:
