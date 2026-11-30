@@ -168,6 +168,36 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      fills in all the surrounding underground caves so that monsters
      spawn inside the dungeon much more frequently. No exit portals.
 
+##DEVELOPMENT##
+
+   MCDungeon is being moved to Minecraft 26.3. The new world layer lives in
+   the `mcworld` package; it reads and writes 26.3 worlds only.
+
+   Install the development requirements and run the tests:
+
+   ```
+   $ python3 -m pip install -r requirements-dev.txt
+   $ python3 -m pytest
+   ```
+
+   Some tests start a real Minecraft 26.3 server to check that worlds written
+   by `mcworld` load correctly. They are skipped unless the server jar is
+   installed. To install it (this accepts Mojang's EULA,
+   https://aka.ms/MinecraftEULA, for local test use):
+
+   ```
+   $ python3 tools/fetch_server.py
+   ```
+
+   The jar is stored in `~/.cache/mcdungeon-dev/`; set `MCDUNGEON_SERVER_JAR`
+   to use another copy. Java 25 or newer is required.
+
+   Other tools:
+
+   * `tools/make_fixtures.py` rebuilds the test world in `tests/fixtures/`.
+   * `tools/gen_block_data.py` regenerates `mcworld/data/blocks.json` (the
+     table of blocks and their states) from the server's data reports.
+
 ##CREDITS##
 
 Thanks to the following for their code, interest, inspiration, and great

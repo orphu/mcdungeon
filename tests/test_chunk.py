@@ -1,0 +1,182 @@
+import os
+
+import numpy
+import pytest
+
+from conftest import FIXTURE, OVERWORLD
+from mcworld import AIR, BlockState, nbt, state_id
+from mcworld.chunk import Chunk, ChunkError
+from mcworld.region import RegionFile, region_coords
+
+
+def load(cx, cz, base=FIXTURE):
+    rx, rz = region_coords(cx, cz)
+    r = RegionFile(os.path.join(base, OVERWORLD, 'region', 'r.%d.%d.mca' % (rx, rz)), rx, rz,
+                   readonly=True)
+    return Chunk(r.read_chunk(cx, cz))
+
+
+def reencode(chunk):
+    """Encode and parse again, as a save and reload would."""
+    return Chunk(nbt.read(nbt.write(chunk.to_nbt()))[1])
+
+
+def test_manifest_blocks_read_correctly(manifest):
+    entries = manifest['blocks'] + manifest['block_entities'] + manifest['many_states']['blocks']
+    for e in entries:
+        x, y, z = e['pos']
+        c = load(x >> 4, z >> 4)
+        assert c.get_block(x & 15, y, z & 15) == BlockState.parse(e['state']), e
+
+
+def test_section_needing_more_than_8_bits(manifest):
+    ms = manifest['many_states']
+    c = load(*ms['chunk'])
+    sec = [s for s in c.root['sections'] if int(s['Y']) == ms['section_y']][0]
+    assert len(sec['block_states']['palette']) > 256
+
+
+def test_light_only_sections_are_not_world():
+    # The fixture's gold block at y=319 makes the game store a light-only
+    # section (Y=20) above the world in chunk 0,0.
+    c = load(0, 0)
+    assert 20 in [int(s['Y']) for s in c.root['sections']]
+    assert c.max_y == 319
+    assert sum(c.biome_counts().values()) == 24 * 64
+
+
+def test_bounds_and_status():
+    c = load(0, 0)
+    assert c.is_full and (c.min_y, c.max_y) == (-64, 319) and c.height == 384
+    assert c.get_block(4, -64, 4) == BlockState('diamond_block')
+    assert c.get_block(3, 319, 3) == BlockState('gold_block')
+    with pytest.raises(ChunkError):
+        c.get_block(0, 320, 0)
+    with pytest.raises(ChunkError):
+        c.get_block(0, -65, 0)
+
+
+def test_proto_chunks_are_not_full():
+    from mcworld.world import World
+    w = World(FIXTURE, readonly=True)
+    statuses = {w.get_chunk(cx, cz).status for cx, cz in w.chunk_positions()}
+    assert 'minecraft:full' in statuses and len(statuses) > 1
+
+
+def test_heightmap_matches_blocks():
+    c = load(-2, 1)
+    hm = c.heightmap('WORLD_SURFACE')
+    for z in range(16):
+        for x in range(16):
+            col = c.blocks[:, z, x]
+            top = c.min_y + numpy.nonzero(col != state_id(AIR))[0][-1]
+            assert hm[z, x] - 1 == top
+            assert c.surface_y(x, z) == top
+
+
+def test_biomes():
+    c = load(0, 0)
+    counts = c.biome_counts()
+    assert sum(counts.values()) == 24 * 64
+    assert all(name.startswith('minecraft:') for name in counts)
+    assert c.biome_at(0, 64, 0) in counts
+
+
+def test_block_entities():
+    c = load(0, 0)
+    chest = c.block_entity(8, 200, 2)
+    assert chest['id'] == 'minecraft:chest'
+    assert chest['CustomName'] == 'Fixture Chest'
+    assert [(str(i['id']), int(i['count'])) for i in chest['Items']] == \
+        [('minecraft:diamond', 3), ('minecraft:oak_planks', 64)]
+    assert c.block_entity(0, 0, 0) is None
+
+
+def test_unchanged_chunk_is_written_back_identically():
+    c = load(1, 1)
+    before = nbt.write(load(1, 1).root)
+    c.blocks  # decode, but change nothing
+    assert nbt.write(c.to_nbt()) == before
+
+
+def test_set_block_round_trip():
+    c = load(0, 0)
+    stairs = BlockState('oak_stairs', {'facing': 'west', 'half': 'top'})
+    c.set_block(1, 100, 2, stairs)
+    c.set_block(15, -64, 15, 'minecraft:red_wool')
+    c.set_block(0, 319, 0, BlockState('oak_stairs'))      # default state
+    back = reencode(c)
+    assert back.get_block(1, 100, 2) == stairs
+    assert back.get_block(15, -64, 15) == BlockState('red_wool')
+    assert back.get_block(0, 319, 0) == BlockState('oak_stairs')
+    # Everything else is unchanged.
+    orig = load(0, 0)
+    changed = numpy.argwhere(back.blocks != orig.blocks)
+    assert len(changed) == 3
+
+
+def test_bulk_array_edit():
+    c = load(0, 0)
+    sid = state_id(BlockState('stone_bricks'))
+    c.blocks[100 - c.min_y:110 - c.min_y, :, :] = sid
+    c.mark_blocks_dirty()
+    back = reencode(c)
+    assert (back.blocks[100 - c.min_y:110 - c.min_y] == sid).all()
+
+
+def test_palette_written_like_the_game():
+    c = load(0, 0)
+    # Section 16 (y 256-271): all air, then two default-state blocks.
+    c.set_block(0, 260, 0, BlockState('stone'))
+    c.set_block(1, 260, 0, BlockState('oak_stairs'))
+    sec = [s for s in c.to_nbt()['sections'] if int(s['Y']) == 16][0]
+    pal = sec['block_states']['palette']
+    assert pal.subtype is nbt.String and set(pal) == {'minecraft:air', 'minecraft:stone',
+                                                      'minecraft:oak_stairs'}
+    # Adding a non-default state switches to compounds, wrapping plain names.
+    c.set_block(2, 260, 0, BlockState('oak_stairs', {'facing': 'east'}))
+    sec = [s for s in c.to_nbt()['sections'] if int(s['Y']) == 16][0]
+    pal = sec['block_states']['palette']
+    assert pal.subtype is nbt.Compound
+    assert {'': 'minecraft:stone'} in pal
+    assert {'id': 'minecraft:oak_stairs', 'properties': {'facing': 'east', 'half': 'bottom',
+            'shape': 'straight', 'waterlogged': 'false'}} in pal
+
+
+def test_uniform_section_has_no_data():
+    c = load(0, 0)
+    c.blocks[0:16] = state_id(BlockState('bedrock'))
+    c.mark_blocks_dirty()
+    sec = [s for s in c.to_nbt()['sections'] if int(s['Y']) == -4][0]
+    assert list(sec['block_states']['palette']) == ['minecraft:bedrock']
+    assert 'data' not in sec['block_states']
+
+
+def test_saving_changed_blocks_requests_relight_and_heightmaps():
+    c = load(0, 0)
+    c.set_block(0, 100, 0, BlockState('glowstone'))
+    root = c.to_nbt()
+    assert root['isLightOn'] == 0
+    assert all('BlockLight' not in s and 'SkyLight' not in s for s in root['sections'])
+    assert len(root['Heightmaps']) == 0
+
+
+def test_set_block_removes_block_entity_unless_kept():
+    c = load(0, 0)
+    c.set_block(8, 200, 2, BlockState('chest', {'facing': 'east'}), keep_block_entity=True)
+    assert c.block_entity(8, 200, 2) is not None
+    c.set_block(8, 200, 2, BlockState('stone'))
+    assert c.block_entity(8, 200, 2) is None
+    assert all(int(be['x']) != 8 or int(be['y']) != 200 for be in c.to_nbt()['block_entities'])
+
+
+def test_add_block_entity():
+    c = load(0, 0)
+    tag = nbt.Compound({'id': nbt.String('minecraft:barrel'), 'x': nbt.Int(5), 'y': nbt.Int(70),
+                        'z': nbt.Int(5), 'Items': nbt.List(subtype=nbt.Compound)})
+    c.set_block_entity(tag)
+    back = reencode(c)
+    assert back.block_entity(5, 70, 5)['id'] == 'minecraft:barrel'
+    with pytest.raises(ChunkError):
+        c.set_block_entity(nbt.Compound({'id': nbt.String('minecraft:barrel'), 'x': nbt.Int(40),
+                                         'y': nbt.Int(70), 'z': nbt.Int(5)}))

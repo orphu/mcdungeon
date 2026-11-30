@@ -1,0 +1,2719 @@
+{
+ "seed": "mcdungeon-fixture",
+ "force_loaded_blocks": [
+  -48,
+  -48,
+  47,
+  47
+ ],
+ "blocks": [
+  {
+   "pos": [
+    0,
+    200,
+    0
+   ],
+   "state": "minecraft:oak_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+  },
+  {
+   "pos": [
+    1,
+    200,
+    0
+   ],
+   "state": "minecraft:stone_brick_slab[type=top,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    200,
+    0
+   ],
+   "state": "minecraft:red_wool"
+  },
+  {
+   "pos": [
+    3,
+    200,
+    0
+   ],
+   "state": "minecraft:wall_torch[facing=north]"
+  },
+  {
+   "pos": [
+    4,
+    200,
+    0
+   ],
+   "state": "minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]"
+  },
+  {
+   "pos": [
+    4,
+    201,
+    0
+   ],
+   "state": "minecraft:oak_door[facing=south,half=upper,hinge=left,open=false,powered=false]"
+  },
+  {
+   "pos": [
+    5,
+    200,
+    0
+   ],
+   "state": "minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=true]"
+  },
+  {
+   "pos": [
+    6,
+    200,
+    0
+   ],
+   "state": "minecraft:stone_bricks"
+  },
+  {
+   "pos": [
+    -1,
+    200,
+    -1
+   ],
+   "state": "minecraft:mossy_stone_bricks"
+  },
+  {
+   "pos": [
+    -16,
+    200,
+    -16
+   ],
+   "state": "minecraft:spruce_stairs[facing=west,half=bottom,shape=outer_left,waterlogged=false]"
+  },
+  {
+   "pos": [
+    -5,
+    200,
+    -3
+   ],
+   "state": "minecraft:blue_concrete"
+  },
+  {
+   "pos": [
+    3,
+    319,
+    3
+   ],
+   "state": "minecraft:gold_block"
+  },
+  {
+   "pos": [
+    4,
+    -64,
+    4
+   ],
+   "state": "minecraft:diamond_block"
+  }
+ ],
+ "block_entities": [
+  {
+   "pos": [
+    8,
+    200,
+    2
+   ],
+   "state": "minecraft:chest[facing=west,type=single,waterlogged=false]",
+   "contains": [
+    "minecraft:diamond",
+    "Fixture Chest"
+   ]
+  },
+  {
+   "pos": [
+    9,
+    200,
+    2
+   ],
+   "state": "minecraft:oak_sign[rotation=4,waterlogged=false]",
+   "contains": [
+    "Hello",
+    "Fixture"
+   ]
+  },
+  {
+   "pos": [
+    10,
+    200,
+    2
+   ],
+   "state": "minecraft:spawner",
+   "contains": [
+    "minecraft:husk"
+   ]
+  }
+ ],
+ "entities": [
+  {
+   "id": "minecraft:husk",
+   "pos": [
+    8.5,
+    201,
+    8.5
+   ],
+   "name": "Fixture Husk"
+  },
+  {
+   "id": "minecraft:armor_stand",
+   "pos": [
+    -7.5,
+    201,
+    -7.5
+   ],
+   "name": "Fixture Stand"
+  }
+ ],
+ "many_states": {
+  "chunk": [
+   1,
+   1
+  ],
+  "section_y": 12,
+  "count": 317,
+  "blocks": [
+   {
+    "pos": [
+     16,
+     192,
+     16
+    ],
+    "state": "minecraft:acacia_log[axis=x]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     16
+    ],
+    "state": "minecraft:acacia_log[axis=y]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     16
+    ],
+    "state": "minecraft:acacia_log[axis=z]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     16
+    ],
+    "state": "minecraft:acacia_planks"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     16
+    ],
+    "state": "minecraft:acacia_wood[axis=x]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     16
+    ],
+    "state": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     16
+    ],
+    "state": "minecraft:acacia_wood[axis=z]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     16
+    ],
+    "state": "minecraft:andesite"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     16
+    ],
+    "state": "minecraft:bamboo_planks"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     16
+    ],
+    "state": "minecraft:basalt[axis=x]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     16
+    ],
+    "state": "minecraft:basalt[axis=y]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     16
+    ],
+    "state": "minecraft:basalt[axis=z]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     16
+    ],
+    "state": "minecraft:birch_log[axis=x]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     16
+    ],
+    "state": "minecraft:birch_log[axis=y]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     16
+    ],
+    "state": "minecraft:birch_log[axis=z]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     16
+    ],
+    "state": "minecraft:birch_planks"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     17
+    ],
+    "state": "minecraft:birch_wood[axis=x]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     17
+    ],
+    "state": "minecraft:birch_wood[axis=y]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     17
+    ],
+    "state": "minecraft:birch_wood[axis=z]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     17
+    ],
+    "state": "minecraft:black_concrete"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     17
+    ],
+    "state": "minecraft:black_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     17
+    ],
+    "state": "minecraft:black_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     17
+    ],
+    "state": "minecraft:black_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     17
+    ],
+    "state": "minecraft:black_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     17
+    ],
+    "state": "minecraft:black_terracotta"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     17
+    ],
+    "state": "minecraft:black_wool"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     17
+    ],
+    "state": "minecraft:blue_concrete"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     17
+    ],
+    "state": "minecraft:blue_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     17
+    ],
+    "state": "minecraft:blue_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     17
+    ],
+    "state": "minecraft:blue_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     17
+    ],
+    "state": "minecraft:blue_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     17
+    ],
+    "state": "minecraft:blue_terracotta"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     18
+    ],
+    "state": "minecraft:blue_wool"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     18
+    ],
+    "state": "minecraft:bone_block[axis=x]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     18
+    ],
+    "state": "minecraft:bone_block[axis=y]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     18
+    ],
+    "state": "minecraft:bone_block[axis=z]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     18
+    ],
+    "state": "minecraft:bricks"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     18
+    ],
+    "state": "minecraft:brown_concrete"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     18
+    ],
+    "state": "minecraft:brown_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     18
+    ],
+    "state": "minecraft:brown_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     18
+    ],
+    "state": "minecraft:brown_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     18
+    ],
+    "state": "minecraft:brown_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     18
+    ],
+    "state": "minecraft:brown_terracotta"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     18
+    ],
+    "state": "minecraft:brown_wool"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     18
+    ],
+    "state": "minecraft:calcite"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     18
+    ],
+    "state": "minecraft:cherry_log[axis=x]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     18
+    ],
+    "state": "minecraft:cherry_log[axis=y]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     18
+    ],
+    "state": "minecraft:cherry_log[axis=z]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     19
+    ],
+    "state": "minecraft:cherry_planks"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     19
+    ],
+    "state": "minecraft:cherry_wood[axis=x]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     19
+    ],
+    "state": "minecraft:cherry_wood[axis=y]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     19
+    ],
+    "state": "minecraft:cherry_wood[axis=z]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     19
+    ],
+    "state": "minecraft:coal_block"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     19
+    ],
+    "state": "minecraft:coal_ore"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     19
+    ],
+    "state": "minecraft:cobblestone"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     19
+    ],
+    "state": "minecraft:copper_ore"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     19
+    ],
+    "state": "minecraft:crimson_hyphae[axis=x]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     19
+    ],
+    "state": "minecraft:crimson_hyphae[axis=y]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     19
+    ],
+    "state": "minecraft:crimson_hyphae[axis=z]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     19
+    ],
+    "state": "minecraft:crimson_planks"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     19
+    ],
+    "state": "minecraft:crimson_stem[axis=x]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     19
+    ],
+    "state": "minecraft:crimson_stem[axis=y]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     19
+    ],
+    "state": "minecraft:crimson_stem[axis=z]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     19
+    ],
+    "state": "minecraft:cyan_concrete"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     20
+    ],
+    "state": "minecraft:cyan_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     20
+    ],
+    "state": "minecraft:cyan_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     20
+    ],
+    "state": "minecraft:cyan_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     20
+    ],
+    "state": "minecraft:cyan_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     20
+    ],
+    "state": "minecraft:cyan_terracotta"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     20
+    ],
+    "state": "minecraft:cyan_wool"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     20
+    ],
+    "state": "minecraft:dark_oak_log[axis=x]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     20
+    ],
+    "state": "minecraft:dark_oak_log[axis=y]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     20
+    ],
+    "state": "minecraft:dark_oak_log[axis=z]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     20
+    ],
+    "state": "minecraft:dark_oak_planks"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     20
+    ],
+    "state": "minecraft:dark_oak_wood[axis=x]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     20
+    ],
+    "state": "minecraft:dark_oak_wood[axis=y]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     20
+    ],
+    "state": "minecraft:dark_oak_wood[axis=z]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     20
+    ],
+    "state": "minecraft:deepslate_coal_ore"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     20
+    ],
+    "state": "minecraft:deepslate_copper_ore"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     20
+    ],
+    "state": "minecraft:deepslate_diamond_ore"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     21
+    ],
+    "state": "minecraft:deepslate_emerald_ore"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     21
+    ],
+    "state": "minecraft:deepslate_gold_ore"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     21
+    ],
+    "state": "minecraft:deepslate_iron_ore"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     21
+    ],
+    "state": "minecraft:deepslate_lapis_ore"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     21
+    ],
+    "state": "minecraft:diamond_block"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     21
+    ],
+    "state": "minecraft:diamond_ore"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     21
+    ],
+    "state": "minecraft:diorite"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     21
+    ],
+    "state": "minecraft:emerald_block"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     21
+    ],
+    "state": "minecraft:emerald_ore"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     21
+    ],
+    "state": "minecraft:gold_block"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     21
+    ],
+    "state": "minecraft:gold_ore"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     21
+    ],
+    "state": "minecraft:granite"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     21
+    ],
+    "state": "minecraft:gray_concrete"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     21
+    ],
+    "state": "minecraft:gray_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     21
+    ],
+    "state": "minecraft:gray_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     21
+    ],
+    "state": "minecraft:gray_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     22
+    ],
+    "state": "minecraft:gray_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     22
+    ],
+    "state": "minecraft:gray_terracotta"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     22
+    ],
+    "state": "minecraft:gray_wool"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     22
+    ],
+    "state": "minecraft:green_concrete"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     22
+    ],
+    "state": "minecraft:green_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     22
+    ],
+    "state": "minecraft:green_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     22
+    ],
+    "state": "minecraft:green_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     22
+    ],
+    "state": "minecraft:green_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     22
+    ],
+    "state": "minecraft:green_terracotta"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     22
+    ],
+    "state": "minecraft:green_wool"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     22
+    ],
+    "state": "minecraft:iron_block"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     22
+    ],
+    "state": "minecraft:iron_ore"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     22
+    ],
+    "state": "minecraft:jungle_log[axis=x]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     22
+    ],
+    "state": "minecraft:jungle_log[axis=y]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     22
+    ],
+    "state": "minecraft:jungle_log[axis=z]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     22
+    ],
+    "state": "minecraft:jungle_planks"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     23
+    ],
+    "state": "minecraft:jungle_wood[axis=x]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     23
+    ],
+    "state": "minecraft:jungle_wood[axis=y]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     23
+    ],
+    "state": "minecraft:jungle_wood[axis=z]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     23
+    ],
+    "state": "minecraft:lapis_block"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     23
+    ],
+    "state": "minecraft:lapis_ore"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     23
+    ],
+    "state": "minecraft:light_blue_concrete"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     23
+    ],
+    "state": "minecraft:light_blue_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     23
+    ],
+    "state": "minecraft:light_blue_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     23
+    ],
+    "state": "minecraft:light_blue_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     23
+    ],
+    "state": "minecraft:light_blue_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     23
+    ],
+    "state": "minecraft:light_blue_terracotta"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     23
+    ],
+    "state": "minecraft:light_blue_wool"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     23
+    ],
+    "state": "minecraft:light_gray_concrete"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     23
+    ],
+    "state": "minecraft:light_gray_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     23
+    ],
+    "state": "minecraft:light_gray_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     23
+    ],
+    "state": "minecraft:light_gray_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     24
+    ],
+    "state": "minecraft:light_gray_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     24
+    ],
+    "state": "minecraft:light_gray_terracotta"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     24
+    ],
+    "state": "minecraft:light_gray_wool"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     24
+    ],
+    "state": "minecraft:lime_concrete"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     24
+    ],
+    "state": "minecraft:lime_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     24
+    ],
+    "state": "minecraft:lime_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     24
+    ],
+    "state": "minecraft:lime_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     24
+    ],
+    "state": "minecraft:lime_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     24
+    ],
+    "state": "minecraft:lime_terracotta"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     24
+    ],
+    "state": "minecraft:lime_wool"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     24
+    ],
+    "state": "minecraft:magenta_concrete"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     24
+    ],
+    "state": "minecraft:magenta_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     24
+    ],
+    "state": "minecraft:magenta_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     24
+    ],
+    "state": "minecraft:magenta_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     24
+    ],
+    "state": "minecraft:magenta_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     24
+    ],
+    "state": "minecraft:magenta_terracotta"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     25
+    ],
+    "state": "minecraft:magenta_wool"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     25
+    ],
+    "state": "minecraft:mangrove_log[axis=x]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     25
+    ],
+    "state": "minecraft:mangrove_log[axis=y]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     25
+    ],
+    "state": "minecraft:mangrove_log[axis=z]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     25
+    ],
+    "state": "minecraft:mangrove_planks"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     25
+    ],
+    "state": "minecraft:mangrove_wood[axis=x]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     25
+    ],
+    "state": "minecraft:mangrove_wood[axis=y]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     25
+    ],
+    "state": "minecraft:mangrove_wood[axis=z]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     25
+    ],
+    "state": "minecraft:nether_gold_ore"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     25
+    ],
+    "state": "minecraft:nether_quartz_ore"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     25
+    ],
+    "state": "minecraft:netherite_block"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     25
+    ],
+    "state": "minecraft:oak_log[axis=x]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     25
+    ],
+    "state": "minecraft:oak_log[axis=y]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     25
+    ],
+    "state": "minecraft:oak_log[axis=z]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     25
+    ],
+    "state": "minecraft:oak_planks"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     25
+    ],
+    "state": "minecraft:oak_wood[axis=x]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     26
+    ],
+    "state": "minecraft:oak_wood[axis=y]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     26
+    ],
+    "state": "minecraft:oak_wood[axis=z]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     26
+    ],
+    "state": "minecraft:obsidian"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     26
+    ],
+    "state": "minecraft:orange_concrete"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     26
+    ],
+    "state": "minecraft:orange_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     26
+    ],
+    "state": "minecraft:orange_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     26
+    ],
+    "state": "minecraft:orange_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     26
+    ],
+    "state": "minecraft:orange_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     26
+    ],
+    "state": "minecraft:orange_terracotta"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     26
+    ],
+    "state": "minecraft:orange_wool"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     26
+    ],
+    "state": "minecraft:pale_oak_log[axis=x]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     26
+    ],
+    "state": "minecraft:pale_oak_log[axis=y]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     26
+    ],
+    "state": "minecraft:pale_oak_log[axis=z]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     26
+    ],
+    "state": "minecraft:pale_oak_planks"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     26
+    ],
+    "state": "minecraft:pale_oak_wood[axis=x]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     26
+    ],
+    "state": "minecraft:pale_oak_wood[axis=y]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     27
+    ],
+    "state": "minecraft:pale_oak_wood[axis=z]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     27
+    ],
+    "state": "minecraft:pink_concrete"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     27
+    ],
+    "state": "minecraft:pink_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     27
+    ],
+    "state": "minecraft:pink_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     27
+    ],
+    "state": "minecraft:pink_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     27
+    ],
+    "state": "minecraft:pink_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     27
+    ],
+    "state": "minecraft:pink_terracotta"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     27
+    ],
+    "state": "minecraft:pink_wool"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     27
+    ],
+    "state": "minecraft:polished_basalt[axis=x]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     27
+    ],
+    "state": "minecraft:polished_basalt[axis=y]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     27
+    ],
+    "state": "minecraft:polished_basalt[axis=z]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     27
+    ],
+    "state": "minecraft:poplar_log[axis=x]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     27
+    ],
+    "state": "minecraft:poplar_log[axis=y]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     27
+    ],
+    "state": "minecraft:poplar_log[axis=z]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     27
+    ],
+    "state": "minecraft:poplar_planks"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     27
+    ],
+    "state": "minecraft:poplar_wood[axis=x]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     28
+    ],
+    "state": "minecraft:poplar_wood[axis=y]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     28
+    ],
+    "state": "minecraft:poplar_wood[axis=z]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     28
+    ],
+    "state": "minecraft:purple_concrete"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     28
+    ],
+    "state": "minecraft:purple_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     28
+    ],
+    "state": "minecraft:purple_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     28
+    ],
+    "state": "minecraft:purple_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     28
+    ],
+    "state": "minecraft:purple_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     28
+    ],
+    "state": "minecraft:purple_terracotta"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     28
+    ],
+    "state": "minecraft:purple_wool"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     28
+    ],
+    "state": "minecraft:purpur_pillar[axis=x]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     28
+    ],
+    "state": "minecraft:purpur_pillar[axis=y]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     28
+    ],
+    "state": "minecraft:purpur_pillar[axis=z]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     28
+    ],
+    "state": "minecraft:quartz_pillar[axis=x]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     28
+    ],
+    "state": "minecraft:quartz_pillar[axis=y]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     28
+    ],
+    "state": "minecraft:quartz_pillar[axis=z]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     28
+    ],
+    "state": "minecraft:red_concrete"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     29
+    ],
+    "state": "minecraft:red_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     29
+    ],
+    "state": "minecraft:red_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     29
+    ],
+    "state": "minecraft:red_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     29
+    ],
+    "state": "minecraft:red_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     29
+    ],
+    "state": "minecraft:red_terracotta"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     29
+    ],
+    "state": "minecraft:red_wool"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     29
+    ],
+    "state": "minecraft:spruce_log[axis=x]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     29
+    ],
+    "state": "minecraft:spruce_log[axis=y]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     29
+    ],
+    "state": "minecraft:spruce_log[axis=z]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     29
+    ],
+    "state": "minecraft:spruce_planks"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     29
+    ],
+    "state": "minecraft:spruce_wood[axis=x]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     29
+    ],
+    "state": "minecraft:spruce_wood[axis=y]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     29
+    ],
+    "state": "minecraft:spruce_wood[axis=z]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     29
+    ],
+    "state": "minecraft:stone"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     29
+    ],
+    "state": "minecraft:stone_bricks"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     29
+    ],
+    "state": "minecraft:stripped_acacia_log[axis=x]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_acacia_log[axis=y]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_acacia_log[axis=z]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_acacia_wood[axis=x]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_acacia_wood[axis=y]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_acacia_wood[axis=z]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_birch_log[axis=x]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_birch_log[axis=y]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_birch_log[axis=z]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_birch_wood[axis=x]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_birch_wood[axis=y]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_birch_wood[axis=z]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_cherry_log[axis=x]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_cherry_log[axis=y]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_cherry_log[axis=z]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_cherry_wood[axis=x]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     30
+    ],
+    "state": "minecraft:stripped_cherry_wood[axis=y]"
+   },
+   {
+    "pos": [
+     16,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_cherry_wood[axis=z]"
+   },
+   {
+    "pos": [
+     17,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_crimson_hyphae[axis=x]"
+   },
+   {
+    "pos": [
+     18,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_crimson_hyphae[axis=y]"
+   },
+   {
+    "pos": [
+     19,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_crimson_hyphae[axis=z]"
+   },
+   {
+    "pos": [
+     20,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_crimson_stem[axis=x]"
+   },
+   {
+    "pos": [
+     21,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_crimson_stem[axis=y]"
+   },
+   {
+    "pos": [
+     22,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_crimson_stem[axis=z]"
+   },
+   {
+    "pos": [
+     23,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_dark_oak_log[axis=x]"
+   },
+   {
+    "pos": [
+     24,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_dark_oak_log[axis=y]"
+   },
+   {
+    "pos": [
+     25,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_dark_oak_log[axis=z]"
+   },
+   {
+    "pos": [
+     26,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_dark_oak_wood[axis=x]"
+   },
+   {
+    "pos": [
+     27,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_dark_oak_wood[axis=y]"
+   },
+   {
+    "pos": [
+     28,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_dark_oak_wood[axis=z]"
+   },
+   {
+    "pos": [
+     29,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_jungle_log[axis=x]"
+   },
+   {
+    "pos": [
+     30,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_jungle_log[axis=y]"
+   },
+   {
+    "pos": [
+     31,
+     192,
+     31
+    ],
+    "state": "minecraft:stripped_jungle_log[axis=z]"
+   },
+   {
+    "pos": [
+     16,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_jungle_wood[axis=x]"
+   },
+   {
+    "pos": [
+     17,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_jungle_wood[axis=y]"
+   },
+   {
+    "pos": [
+     18,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_jungle_wood[axis=z]"
+   },
+   {
+    "pos": [
+     19,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_mangrove_log[axis=x]"
+   },
+   {
+    "pos": [
+     20,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_mangrove_log[axis=y]"
+   },
+   {
+    "pos": [
+     21,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_mangrove_log[axis=z]"
+   },
+   {
+    "pos": [
+     22,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_mangrove_wood[axis=x]"
+   },
+   {
+    "pos": [
+     23,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_mangrove_wood[axis=y]"
+   },
+   {
+    "pos": [
+     24,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_mangrove_wood[axis=z]"
+   },
+   {
+    "pos": [
+     25,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_oak_log[axis=x]"
+   },
+   {
+    "pos": [
+     26,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_oak_log[axis=y]"
+   },
+   {
+    "pos": [
+     27,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_oak_log[axis=z]"
+   },
+   {
+    "pos": [
+     28,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_oak_wood[axis=x]"
+   },
+   {
+    "pos": [
+     29,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_oak_wood[axis=y]"
+   },
+   {
+    "pos": [
+     30,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_oak_wood[axis=z]"
+   },
+   {
+    "pos": [
+     31,
+     193,
+     16
+    ],
+    "state": "minecraft:stripped_pale_oak_log[axis=x]"
+   },
+   {
+    "pos": [
+     16,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_pale_oak_log[axis=y]"
+   },
+   {
+    "pos": [
+     17,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_pale_oak_log[axis=z]"
+   },
+   {
+    "pos": [
+     18,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_pale_oak_wood[axis=x]"
+   },
+   {
+    "pos": [
+     19,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_pale_oak_wood[axis=y]"
+   },
+   {
+    "pos": [
+     20,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_pale_oak_wood[axis=z]"
+   },
+   {
+    "pos": [
+     21,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_poplar_log[axis=x]"
+   },
+   {
+    "pos": [
+     22,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_poplar_log[axis=y]"
+   },
+   {
+    "pos": [
+     23,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_poplar_log[axis=z]"
+   },
+   {
+    "pos": [
+     24,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_poplar_wood[axis=x]"
+   },
+   {
+    "pos": [
+     25,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_poplar_wood[axis=y]"
+   },
+   {
+    "pos": [
+     26,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_poplar_wood[axis=z]"
+   },
+   {
+    "pos": [
+     27,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_spruce_log[axis=x]"
+   },
+   {
+    "pos": [
+     28,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_spruce_log[axis=y]"
+   },
+   {
+    "pos": [
+     29,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_spruce_log[axis=z]"
+   },
+   {
+    "pos": [
+     30,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_spruce_wood[axis=x]"
+   },
+   {
+    "pos": [
+     31,
+     193,
+     17
+    ],
+    "state": "minecraft:stripped_spruce_wood[axis=y]"
+   },
+   {
+    "pos": [
+     16,
+     193,
+     18
+    ],
+    "state": "minecraft:stripped_spruce_wood[axis=z]"
+   },
+   {
+    "pos": [
+     17,
+     193,
+     18
+    ],
+    "state": "minecraft:stripped_warped_hyphae[axis=x]"
+   },
+   {
+    "pos": [
+     18,
+     193,
+     18
+    ],
+    "state": "minecraft:stripped_warped_hyphae[axis=y]"
+   },
+   {
+    "pos": [
+     19,
+     193,
+     18
+    ],
+    "state": "minecraft:stripped_warped_hyphae[axis=z]"
+   },
+   {
+    "pos": [
+     20,
+     193,
+     18
+    ],
+    "state": "minecraft:stripped_warped_stem[axis=x]"
+   },
+   {
+    "pos": [
+     21,
+     193,
+     18
+    ],
+    "state": "minecraft:stripped_warped_stem[axis=y]"
+   },
+   {
+    "pos": [
+     22,
+     193,
+     18
+    ],
+    "state": "minecraft:stripped_warped_stem[axis=z]"
+   },
+   {
+    "pos": [
+     23,
+     193,
+     18
+    ],
+    "state": "minecraft:tuff"
+   },
+   {
+    "pos": [
+     24,
+     193,
+     18
+    ],
+    "state": "minecraft:warped_hyphae[axis=x]"
+   },
+   {
+    "pos": [
+     25,
+     193,
+     18
+    ],
+    "state": "minecraft:warped_hyphae[axis=y]"
+   },
+   {
+    "pos": [
+     26,
+     193,
+     18
+    ],
+    "state": "minecraft:warped_hyphae[axis=z]"
+   },
+   {
+    "pos": [
+     27,
+     193,
+     18
+    ],
+    "state": "minecraft:warped_planks"
+   },
+   {
+    "pos": [
+     28,
+     193,
+     18
+    ],
+    "state": "minecraft:warped_stem[axis=x]"
+   },
+   {
+    "pos": [
+     29,
+     193,
+     18
+    ],
+    "state": "minecraft:warped_stem[axis=y]"
+   },
+   {
+    "pos": [
+     30,
+     193,
+     18
+    ],
+    "state": "minecraft:warped_stem[axis=z]"
+   },
+   {
+    "pos": [
+     31,
+     193,
+     18
+    ],
+    "state": "minecraft:white_concrete"
+   },
+   {
+    "pos": [
+     16,
+     193,
+     19
+    ],
+    "state": "minecraft:white_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     17,
+     193,
+     19
+    ],
+    "state": "minecraft:white_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     18,
+     193,
+     19
+    ],
+    "state": "minecraft:white_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     19,
+     193,
+     19
+    ],
+    "state": "minecraft:white_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     20,
+     193,
+     19
+    ],
+    "state": "minecraft:white_terracotta"
+   },
+   {
+    "pos": [
+     21,
+     193,
+     19
+    ],
+    "state": "minecraft:white_wool"
+   },
+   {
+    "pos": [
+     22,
+     193,
+     19
+    ],
+    "state": "minecraft:yellow_concrete"
+   },
+   {
+    "pos": [
+     23,
+     193,
+     19
+    ],
+    "state": "minecraft:yellow_glazed_terracotta[facing=north]"
+   },
+   {
+    "pos": [
+     24,
+     193,
+     19
+    ],
+    "state": "minecraft:yellow_glazed_terracotta[facing=south]"
+   },
+   {
+    "pos": [
+     25,
+     193,
+     19
+    ],
+    "state": "minecraft:yellow_glazed_terracotta[facing=west]"
+   },
+   {
+    "pos": [
+     26,
+     193,
+     19
+    ],
+    "state": "minecraft:yellow_glazed_terracotta[facing=east]"
+   },
+   {
+    "pos": [
+     27,
+     193,
+     19
+    ],
+    "state": "minecraft:yellow_terracotta"
+   },
+   {
+    "pos": [
+     28,
+     193,
+     19
+    ],
+    "state": "minecraft:yellow_wool"
+   }
+  ]
+ },
+ "spawn": null
+}

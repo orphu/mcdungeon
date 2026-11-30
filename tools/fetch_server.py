@@ -1,0 +1,57 @@
+"""Download the official Minecraft server jar used for tests.
+
+Fetches the version from Mojang's version manifest and verifies the jar's
+SHA-1 against it. Running the server requires accepting Mojang's EULA
+(https://aka.ms/MinecraftEULA); tools/mcserver.py does so for local, offline
+test use.
+
+Usage:
+    python tools/fetch_server.py [VERSION]      (default: 26.3)
+"""
+
+import hashlib
+import json
+import os
+import sys
+import urllib.request
+
+MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'
+
+
+def fetch(url):
+    with urllib.request.urlopen(url) as r:
+        return r.read()
+
+
+def sha1(data):
+    return hashlib.sha1(data).hexdigest()
+
+
+def main():
+    version = sys.argv[1] if len(sys.argv) > 1 else '26.3'
+    dest_dir = os.path.expanduser('~/.cache/mcdungeon-dev/server-%s' % version)
+    dest = os.path.join(dest_dir, 'server.jar')
+
+    manifest = json.loads(fetch(MANIFEST))
+    entry = next((v for v in manifest['versions'] if v['id'] == version), None)
+    if entry is None:
+        sys.exit('Version %s not found in the manifest' % version)
+    meta_raw = fetch(entry['url'])
+    if sha1(meta_raw) != entry['sha1']:
+        sys.exit('Version metadata checksum mismatch')
+    server = json.loads(meta_raw)['downloads']['server']
+
+    if os.path.isfile(dest) and sha1(open(dest, 'rb').read()) == server['sha1']:
+        print('Already present: %s' % dest)
+        return
+    jar = fetch(server['url'])
+    if sha1(jar) != server['sha1']:
+        sys.exit('Server jar checksum mismatch')
+    os.makedirs(dest_dir, exist_ok=True)
+    with open(dest, 'wb') as f:
+        f.write(jar)
+    print('Downloaded %s (%d bytes) to %s' % (version, len(jar), dest))
+
+
+if __name__ == '__main__':
+    main()
