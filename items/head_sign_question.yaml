@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_Question
-  - display:
-    - Name: !!python/str "\xA7rQuestion Sign"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rQuestion Sign"
+    - minecraft:profile:
+      - name: MHF_Question
+  - id: minecraft:player_head

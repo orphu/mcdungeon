@@ -7,8 +7,9 @@ The game's own upgrade decides every mapping, including later renames and
 property changes.
 
 This was used once, to convert materials.cfg and MCDungeon's numeric data
-values to block states. It needs pymclevel, which MCDungeon no longer uses
-at run time, so it is kept only as a record of how the conversion was done.
+values to block states. It needs pymclevel, which is no longer in the
+repository; it is kept only as a record of how the conversion was done.
+To run it, check out commit 21007e6, which still has pymclevel.
 
 Usage:
     python tools/legacy_block_map.py OUT.json

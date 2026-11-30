@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_Squid
-  - display:
-    - Name: !!python/str "\xA7rSquid Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rSquid Head"
+    - minecraft:profile:
+      - name: MHF_Squid
+  - id: minecraft:player_head

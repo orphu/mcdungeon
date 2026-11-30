@@ -13,9 +13,14 @@ Name: This is the name of the shop, which will be displayed on signs.
       (normal name) or {{name's}} (possessive version) to substitute this
       in to the shop name. e.g. "{{name's}} shop" becomes "Bob's shop"
      
-profession_ID: ID number of the villager type. Also changes the colour
-               scheme of the room.
-            Farmer 0, Librarian 1, Priest 2, Blacksmith 3, Butcher 4, Nitwit 5
+profession: The shopkeeper's villager profession, e.g. minecraft:librarian.
+            Also changes the colour scheme of the room:
+              farmer, fisherman, shepherd, fletcher       - wood and birch
+              librarian, cartographer                     - dark oak
+              cleric                                      - acacia and nether brick
+              armorer, weaponsmith, toolsmith             - stone brick and granite
+              butcher, leatherworker                      - quartz and diorite
+              nitwit, mason and others                    - sandstone
               
 free_sample: Item to put in the shop sign. Also acts as a freebie for the
              discovering adventurer. Just use an item name, e.g. Wood Sword
@@ -26,8 +31,8 @@ following:
 chance: Percentage chance this trade will appear. 100 will cause the trade
         to always generate
        
-max_uses: The number of times this trade can be activated. This available
-          trades will get refreshed when the villager levels up.
+max_uses: The number of times this trade can be used before the villager
+          restocks it.
          
 input: The input item. (What the player pays.) See format below.
 input2: (optional) A secondary input item. Normally used for enchanting

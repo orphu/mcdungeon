@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_OakLog
-  - display:
-    - Name: !!python/str "\xA7rOak Log Block Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rOak Log Block Head"
+    - minecraft:profile:
+      - name: MHF_OakLog
+  - id: minecraft:player_head

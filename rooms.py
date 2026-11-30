@@ -9,6 +9,7 @@ import features
 import cfg
 import items
 import loottable
+import mctags
 from utils import *
 import random
 import perlin
@@ -813,17 +814,11 @@ class CellBlock(Basic2x2):
                             'Cell Block',
                             str(self.combo),
                             '--==+==--')
-        note = nbt.TAG_Compound()
-        note['id'] = nbt.TAG_String(items.byName("written book").id)
-        note['Damage'] = nbt.TAG_Short(0)
-        note['Count'] = nbt.TAG_Byte(1)
-        note['tag'] = nbt.TAG_Compound()
-        note['tag']['title'] = nbt.TAG_String("Cell Combination")
-        note['tag']['author'] = nbt.TAG_String("Unknown")
-        note['tag']['pages'] = nbt.TAG_List()
         words = 'Level: ' + \
             str(self.pos.y + 1) + "\n\n" + ctext1 + "\n" + ctext2
-        note['tag']['pages'].append(nbt.TAG_String(encodeJSONtext(words)))
+        note = mctags.item(items.byName("written book").id, components={
+            'written_book_content': mctags.written_book(
+                "Cell Combination", "Unknown", [words])})
         max_lev = (self.c1.y // self.parent.room_height)
         self.parent.addplaceditem(note, max_lev=max_lev)
 
@@ -2196,12 +2191,12 @@ class Crypt(Basic):
         lootb = []
         bone = items.byName('bone')
         for slot in range(11, 15, 1):
-            loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
-            lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
+            loota.append(loottable.Loot(slot, 1, bone.id))
+            lootb.append(loottable.Loot(slot, 1, bone.id))
         for slot in range(18, 27, 1):
-            loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
+            loota.append(loottable.Loot(slot, 1, bone.id))
         for slot in range(0, 9, 1):
-            lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
+            lootb.append(loottable.Loot(slot, 1, bone.id))
 
         # Random stuff to be buried with.
         lootc = [(items.byName('bone'), 10),
@@ -2251,34 +2246,28 @@ class Crypt(Basic):
 
             ssb(Vec(2, 10, 2 + zoff), materials.Chest, {'facing': blockprops.WEST})
             i = weighted_choice(lootc)
-            loota[7].id = i.value
-            loota[7].damage = i.data
+            loota[7].id = i.id
             loota[7].flag = i.flag
             i = weighted_choice(loothead)
-            loota[4].id = i.value
-            loota[4].damage = i.data
+            loota[4].id = i.id
             tomb_name = 'Here lies ' + self.parent.namegen.genname()
             self.parent.addchest(
                 o + Vec(2, 10, 2 + zoff), 0, loot=loota, name=tomb_name)
             i = weighted_choice(lootc)
-            loota[7].id = i.value
-            loota[7].damage = i.data
+            loota[7].id = i.id
             loota[7].flag = i.flag
             i = weighted_choice(loothead)
-            loota[4].id = i.value
-            loota[4].damage = i.data
+            loota[4].id = i.id
             tomb_name = 'Here lies ' + self.parent.namegen.genname()
             self.parent.addchest(
                 o + Vec(13, 10, 2 + zoff), 0, loot=loota, name=tomb_name)
             ssb(Vec(2, 10, 3 + zoff), materials.Chest, {'facing': blockprops.WEST})
             i = weighted_choice(lootc)
-            lootb[7].id = i.value
-            lootb[7].damage = i.data
+            lootb[7].id = i.id
             lootb[7].flag = i.flag
             self.parent.addchest(o + Vec(2, 10, 3 + zoff), 0, loot=lootb)
             i = weighted_choice(lootc)
-            lootb[7].id = i.value
-            lootb[7].damage = i.data
+            lootb[7].id = i.id
             lootb[7].flag = i.flag
             self.parent.addchest(o + Vec(13, 10, 3 + zoff), 0, loot=lootb)
 
@@ -2970,33 +2959,18 @@ class DiamondCavern(Blank):
         for s in supply_items:
             if (random.random() < s[1]):
                 amount = random.randint(1, min(s[2], s[0].maxstack))
-                supplyloot.append
-                (
-                    loottable.Loot
-                    (
-                        len(supplyloot),
-                        amount,
-                        s[0].value,
-                        s[0].data,
-                        '',
-                        flag=s[0].flag
-                    )
-                )
+                supplyloot.append(
+                    loottable.Loot(len(supplyloot), amount, s[0].id,
+                                   flag=s[0].flag))
         p = random.choice(list(floor))
         floor.discard(p)
         sb(p, materials.Chest)
         self.parent.addchest(self.loc + p, loot=supplyloot)
 
         words="I've found the mother lode. I cannot believe my luck! I will be a very rich man when I return to Castle Aaaaarrrrrrggghhh...."
-        note = nbt.TAG_Compound()
-        note['id'] = nbt.TAG_String(items.byName("written book").id)
-        note['Damage'] = nbt.TAG_Short(0)
-        note['Count'] = nbt.TAG_Byte(1)
-        note['tag'] = nbt.TAG_Compound()
-        note['tag']['title'] = nbt.TAG_String("A blood-stained page")
-        note['tag']['author'] = nbt.TAG_String("Unknown")
-        note['tag']['pages'] = nbt.TAG_List()
-        note['tag']['pages'].append(nbt.TAG_String(encodeJSONtext(words)))
+        note = mctags.item(items.byName("written book").id, components={
+            'written_book_content': mctags.written_book(
+                "A blood-stained page", "Unknown", [words])})
         self.parent.addchestitem_tag(self.loc + p, note)
 
 
@@ -4343,14 +4317,9 @@ def drawExitPortal(pos, dungeon, NS=False):
     )
     p = pos + x * 3 + y * 4
     sb(p, materials.CommandBlock)
-    root_tag = nbt.TAG_Compound()
-    root_tag['id'] = nbt.TAG_String('command_block')
-    root_tag['x'] = nbt.TAG_Int(p.x)
-    root_tag['y'] = nbt.TAG_Int(p.y)
-    root_tag['z'] = nbt.TAG_Int(p.z)
-    root_tag['SuccessCount'] = nbt.TAG_Int(0)
-    root_tag['Command'] = nbt.TAG_String(
-        '/fill '+portal_pos+' minecraft:end_gateway 0 replace {Age:201,ExactTeleport:1,ExitPortal:{X:%d,Y:%d,Z:%d}}' %
+    root_tag = get_tile_entity_tags(
+        'command_block', Pos=p,
+        Command='/fill '+portal_pos+' minecraft:end_gateway 0 replace {Age:201,ExactTeleport:1,ExitPortal:{X:%d,Y:%d,Z:%d}}' %
         (world_exit.x, world_exit.y, world_exit.z))
 
     dungeon.tile_ents[p] = root_tag

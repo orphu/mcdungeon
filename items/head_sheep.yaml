@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_Sheep
-  - display:
-    - Name: !!python/str "\xA7rSheep Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rSheep Head"
+    - minecraft:profile:
+      - name: MHF_Sheep
+  - id: minecraft:player_head

@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_Melon
-  - display:
-    - Name: !!python/str "\xA7rMelon Block Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rMelon Block Head"
+    - minecraft:profile:
+      - name: MHF_Melon
+  - id: minecraft:player_head

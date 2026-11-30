@@ -13,8 +13,9 @@ import yaml
 import numpy
 
 from materials import heightmap_solids
-from pymclevel import nbt
 import mcworld
+import mctags
+from mcworld import game
 
 # Bumped to 9 for Python 3: older caches hold Python 2 pickles and are rebuilt.
 cache_version = '9'
@@ -958,12 +959,64 @@ def saveChunkCache(cache_path, chunkCache):
                  'Check permissions and try again.')
 
 
+# --- MCDungeon data libraries ---
+#
+# Each dungeon and treasure hunt leaves a locked chest holding a written
+# book. The book's custom_data component stores what MCDungeon needs to find,
+# list, regenerate and delete it later, as JSON. (JSON rather than pickle:
+# the data is read back from world files, which must not be able to run
+# code.) The book's pages hold a readable summary.
+
+LIBRARY_NAME = 'MCDungeon Data Library'
+THUNT_LIBRARY_NAME = 'MCDungeon THunt Data Library'
+_DATA_KEY = 'mcdungeon'
+
+
+def _to_jsonable(v):
+    if isinstance(v, Vec):
+        return {'__vec__': [v.x, v.y, v.z]}
+    if isinstance(v, (list, tuple)):
+        return [_to_jsonable(x) for x in v]
+    if isinstance(v, dict):
+        return {str(k): _to_jsonable(x) for k, x in v.items()}
+    if isinstance(v, (str, int, float, bool)) or v is None:
+        return v
+    return str(v)
+
+
+def _from_json(d):
+    v = d.get('__vec__')
+    if (len(d) == 1 and isinstance(v, list) and len(v) == 3 and
+            all(isinstance(c, int) for c in v)):
+        return Vec(*v)
+    return d
+
+
+def _library(name, items, lock=None):
+    data = json.dumps(_to_jsonable(items), sort_keys=True)
+    summary = '%s\n%s\n\nMCDungeon %s' % (
+        items.get('full_name', items.get('dungeon_name', 'Dungeon')),
+        'Treasure hunt' if name == THUNT_LIBRARY_NAME else
+        '%sx%s, %s levels' % (items.get('xsize'), items.get('zsize'), items.get('levels')),
+        items.get('version', ''))
+    book = mctags.item('written_book', slot=0, components={
+        'custom_data': mctags.Compound({_DATA_KEY: mctags.String(data)}),
+        'written_book_content': mctags.written_book('MCDungeon Data', 'MCDungeon', [summary]),
+    })
+    root = mctags.block_entity('chest', (0, 0, 0),
+                               CustomName=mctags.String(name),
+                               Items=mctags.List([book], subtype=mctags.Compound))
+    if lock:
+        # Only an item named exactly like this opens the chest.
+        root['lock'] = mctags.Compound({'components': mctags.Compound(
+            {'minecraft:custom_name': mctags.String(lock)})})
+    return root
+
+
 def encodeDungeonInfo(dungeon, version):
-    '''Takes a dungeon object and Returns an NBT structure for a
-    chest+book encoding a lot of things to remember about this
-    dungeon.'''
-    # Some old things need to be added.
-    items = dungeon.dinfo
+    '''Takes a dungeon object and returns a chest block entity recording
+    what MCDungeon needs to know about this dungeon later.'''
+    items = dict(dungeon.dinfo)
     items['position'] = dungeon.position
     items['entrance_pos'] = dungeon.entrance_pos
     items['entrance_height'] = int(dungeon.entrance.height)
@@ -972,960 +1025,293 @@ def encodeDungeonInfo(dungeon, version):
     items['zsize'] = dungeon.zsize
     items['levels'] = dungeon.levels
     items['timestamp'] = int(time.time())
-
-    # Create the base tags
-    root_tag = nbt.TAG_Compound()
-    root_tag['id'] = nbt.TAG_String('minecraft:chest')
-    root_tag['CustomName'] = nbt.TAG_String('MCDungeon Data Library')
-    root_tag['Lock'] = nbt.TAG_String(str(uuid.uuid4()))
-    root_tag['x'] = nbt.TAG_Int(0)
-    root_tag['y'] = nbt.TAG_Int(0)
-    root_tag['z'] = nbt.TAG_Int(0)
-    inv_tag = nbt.TAG_List()
-    root_tag['Items'] = inv_tag
-
-    # Populate the pages
-    slot = 0
-    page = 0
-    newslot = True
-    for key in items:
-        # Make a new book
-        if newslot is True:
-            if slot >= 27:
-                sys.exit('Too many values to store, and not enough slots!')
-            item_tag = nbt.TAG_Compound()
-            inv_tag.append(item_tag)
-            item_tag['Slot'] = nbt.TAG_Byte(slot)
-            item_tag['Count'] = nbt.TAG_Byte(1)
-            item_tag['id'] = nbt.TAG_String('minecraft:written_book')
-            item_tag['Damage'] = nbt.TAG_Short(0)
-            tag_tag = nbt.TAG_Compound()
-            item_tag['tag'] = tag_tag
-            tag_tag['title'] = nbt.TAG_String(
-                'MCDungeon Data Volume %d' % (slot + 1)
-            )
-            tag_tag['author'] = nbt.TAG_String('Various')
-            tag_tag['pages'] = nbt.TAG_List()
-            newslot = False
-            page = 0
-        slot += 1
-        tag_tag['pages'].append(
-            nbt.TAG_String(encodeJSONtext(encodeBookPickle({key: items[key]})))
-        )
-        page += 1
-        if page >= 50:
-            newslot = True
-    return root_tag
+    return _library(LIBRARY_NAME, items, lock=str(uuid.uuid4()))
 
 
 def encodeTHuntInfo(thunt, version):
-    '''Takes a dungeon object and Returns an NBT structure for a
-    chest+book encoding a lot of things to remember about this
-    dungeon.'''
-    # Some old things need to be added.
-    items = thunt.dinfo
+    '''Takes a treasure hunt object and returns a chest block entity
+    recording what MCDungeon needs to know about it later.'''
+    items = dict(thunt.dinfo)
     items['position'] = thunt.position
     items['version'] = version
     items['steps'] = thunt.steps
     items['timestamp'] = int(time.time())
-    items['landmarks'] = []
+    items['landmarks'] = [l.pos for l in thunt.landmarks]
     items['min_distance'] = thunt.min_distance
     items['max_distance'] = thunt.max_distance
-
-    for l in thunt.landmarks:
-        items['landmarks'].append(l.pos)
-
-    # Create the base tags
-    root_tag = nbt.TAG_Compound()
-    root_tag['id'] = nbt.TAG_String('minecraft:chest')
-    root_tag['CustomName'] = nbt.TAG_String('MCDungeon THunt Data Library')
-    root_tag['x'] = nbt.TAG_Int(0)
-    root_tag['y'] = nbt.TAG_Int(0)
-    root_tag['z'] = nbt.TAG_Int(0)
-    inv_tag = nbt.TAG_List()
-    root_tag['Items'] = inv_tag
-
-    # Populate the pages
-    slot = 0
-    page = 0
-    newslot = True
-    for key in items:
-        # Make a new book
-        if newslot is True:
-            if slot >= 27:
-                sys.exit('Too many values to store, and not enough slots!')
-            item_tag = nbt.TAG_Compound()
-            inv_tag.append(item_tag)
-            item_tag['Slot'] = nbt.TAG_Byte(slot)
-            item_tag['Count'] = nbt.TAG_Byte(1)
-            item_tag['id'] = nbt.TAG_String('minecraft:written_book')
-            item_tag['Damage'] = nbt.TAG_Short(0)
-            tag_tag = nbt.TAG_Compound()
-            item_tag['tag'] = tag_tag
-            tag_tag['title'] = nbt.TAG_String(
-                'MCDungeon Data Volume %d' % (slot + 1)
-            )
-            tag_tag['author'] = nbt.TAG_String('Various')
-            tag_tag['pages'] = nbt.TAG_List()
-            newslot = False
-            page = 0
-        slot += 1
-        tag_tag['pages'].append(
-            nbt.TAG_String(encodeJSONtext(encodeBookPickle({key: items[key]})))
-        )
-        page += 1
-        if page >= 50:
-            newslot = True
-    return root_tag
+    return _library(THUNT_LIBRARY_NAME, items)
 
 
-def encodeBookPickle(obj):
-    '''Pickle obj as text suitable for a book page. Protocol 0 keeps the
-    output ASCII-compatible and matches what Python 2 versions wrote.'''
-    return pickle.dumps(obj, protocol=0).decode('latin-1')
-
-
-def decodeBookPickle(text):
-    '''Inverse of encodeBookPickle. Also reads data libraries written by the
-    Python 2 version of MCDungeon (protocol 0, byte strings as UTF-8).'''
-    return pickle.loads(text.encode('latin-1'), encoding='utf-8')
-
-
-def encodeJSONtext(string):
-    if isinstance(string, str):
-        string = {
-            "text": string
-        }
-    return json.dumps(string)
-
-
-def decodeJSONtext(string):
-    try:
-        return json.loads(string)['text']
-    except ValueError:
-        return string
+def _decode_library(lib, name):
+    if str(lib.get('CustomName', '')) != name:
+        sys.exit('Invalid data library NBT.')
+    # Position is always the x,y,z of the chest
+    items = {'position': Vec(int(lib['x']), int(lib['y']), int(lib['z']))}
+    for book in lib.get('Items', []):
+        data = book.get('components', {}).get('minecraft:custom_data', {}).get(_DATA_KEY)
+        if data is not None:
+            stored = json.loads(str(data), object_hook=_from_json)
+            stored.pop('position', None)
+            items.update(stored)
+    return items
 
 
 def decodeDungeonInfo(lib):
-    '''Takes an NBT tag and tries to decode a Chest object containing
-    MCDungeon info. Returns a dictionary full of key=>value pairs'''
-    items = {}
-
-    # Position is always the x,y,z of the entity
-    items['position'] = Vec(
-        int(lib['x'].value),
-        int(lib['y'].value),
-        int(lib['z'].value)
-    )
-
-    # Look for legacy sign-based entity.
-    if lib['id'].value == "Sign":
-
-        m = re.search(r'E:(\d+),(\d+)', lib["Text4"].value)
-        items['entrance_pos'] = Vec(int(m.group(1)), 0, int(m.group(2)))
-        m = re.search('T:(..)', lib["Text4"].value)
-        items['entrance_height'] = int(m.group(1), 16)
-        items['version'] = lib["Text1"].value[5:]
-        (items['xsize'],
-         items['zsize'],
-         items['levels']) = [int(x) for x in lib["Text3"].value.split(',')]
-        items['timestamp'] = int(lib.value["Text2"])
-        m = re.search('H:(.)', lib.value["Text4"])
-        items['fill_caves'] = int(m.group(1))
-        return items
-
-    # Check the chest name
-    if (
-        'CustomName' not in lib or
-        lib['CustomName'].value != 'MCDungeon Data Library'
-    ):
-        sys.exit('Invalid data library NBT.')
-
-    # iterate through the objects in the chest
-    for book in lib['Items']:
-        if (
-            (book['id'].value != 387 and book['id'].value != 'minecraft:written_book') or
-            book['tag']['title'].value.startswith('MCDungeon Data Volume') is False
-        ):
-            print('Non-book or odd book found in chest!', items['position'], 'id:', book['id'])
-            if 'tag' in book and 'title' in book['tag'].value:
-                print('\t', book['tag']['title'].value)
-            continue
-        for page in book['tag']['pages']:
-            items.update(decodeBookPickle(decodeJSONtext(page.value)))
-    return items
+    '''Takes a data library chest (block entity) and returns a dictionary of
+    what was recorded about the dungeon.'''
+    return _decode_library(lib, LIBRARY_NAME)
 
 
 def decodeTHuntInfo(lib):
-    '''Takes an NBT tag and tries to decode a Chest object containing
-    MCDungeon info. Returns a dictionary full of key=>value pairs'''
-    items = {}
-
-    # Position is always the x,y,z of the entity
-    items['position'] = Vec(
-        int(lib['x'].value),
-        int(lib['y'].value),
-        int(lib['z'].value)
-    )
-
-    # Check the chest name
-    if (
-        'CustomName' not in lib or
-        lib['CustomName'].value != 'MCDungeon THunt Data Library'
-    ):
-        sys.exit('Invalid data library NBT.')
-
-    # iterate through the objects in the chest
-    for book in lib['Items']:
-        if (
-            (book['id'].value != 387 and book['id'].value != 'minecraft:written_book')
-        ):
-            continue
-        if (
-            'title' not in book['tag']
-        ):
-            print('Strange book with no title found in cache chest')
-            continue
-        if (
-            book['tag']['title'].value.startswith('MCDungeon Data Volume') is False
-        ):
-            print('Strange book found in cache chest: %s' % (book['tag']['title'].value))
-            continue
-        for page in book['tag']['pages']:
-            items.update(decodeBookPickle(decodeJSONtext(page.value)))
-    return items
+    '''Takes a data library chest (block entity) and returns a dictionary of
+    what was recorded about the treasure hunt.'''
+    return _decode_library(lib, THUNT_LIBRARY_NAME)
 
 
-# Some entity helpers
+# --- block entity and entity helpers ---
+#
+# These keep the names and keyword arguments MCDungeon used with Minecraft
+# 1.12, and produce Minecraft 26.3 layouts. Positions are dungeon
+# coordinates until the dungeon is written to the world.
 
-def get_tile_entity_tags(eid='chest', Pos=Vec(0, 0, 0),
-                         CustomName=None, Lock=None, Base=0,
-                         Patterns=(), Levels=0, Primary=0,
-                         Secondary=0, BrewTime=0, Fuel=0, OutputSignal=0,
-                         Command='', SuccessCount=0, LastOutput='',
-                         Item='', Data=0, BurnTime=0, CookTime=0,
-                         CookTimeTotal=0, TransferCooldown=0,
-                         note=0, Record=0, RecordItem=None, Text1='',
-                         Text2='', Text3='', Text4='', SkullType=0,
-                         ExtraType=None,
-                         Rot=0, ExactTeleport=0, ExitPos=Vec(0, 0, 0),
-                         powered=0, PotionId=-1, CustomColor=0,
-                         SplashPotion=0, isMovable=1, TrackOutput=1, auto=0,
-                         conditionMet=1, Delay=0, SpawnCount=4, SpawnRange=4,
-                         MinSpawnDelay=200, MaxSpawnDelay=800,
-                         MaxNearbyEntities=6, RequiredPlayerRange=16,
-                         SpawnData=None):
-    '''Returns an nbt.TAG_Compound containing tags for tile
-    entities'''
-
-    # eids are always lower case.
+def get_tile_entity_tags(eid='chest', Pos=Vec(0, 0, 0), CustomName=None, Lock=None,
+                         Base=None, Patterns=(), Command='', TrackOutput=1, auto=0,
+                         powered=0, conditionMet=1, ExactTeleport=0, ExitPos=Vec(0, 0, 0),
+                         SkullType=None, ExtraType=None, Rot=None, Text1='', Text2='',
+                         Text3='', Text4='', SpawnCount=4, SpawnRange=4, Delay=0,
+                         MinSpawnDelay=200, MaxSpawnDelay=800, MaxNearbyEntities=6,
+                         RequiredPlayerRange=16, SpawnData=None, **unused):
+    '''Returns a block entity compound for MCDungeon's block entities: chests
+    and other containers, banners, command blocks, end gateways, skulls,
+    signs and mob spawners. ``SpawnData`` is the entity to spawn.'''
     eid = eid.lower()
-
-    # Convert Vec types into a tuple so we can use either.
     if isinstance(Pos, Vec):
         Pos = (Pos.x, Pos.y, Pos.z)
-
-    root_tag = nbt.TAG_Compound()
-    root_tag['id'] = nbt.TAG_String("minecraft:"+eid)
-    root_tag['x'] = nbt.TAG_Int(Pos[0])
-    root_tag['y'] = nbt.TAG_Int(Pos[1])
-    root_tag['z'] = nbt.TAG_Int(Pos[2])
-
-    if (
-        CustomName is not None and
-        eid in ('chest', 'furnace', 'dropper', 'hopper', 'dispenser',
-                'brewing_stand', 'enchanting_table', 'command_block')
-    ):
-        root_tag['CustomName'] = nbt.TAG_String(CustomName)
-
-    if (
-        Lock is not None and
-        eid in ('chest', 'furnace', 'dropper', 'hopper', 'dispenser',
-                'brewing_stand', 'beacon')
-    ):
-        root_tag['Lock'] = nbt.TAG_String(Lock)
-
-    if eid in ('command_block', 'noteblock'):
-        root_tag['powered'] = nbt.TAG_Byte(powered)
-
-    if eid == 'banner':
-        root_tag['Base'] = nbt.TAG_Int(Base)
-        root_tag['Patterns'] = nbt.TAG_List()
-        # Supply a list of patterns as a list of tuples. Info is here
-        # http://www.reddit.com/r/Minecraft/comments/2bhz8o/banner_nbt_a_quick_guide/
-        # For example, red vertical stripes, followed by a yellow skull:
-        # Pattern = ((1, 'ss'),(11, 'sku'))
-        for p in Patterns:
-            q = nbt.TAG_Compound()
-            q['Color'] = nbt.TAG_Int(p[0])
-            q['Pattern'] = nbt.TAG_String(p[1])
-            root_tag['Patterns'].append(q)
-
-    if eid == 'beacon':
-        root_tag['Levels'] = nbt.TAG_Int(Levels)
-        root_tag['Primary'] = nbt.TAG_Int(Primary)
-        root_tag['Secondary'] = nbt.TAG_Int(Secondary)
-
-    if eid in ('brewing_stand', 'chest', 'furnace', 'hopper', 'dispenser',
-               'dropper'):
-        root_tag['Items'] = nbt.TAG_List()
-
-    if eid == 'brewing_stand':
-        root_tag['BrewTime'] = nbt.TAG_Int(BrewTime)
-        root_tag['Fuel'] = nbt.TAG_Byte(Fuel)
-
-    if eid == 'cauldron':
-        root_tag['PotionId'] = nbt.TAG_Short(PotionId)
-        if PotionId == -1 and CustomColor != 0:
-            root_tag['CustomColor'] = nbt.TAG_Int(CustomColor)
-        root_tag['SplashPotion'] = nbt.TAG_Byte(SplashPotion)
-        root_tag['isMovable'] = nbt.TAG_Byte(isMovable)
-
-    if eid == 'comparator':
-        root_tag['OutputSignal'] = nbt.TAG_Int(OutputSignal)
-
-    if eid == 'command_block':
-        root_tag['Command'] = nbt.TAG_String(Command)
-        root_tag['SuccessCount'] = nbt.TAG_Int(SuccessCount)
-        root_tag['LastOutput'] = nbt.TAG_String(LastOutput)
-        root_tag['TrackOutput'] = nbt.TAG_Byte(TrackOutput)
-        root_tag['auto'] = nbt.TAG_Byte(auto)
-        root_tag['conditionMet'] = nbt.TAG_Byte(conditionMet)
-
-    if eid == 'end_gateway':
-        root_tag['Age'] = nbt.TAG_Long(201)
-        root_tag['ExactTeleport'] = nbt.TAG_Byte(ExactTeleport)
-        exit_tag = nbt.TAG_Compound()
-        exit_tag['X'] = nbt.TAG_Int(ExitPos.x)
-        exit_tag['Y'] = nbt.TAG_Int(ExitPos.y)
-        exit_tag['Z'] = nbt.TAG_Int(ExitPos.z)
-        root_tag['ExitPortal'] = exit_tag
-
-    if eid == 'flower_pot':
-        root_tag['Item'] = nbt.TAG_String(Item)
-        root_tag['Data'] = nbt.TAG_Int(Data)
-
-    if eid == 'furnace':
-        root_tag['BurnTime'] = nbt.TAG_Short(BurnTime)
-        root_tag['CookTime'] = nbt.TAG_Short(CookTime)
-        root_tag['CookTimeTotal'] = nbt.TAG_Short(CookTimeTotal)
-
-    if eid == 'hopper':
-        root_tag['TransferCooldown'] = nbt.TAG_Int(TransferCooldown)
-
-    if eid == 'jukebox':
-        root_tag['Record'] = nbt.TAG_Int(Record)
-        # Should be a full nbt.TAG_Compound item
-        if RecordItem is not None:
-            root_tag['RecordItem'] = RecordItem
-
+    T = mctags
     if eid == 'mob_spawner':
-        if SpawnData is not None:
-            root_tag['SpawnData'] = SpawnData
-        else:
-            root_tag['SpawnData'] = nbt.TAG_Compound()
-            root_tag['SpawnData']['id'] = nbt.TAG_String("minecraft:bat")
-        root_tag['SpawnCount'] = nbt.TAG_Short(SpawnCount)
-        root_tag['SpawnRange'] = nbt.TAG_Short(SpawnRange)
-        root_tag['Delay'] = nbt.TAG_Short(Delay)
-        root_tag['MinSpawnDelay'] = nbt.TAG_Short(MinSpawnDelay)
-        root_tag['MaxSpawnDelay'] = nbt.TAG_Short(MaxSpawnDelay)
-        root_tag['MaxNearbyEntities'] = nbt.TAG_Short(MaxNearbyEntities)
-        root_tag['RequiredPlayerRange'] = nbt.TAG_Short(RequiredPlayerRange)
-
-    if eid == 'noteblock':
-        root_tag['note'] = nbt.TAG_Byte(note)
-
+        spawn = SpawnData if SpawnData is not None else T.Compound({'id': T.String('minecraft:bat')})
+        return T.spawner(Pos, spawn, SpawnCount=SpawnCount, SpawnRange=SpawnRange,
+                         Delay=Delay, MinSpawnDelay=MinSpawnDelay, MaxSpawnDelay=MaxSpawnDelay,
+                         MaxNearbyEntities=MaxNearbyEntities,
+                         RequiredPlayerRange=RequiredPlayerRange)
     if eid == 'sign':
-        root_tag['Text1'] = nbt.TAG_String(Text1)
-        root_tag['Text2'] = nbt.TAG_String(Text2)
-        root_tag['Text3'] = nbt.TAG_String(Text3)
-        root_tag['Text4'] = nbt.TAG_String(Text4)
-
+        return T.sign(Pos, [Text1, Text2, Text3, Text4])
     if eid == 'skull':
-        root_tag['SkullType'] = nbt.TAG_Byte(SkullType)
-        root_tag['Rot'] = nbt.TAG_Byte(Rot)
-        if ExtraType is not None:
-            root_tag['ExtraType'] = nbt.TAG_String(ExtraType)
-
-    return root_tag
-
-
-def get_entity_base_tags(eid='chicken', Pos=Vec(0, 0, 0),
-                         Motion=Vec(0, 0, 0), Rotation=Vec(0, 0, 0),
-                         FallDistance=0.0, Fire=0, Air=300, OnGround=0,
-                         NoGravity=0, Dimension=0, Invulnerable=0,
-                         PortalCooldown=0, UUIDMost=None, UUIDLeast=None,
-                         CustomName='', CustomNameVisible=0, Silent=0,
-                         Passengers=[], Glowing=0, Tags=[]):
-    '''
-    Returns an nbt.TAG_Compound containing tags common to all entities.
-    In general, you don't want to call this. You want to call
-    get_entity_mob_tags(), get_entity_item() get_entity_other_tags() instead.
-    '''
-
-    # eids are always lower case.
-    eid = eid.lower()
-
-    # Convert Vec types into a tuple so we can use either
-    if isinstance(Pos, Vec):
-        Pos = (Pos.x, Pos.y, Pos.z)
-
-    root_tag = nbt.TAG_Compound()
-    root_tag['id'] = nbt.TAG_String("minecraft:"+eid)
-    root_tag['Pos'] = nbt.TAG_List()
-    root_tag['Pos'].append(nbt.TAG_Double(Pos[0]))
-    root_tag['Pos'].append(nbt.TAG_Double(Pos[1]))
-    root_tag['Pos'].append(nbt.TAG_Double(Pos[2]))
-    root_tag['Motion'] = nbt.TAG_List()
-    root_tag['Motion'].append(nbt.TAG_Double(Motion.x))
-    root_tag['Motion'].append(nbt.TAG_Double(Motion.y))
-    root_tag['Motion'].append(nbt.TAG_Double(Motion.z))
-    root_tag['Rotation'] = nbt.TAG_List()
-    root_tag['Rotation'].append(nbt.TAG_Float(Rotation.y))
-    root_tag['Rotation'].append(nbt.TAG_Float(Rotation.x))
-    root_tag['FallDistance'] = nbt.TAG_Float(FallDistance)
-    root_tag['Fire'] = nbt.TAG_Short(Fire)
-    root_tag['Air'] = nbt.TAG_Short(Air)
-    root_tag['OnGround'] = nbt.TAG_Byte(OnGround)
-    root_tag['NoGravity'] = nbt.TAG_Byte(NoGravity)
-    root_tag['Dimension'] = nbt.TAG_Int(Dimension)
-    root_tag['Invulnerable'] = nbt.TAG_Byte(Invulnerable)
-    root_tag['PortalCooldown'] = nbt.TAG_Int(PortalCooldown)
-    # Generate a UUID if one was not supplied. Most and Least are the high and
-    # low 64 bit of the UUID 128 bit number. They are stored as signed 64 bit
-    # integers.
-    if (UUIDMost is None or UUIDLeast is None):
-        u = uuid.uuid4().int
-        UUIDMost = u >> 64
-        if (UUIDMost & 0x8000000000000000):
-            UUIDMost = -0x10000000000000000 + UUIDMost
-        UUIDLeast = u & (1 << 64) - 1
-        if (UUIDLeast & 0x8000000000000000):
-            UUIDLeast = -0x10000000000000000 + UUIDLeast
-    root_tag['UUIDMost'] = nbt.TAG_Long(UUIDMost)
-    root_tag['UUIDLeast'] = nbt.TAG_Long(UUIDLeast)
+        root = T.block_entity('skull', Pos)
+        if ExtraType:
+            root['profile'] = T.Compound({'name': T.String(ExtraType)})
+        return root
+    root = T.block_entity(eid, Pos)
     if CustomName is not None:
-        root_tag['CustomName'] = nbt.TAG_String(CustomName)
-        root_tag['CustomNameVisible'] = nbt.TAG_Byte(CustomNameVisible)
-    if Silent:
-        root_tag['Silent'] = nbt.TAG_Byte(Silent)
-    # Passengers is a list of TAG_Compounds of other entities.
-    if len(Passengers) > 0:
-        root_tag['Passengers'] = nbt.TAG_List()
-        for passenger in Passengers:
-            root_tag['Passengers'].append(passenger)
-    if Glowing:
-        root_tag['Glowing'] = nbt.TAG_Byte(Glowing)
-    # Tags is a list of strings.
-    if len(Tags) > 0:
-        root_tag['Tags'] = nbt.TAG_List()
-        for tag in Tags:
-            root_tag['Tags'].append(nbt.TAG_String(tag))
-    return root_tag
+        root['CustomName'] = T.text(CustomName)
+    if Lock is not None:
+        root['lock'] = T.Compound({'components': T.Compound(
+            {'minecraft:custom_name': T.String(Lock)})})
+    if eid in ('chest', 'trapped_chest', 'barrel', 'furnace', 'dropper', 'hopper',
+               'dispenser', 'brewing_stand', 'shulker_box'):
+        root['Items'] = T.List(subtype=T.Compound)
+    if eid == 'banner':
+        # Supply a list of (colour, pattern) tuples with 1.12 dye numbers and
+        # pattern codes, e.g. red vertical stripes and a yellow skull:
+        # Patterns = ((1, 'ss'), (11, 'sku'))
+        root['patterns'] = T.banner_patterns(Patterns)
+        if Base is not None:
+            # The base colour is the banner block's colour. This hint is
+            # turned into the block when the dungeon is written.
+            root['Base'] = T.Int(Base)
+    if eid == 'command_block':
+        root['Command'] = T.String(Command)
+        root['TrackOutput'] = T.Byte(TrackOutput)
+        root['auto'] = T.Byte(auto)
+        root['powered'] = T.Byte(powered)
+        root['conditionMet'] = T.Byte(conditionMet)
+        root['SuccessCount'] = T.Int(0)
+    if eid == 'end_gateway':
+        root['Age'] = T.Long(201)
+        root['ExactTeleport'] = T.Byte(ExactTeleport)
+        root['exit_portal'] = T.IntArray([ExitPos.x, ExitPos.y, ExitPos.z])
+    return root
 
 
-def get_entity_mob_tags(eid='chicken', Health=None, AbsorptionAmount=0,
-                        FallFlying=0, HurtTime=0, DeathTime=0,
-                        CanPickUpLoot=0, NoAI=0, PersistenceRequired=0,
-                        InLove=0, Age=0, Owner='', Sitting=0, Size=3,
-                        wasOnGround=1, BatFlags=0, powered=0,
-                        ExplosionRadius=3, Fuse=30, ignited=0, carried=0,
-                        carriedData=0, Lifetime=0, PlayerSpawned=0, Bred=0,
-                        SpellTicks=0, ChestedHorse=0, EatingHaystack=0,
-                        Tame=0, Temper=0, Variant=None, OwnerUUID=None,
-                        ExplosionPower=1, CatType=0, RabbitType=None,
-                        MoreCarrotTicks=0, Sheared=0, Color=0,
-                        Invul=0, Angry=0, CollarColor=14, Riches=0,
-                        Career=None, CareerLevel=1, Willing=0, PlayerCreated=0,
-                        IsBaby=0, ConversionTime=-1, CanBreakDoors=0, Anger=0,
-                        Leashed=0, Leash=None, LeftHanded=0, Profession=None,
-                        SkeletonTrap=0, EggLayTime=0, Strength=3,
-                        SkeletonTrapTime=0, Peek=0, AttachFace=0, APX=0,
-                        APY=0, APZ=0, Pumpkin=0, LifeTicks=0, BoundX=0,
-                        BoundY=0, BoundZ=0, Johnny=0, Saddle=0,
-                        **kwargs):
-    '''Returns an nbt.TAG_Compound for a specific mob id'''
-
-    eid = eid.lower()
-
-    # Be nice, and figure out the health of common entities for us.
-    if Health is None:
-        if eid in (
-            'chicken',
-            'snowman',
-        ):
-            Health = 4
-        elif eid in (
-            'bat',
-        ):
-            Health = 6
-        elif eid in (
-            'endermite',
-            'parrot',
-            'sheep',
-            'silverfish'
-        ):
-            Health = 8
-        elif eid == 'wolf':
-            if Owner == '':
-                Health = 8
-            else:
-                Health = 20
-        elif eid in (
-            'cow',
-            'mooshroom',
-            'ocelot',
-            'pig',
-            'rabbit',
-            'squid',
-            'ghast'
-        ):
-            Health = 10
-        elif eid in ('cave_spider'):
-            Health = 12
-        elif eid in ('vex'):
-            Health = 14
-        elif eid in (
-            'donkey',
-            'horse',
-            'llama',
-            'mule',
-            'skeleton_horse',
-            'zombie_horse',
-        ):
-            Health = 15
-        elif eid in ('spider'):
-            Health = 16
-        elif eid in (
-            'blaze',
-            'creeper',
-            'husk',
-            'skeleton'
-            'stray'
-            'villager',
-            'wither_skeleton'
-            'zombie'
-            'zombie_pigman',
-            'zombie_villager'
-        ):
-            Health = 20
-        elif eid in ('evocation_illager', 'vindication_illager'):
-            Health = 24
-        elif eid == 'witch':
-            Health = 26
-        elif eid in ('guardian', 'polar_bear', 'shulker'):
-            Health = 30
-        elif eid == 'enderman':
-            Health = 40
-        elif eid in (
-            'slime',
-            'magma_cube'
-        ):
-            Health = Size * Size
-        elif eid in ('elder_guardian'):
-            Health = 80
-        elif eid in (
-            'giant',
-            'villager_golem'
-        ):
-            Health = 100
-        elif eid == 'ender_dragon':
-            Health = 200
-        elif eid == 'wither':
-            Health = 300
-        else:
-            Health = 1
-
-    root_tag = get_entity_base_tags(eid, **kwargs)
-    root_tag['Health'] = nbt.TAG_Float(Health)
-    root_tag['AbsorptionAmount'] = nbt.TAG_Float(AbsorptionAmount)
-    root_tag['HurtTime'] = nbt.TAG_Short(HurtTime)
-    root_tag['DeathTime'] = nbt.TAG_Short(DeathTime)
-    root_tag['FallFlying'] = nbt.TAG_Byte(FallFlying)
-
-    root_tag['HandItems'] = nbt.TAG_List()
-    root_tag['HandItems'].append(nbt.TAG_Compound())
-    root_tag['HandItems'].append(nbt.TAG_Compound())
-
-    root_tag['ArmorItems'] = nbt.TAG_List()
-    root_tag['ArmorItems'].append(nbt.TAG_Compound())
-    root_tag['ArmorItems'].append(nbt.TAG_Compound())
-    root_tag['ArmorItems'].append(nbt.TAG_Compound())
-    root_tag['ArmorItems'].append(nbt.TAG_Compound())
-
-    root_tag['HandDropChances'] = nbt.TAG_List()
-    root_tag['HandDropChances'].append(nbt.TAG_Float(0.085))
-    root_tag['HandDropChances'].append(nbt.TAG_Float(0.085))
-
-    root_tag['ArmorDropChances'] = nbt.TAG_List()
-    root_tag['ArmorDropChances'].append(nbt.TAG_Float(0.085))
-    root_tag['ArmorDropChances'].append(nbt.TAG_Float(0.085))
-    root_tag['ArmorDropChances'].append(nbt.TAG_Float(0.085))
-    root_tag['ArmorDropChances'].append(nbt.TAG_Float(0.085))
-
-    root_tag['CanPickUpLoot'] = nbt.TAG_Byte(CanPickUpLoot)
-    root_tag['NoAI'] = nbt.TAG_Byte(NoAI)
-    root_tag['PersistenceRequired'] = nbt.TAG_Byte(PersistenceRequired)
-    root_tag['LeftHanded'] = nbt.TAG_Byte(LeftHanded)
-    root_tag['Leashed'] = nbt.TAG_Byte(Leashed)
-
-    # If Leashed, figure out what we are leashed to. Leash can be provided as a
-    # world coordinate of a block (Vec ot tuple), or another entity.
-    if (Leashed == 1 and Leash is not None):
-        root_tag['Leash'] = nbt.TAG_Compound()
-        # Convert to tuple if Vec.
-        if isinstance(Leash, Vec):
-            Leash = (Leash.x, Leash.y, Leash.z)
-        if isinstance(Leash, nbt.TAG_Compound):
-            root_tag['Leash']['UUIDMost'] = Leash['UUIDMost']
-            root_tag['Leash']['UUIDLeast'] = Leash['UUIDLeast']
-        else:
-            root_tag['Leash']['X'] = Leash[0]
-            root_tag['Leash']['Y'] = Leash[1]
-            root_tag['Leash']['Z'] = Leash[2]
-
-    # Breeders
-    if eid in ('chicken', 'cow', 'donkey', 'horse', 'llama', 'mooshroom',
-               'ocelot', 'pig', 'rabbit', 'sheep', 'villager', 'wolf',
-               'zombie_horse'):
-        root_tag['InLove'] = nbt.TAG_Int(InLove)
-        root_tag['Age'] = nbt.TAG_Int(Age)
-
-    # Can be tamed
-    if eid in ('ocelot', 'wolf', 'horse', 'parrot'):
-        root_tag['Owner'] = nbt.TAG_String(Owner)
-        root_tag['Sitting'] = nbt.TAG_Byte(Sitting)
-
-    # Specific Mobs
-    if eid == 'bat':
-        root_tag['BatFlags'] = nbt.TAG_Byte(BatFlags)
-
-    if eid == 'chicken':
-        if EggLayTime == 0:
-            root_tag['EggLayTime'] = nbt.TAG_Int(random.randint(6000, 12000))
-        else:
-            root_tag['EggLayTime'] = nbt.TAG_Int(EggLayTime)
-
-    if eid == 'creeper':
-        root_tag['powered'] = nbt.TAG_Byte(powered)
-        root_tag['ExplosionRadius'] = nbt.TAG_Byte(ExplosionRadius)
-        root_tag['Fuse'] = nbt.TAG_Short(Fuse)
-        root_tag['ignited'] = nbt.TAG_Byte(ignited)
-
-    if eid == 'enderman':
-        root_tag['carried'] = nbt.TAG_Short(carried)
-        root_tag['carriedData'] = nbt.TAG_Short(carriedData)
-
-    if eid == 'endermite':
-        root_tag['Lifetime'] = nbt.TAG_Int(Lifetime)
-        root_tag['PlayerSpawned'] = nbt.TAG_Byte(PlayerSpawned)
-
-    if eid == 'evocation_illager':
-        root_tag['SpellTicks'] = nbt.TAG_Int(SpellTicks)
-
-    if eid in ('donkey', 'llama', 'horse', 'mule', 'skeleton_horse',
-               'zombie_horse'):
-        root_tag['Bred'] = nbt.TAG_Byte(Bred)
-        root_tag['EatingHaystack'] = nbt.TAG_Byte(EatingHaystack)
-        root_tag['Tame'] = nbt.TAG_Byte(Tame)
-        root_tag['Temper'] = nbt.TAG_Int(Temper)
-        root_tag['OwnerUUID'] = nbt.TAG_String(OwnerUUID)
-
-    if eid in ('donkey', 'llama', 'mule'):
-        root_tag['ChestedHorse'] = nbt.TAG_Byte(ChestedHorse)
-        root_tag['Items'] = nbt.TAG_List()
-
-    if eid in ('donkey', 'horse', 'mule', 'skeleton_horse', 'zombie_horse'):
-        root_tag['ArmorItem'] = nbt.TAG_Compound()
-        root_tag['SaddleItem'] = nbt.TAG_Compound()
-
-    if eid in ('horse'):
-        # If Variant is not supplied, pick a random one.
-        if Variant is None:
-            Variant = random.randint(0, 6) | (random.randint(0, 4)*256) << 8
-        root_tag['Variant'] = nbt.TAG_Int(Variant)
-
-    if eid in ('llama'):
-        if Variant is None:
-            Variant = random.randint(0, 3)
-        root_tag['Variant'] = nbt.TAG_Int(Variant)
-        root_tag['Strength'] = nbt.TAG_Int(Strength)
-        root_tag['DecorItem'] = nbt.TAG_Compound()
-
-    if eid in ('skeleton_horse'):
-        root_tag['SkeletonTrap'] = nbt.TAG_Byte(SkeletonTrap)
-        root_tag['SkeletonTrapTime'] = nbt.TAG_Int(SkeletonTrapTime)
-
-    if eid == 'ghast':
-        root_tag['ExplosionPower'] = nbt.TAG_Int(ExplosionPower)
-
-    if eid == 'ocelot':
-        root_tag['CatType'] = nbt.TAG_Int(CatType)
-
-    if eid == 'parrot':
-        if Variant is None:
-            Variant = random.randint(0, 4)
-        root_tag['Variant'] = nbt.TAG_Byte(Variant)
-
-    if eid == 'pig':
-        root_tag['Saddle'] = nbt.TAG_Byte(Saddle)
-
-    if eid == 'rabbit':
-        if RabbitType is None:
-            RabbitType = random.randint(0, 5)
-        root_tag['RabbitType'] = nbt.TAG_Int(RabbitType)
-        root_tag['MoreCarrotTicks'] = nbt.TAG_Int(MoreCarrotTicks)
-
-    if eid == 'sheep':
-        root_tag['Sheared'] = nbt.TAG_Byte(Sheared)
-        root_tag['Color'] = nbt.TAG_Byte(Color)
-
-    if eid == 'shulker':
-        root_tag['AttachFace'] = nbt.TAG_Byte(AttachFace)
-        root_tag['Color'] = nbt.TAG_Byte(Color)
-        root_tag['Peek'] = nbt.TAG_Byte(Peek)
-        root_tag['APX'] = nbt.TAG_Int(APX)
-        root_tag['APY'] = nbt.TAG_Int(APY)
-        root_tag['APZ'] = nbt.TAG_Int(APZ)
-
-    if eid in ('slime', 'magma_cube'):
-        root_tag['Size'] = nbt.TAG_Int(Size)
-        root_tag['wasOnGround'] = nbt.TAG_Byte(wasOnGround)
-
-    if eid == 'snowman':
-        root_tag['Pumpkin'] = nbt.TAG_Byte(Pumpkin)
-
-    if eid == 'vex':
-        if LifeTicks == 0:
-            LifeTicks = random.randint(33, 108) * 20
-        root_tag['LifeTicks'] = nbt.TAG_Int(LifeTicks)
-        root_tag['BoundX'] = nbt.TAG_Int(BoundX)
-        root_tag['BoundY'] = nbt.TAG_Int(BoundY)
-        root_tag['BoundZ'] = nbt.TAG_Int(BoundZ)
-
-    if eid == 'villager':
-        root_tag['Riches'] = nbt.TAG_Int(Riches)
-        if Profession is None:
-            Profession = random.randint(0, 5)
-        root_tag['Profession'] = nbt.TAG_Int(Profession)
-        if Career is None:
-            if Profession == 0:
-                Career = random.randint(1, 4)
-            elif Profession == 1:
-                Career = random.randint(1, 2)
-            elif Profession == 3:
-                Career = random.randint(1, 3)
-            elif Profession == 4:
-                Career = random.randint(1, 2)
-            else:
-                Career = 1
-        root_tag['Career'] = nbt.TAG_Int(Career)
-        root_tag['CareerLevel'] = nbt.TAG_Int(CareerLevel)
-        root_tag['Willing'] = nbt.TAG_Byte(Willing)
-
-    if eid == 'villager_golem':
-        root_tag['PlayerCreated'] = nbt.TAG_Byte(PlayerCreated)
-
-    if eid == 'vindication_illager':
-        root_tag['Johnny'] = nbt.TAG_Byte(Johnny)
-
-    if eid == 'wither':
-        root_tag['Invul'] = nbt.TAG_Int(Invul)
-
-    if eid == 'wolf':
-        root_tag['Angry'] = nbt.TAG_Byte(Angry)
-        root_tag['CollarColor'] = nbt.TAG_Byte(CollarColor)
-
-    if eid in ('husk', 'zombie', 'zombie_pigman', 'zombie_villager'):
-        root_tag['IsBaby'] = nbt.TAG_Byte(IsBaby)
-        root_tag['CanBreakDoors'] = nbt.TAG_Byte(CanBreakDoors)
-
-    if eid in ('zombie_villager'):
-        if Profession is None:
-            Profession = random.randint(0, 4)
-        root_tag['Profession'] = nbt.TAG_Int(Profession)
-        root_tag['ConversionTime'] = nbt.TAG_Int(ConversionTime)
-
-    if eid == 'zombie_pigman':
-        root_tag['Anger'] = nbt.TAG_Short(Anger)
-
-    return root_tag
-
-
-def get_entity_item_tags(eid='xp_orb', Value=1, Count=1, ItemInfo=None,
-                         Damage=0, Health=5, Age=0, PickupDelay=0,
-                         Owner=None, Thrower=None, **kwargs):
-    '''Returns an nbt.TAG_Compound for a specific item. ItemInfo
-    should contain an item object from items.'''
-
-    eid = eid.lower()
-
-    root_tag = get_entity_base_tags(eid, **kwargs)
-
-    root_tag['Health'] = nbt.TAG_Short(Health)
-    root_tag['Age'] = nbt.TAG_Short(Age)
-
-    # xp_orbs are easy. Otherwise try to create a generic item. This won't work
-    # in every case... some ItemInfo are not viable items, and some require
-    # an extra 'tag' compound tag to work right.
-    if eid == 'xp_orb':
-        root_tag['Value'] = nbt.TAG_Short(Value)
-
-    if eid == "item":
-        root_tag['PickupDelay'] = nbt.TAG_Short(PickupDelay)
-        if ItemInfo is not None:
-            root_tag['Item'] = nbt.TAG_Compound()
-            root_tag['Item']['id'] = nbt.TAG_String(ItemInfo.id)
-            root_tag['Item']['Damage'] = nbt.TAG_Short(Damage)
-            root_tag['Item']['Count'] = nbt.TAG_Byte(Count)
-        if Owner is not None:
-            root_tag['Owner'] = nbt.TAG_String(Owner)
-        if Thrower is not None:
-            root_tag['Thrower'] = nbt.TAG_String(Thrower)
-
-    return root_tag
-
-
-def get_entity_other_tags(eid='ender_crystal', Facing='S',
-                          ItemTags=None, ItemDropChance=1.0,
-                          ItemRotation=0, Motive='Kebab', Pos=Vec(0, 0, 0),
-                          Damage=0, DisabledSlots=0, Invisible=0,
-                          NoBasePlate=0, NoGravity=0, ShowArms=0,
-                          Small=0, Health=None, Pose=None, Marker=0,
-                          **kwargs):
-    '''Returns an nbt.TAG_Compound for "other" type entities. These
-    include ender_crystal, eye_of_ender_signal, item_frame,
-    Painting, leash_knot, and armor_stand. Chunk offsets will be
-    calculated. ItemTags should contain an item as NBT tags.'''
-
-    eid = eid.lower()
-
-    # Convert Vec types so we can use either
+def get_entity_base_tags(eid='chicken', Pos=Vec(0, 0, 0), Rotation=Vec(0, 0, 0),
+                         NoGravity=0, Invulnerable=0, CustomName=None,
+                         CustomNameVisible=0, Silent=0, Passengers=(), Glowing=0,
+                         Tags=(), **unused):
+    '''Returns an entity compound with the tags common to all entities.
+    Rotation is Vec(pitch, yaw, 0), as in 1.12.'''
     if isinstance(Pos, Vec):
         Pos = (Pos.x, Pos.y, Pos.z)
+    T = mctags
+    root = T.entity(T.entity_id(eid), Pos, rotation=(Rotation.y, Rotation.x))
+    if CustomName:
+        root['CustomName'] = T.text(CustomName)
+        if CustomNameVisible:
+            root['CustomNameVisible'] = T.Byte(1)
+    for key, value in (('NoGravity', NoGravity), ('Invulnerable', Invulnerable),
+                       ('Silent', Silent), ('Glowing', Glowing)):
+        if value:
+            root[key] = T.Byte(1)
+    if Passengers:
+        root['Passengers'] = T.List(list(Passengers), subtype=T.Compound)
+    if Tags:
+        root['Tags'] = T.List([T.String(t) for t in Tags], subtype=T.String)
+    return root
 
-    root_tag = get_entity_base_tags(eid=eid, Pos=Pos, **kwargs)
 
-    if eid == 'armor_stand':
-        root_tag['DisabledSlots'] = nbt.TAG_Int(DisabledSlots)
-        root_tag['HandItems'] = nbt.TAG_List()
-        root_tag['HandItems'].append(nbt.TAG_Compound())
-        root_tag['HandItems'].append(nbt.TAG_Compound())
-        root_tag['ArmorItems'] = nbt.TAG_List()
-        root_tag['ArmorItems'].append(nbt.TAG_Compound())
-        root_tag['ArmorItems'].append(nbt.TAG_Compound())
-        root_tag['ArmorItems'].append(nbt.TAG_Compound())
-        root_tag['ArmorItems'].append(nbt.TAG_Compound())
-        root_tag['Invisible'] = nbt.TAG_Byte(Invisible)
-        root_tag['Marker'] = nbt.TAG_Byte(Marker)
-        root_tag['NoBasePlate'] = nbt.TAG_Byte(NoBasePlate)
-        root_tag['NoGravity'] = nbt.TAG_Byte(NoGravity)
-        root_tag['ShowArms'] = nbt.TAG_Byte(ShowArms)
-        root_tag['Small'] = nbt.TAG_Byte(Small)
-        if Health is not None:
-            root_tag['Health'] = nbt.TAG_Float(Health)
-        else:
-            root_tag['Health'] = nbt.TAG_Float(20)
+# Maximum health, for mobs whose health MCDungeon sets.
+_MOB_HEALTH = {'chicken': 4, 'bat': 6, 'parrot': 6, 'rabbit': 3, 'villager': 20,
+               'witch': 26, 'skeleton': 20, 'wither_skeleton': 20, 'evoker': 24}
+
+
+def get_entity_mob_tags(eid='chicken', Health=None, CanPickUpLoot=0, NoAI=0,
+                        PersistenceRequired=0, Profession=None, RabbitType=None,
+                        Variant=None, IsBaby=0, **kwargs):
+    '''Returns a mob compound. Supports the mob options MCDungeon uses:
+    villager professions (1.12 numbers or names), rabbit types and parrot
+    variants. Equipment is added with mctags.set_equipment.'''
+    T = mctags
+    root = get_entity_base_tags(eid, **kwargs)
+    short = str(root['id']).split(':', 1)[1]
+    if Health is None:
+        Health = _MOB_HEALTH.get(short)
+    if Health is not None:
+        root['Health'] = T.Float(Health)
+    if CanPickUpLoot:
+        root['CanPickUpLoot'] = T.Byte(1)
+    if NoAI:
+        root['NoAI'] = T.Byte(1)
+    if PersistenceRequired:
+        root['PersistenceRequired'] = T.Byte(1)
+    if IsBaby:
+        root['IsBaby'] = T.Byte(1)
+    if short == 'villager':
+        root['VillagerData'] = T.villager_data(T.profession(Profession if Profession is not None else 0))
+    if short == 'rabbit' and RabbitType is not None:
+        root['RabbitType'] = T.Int(RabbitType)
+    if short == 'parrot':
+        root['Variant'] = T.Int(Variant if Variant is not None else random.randint(0, 4))
+    return root
+
+
+def get_entity_item_tags(eid='xp_orb', Value=1, Count=1, ItemInfo=None, Age=0,
+                         PickupDelay=0, **kwargs):
+    '''Returns a dropped item (eid 'item', with ItemInfo from items) or an
+    experience orb (eid 'xp_orb').'''
+    T = mctags
+    root = get_entity_base_tags(eid, **kwargs)
+    root['Age'] = T.Short(Age)
+    if str(root['id']) == 'minecraft:experience_orb':
+        root['Value'] = T.Short(Value)
+        root['Count'] = T.Int(1)
+    else:
+        root['PickupDelay'] = T.Short(PickupDelay)
+        root['Item'] = T.item(ItemInfo.id, Count)
+    return root
+
+
+# Painting sizes in blocks (width, height), by 1.12 motive.
+_PAINTING_SIZES = {
+    'Wanderer': (1, 2), 'Graham': (1, 2), 'Pool': (2, 1), 'Courbet': (2, 1),
+    'Sunset': (2, 1), 'Sea': (2, 1), 'Creebet': (2, 1), 'Match': (2, 2), 'Bust': (2, 2),
+    'Stage': (2, 2), 'Void': (2, 2), 'SkullAndRoses': (2, 2), 'Wither': (2, 2),
+    'Fighters': (4, 2), 'Skeleton': (4, 3), 'DonkeyKong': (4, 3), 'Pointer': (4, 4),
+    'PigScene': (4, 4), 'Flaming Skull': (4, 4),
+}
+
+
+def get_entity_other_tags(eid='ender_crystal', Facing='S', ItemTags=None,
+                          ItemDropChance=1.0, ItemRotation=0, Motive='Kebab',
+                          Pos=Vec(0, 0, 0), DisabledSlots=0, Invisible=0,
+                          NoBasePlate=0, ShowArms=0, Small=0, Pose=None, Marker=0,
+                          **kwargs):
+    '''Returns item frames, paintings, armor stands and end crystals.
+    Facing is one of 'N', 'S', 'E', 'W'. ItemTags is an item compound.'''
+    T = mctags
+    if isinstance(Pos, Vec):
+        Pos = (Pos.x, Pos.y, Pos.z)
+    root = get_entity_base_tags(eid=eid, Pos=Pos, **kwargs)
+    kind = str(root['id']).split(':', 1)[1]
+    if kind == 'armor_stand':
+        root['DisabledSlots'] = T.Int(DisabledSlots)
+        for key, value in (('Invisible', Invisible), ('Marker', Marker),
+                           ('NoBasePlate', NoBasePlate), ('ShowArms', ShowArms),
+                           ('Small', Small)):
+            root[key] = T.Byte(value)
         if Pose is not None:
-            root_tag['Pose'] = Pose
-
-    # Positioning on these gets tricky. TileX/Y/Z is the block the
-    # painting/item_frame is contained within, and Pos is the actual position in the
-    # world. So we need to move Pos slightly according to size of the
-    # Painting/item_frame and direction it is facing or Minecraft will complain
-    # and try to move the entity itself. The entity must be centered on the
-    # tile it is attached to on the appropriate face. Paintings and frames
-    # are 1-4 blocks tall and wide, and 0.03125 blocks thick.
-    if eid in ('item_frame', 'painting'):
-        # Set direction. For convenience we provide letters.
-        dirs = {'N': 2,
-                'S': 0,
-                'E': 3,
-                'W': 1}
-        if Facing in dirs:
-            Facing = dirs[Facing]
-        root_tag['Facing'] = nbt.TAG_Byte(Facing)
-
-        # Now, shift Pos appropriately. First we need the size of the entity.
-        # Default is 1x1, and Item Frames are 1x1.
-        sizes = {
-            'Kebab': (1, 1),
-            'Aztec': (1, 1),
-            'Alban': (1, 1),
-            'Aztec2': (1, 1),
-            'Bomb': (1, 1),
-            'Plant': (1, 1),
-            'Wasteland': (1, 1),
-            'Wanderer': (1, 2),
-            'Graham': (1, 2),
-            'Pool': (2, 1),
-            'Courbet': (2, 1),
-            'Sunset': (2, 1),
-            'Sea': (2, 1),
-            'Creebet': (2, 1),
-            'Match': (2, 2),
-            'Bust': (2, 2),
-            'Stage': (2, 2),
-            'Void': (2, 2),
-            'SkullAndRoses': (2, 2),
-            'Wither': (2, 2),
-            'Fighters': (4, 2),
-            'Skeleton': (4, 3),
-            'DonkeyKong': (4, 3),
-            'Pointer': (4, 4),
-            'PigScene': (4, 4),
-            'Flaming Skull': (4, 4),
-        }
-        if (eid == 'painting' and Motive in sizes):
-            width = sizes[Motive][0]
-            height = sizes[Motive][1]
+            root['Pose'] = Pose
+    if kind in ('item_frame', 'painting'):
+        # Pos names the wall block behind the picture's lowest block, at its
+        # lowest x (north and south facing) or z (east and west), in dungeon
+        # coordinates (y grows downward). The game positions a hanging
+        # entity by block_pos, its anchor block in front of the wall; Pos
+        # follows from that once the dungeon is placed (hanging_pos).
+        f = FACING_2D_NAMES.get(Facing, Facing)
+        variant = T.painting_variant(Motive) if kind == 'painting' else None
+        width, height = _hanging_size(variant)
+        x, y, z = (int(math.floor(v)) for v in Pos)
+        out = _FACING_VECTORS[f]
+        along = _FACING_VECTORS[_COUNTER_CLOCKWISE[f]]
+        # An even-sized picture extends half a block past its anchor:
+        # toward ``along``, and upward.
+        lowest = x if f in ('N', 'S') else z
+        anchor_w = lowest + (width - 1) // 2 + (1 if (width % 2 == 0 and along[0] + along[2] < 0) else 0)
+        anchor_h = y - (height - 1) // 2
+        if f in ('N', 'S'):
+            block = (anchor_w, anchor_h, z + out[2])
         else:
-            width = 1
-            height = 1
-
-        # North facing
-        if Facing == 2:
-            root_tag['Pos'][0].value += float(width) / 2.0
-            root_tag['Pos'][1].value -= float(height) / 2.0
-            root_tag['Pos'][2].value -= 0.03125
-        # South facing
-        elif Facing == 0:
-            root_tag['Pos'][0].value += float(width) / 2.0
-            root_tag['Pos'][1].value -= float(height) / 2.0
-            root_tag['Pos'][2].value += 1.03125
-        # East facing
-        elif Facing == 3:
-            root_tag['Pos'][0].value += 1.03125
-            root_tag['Pos'][1].value -= float(height) / 2.0
-            root_tag['Pos'][2].value += float(width) / 2.0
-        # West facing
-        elif Facing == 1:
-            root_tag['Pos'][0].value -= 0.03125
-            root_tag['Pos'][1].value -= float(height) / 2.0
-            root_tag['Pos'][2].value += float(width) / 2.0
-
-        # Copy the Pos location to Tile entries.
-        root_tag['TileX'] = nbt.TAG_Int(int(root_tag['Pos'][0].value))
-        root_tag['TileY'] = nbt.TAG_Int(int(root_tag['Pos'][1].value + 0.5))
-        root_tag['TileZ'] = nbt.TAG_Int(int(root_tag['Pos'][2].value))
-
-    # Attach an item to the frame (if any)
-    if eid == 'item_frame':
-        root_tag['ItemDropChance'] = nbt.TAG_Float(ItemDropChance)
-        root_tag['ItemRotation'] = nbt.TAG_Byte(ItemRotation)
-        if ItemTags is not None:
-            root_tag['Item'] = ItemTags
-
-    # Set the painting.
-    if eid == 'painting':
-        root_tag['Motive'] = nbt.TAG_String(Motive)
-
-    return root_tag
+            block = (x + out[0], anchor_h, anchor_w)
+        root['block_pos'] = T.IntArray(list(block))
+        root['Pos'] = T.List([T.Double(v + 0.5) for v in block])
+        if kind == 'painting':
+            root['facing'] = T.Byte(T.FACING_2D[f])
+            root['variant'] = T.String(T.painting_variant(Motive))
+        else:
+            root['Facing'] = T.Byte(T.FACING_3D[f])
+            root['ItemDropChance'] = T.Float(ItemDropChance)
+            root['ItemRotation'] = T.Byte(ItemRotation)
+            if ItemTags is not None:
+                root['Item'] = ItemTags
+    return root
 
 
-# Convert number to ordinal (1st, 2nd etc.)
-# source: http://stackoverflow.com/questions/9647202/ordinal-numbers-replacement
+# Hanging entity facings as unit vectors, and the direction a picture
+# extends from its anchor when it is an even number of blocks wide.
+_FACING_VECTORS = {'N': (0, 0, -1), 'S': (0, 0, 1), 'E': (1, 0, 0), 'W': (-1, 0, 0)}
+_COUNTER_CLOCKWISE = {'N': 'W', 'W': 'S', 'S': 'E', 'E': 'N'}
+_FACING_FROM_2D = {0: 'S', 1: 'W', 2: 'N', 3: 'E'}
+_FACING_FROM_3D = {2: 'N', 3: 'S', 4: 'W', 5: 'E'}
+
+
+def _hanging_size(variant):
+    '''(width, height) in blocks of a painting variant; item frames are 1x1.'''
+    if variant is None:
+        return 1, 1
+    return tuple(game.PAINTING_VARIANTS[variant])
+
+
+def hanging_pos(ent):
+    '''Set a painting's or item frame's Pos from its block_pos (in world
+    coordinates), the way the game works it out.'''
+    kind = str(ent['id'])
+    if kind == 'minecraft:painting':
+        f = _FACING_FROM_2D[int(ent['facing'])]
+        width, height = _hanging_size(str(ent['variant']))
+    else:
+        f = _FACING_FROM_3D[int(ent['Facing'])]
+        width, height = 1, 1
+    out = _FACING_VECTORS[f]
+    along = _FACING_VECTORS[_COUNTER_CLOCKWISE[f]]
+    off_w = 0.5 if width % 2 == 0 else 0.0
+    off_h = 0.5 if height % 2 == 0 else 0.0
+    pos = [int(v) + 0.5 - o * 0.46875 + a * off_w
+           for v, o, a in zip(ent['block_pos'], out, along)]
+    pos[1] += off_h
+    ent['Pos'] = mctags.List([mctags.Double(v) for v in pos])
+
+# 1.12 Facing numbers (2D) to letters, for callers that pass numbers.
+FACING_2D_NAMES = {0: 'S', 1: 'W', 2: 'N', 3: 'E'}
+
+
 def converttoordinal(numb):
     if numb < 20:  # determining suffix for < 20
         if numb == 1:

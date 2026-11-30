@@ -1,21 +1,17 @@
-root:
-- id: !short "401"
-- Damage: !short "0"
-- Count: !byte "64"
-- tag:
-  - Fireworks:
-    - Flight: !byte "1"
-    - Explosions: !list_compound
-      - - Type: !byte "1"
-        - Colors: !int_array
-          - 1973019
-          - 1973019
-          - 11250603
-          - 1973019
-          - 11250603
-          - 11250603
-        - Trail: !byte "1"
-  - RepairCost: 2
-  - display:
-    - Name: Broken Firework
-
+? ''
+: - id: minecraft:firework_rocket
+  - components:
+    - minecraft:fireworks:
+      - flight_duration: !byte "1"
+      - explosions: !list_compound
+        - - shape: large_ball
+          - colors: !int_array
+            - 1973019
+            - 1973019
+            - 11250603
+            - 1973019
+            - 11250603
+            - 11250603
+          - has_trail: !byte "1"
+    - minecraft:repair_cost: 2
+    - minecraft:custom_name: Broken Firework

@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_ArrowDown
-  - display:
-    - Name: !!python/str "\xA7rArrow Down Sign"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rArrow Down Sign"
+    - minecraft:profile:
+      - name: MHF_ArrowDown
+  - id: minecraft:player_head

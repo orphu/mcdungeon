@@ -18,8 +18,7 @@ You may add your own paintings using the following guide:
     * In the txt file, the first line is the title and then one line per
       line of lore text.
       
-    * The dat file contains the map data in minecraft's format. You can
-      convert images to, or create your own maps using a tool like
-      ImageToMap. (http://github.com/lasarus/ImageToMap-X)
-      You can also copy dat files directly from the data folder in a
-      minecraft world.
+    * The dat file contains the map data in Minecraft's format. You can
+      copy dat files directly from a world's data/minecraft/maps folder.
+      MCDungeon copies each painting into the world's map folder once,
+      under the next free map number.

@@ -6,4 +6,4 @@
 
 # This block can't normally be obtained in vanilla.
 # (http://www.minecraftwiki.net/wiki/Double_Slab#Trivia)
-smooth full halfslab,minecraft:double_stone_slab,8,64
+smooth full halfslab,minecraft:smooth_stone,64

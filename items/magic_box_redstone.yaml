@@ -1,108 +1,105 @@
-root:
-- id: minecraft:red_shulker_box
-- tag:
-  - BlockEntityTag:
-    - Items: !list_compound
-      - - id: minecraft:redstone
-        - Damage: !short "0"
-        - Count: !byte "64"
-        - Slot: !byte "0"
-      - - id: minecraft:redstone
-        - Damage: !short "0"
-        - Count: !byte "64"
-        - Slot: !byte "1"
-      - - id: minecraft:redstone
-        - Damage: !short "0"
-        - Count: !byte "64"
-        - Slot: !byte "2"
-      - - id: minecraft:redstone
-        - Damage: !short "0"
-        - Count: !byte "64"
-        - Slot: !byte "3"
-      - - id: minecraft:repeater
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "4"
-      - - id: minecraft:comparator
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "5"
-      - - id: minecraft:redstone_torch
-        - Damage: !short "0"
-        - Count: !byte "64"
-        - Slot: !byte "6"
-      - - id: minecraft:wooden_pressure_plate
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "7"
-      - - id: minecraft:stone_pressure_plate
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "8"
-      - - id: minecraft:piston
-        - Damage: !short "0"
-        - Count: !byte "16"
-        - Slot: !byte "9"
-      - - id: minecraft:sticky_piston
-        - Damage: !short "0"
-        - Count: !byte "16"
-        - Slot: !byte "10"
-      - - id: minecraft:noteblock
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "11"
-      - - id: minecraft:dispenser
-        - Damage: !short "0"
-        - Count: !byte "16"
-        - Slot: !byte "12"
-      - - id: minecraft:dropper
-        - Damage: !short "0"
-        - Count: !byte "16"
-        - Slot: !byte "13"
-      - - id: minecraft:redstone_lamp
-        - Damage: !short "0"
-        - Count: !byte "16"
-        - Slot: !byte "14"
-      - - id: minecraft:tnt
-        - Damage: !short "0"
-        - Count: !byte "2"
-        - Slot: !byte "15"
-      - - id: minecraft:light_weighted_pressure_plate
-        - Damage: !short "0"
-        - Count: !byte "4"
-        - Slot: !byte "16"
-      - - id: minecraft:heavy_weighted_pressure_plate
-        - Damage: !short "0"
-        - Count: !byte "4"
-        - Slot: !byte "17"
-      - - id: minecraft:daylight_detector
-        - Damage: !short "0"
-        - Count: !byte "8"
-        - Slot: !byte "18"
-      - - id: minecraft:lever
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "19"
-      - - id: minecraft:tripwire_hook
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "20"
-      - - id: minecraft:stone_button
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "21"
-      - - id: minecraft:wooden_button
-        - Damage: !short "0"
-        - Count: !byte "32"
-        - Slot: !byte "22"
-      - - id: minecraft:hopper
-        - Damage: !short "0"
-        - Count: !byte "8"
-        - Slot: !byte "23"
-      - - id: minecraft:crafting_table
-        - Damage: !short "0"
-        - Count: !byte "2"
-        - Slot: !byte "26"
-  - display:
-    - Name: !!python/str "\xA7r\xA76Magic Redstone Box"
-
+? ''
+: - components:
+    - minecraft:container: !list_compound
+      - - item:
+          - count: 64
+          - id: minecraft:redstone
+        - slot: 0
+      - - item:
+          - count: 64
+          - id: minecraft:redstone
+        - slot: 1
+      - - item:
+          - count: 64
+          - id: minecraft:redstone
+        - slot: 2
+      - - item:
+          - count: 64
+          - id: minecraft:redstone
+        - slot: 3
+      - - item:
+          - count: 32
+          - id: minecraft:repeater
+        - slot: 4
+      - - item:
+          - count: 32
+          - id: minecraft:comparator
+        - slot: 5
+      - - item:
+          - count: 64
+          - id: minecraft:redstone_torch
+        - slot: 6
+      - - item:
+          - count: 32
+          - id: minecraft:oak_pressure_plate
+        - slot: 7
+      - - item:
+          - count: 32
+          - id: minecraft:stone_pressure_plate
+        - slot: 8
+      - - item:
+          - count: 16
+          - id: minecraft:piston
+        - slot: 9
+      - - item:
+          - count: 16
+          - id: minecraft:sticky_piston
+        - slot: 10
+      - - item:
+          - count: 32
+          - id: minecraft:note_block
+        - slot: 11
+      - - item:
+          - count: 16
+          - id: minecraft:dispenser
+        - slot: 12
+      - - item:
+          - count: 16
+          - id: minecraft:dropper
+        - slot: 13
+      - - item:
+          - count: 16
+          - id: minecraft:redstone_lamp
+        - slot: 14
+      - - item:
+          - count: 2
+          - id: minecraft:tnt
+        - slot: 15
+      - - item:
+          - count: 4
+          - id: minecraft:light_weighted_pressure_plate
+        - slot: 16
+      - - item:
+          - count: 4
+          - id: minecraft:heavy_weighted_pressure_plate
+        - slot: 17
+      - - item:
+          - count: 8
+          - id: minecraft:daylight_detector
+        - slot: 18
+      - - item:
+          - count: 32
+          - id: minecraft:lever
+        - slot: 19
+      - - item:
+          - count: 32
+          - id: minecraft:tripwire_hook
+        - slot: 20
+      - - item:
+          - count: 32
+          - id: minecraft:stone_button
+        - slot: 21
+      - - item:
+          - count: 32
+          - id: minecraft:oak_button
+        - slot: 22
+      - - item:
+          - count: 8
+          - id: minecraft:hopper
+        - slot: 23
+      - - item:
+          - count: 2
+          - id: minecraft:crafting_table
+        - slot: 26
+    - minecraft:custom_name: "\xA7r\xA76Magic Redstone Box"
+  - id: minecraft:red_shulker_box

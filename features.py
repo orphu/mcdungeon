@@ -1,4 +1,5 @@
 import sys
+import copy
 import inspect
 
 import materials
@@ -8,7 +9,17 @@ import shop
 from utils import *
 import blockprops as bp
 import perlin
-from pymclevel import nbt
+import mctags
+
+
+# Shop room colour schemes by villager profession
+_SHOP_SCHEMES = {
+    'farmer': 'farmer', 'fisherman': 'farmer', 'shepherd': 'farmer', 'fletcher': 'farmer',
+    'librarian': 'librarian', 'cartographer': 'librarian',
+    'cleric': 'priest',
+    'armorer': 'blacksmith', 'weaponsmith': 'blacksmith', 'toolsmith': 'blacksmith',
+    'butcher': 'butcher', 'leatherworker': 'butcher',
+}
 
 
 def _skull_material(skull_type):
@@ -1095,13 +1106,9 @@ class SecretStudy(SecretRoom):
             if (random.random() < s[1]):
                 amount = random.randint(1, min(s[2], s[0].maxstack))
                 deskloot.append(
-                    loottable.Loot(
-                        len(deskloot),
-                        amount,
-                        s[0].value,
-                        s[0].data,
-                        '',
-                        flag=s[0].flag))
+                    loottable.Loot.of(
+                        s[0], count=amount, slot=len(deskloot),
+                        enchantments=[]))
         dungeon.addchest(self.c1.trans(4, -1, 6), loot=deskloot)
 
         dungeon.cobwebs(self.c1.up(4), self.c3)
@@ -1162,22 +1169,12 @@ class SecretAlchemyLab(SecretRoom):
         SkullRot = random.randint(0, 15)
         sb(self.c1.trans(4, -2, 3), _skull_material(SkullType),
            {'rotation': str(SkullRot)})
-        root_tag = nbt.TAG_Compound()
-        root_tag['id'] = nbt.TAG_String('Skull')
-        root_tag['x'] = nbt.TAG_Int(self.c1.trans(4, -2, 3).x)
-        root_tag['y'] = nbt.TAG_Int(self.c1.trans(4, -2, 3).y)
-        root_tag['z'] = nbt.TAG_Int(self.c1.trans(4, -2, 3).z)
-        root_tag['SkullType'] = nbt.TAG_Byte(SkullType)
-        root_tag['Rot'] = nbt.TAG_Byte(SkullRot)
-        self.parent.parent.tile_ents[self.c1.trans(4, -2, 3)] = root_tag
+        p = self.c1.trans(4, -2, 3)
+        self.parent.parent.tile_ents[p] = get_tile_entity_tags('skull', Pos=p)
         #
         sb(self.c1.trans(4, -2, 4), materials.BrewingStand)
-        root_tag = nbt.TAG_Compound()
-        root_tag['id'] = nbt.TAG_String('brewing_stand')
-        root_tag['x'] = nbt.TAG_Int(self.c1.trans(4, -2, 4).x)
-        root_tag['y'] = nbt.TAG_Int(self.c1.trans(4, -2, 4).y)
-        root_tag['z'] = nbt.TAG_Int(self.c1.trans(4, -2, 4).z)
-        self.parent.parent.tile_ents[self.c1.trans(4, -2, 4)] = root_tag
+        p = self.c1.trans(4, -2, 4)
+        self.parent.parent.tile_ents[p] = get_tile_entity_tags('brewing_stand', Pos=p)
 
         # A chest in an alchemy lab should have brewing supplies :)
         # item, probability, max stack amount
@@ -1202,13 +1199,9 @@ class SecretAlchemyLab(SecretRoom):
             if (random.random() < s[1]):
                 amount = random.randint(1, min(s[2], s[0].maxstack))
                 deskloot.append(
-                    loottable.Loot(
-                        len(deskloot),
-                        amount,
-                        s[0].value,
-                        s[0].data,
-                        '',
-                        flag=s[0].flag))
+                    loottable.Loot.of(
+                        s[0], count=amount, slot=len(deskloot),
+                        enchantments=[]))
         self.parent.parent.addchest(self.c1.trans(4, -1, 6), loot=deskloot)
 
         self.parent.parent.cobwebs(self.c1.up(4), self.c3)
@@ -1269,12 +1262,12 @@ class SecretSepulchure(SecretRoom):
         lootb = []
         bone = items.byName('bone')
         for slot in range(11, 15, 1):
-            loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
-            lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
+            loota.append(loottable.Loot(slot, 1, bone.id))
+            lootb.append(loottable.Loot(slot, 1, bone.id))
         for slot in range(18, 27, 1):
-            loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
+            loota.append(loottable.Loot(slot, 1, bone.id))
         for slot in range(0, 9, 1):
-            lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
+            lootb.append(loottable.Loot(slot, 1, bone.id))
 
         # Random stuff to be buried with. Like Crypt, but not as good.
         lootc = [(items.byName('iron ingot'), 5),
@@ -1303,16 +1296,14 @@ class SecretSepulchure(SecretRoom):
                     (items.byName('creeper head'), 1)]
 
         i = weighted_choice(lootc)
-        loota[7].id = i.value
-        loota[7].damage = i.data
+        loota[7].id = i.id
         loota[7].flag = i.flag
         i = weighted_choice(loothead)
-        loota[4].id = i.value
-        loota[4].damage = i.data
+        loota[4].id = i.id
 
         i = weighted_choice(lootc)
-        lootb[7].id = i.value
-        lootb[7].damage = i.data
+        lootb[7].id = i.id
+        lootb[7].flag = i.flag
         # Swap the contents if East or South
         if self.direction in (0, 1):
             loota, lootb = lootb, loota
@@ -1447,33 +1438,35 @@ class SecretShop(SecretRoom):
             orient = {'L': bp.EAST, 'R': bp.WEST, 'U': bp.SOUTH, 'D': bp.NORTH}
             frame_or = 'W'
 
-        # materials by profession id
-        if (s.profession == 0):   # Farmer
+        # Materials by profession, grouped as in Minecraft 1.12, which had
+        # six professions with several careers each.
+        scheme = _SHOP_SCHEMES.get(s.profession.split(':', 1)[-1])
+        if scheme == 'farmer':
             upperslab = materials.UpperOakWoodSlab
             pillers = materials.Wood
             floor = materials.BirchWoodPlanks
             banner_cols = [15,1]
-        elif (s.profession == 1): # Librarian
+        elif scheme == 'librarian':
             upperslab = materials.UpperDarkOakWoodSlab
             pillers = materials.DarkOak
             floor = materials.JungleWoodPlanks
             banner_cols = [15,4]
-        elif (s.profession == 2): # Priest
+        elif scheme == 'priest':
             upperslab = materials.UpperAcaciaWoodSlab
             pillers = materials.AcaciaWoodPlanks
             floor = materials.NetherBrick
             banner_cols = [0,14]
-        elif (s.profession == 3): # Blacksmith
+        elif scheme == 'blacksmith':
             upperslab = materials.UpperStoneSlab
             pillers = materials.ChiseledStoneBrick
             floor = materials.PolishedGranite
             banner_cols = [15,2]
-        elif (s.profession == 4): # Butcher
+        elif scheme == 'butcher':
             upperslab = materials.UpperQuartzSlab
             pillers = materials.PillarQuartzBlock
             floor = materials.PolishedDiorite
             banner_cols = [15,0]
-        else:                     # Nitwit (5 and future)
+        else:                     # Nitwit, mason and any others
             upperslab = materials.UpperSandstoneSlab
             pillers = materials.ChiseledSandstone
             floor = materials.Clay
@@ -1504,11 +1497,11 @@ class SecretShop(SecretRoom):
         for b in banner_pos:
             sb(b[0], materials.WallBanner, {'facing': b[1]})
             dungeon.addtileentity(get_tile_entity_tags(
-                                    eid='Banner',
+                                    eid='banner',
                                     Pos=b[0],
                                     Base=banner_cols[0],
-                                    Patterns=[[banner_cols[1],'ss'],
-                                              [banner_cols[0],'bts']]))
+                                    Patterns=[[banner_cols[1], 'ss'],
+                                              [banner_cols[0], 'bts']]))
         # Dungeon's Banners
         banner_pos = [[bl.up(3)+(rt*8)+(fw*1),orient['D']],
                       [bl.up(3)+(rt*1)+(fw*8),orient['L']]]
@@ -1594,22 +1587,20 @@ class SecretShop(SecretRoom):
                                    Pos=pos,
                                    Profession=s.profession,
                                    CustomName=shopkeeper_name)
-        # Setting the CareerLevel to a value higher than Career will
-        # prevent new trades from being added, according to the wiki
-        tags['Career'] = nbt.TAG_Int(1)
-        tags['CareerLevel'] = nbt.TAG_Int(100)
-        tags['Offers'] = nbt.TAG_Compound()
-        tags['Offers']['Recipes'] = nbt.TAG_List()
+        # A master (level 5) villager gains no new trades.
+        tags['VillagerData']['level'] = mctags.Int(5)
+        tags['Offers'] = mctags.Compound()
+        tags['Offers']['Recipes'] = mctags.List(subtype=mctags.Compound)
         for trade in s.trades:
-            rec = nbt.TAG_Compound()
-            rec['rewardExp'] = nbt.TAG_Byte(0)
+            rec = mctags.Compound()
+            rec['rewardExp'] = mctags.Byte(0)
             # If the trade is limited, we utilise the upper Int limit
             # to prevent the maxUses from increasing
             if (trade.limited):
-                rec['maxUses'] = nbt.TAG_Int(2147483647)
-                rec['uses'] = nbt.TAG_Int(2147483647-trade.max_uses)
+                rec['maxUses'] = mctags.Int(2147483647)
+                rec['uses'] = mctags.Int(2147483647-trade.max_uses)
             else:
-                rec['maxUses'] = nbt.TAG_Int(trade.max_uses)
+                rec['maxUses'] = mctags.Int(trade.max_uses)
             rec['buy'] = dungeon.inventory.buildItemTag(trade.inputLoot)
             rec['sell'] = dungeon.inventory.buildItemTag(trade.outputLoot)
             if trade.input2 != None:
@@ -1629,7 +1620,7 @@ class SecretShop(SecretRoom):
             "Always Open!",
             "Goods bought and sold.",
         ])
-        page = encodeJSONtext(
+        page = (
             {
                 "text": headline,
                 "bold": True,
@@ -1642,18 +1633,13 @@ class SecretShop(SecretRoom):
                 ]
             }
         )
-        note = nbt.TAG_Compound()
-        note['id'] = nbt.TAG_String(items.byName("written book").id)
-        note['Damage'] = nbt.TAG_Short(0)
-        note['Count'] = nbt.TAG_Byte(1)
-        note['tag'] = nbt.TAG_Compound()
-        note['tag']['title'] = nbt.TAG_String("Shop Flyer")
-        note['tag']['author'] = nbt.TAG_String(shopkeeper_name)
-        note['tag']['pages'] = nbt.TAG_List()
-        note['tag']['pages'].append(nbt.TAG_String(page))
+        note = mctags.item(items.byName("written book").id, components={
+            'written_book_content': mctags.written_book(
+                "Shop Flyer", shopkeeper_name, [page])})
         # 1-3 flyers
         for _ in range(0,random.randint(1,3)):
-            dungeon.addplaceditem(note, max_lev=max_lev)
+            # Each flyer is its own item (chests set its Slot).
+            dungeon.addplaceditem(copy.deepcopy(note), max_lev=max_lev)
 
         # Hide the room from maps.
         self.hideRoom()
@@ -1857,15 +1843,9 @@ class SecretArmory(SecretRoom):
                 "place. As if he has been here before..."
             ])
             words = words.format(name=name, item=item.split()[-1])
-            note = nbt.TAG_Compound()
-            note['id'] = nbt.TAG_String(items.byName("written book").id)
-            note['Damage'] = nbt.TAG_Short(0)
-            note['Count'] = nbt.TAG_Byte(1)
-            note['tag'] = nbt.TAG_Compound()
-            note['tag']['title'] = nbt.TAG_String("A torn page")
-            note['tag']['author'] = nbt.TAG_String("Unknown")
-            note['tag']['pages'] = nbt.TAG_List()
-            note['tag']['pages'].append(nbt.TAG_String(encodeJSONtext(words)))
+            note = mctags.item(items.byName("written book").id, components={
+                'written_book_content': mctags.written_book(
+                    "A torn page", "Unknown", [words])})
             max_lev = (self.c1.y // dungeon.room_height) + 1
             dungeon.addplaceditem(note, max_lev=max_lev)
 
@@ -1874,29 +1854,25 @@ class SecretArmory(SecretRoom):
                 helmet = weighted_choice(gear)
                 if 'helmet' in helmet:
                     break
-            helmet_tags = nbt.TAG_Compound()
-            helmet_tags['id'] = nbt.TAG_String(items.byName(helmet).id)
+            helmet_tags = mctags.item(items.byName(helmet).id)
             # chest
             while True:
                 chest = weighted_choice(gear)
                 if 'chestplate' in chest:
                     break
-            chest_tags = nbt.TAG_Compound()
-            chest_tags['id'] = nbt.TAG_String(items.byName(chest).id)
+            chest_tags = mctags.item(items.byName(chest).id)
             # leggings
             while True:
                 leggings = weighted_choice(gear)
                 if 'leggings' in leggings:
                     break
-            leggings_tags = nbt.TAG_Compound()
-            leggings_tags['id'] = nbt.TAG_String(items.byName(leggings).id)
+            leggings_tags = mctags.item(items.byName(leggings).id)
             # boots
             while True:
                 boots = weighted_choice(gear)
                 if 'boots' in boots:
                     break
-            boots_tags = nbt.TAG_Compound()
-            boots_tags['id'] = nbt.TAG_String(items.byName(boots).id)
+            boots_tags = mctags.item(items.byName(boots).id)
 
             tags = get_entity_mob_tags(
                 random.choice(
@@ -1907,18 +1883,12 @@ class SecretArmory(SecretRoom):
                 PersistenceRequired=1,
                 CustomName=name
             )
-            tags['ArmorItems'][0] = boots_tags
-            tags['ArmorItems'][1] = leggings_tags
-            tags['ArmorItems'][2] = chest_tags
-            tags['ArmorItems'][3] = helmet_tags
-
-            tags['HandDropChances'][0].value = 1.0
-            tags['HandDropChances'][1].value = 1.0
-
-            tags['ArmorDropChances'][0].value = 0.0
-            tags['ArmorDropChances'][1].value = 0.0
-            tags['ArmorDropChances'][2].value = 0.0
-            tags['ArmorDropChances'][3].value = 0.0
+            mctags.set_equipment(
+                tags,
+                mctags.armor_items(boots_tags, leggings_tags, chest_tags,
+                                   helmet_tags),
+                {'mainhand': 1.0, 'offhand': 1.0,
+                 'feet': 0.0, 'legs': 0.0, 'chest': 0.0, 'head': 0.0})
             dungeon.addentity(tags)
         else:
             pos = Vec(5, -2, 5)
@@ -1935,14 +1905,14 @@ class SecretArmory(SecretRoom):
                                     Pos=self.c1 + pos.up(1),
                                     Age=-32768,
                                     ItemInfo=items.byName(item))
-        tags['Item']['tag'] = nbt.TAG_Compound()
-        tags['Item']['tag']['display'] = nbt.TAG_Compound()
-        tags['Item']['tag']['display']['Name'] = nbt.TAG_String(displayname)
+        comps = mctags.components(tags['Item'])
+        comps['minecraft:custom_name'] = mctags.text(displayname)
         if 'leather' in item and 'horse' not in item:
-            tags['Item']['tag']['display']['color'] = nbt.TAG_Int(
+            comps['minecraft:dyed_color'] = mctags.Int(
                 random.randrange(16777215))
-        tags['Item']['tag']['ench'] = loottable.enchant_tags(item,
-                                                             xplevel)
+        ench = loottable.enchant_tags(item, xplevel)
+        if len(ench) > 0:
+            comps['minecraft:enchantments'] = ench
         dungeon.addentity(tags)
 
         # Hide the room from maps.
@@ -2072,32 +2042,20 @@ class SecretEnchantingLibrary(SecretRoom):
         # Enchanting table
         p = self.c1 + Vec(5, -1, 5)
         sb(p, materials.EnchantmentTable)
-        tags = nbt.TAG_Compound()
-        tags['id'] = nbt.TAG_String('enchanting_table')
-        tags['x'] = nbt.TAG_Int(p.x)
-        tags['y'] = nbt.TAG_Int(p.y)
-        tags['z'] = nbt.TAG_Int(p.z)
-        dungeon.tile_ents[p] = tags
+        dungeon.tile_ents[p] = get_tile_entity_tags('enchanting_table', Pos=p)
 
         # Loot chests
         p = (bl + rt * 1 + fw * 5).up(1)
         sb(p, materials.Chest, {'facing': chests[0]})
-        tags = nbt.TAG_Compound()
         dungeon.addchest(p)
         p = (bl + rt * 9 + fw * 5).up(1)
         sb(p, materials.Chest, {'facing': chests[2]})
-        tags = nbt.TAG_Compound()
         dungeon.addchest(p)
 
         # Ender chest
         p = (bl + rt * 5 + fw * 1).up(1)
         sb(p, materials.EnderChest, {'facing': chests[1]})
-        tags = nbt.TAG_Compound()
-        tags['id'] = nbt.TAG_String('ender_chest')
-        tags['x'] = nbt.TAG_Int(p.x)
-        tags['y'] = nbt.TAG_Int(p.y)
-        tags['z'] = nbt.TAG_Int(p.z)
-        dungeon.tile_ents[p] = tags
+        dungeon.tile_ents[p] = get_tile_entity_tags('ender_chest', Pos=p)
 
         # She's a witch!
         tags = get_entity_mob_tags("witch",
@@ -2178,13 +2136,9 @@ class Forge(Blank):
             if (random.random() < s[1]):
                 amount = random.randint(1, min(s[2], s[0].maxstack))
                 supplyloot.append(
-                    loottable.Loot(
-                        len(supplyloot),
-                        amount,
-                        s[0].value,
-                        s[0].data,
-                        '',
-                        flag=s[0].flag))
+                    loottable.Loot.of(
+                        s[0], count=amount, slot=len(supplyloot),
+                        enchantments=[]))
 
         for x in range(4):
             for z in range(6):
@@ -2303,11 +2257,11 @@ class CircleOfSkulls(Blank):
                 SkullRot = random.randint(0, 15)
                 dun.setblock(p.up(2), _skull_material(SkullType),
                              {'rotation': str(SkullRot)})
+                # The head and its rotation are the block; only a player
+                # head needs a block entity field (its profile).
                 root_tag = get_tile_entity_tags(eid="skull",
-                                                SkullType=SkullType,
                                                 ExtraType=SkullOwner,
-                                                Rot=SkullRot,
-                                                Pos=(p.x, p.y - 2, p.z))
+                                                Pos=p.up(2))
                 dun.tile_ents[p.up(2)] = root_tag
 
             elif(random.randint(0, 100) < 33):
@@ -2847,13 +2801,9 @@ class ConstructionArea(Blank):
                     if (random.random() < s[1]):
                         amount = random.randint(1, min(s[2], s[0].maxstack))
                         supplyloot.append(
-                            loottable.Loot(
-                                len(supplyloot),
-                                amount,
-                                s[0].value,
-                                s[0].data,
-                                '',
-                                flag=s[0].flag))
+                            loottable.Loot.of(
+                                s[0], count=amount, slot=len(supplyloot),
+                                enchantments=[]))
                 self.parent.parent.addchest(p + loc, loot=supplyloot)
 
         # Rarely, a damaged anvil

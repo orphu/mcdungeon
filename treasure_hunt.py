@@ -15,7 +15,7 @@ import namegenerator
 import inventory
 from utils import *
 from disjoint_set import DisjointSet
-from pymclevel import nbt
+import mctags
 
 from dungeon import Dungeon, Block
 
@@ -366,15 +366,12 @@ class TreasureHunt (Dungeon):
         if cfg.th_locked is True:
             keyname = self.keyName()
             print("Creating key: %s" % ( keyname ))
-            chestkey = nbt.TAG_Compound()
-            chestkey['Count'] = nbt.TAG_Byte(1)
-            chestkey['id'] = nbt.TAG_String('minecraft:stick') # ID 280
-            chestkey['tag'] = nbt.TAG_Compound()
-            chestkey['tag']['Unbreakable'] = nbt.TAG_Byte(1) 
-            chestkey['tag']['display'] = nbt.TAG_Compound()
-            chestkey['tag']['display']['Name'] = nbt.TAG_String( keyname )
-            chestkey['tag']['display']['Lore'] = nbt.TAG_List()
-            chestkey['tag']['display']['Lore'].append( nbt.TAG_String( '"Key found with treasure map"' ) )
+            # The chest's lock matches this exact custom name.
+            chestkey = mctags.item('stick', components={
+                'unbreakable': mctags.Compound(),
+                'custom_name': mctags.text(keyname),
+                'lore': mctags.text_list(['"Key found with treasure map"']),
+            })
         else:
             keyname = None
 
@@ -424,17 +421,8 @@ class TreasureHunt (Dungeon):
                 % ( self.landmarks[tostep-1].chestlocdesc() ) )
             if cfg.th_locked is True:
                 pages.append( 'But take ye heed -- tis only %s as can open the chest.' % ( keyname ) )
-            cluebook_tag = nbt.TAG_Compound()
-            cluebook_tag['title'] = nbt.TAG_String( self.dungeon_name )
-            cluebook_tag['author'] = nbt.TAG_String(self.owner)
-            cluebook_tag['pages'] = nbt.TAG_List()
-            for p in pages:
-                cluebook_tag['pages'].append(nbt.TAG_String(encodeJSONtext(p)))
-            cluebook = nbt.TAG_Compound()
-            cluebook['Count'] = nbt.TAG_Byte(1)
-            cluebook['id'] = nbt.TAG_String('minecraft:written_book')
-            cluebook['Damage'] = nbt.TAG_Short(0)
-            cluebook['tag'] = cluebook_tag
+            cluebook = mctags.item('written_book', components={
+                'written_book_content': mctags.written_book(self.dungeon_name, self.owner, pages)})
             # write clue for this stage
             if fromstep == 1:
                 self.landmarks[fromstep-1].addcluechest(name=self.dungeon_name,tier=0)
@@ -458,17 +446,8 @@ class TreasureHunt (Dungeon):
             % ( self.landmarks[tostep-1].chestlocdesc() ) )
         if cfg.th_locked is True:
             pages.append( 'Take heed!  For \'tis only %s that can open the chest that holds my treasure.' % ( keyname ) )
-        cluebook_tag = nbt.TAG_Compound()
-        cluebook_tag['title'] = nbt.TAG_String( self.dungeon_name )
-        cluebook_tag['author'] = nbt.TAG_String(self.owner)
-        cluebook_tag['pages'] = nbt.TAG_List()
-        for p in pages:
-            cluebook_tag['pages'].append(nbt.TAG_String(encodeJSONtext(p)))
-        cluebook = nbt.TAG_Compound()
-        cluebook['Count'] = nbt.TAG_Byte(1)
-        cluebook['id'] = nbt.TAG_String('minecraft:written_book')
-        cluebook['Damage'] = nbt.TAG_Short(0)
-        cluebook['tag'] = cluebook_tag
+        cluebook = mctags.item('written_book', components={
+            'written_book_content': mctags.written_book(self.dungeon_name, self.owner, pages)})
         # write clue for this stage
         if fromstep == 1:
             self.landmarks[fromstep-1].addcluechest(name=self.dungeon_name,tier=0)
@@ -491,11 +470,13 @@ class TreasureHunt (Dungeon):
             if loc is None:
                 continue
             loc = lm.offset + loc
+            # Some landmarks keep their clue chest where the spawner would go.
+            if loc in self.tile_ents or (loc in self.blocks and self.blocks[loc].lock):
+                continue
             self.setblock(loc, materials.Spawner)
             entity = weighted_choice(cfg.master_landmark_mobs)
             root_tag = self.getspawnertags(entity, tier=1, loc=loc)
             self.tile_ents[loc] = root_tag
-            print(root_tag)
         self.pm.set_complete()
 
     def renderlandmarks(self):

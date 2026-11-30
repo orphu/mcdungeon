@@ -1,3 +1,4 @@
+import copy
 import sys
 import os
 import operator
@@ -21,12 +22,11 @@ import flaggenerator
 import inventory
 from utils import *
 from disjoint_set import DisjointSet
-from pymclevel import nbt
 import numpy
 import blockprops
 import legacybiomes
 import mcworld
-import nbtbridge
+import mctags
 from mcworld.blocks import BlockState, known_block
 from nbtyamlbridge import tagsfromfile
 
@@ -47,12 +47,6 @@ _INFESTABLE = {
     'minecraft:chiseled_stone_bricks': 'minecraft:infested_chiseled_stone_bricks',
     'minecraft:deepslate': 'minecraft:infested_deepslate',
 }
-
-# Banner colours, indexed by the 1.12 dye number used for banner bases.
-_BANNER_COLOURS = ('black', 'red', 'green', 'brown', 'blue', 'purple', 'cyan',
-                   'light_gray', 'gray', 'pink', 'lime', 'yellow', 'light_blue',
-                   'magenta', 'orange', 'white')
-
 
 class Block(object):
 
@@ -848,11 +842,11 @@ class Dungeon (object):
         # To bypass a technical limitation, replace '!' with ':'
         if '!' in entity:
             entity = entity.replace('!',':',1)
-        else: # Otherwise, we don't have a namespace prefix, so add the default
-            entity = "minecraft:"+entity
+        else: # Otherwise, we don't have a namespace prefix: a vanilla mob,
+            # possibly under its 1.12 name.
+            entity = mctags.entity_id(entity)
 
-        spawndata_tag = nbt.TAG_Compound()
-        spawndata_tag['id'] = nbt.TAG_String(entity)
+        spawndata_tag = mctags.Compound({'id': mctags.String(entity)})
 
         root_tag = get_tile_entity_tags(
             eid='mob_spawner',
@@ -867,17 +861,7 @@ class Dungeon (object):
         return root_tag
 
     def addsign(self, loc, text1, text2, text3, text4):
-        root_tag = nbt.TAG_Compound()
-        root_tag['id'] = nbt.TAG_String('Sign')
-        root_tag['x'] = nbt.TAG_Int(loc.x)
-        root_tag['y'] = nbt.TAG_Int(loc.y)
-        root_tag['z'] = nbt.TAG_Int(loc.z)
-
-        root_tag['Text1'] = nbt.TAG_String(encodeJSONtext(text1))
-        root_tag['Text2'] = nbt.TAG_String(encodeJSONtext(text2))
-        root_tag['Text3'] = nbt.TAG_String(encodeJSONtext(text3))
-        root_tag['Text4'] = nbt.TAG_String(encodeJSONtext(text4))
-        self.tile_ents[loc] = root_tag
+        self.tile_ents[loc] = mctags.sign((loc.x, loc.y, loc.z), [text1, text2, text3, text4])
 
     def addspawner(self, loc, entity='', tier=-1):
         if (entity == ''):
@@ -898,13 +882,15 @@ class Dungeon (object):
         self.tile_ents[loc] = root_tag
 
     def addnoteblock(self, loc, clicks=0):
-        root_tag = nbt.TAG_Compound()
-        root_tag['id'] = nbt.TAG_String('noteblock')
-        root_tag['x'] = nbt.TAG_Int(loc.x)
-        root_tag['y'] = nbt.TAG_Int(loc.y)
-        root_tag['z'] = nbt.TAG_Int(loc.z)
-        root_tag['note'] = nbt.TAG_Byte(clicks)
-        self.tile_ents[loc] = root_tag
+        '''Tune the note block at loc. The pitch is a block state property
+        now (0-24), not block entity data.'''
+        if loc in self.blocks and self.blocks[loc].material is not None and \
+                self.blocks[loc].material.block == 'minecraft:note_block':
+            props = dict(self.blocks[loc].props or {})
+            props['note'] = str(clicks % 25)
+            self.blocks[loc].props = props
+        else:
+            self.setblock(loc, materials.NoteBlock, {'note': str(clicks % 25)})
 
     def addchest(self, loc, tier=-1, loot=[], name=None, lock=None):
         level = loc.y // self.room_height
@@ -928,8 +914,7 @@ class Dungeon (object):
             Lock=lock,
             Pos=loc
         )
-        inv_tag = nbt.TAG_List()
-        root_tag['Items'] = inv_tag
+        inv_tag = root_tag['Items']
         if loot is None:
             loot = []
         elif len(loot) == 0:
@@ -944,7 +929,7 @@ class Dungeon (object):
         # No chest here!
         if (
             loc not in self.tile_ents or
-            self.tile_ents[loc]['id'].value != 'minecraft:chest'
+            self.tile_ents[loc]['id'] != 'minecraft:chest'
         ):
             return False
         root_tag = self.tile_ents[loc]
@@ -952,7 +937,10 @@ class Dungeon (object):
         # Chest is full
         if slot > 26:
             return False
-        item_tag['Slot'] = nbt.TAG_Byte(slot)
+        # Callers may place the same tag more than once; each chest gets its
+        # own copy so slots don't clash.
+        item_tag = copy.deepcopy(item_tag)
+        item_tag['Slot'] = mctags.Byte(slot)
         root_tag['Items'].append(item_tag)
         return True
 
@@ -972,32 +960,20 @@ class Dungeon (object):
             print('Item name:', name)
             print('Count:', count)
             sys.exit()
-        root_tag = nbt.TAG_Compound()
-        root_tag['id'] = nbt.TAG_String('dispenser')
-        root_tag['x'] = nbt.TAG_Int(loc.x)
-        root_tag['y'] = nbt.TAG_Int(loc.y)
-        root_tag['z'] = nbt.TAG_Int(loc.z)
-        inv_tag = nbt.TAG_List()
-        root_tag['Items'] = inv_tag
+        root_tag = get_tile_entity_tags(eid='dispenser', Pos=loc)
+        inv_tag = root_tag['Items']
         # fill slots of dispenser trap
+        item = loottable.items.byName(name)
         slot = 0
         while count > 0:
-            item_tag = nbt.TAG_Compound()
-            item_tag['Slot'] = nbt.TAG_Byte(slot)
-            if count > 64:
-                item_tag['Count'] = nbt.TAG_Byte(64)
-            else:
-                item_tag['Count'] = nbt.TAG_Byte(count)
+            loot = loottable.Loot.of(item, min(count, 64), slot)
+            inv_tag.append(self.inventory.buildItemTag(loot))
             count -= 64
-            item_tag['id'] = nbt.TAG_String(loottable.items.byName(name).id)
-            item_tag['Damage'] = nbt.TAG_Short(
-                loottable.items.byName(name).data)
-            inv_tag.append(item_tag)
             slot += 1
         self.tile_ents[loc] = root_tag
 
     def adddungeonbanner(self, loc):
-        root_tag = get_tile_entity_tags(eid="Banner",Pos=loc,**self.flagdesign)
+        root_tag = get_tile_entity_tags(eid="banner",Pos=loc,**self.flagdesign)
         self.addtileentity(root_tag)
 
     def addendgateway(self, loc, exitloc):
@@ -1026,11 +1002,7 @@ class Dungeon (object):
         self.ents.append(root_tag)
 
     def addtileentity(self, root_tag):
-        loc = Vec(
-            root_tag['x'].value,
-            root_tag['y'].value,
-            root_tag['z'].value
-        )
+        loc = Vec(int(root_tag['x']), int(root_tag['y']), int(root_tag['z']))
         self.tile_ents[loc] = root_tag
 
     def setroom(self, coord, room):
@@ -2292,7 +2264,7 @@ class Dungeon (object):
                               'minecraft:white_wall_banner') and pos in self.tile_ents:
                 te = self.tile_ents[pos]
                 if 'Base' in te:
-                    colour = _BANNER_COLOURS[int(te['Base'].value) % 16]
+                    colour = mctags.dye_colour(int(te['Base']))
                     state = BlockState(state.name.replace('white', colour, 1),
                                        dict(state.properties))
                     del te['Base']
@@ -2329,16 +2301,16 @@ class Dungeon (object):
             spin(num)
             num -= 1
             # Calculate world coords.
-            x = ent['x'].value + self.position.x
-            y = self.position.y - ent['y'].value
-            z = ent['z'].value + self.position.z
+            x = int(ent['x']) + self.position.x
+            y = self.position.y - int(ent['y'])
+            z = int(ent['z']) + self.position.z
+            # A banner whose block was not drawn keeps its colour hint.
+            ent.pop('Base', None)
             # Move this tile ent to the world coords.
-            ent['x'].value = x
-            ent['y'].value = y
-            ent['z'].value = z
+            ent['x'], ent['y'], ent['z'] = mctags.Int(x), mctags.Int(y), mctags.Int(z)
             # Place the ent!
             if world.has_chunk(x >> 4, z >> 4):
-                world.set_block_entity(nbtbridge.to_mc(ent))
+                world.set_block_entity(ent)
         # Copy over entities
         print('Creating entities...')
         num = len(self.ents)
@@ -2346,23 +2318,21 @@ class Dungeon (object):
             spin(num)
             num -= 1
             # Calculate world coords.
-            x = ent['Pos'][0].value + float(self.position.x)
-            y = float(self.position.y) - ent['Pos'][1].value
-            z = ent['Pos'][2].value + float(self.position.z)
+            x = float(ent['Pos'][0]) + float(self.position.x)
+            y = float(self.position.y) - float(ent['Pos'][1])
+            z = float(ent['Pos'][2]) + float(self.position.z)
             # Move this ent to the world coords.
-            ent['Pos'][0].value = x
-            ent['Pos'][1].value = y
-            ent['Pos'][2].value = z
-            # Paintings and Item Frames need special handling.
-            if ent['id'].value in (
-                'minecraft:item_frame',
-                'minecraft:painting'
-            ):
-                ent['TileX'].value += int(self.position.x)
-                ent['TileY'].value = int(self.position.y) - ent['TileY'].value
-                ent['TileZ'].value += int(self.position.z)
+            ent['Pos'] = mctags.List([mctags.Double(x), mctags.Double(y), mctags.Double(z)])
+            # Hanging entities (paintings, item frames) also record the block
+            # they occupy.
+            if 'block_pos' in ent:
+                bx, by, bz = (int(v) for v in ent['block_pos'])
+                ent['block_pos'] = mctags.IntArray([bx + self.position.x,
+                                                    self.position.y - by,
+                                                    bz + self.position.z])
+                hanging_pos(ent)
             # Place the ent!
-            world.add_entity(nbtbridge.to_mc(ent))
+            world.add_entity(ent)
 
     def keyName(self):
         ''' Generate a random name for a key 

@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_Villager
-  - display:
-    - Name: !!python/str "\xA7rVillager Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rVillager Head"
+    - minecraft:profile:
+      - name: MHF_Villager
+  - id: minecraft:player_head

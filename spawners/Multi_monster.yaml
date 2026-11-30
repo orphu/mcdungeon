@@ -1,28 +1,37 @@
 ? ''
-: - SpawnPotentials: !list_compound
-    - - Weight: 1
-      - Entity:
-        - id: minecraft:zombie
-    - - Weight: 1
-      - Entity:
-        - HandItems: !list_compound
-          - - id: minecraft:bow
-            - Damage: !short "0"
-            - Count: !byte "1"
-          - []
-        - ArmorItems: !list_compound
-          - []
-          - []
-          - []
-          - []
-        - id: minecraft:skeleton
-    - - Weight: 1
-      - Entity:
-        - id: minecraft:creeper
-    - - Weight: 1
-      - Entity:
-        - id: minecraft:spider
+: - SpawnData:
+    - entity:
+      - id: minecraft:zombie
   - Delay: !short "-1"
-  - SpawnData:
-    - id: minecraft:zombie
-
+  - SpawnPotentials: !list_compound
+    - - data:
+        - entity:
+          - id: minecraft:zombie
+      - weight: 1
+    - - data:
+        - entity:
+          - ArmorItems: !list_compound
+            - []
+            - []
+            - []
+            - []
+          - equipment:
+            - mainhand:
+              - count: 1
+              - id: minecraft:bow
+          - id: minecraft:skeleton
+          - HandItems: !list_compound
+            - - id: minecraft:bow
+              - Count: !byte "1"
+              - tag:
+                - Damage: 0
+            - []
+      - weight: 1
+    - - data:
+        - entity:
+          - id: minecraft:creeper
+      - weight: 1
+    - - data:
+        - entity:
+          - id: minecraft:spider
+      - weight: 1

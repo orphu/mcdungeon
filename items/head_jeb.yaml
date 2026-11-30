@@ -1,6 +1,5 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: jeb_
-
+? ''
+: - components:
+    - minecraft:profile:
+      - name: jeb_
+  - id: minecraft:player_head

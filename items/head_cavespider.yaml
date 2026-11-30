@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_CaveSpider
-  - display:
-    - Name: !!python/str "\xA7rCave Spider Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rCave Spider Head"
+    - minecraft:profile:
+      - name: MHF_CaveSpider
+  - id: minecraft:player_head

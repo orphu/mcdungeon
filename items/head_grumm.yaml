@@ -1,6 +1,5 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: Grumm
-
+? ''
+: - components:
+    - minecraft:profile:
+      - name: Grumm
+  - id: minecraft:player_head

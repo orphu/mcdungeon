@@ -11,14 +11,8 @@ from conftest import ROOT
 from mcserver import MinecraftServer
 from mcworld import BlockState, World
 
-# Messages about block entity and entity *contents* (items, spawner data,
-# signs, paintings), which still use the Minecraft 1.12 layout until those
-# are converted. Block and chunk problems are never tolerated.
-PENDING_CONTENT_CONVERSION = (
-    'Serialization errors', 'Failed to decode value', 'Failed to read field',
-    'Skipping block entity with invalid type', 'Block-attached entity at invalid position',
-    'Skipping Entity with id',
-)
+STILL_ENTITIES = ('minecraft:item_frame', 'minecraft:glow_item_frame',
+                  'minecraft:painting', 'minecraft:armor_stand')
 BENIGN = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
 
 
@@ -70,15 +64,69 @@ def test_list_finds_the_dungeon(generated):
     assert re.search(r'\|\s+%d %d \|' % (pos[0], pos[2]), out), out[-2000:]
 
 
+def edited_chunks(world):
+    with World(world, readonly=True) as w:
+        return sorted((cx, cz) for cx, cz in w.chunk_positions()
+                      if int(w.read_chunk(cx, cz).root.get('isLightOn', 1)) == 0)
+
+
+def contents(world, chunks):
+    """What MCDungeon put in the chunks: block entities and their items,
+    spawned mobs, sign text and entities."""
+    out = {}
+    with World(world, readonly=True) as w:
+        for cx, cz in chunks:
+            for be in w.read_chunk(cx, cz).block_entities():
+                key = ('block entity', str(be['id']), int(be['x']), int(be['y']), int(be['z']))
+                out[key] = (
+                    [(int(i['Slot']), str(i['id']), int(i['count']),
+                      sorted(i.get('components', {}).keys())) for i in be.get('Items', [])],
+                    str(be.get('SpawnData', {}).get('entity', {}).get('id', '')),
+                    [str(m) for m in be.get('front_text', {}).get('messages', [])])
+            for e in w.entities(cx, cz):
+                # Mobs and dropped things move, burn and despawn once the
+                # game runs; compare the entities that stay put.
+                if str(e['id']) not in STILL_ENTITIES:
+                    continue
+                pos = tuple(round(float(v), 2) for v in e['Pos'])
+                out[('entity', str(e['id'])) + pos] = (
+                    str(e.get('CustomName', '')), str(e.get('Item', {}).get('id', '')),
+                    str(e.get('variant', '')))
+    return out
+
+
 @pytest.mark.server
 def test_server_loads_generated_dungeon(generated):
+    """The game loads and re-saves every chunk MCDungeon wrote, without
+    complaint, and keeps everything MCDungeon put there."""
     work, world, _ = generated
     import shutil
     srv_dir = os.path.join(work, 'server')
     shutil.copytree(world, os.path.join(srv_dir, 'world'))
     pos = data_library(world)
+    chunks = edited_chunks(world)
+    assert chunks
+    xs = [c[0] for c in chunks]
+    zs = [c[1] for c in chunks]
     with MinecraftServer(srv_dir, level_name='world') as srv:
+        srv.command('forceload add %d %d %d %d' % (min(xs) * 16, min(zs) * 16,
+                                                   max(xs) * 16 + 15, max(zs) * 16 + 15),
+                    timeout=300)
         assert srv.block_is(*pos, 'minecraft:chest')
+        srv.command('save-all flush', expect=r'Saved the game', timeout=300)
     problems = [p for p in srv.problems() if not any(b in p for b in BENIGN)]
-    unexpected = [p for p in problems if not any(c in p for c in PENDING_CONTENT_CONVERSION)]
-    assert unexpected == []
+    assert problems == []
+
+    saved = os.path.join(srv_dir, 'world')
+    assert edited_chunks(saved) == []          # the game relit and re-saved them all
+    before = contents(world, chunks)
+    after = contents(saved, chunks)
+    assert len(before) > 10
+    assert [k for k in before if k not in after] == []
+    assert {k: (before[k], after[k]) for k in before if before[k] != after[k]} == {}
+
+    # The data library still reads back after the game re-saved it.
+    import utils
+    with World(saved, readonly=True) as w:
+        info = utils.decodeDungeonInfo(w.block_entity(*pos))
+    assert info['levels'] == 2 and info['xsize'] == 4

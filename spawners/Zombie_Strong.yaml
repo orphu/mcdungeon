@@ -1,10 +1,11 @@
 ? ''
 : - SpawnData:
-    - id: minecraft:zombie
-    - Health: 16.0
-    - ActiveEffects: !list_compound
-      - - Amplifier: !byte "1"
-        - Id: !byte "5"
-        - Duration: 10000000
-    - CustomName: Muscular Zombie
-
+    - entity:
+      - active_effects: !list_compound
+        - - duration: 10000000
+          - amplifier: !byte "1"
+          - id: minecraft:strength
+      - CustomName:
+        - text: Muscular Zombie
+      - Health: 16.0
+      - id: minecraft:zombie

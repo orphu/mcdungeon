@@ -1,26 +1,35 @@
 ? ''
 : - SpawnData:
-    - id: minecraft:skeleton
-    - Health: 20.0
-    - HandItems: !list_compound
-      - - id: minecraft:stone_sword
-        - Damage: !short "0"
-        - Count: !byte "1"
-      - []
-    - ArmorItems: !list_compound
-      - []
-      - []
-      - - id: minecraft:leather_chestplate
-        - Damage: !short "0"
-        - Count: !byte "1"
-      - []
-    - HandDropChances: !list_float
-      - 0.0
-      - 0.0
-    - ArmorDropChances: !list_float
-      - 0.0
-      - 0.0
-      - 0.0
-      - 0.0
-    - CustomName: Skeleton Infantry
-
+    - entity:
+      - drop_chances:
+        - head: 0.0
+        - mainhand: 0.0
+        - feet: 0.0
+        - chest: 0.0
+        - legs: 0.0
+        - offhand: 0.0
+      - CustomName:
+        - text: Skeleton Infantry
+      - Health: 20.0
+      - ArmorItems: !list_compound
+        - []
+        - []
+        - - id: minecraft:leather_chestplate
+          - Count: !byte "1"
+          - tag:
+            - Damage: 0
+        - []
+      - equipment:
+        - mainhand:
+          - count: 1
+          - id: minecraft:stone_sword
+        - chest:
+          - count: 1
+          - id: minecraft:leather_chestplate
+      - id: minecraft:skeleton
+      - HandItems: !list_compound
+        - - id: minecraft:stone_sword
+          - Count: !byte "1"
+          - tag:
+            - Damage: 0
+        - []

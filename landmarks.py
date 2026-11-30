@@ -13,7 +13,7 @@ import cfg
 import random
 from utils import *
 import perlin
-from pymclevel import nbt
+import mctags
 import legacybiomes
 
 class Clearing(object):
@@ -158,11 +158,11 @@ class CircleOfSkulls(Clearing):
                  self.parent.position.y - center.y,
                  center.z - size//2 + 1 - self.parent.position.z) 
         p1 = p0.trans(size-1, 0, size-1)
-        # (SkullType tile entity value, skull block material)
+        # Skull block materials. The head type and rotation are block state.
         skulls = (
-            ((0, materials.MobHead), 100), # Plain Skull
-            ((1, materials.WitherSkeletonSkull), 5),  # Wither Skull
-            ((3, materials.PlayerHead), 1),  # Steve Head
+            (materials.MobHead, 100), # Plain Skull
+            (materials.WitherSkeletonSkull, 5),  # Wither Skull
+            (materials.PlayerHead, 1),  # Steve Head
         )
         counter = 0
         for p in iterate_ellipse(p0, p1):
@@ -171,18 +171,16 @@ class CircleOfSkulls(Clearing):
                 # Abort if there is no skull here
                 if (random.randint(0,100) < 33):
                     continue
-                SkullType, skull_mat = weighted_choice(skulls)
+                skull_mat = weighted_choice(skulls)
                 rot = random.randint(0,15)
-                # Floor-mounted skull; type and rotation are now block state
+                # Floor-mounted skull; type and rotation are block state
                 self.parent.setblock(p.up(2), skull_mat, {'rotation': str(rot)})
-                root_tag = nbt.TAG_Compound()
-                root_tag['id'] = nbt.TAG_String('Skull')
-                root_tag['x'] = nbt.TAG_Int(p.x)
-                root_tag['y'] = nbt.TAG_Int(p.y-2)
-                root_tag['z'] = nbt.TAG_Int(p.z)
-                root_tag['SkullType'] = nbt.TAG_Byte(SkullType)
-                root_tag['Rot'] = nbt.TAG_Byte(rot)
-                self.parent.tile_ents[p.up(2)] = root_tag
+                # Only player heads carry data in their block entity. This
+                # one has no profile, so it shows the default skin as the
+                # 1.12 unowned head did.
+                if skull_mat is materials.PlayerHead:
+                    self.parent.tile_ents[p.up(2)] = get_tile_entity_tags(
+                        'skull', Pos=p.up(2))
             elif( random.randint(0,100) < 10 ):
                 self.parent.setblock(p.up(1), materials.Torch)
 
@@ -439,7 +437,9 @@ class Memorial(Clearing):
 
         picof = 'a picture'
         painting = self.parent.inventory.mapstore.add_painting(random.choice(self.parent.inventory.paintlist))
-        picof = painting['tag']['display']['Name'].value
+        picof = painting['components']['minecraft:custom_name']
+        # A text component: a plain string or a compound with 'text'.
+        picof = str(picof['text']) if isinstance(picof, mctags.Compound) else str(picof)
         self.description = 'a memorial to %s' % ( picof )
         framed_painting = get_entity_other_tags("item_frame",
                                          Pos=self.offset + Vec(8.0,-3,8), # block frame is IN

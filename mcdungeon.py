@@ -613,7 +613,7 @@ def checkDInfo(c):
         else:
             continue
         key = '%s,%s' % (int(tileEntity['x']), int(tileEntity['z']))
-        return key, kind, nbtbridge.from_mc(tileEntity)
+        return key, kind, tileEntity
 
     return key, None, None
 
@@ -1517,8 +1517,7 @@ def main():
         # We need to update the caches for the chunks we are affecting
         dcache, dmtime = utils.loadDungeonCache(cache_path)
         tcache, tmtime = utils.loadTHuntCache(cache_path)
-        ms = mapstore.new(cfg.mapstore, cfg.dir_paintings, cfg.mapcolor,
-                          cfg.paintingcolor)
+        ms = mapstore.new(cfg.mapstore, cfg.dir_paintings)
         for d in to_delete:
             p = [d[0] // 16, d[1] // 16]
             print('Deleting dungeon/hunt at %d %d...' % (d[0], d[1]))
@@ -1606,8 +1605,7 @@ def main():
         # We'll need caches and map stores
         dungeon_cache, dmtime = utils.loadDungeonCache(cache_path)
         chunk_cache, cmtime = utils.loadChunkCache(cache_path)
-        map_store = mapstore.new(cfg.mapstore, cfg.dir_paintings, cfg.mapcolor,
-                                 cfg.paintingcolor)
+        map_store = mapstore.new(cfg.mapstore, cfg.dir_paintings)
         loottable.Load()
 
         # Set/override some common parameters
@@ -2071,8 +2069,7 @@ def main():
     dungeon_cache, mtime = utils.loadDungeonCache(cache_path)
     thunt_cache, tmtime = utils.loadTHuntCache(cache_path)
     # Create a map store
-    map_store = mapstore.new(cfg.mapstore, cfg.dir_paintings, cfg.mapcolor,
-                             cfg.paintingcolor)
+    map_store = mapstore.new(cfg.mapstore, cfg.dir_paintings)
 
     # Generate dungeons!
     count = 0
@@ -2153,7 +2150,7 @@ if __name__ == "__main__":
     import materials
     import mcworld
     import legacybiomes
-    import nbtbridge
+
 
     logging.basicConfig(level=logging.CRITICAL)
 

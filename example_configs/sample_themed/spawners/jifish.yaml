@@ -1,6 +1,6 @@
 ? ''
 : - SpawnData:
-    - id: minecraft:zombie
-    - Health: 16.0
-    - CustomName: JiFish
-
+    - entity:
+      - id: minecraft:zombie
+      - Health: 16.0
+      - CustomName: JiFish

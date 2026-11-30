@@ -11,7 +11,7 @@ import cfg
 import items
 import materials
 import perlin
-from pymclevel import nbt
+import mctags
 from utils import (
     findChunkDepths,
     get_entity_mob_tags,
@@ -2088,23 +2088,13 @@ class Barrow(Blank):
                 legs = items.byName("leather leggings")
 
             # The first armor stand covers the head, chest and arms.
-            pose = nbt.TAG_Compound()
-            pose['Body'] = nbt.TAG_List()
-            pose['Body'].append(nbt.TAG_Float(-90))
-            pose['Body'].append(nbt.TAG_Float(0))
-            pose['Body'].append(nbt.TAG_Float(0))
-            pose['Head'] = nbt.TAG_List()
-            pose['Head'].append(nbt.TAG_Float(-90))
-            pose['Head'].append(nbt.TAG_Float(0))
-            pose['Head'].append(nbt.TAG_Float(0))
-            pose['LeftArm'] = nbt.TAG_List()
-            pose['LeftArm'].append(nbt.TAG_Float(-100))
-            pose['LeftArm'].append(nbt.TAG_Float(0))
-            pose['LeftArm'].append(nbt.TAG_Float(0))
-            pose['RightArm'] = nbt.TAG_List()
-            pose['RightArm'].append(nbt.TAG_Float(-100))
-            pose['RightArm'].append(nbt.TAG_Float(0))
-            pose['RightArm'].append(nbt.TAG_Float(0))
+            pose = mctags.Compound()
+            for part, angles in (('Body', (-90, 0, 0)),
+                                 ('Head', (-90, 0, 0)),
+                                 ('LeftArm', (-100, 0, 0)),
+                                 ('RightArm', (-100, 0, 0))):
+                pose[part] = mctags.List([mctags.Float(a) for a in angles],
+                                         subtype=mctags.Float)
 
             tags = get_entity_other_tags("armor_stand",
                                          ShowArms=1,
@@ -2117,26 +2107,17 @@ class Barrow(Blank):
                                          Pos=(pos.x+off1[0],
                                               pos.y+off1[1],
                                               pos.z+off1[2]))
-            if chest is not None:
-                tags['ArmorItems'][2]['id'] = nbt.TAG_String(chest.id)
-                tags['ArmorItems'][2]['Count'] = nbt.TAG_Byte(1)
-                tags['ArmorItems'][2]['Damage'] = nbt.TAG_Short(0)
-            if head is not None:
-                tags['ArmorItems'][3]['id'] = nbt.TAG_String(head.id)
-                tags['ArmorItems'][3]['Count'] = nbt.TAG_Byte(1)
-                tags['ArmorItems'][3]['Damage'] = nbt.TAG_Short(0)
+            mctags.set_equipment(tags, {
+                'chest': mctags.item(chest.id) if chest is not None else None,
+                'head': mctags.item(head.id) if head is not None else None,
+            })
             self.parent.parent.addentity(tags)
 
             # The second covers the legs
-            pose = nbt.TAG_Compound()
-            pose['LeftLeg'] = nbt.TAG_List()
-            pose['LeftLeg'].append(nbt.TAG_Float(-90))
-            pose['LeftLeg'].append(nbt.TAG_Float(0))
-            pose['LeftLeg'].append(nbt.TAG_Float(0))
-            pose['RightLeg'] = nbt.TAG_List()
-            pose['RightLeg'].append(nbt.TAG_Float(-90))
-            pose['RightLeg'].append(nbt.TAG_Float(0))
-            pose['RightLeg'].append(nbt.TAG_Float(0))
+            pose = mctags.Compound()
+            for part in ('LeftLeg', 'RightLeg'):
+                pose[part] = mctags.List([mctags.Float(a) for a in (-90, 0, 0)],
+                                         subtype=mctags.Float)
 
             tags = get_entity_other_tags("armor_stand",
                                          NoGravity=1,
@@ -2149,9 +2130,7 @@ class Barrow(Blank):
                                               pos.y+off2[1],
                                               pos.z+off2[2]))
             if legs is not None:
-                tags['ArmorItems'][1]['id'] = nbt.TAG_String(legs.id)
-                tags['ArmorItems'][1]['Count'] = nbt.TAG_Byte(1)
-                tags['ArmorItems'][1]['Damage'] = nbt.TAG_Short(0)
+                mctags.set_equipment(tags, {'legs': mctags.item(legs.id)})
             self.parent.parent.addentity(tags)
 
         # Build the tombs.

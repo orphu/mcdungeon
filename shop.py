@@ -6,14 +6,16 @@ from copy import copy
 
 import items
 import loottable
+from mcworld import game
 
 _shops = []
 
 class ShopInfo(object):
-    def __init__(self, name, profession = 0, trades = [], free_sample = 'air',
+    def __init__(self, name, profession = 'minecraft:nitwit', trades = [], free_sample = 'air',
                  promotext = ''):
         self.name = str(name)
-        self.profession = int(profession)
+        self.profession = game.check(profession, game.VILLAGER_PROFESSIONS,
+                                     'villager profession')
         self.free_sample = free_sample
         self.promotext = promotext
         self.trades = []
@@ -32,7 +34,7 @@ class ShopInfo(object):
         self.trades.append(trade)
 
     def __str__ (self):
-        return 'Name: %s, Prof: %d, Trades: %s'%(
+        return 'Name: %s, Prof: %s, Trades: %s'%(
             self.name,
             self.profession,
             self.trades)
@@ -64,27 +66,11 @@ class TradeInfo(object):
         else:
             count = int(loot[1])
         if len(loot) < 3:
-            enchantments = []
-            if item.name.startswith('magic_'):
-                ench_level = 0
-                if len(item.ench) > 0:
-                    for e in item.ench.split(','):
-                        k = int(e.split('-')[0])
-                        v = int(e.split('-')[-1])
-                        enchantments.append(dict({'id': k, 'lvl': v}))
+            # Magic items carry their own enchantments.
+            enchantments = list(item.ench)
         else:
-            enchantments = list(loottable.enchant(item.name, int(loot[2])))
-        return loottable.Loot(0,
-                              count,
-                              item.value,
-                              item.data,
-                              enchantments,
-                              item.p_effect,
-                              item.customname,
-                              item.flag,
-                              item.flagparam,
-                              item.lore,
-                              item.file)
+            enchantments = list(loottable.enchant(item, int(loot[2])))
+        return loottable.Loot.of(item, count, 0, enchantments)
    
     def __str__ (self):
         return 'Chance: %s, Max U: %d,\nOutput: %s\nInput: %s\nInput2: %s'%(
@@ -115,7 +101,7 @@ def LoadShop(filename):
         sys.exit(e.message)
     
     name = parser.get('shop', 'name')
-    profession = parser.get('shop', 'profession_id')
+    profession = parser.get('shop', 'profession')
     free_sample = parser.get('shop', 'free_sample')
     promotext = parser.get('shop', 'promo_text')
     shop = ShopInfo(name,profession,free_sample=free_sample,promotext=promotext)

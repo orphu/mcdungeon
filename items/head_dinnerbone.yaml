@@ -1,6 +1,5 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: Dinnerbone
-
+? ''
+: - components:
+    - minecraft:profile:
+      - name: Dinnerbone
+  - id: minecraft:player_head

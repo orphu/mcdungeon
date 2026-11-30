@@ -7,15 +7,23 @@ import cfg
 import mapstore
 import loottable
 import items
-from utils import topheavy_random, converttoordinal, encodeJSONtext, random_line_from_file
-from pymclevel import nbt
+import mctags
+from mctags import Byte, Compound, Int, List, String
+from utils import topheavy_random, converttoordinal, random_line_from_file
 from nbtyamlbridge import tagsfromfile
+
+# Components that HIDE_EFFECTS / HIDE_ALL hide from the tooltip, when present.
+_HIDEABLE = ('minecraft:enchantments', 'minecraft:stored_enchantments',
+             'minecraft:potion_contents', 'minecraft:attribute_modifiers',
+             'minecraft:unbreakable', 'minecraft:fireworks', 'minecraft:firework_explosion',
+             'minecraft:dyed_color', 'minecraft:banner_patterns')
+
 
 class new:
 
     def __init__(self, mapstore):
         self.mapstore = mapstore
-        self.flag = {'Base':0}
+        self.flag = {'Base': 15, 'Patterns': []}
 
         # Make a list of all the txt files in the books directory
         if os.path.isdir(os.path.join(sys.path[0], cfg.dir_books)):
@@ -49,250 +57,147 @@ class new:
                     if os.path.isfile(os.path.join(self.paint_path, file[:-3] + 'txt')):
                         self.paintlist.append(file[:-4])
 
-
     def loadrandbooktext(self):
-        item = nbt.TAG_Compound()
-        item['id'] = nbt.TAG_String('minecraft:written_book')
         # No books? Give a book and quill instead
         if len(self.booklist) == 0:
-            item['id'] = nbt.TAG_String('minecraft:writable_book')
-            return item
+            return mctags.item('writable_book')
         # Open the book's text file
         bookfile = open(os.path.join(self.book_path, random.choice(self.booklist)))
         bookdata = bookfile.read().splitlines()
         bookfile.close()
-        # Create NBT tag
-        item['tag'] = nbt.TAG_Compound()
         # Prevent unusual characters from being used with filter
-        item['tag']['author'] = nbt.TAG_String(
-            ''.join(x for x in bookdata.pop(0) if x in self.valid_characters))
+        author = ''.join(x for x in bookdata.pop(0) if x in self.valid_characters)
         title = ''.join(x for x in bookdata.pop(0) if x in self.valid_characters)
-        item['tag']['title'] = nbt.TAG_String(title[:32])
-        item['tag']["pages"] = nbt.TAG_List()
         # Slice the pages at 50 and the page text at 256 to match minecraft
         # limits
-        for p in bookdata[:50]:
-            page = ''.join(x for x in p if x in self.valid_characters)
-            item['tag']["pages"].append(nbt.TAG_String(encodeJSONtext(page[:256])))
+        pages = [''.join(x for x in p if x in self.valid_characters)[:256]
+                 for p in bookdata[:50]]
         # Give the book an edition
         ed = topheavy_random(0, 9)
-        item['tag']['display'] = nbt.TAG_Compound()
-        item['tag']['display']['Lore'] = nbt.TAG_List()
-        item['tag']['display']['Lore'].append(
-            nbt.TAG_String(
-                converttoordinal(ed+1) +
-                ' Edition'))
-        if (ed == 0):
-            item['tag']['generation'] = nbt.TAG_Int(0)
-        elif (ed == 1):
-            item['tag']['generation'] = nbt.TAG_Int(1)
-        else:
-            item['tag']['generation'] = nbt.TAG_Int(2)
-
-        return item
-
+        return mctags.item('written_book', components={
+            'written_book_content': mctags.written_book(title, author, pages,
+                                                        generation=min(ed, 2)),
+            'lore': mctags.text_list([converttoordinal(ed + 1) + ' Edition']),
+        })
 
     def loadrandpainting(self):
-        # No paintings? Give a blank map (ID: 395)
+        # No paintings? Give a blank map
         if len(self.paintlist) == 0:
-            item = nbt.TAG_Compound()
-            item['id'] = nbt.TAG_String('minecraft:map')
-            return item
-
+            return mctags.item('map')
         return self.mapstore.add_painting(random.choice(self.paintlist))
-
 
     # Takes item name string (and optional enchants), outputs NBT compound
     # Convenience function for frames etc.
-    def buildFrameItemTag(self,i,ench=(),customname=''):
+    def buildFrameItemTag(self, i, ench=(), customname=''):
         item = items.byName(i)
-        if customname == '':
-            customname = item.customname
-        thisloot = loottable.Loot(  None,
-                                    1,
-                                    item.value,
-                                    item.data,
-                                    ench,
-                                    item.p_effect,
-                                    customname,
-                                    item.flag,
-                                    item.flagparam,
-                                    item.lore,
-                                    item.file)
+        thisloot = loottable.Loot.of(item, 1, None,
+                                     enchantments=list(ench) or None,
+                                     customname=customname or None)
         return self.buildItemTag(thisloot)
 
-
     # Takes loot object, outputs NBT compound
-    def buildItemTag(self,i):
-        # If it's a binary NBT file, just load it
+    def buildItemTag(self, i):
+        # A YAML file holds the complete item; just set the slot and count.
         if i.file != '':
             item_tag = tagsfromfile(i.file)
-            # Set the slot and count
-            if i.slot != None:
-                item_tag['Slot'] = nbt.TAG_Byte(i.slot)
-            item_tag['Count'] = nbt.TAG_Byte(i.count)
+            item_tag['count'] = Int(i.count)
+            if i.slot is not None:
+                item_tag['Slot'] = Byte(i.slot)
             return item_tag
-        # Otherwise, we will build the compound
-        item_tag = nbt.TAG_Compound()
-        # Standard stuff
-        item_tag['id'] = nbt.TAG_String(i.id)
-        item_tag['Damage'] = nbt.TAG_Short(i.damage)
+
+        # Some flags replace the item entirely.
+        if i.flag == 'WRITTEN':
+            return self._finish(self.loadrandbooktext(), i)
+        if i.flag == 'PAINT':
+            return self._finish(self.loadrandpainting(), i)
+
+        item_id = i.id
+        comps = {}
+        customname = i.customname
+
         # Enchantments
         if len(i.enchantments) > 0:
-            item_tag['tag'] = nbt.TAG_Compound()
-            if (i.flag == 'ENCH_BOOK'):
-                item_tag['tag']['StoredEnchantments'] = nbt.TAG_List()
-                elist = item_tag['tag']['StoredEnchantments']
-            else:
-                item_tag['tag']['ench'] = nbt.TAG_List()
-                elist = item_tag['tag']['ench']
-            for e in i.enchantments:
-                e_tag = nbt.TAG_Compound()
-                e_tag['id'] = nbt.TAG_Short(e['id'])
-                e_tag['lvl'] = nbt.TAG_Short(e['lvl'])
-                elist.append(e_tag)
-        # Custom Potion Effects
-        if i.p_effect != '':
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
+            key = 'stored_enchantments' if i.flag == 'ENCH_BOOK' else 'enchantments'
+            comps[key] = mctags.enchantments(dict(i.enchantments))
 
-            # Is this a 'basic' potion i.e. no custom effects list
-            if (i.p_effect.replace(',','').replace('-','').isdigit()):
-                item_tag['tag']['CustomPotionEffects'] = nbt.TAG_List()
-                elist = item_tag['tag']['CustomPotionEffects']
-                for e in i.p_effect.split(','):
-                    id, amp, dur = e.split('-')
-                    e_tag = nbt.TAG_Compound()
-                    e_tag['Id'] = nbt.TAG_Byte(id)
-                    e_tag['Amplifier'] = nbt.TAG_Byte(amp)
-                    e_tag['Duration'] = nbt.TAG_Int(dur)
-                    # Flags for hiding potion particles
-                    if i.flag == 'HIDE_PARTICLES' or i.flag == 'HIDE_ALL':
-                        e_tag['ShowParticles'] = nbt.TAG_Byte(0)
-                    elist.append(e_tag)
+        # Potions: a game potion, or a list of custom effects
+        if i.p_effect:
+            if isinstance(i.p_effect, str):
+                comps['potion_contents'] = Compound({'potion': String(i.p_effect)})
+                # Basic potions keep the game's name
+                customname = ''
+            else:
+                hide_particles = i.flag in ('HIDE_PARTICLES', 'HIDE_ALL')
+                contents = Compound({'custom_effects': List(
+                    [mctags.effect(e, amp, dur, show_particles=not hide_particles)
+                     for e, amp, dur in i.p_effect], subtype=Compound)})
                 # If we have a flagparam, use it for the potion's colour
                 if i.flagparam != '':
-                    item_tag['tag']['CustomPotionColor'] = nbt.TAG_Int(i.flagparam)
-            else:
-                item_tag['tag']['Potion'] = nbt.TAG_String(i.p_effect)
-                # For basic potions there is no need for a custom name
-                i.customname = ''
-        # Flag for hiding additional text
-        if i.flag == 'HIDE_EFFECTS' or i.flag == 'HIDE_ALL':
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
-            item_tag['tag']['HideFlags'] = nbt.TAG_Int(63)    # 63 = Hide everything
+                    contents['custom_color'] = Int(int(i.flagparam))
+                comps['potion_contents'] = contents
+
         # Naming
-        if i.customname != '':
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
-            item_tag['tag']['display'] = nbt.TAG_Compound()
-            item_tag['tag']['display']['Name'] = nbt.TAG_String(i.customname)
+        if customname:
+            comps['custom_name'] = mctags.text(customname)
+
         # Lore Text
-        if i.lore != '' or i.flag == 'FORTUNE':
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
-            try:
-                item_tag['tag']['display']
-            except:
-                item_tag['tag']['display'] = nbt.TAG_Compound()
-            item_tag['tag']['display']['Lore'] = nbt.TAG_List()
-            if i.flag == 'FORTUNE':
-                item_tag['tag']['display'][
-                    'Name'] = nbt.TAG_String('Fortune Cookie')
-                i.lore = random_line_from_file(cfg.file_fortunes, "...in bed")
-                loredata = textwrap.wrap(self.ConvertEscapeChars(i.lore), 30)
-                for loretext in loredata[:10]:
-                    item_tag['tag']['display']['Lore'].append(
-                        nbt.TAG_String(loretext))
-            else:
-                loredata = i.lore.split(':')
-                for loretext in loredata[:10]:
-                    item_tag['tag']['display']['Lore'].append(
-                        nbt.TAG_String(self.ConvertEscapeChars(loretext[:50])))
+        if i.flag == 'FORTUNE':
+            comps['custom_name'] = mctags.text('Fortune Cookie')
+            fortune = random_line_from_file(cfg.file_fortunes, "...in bed")
+            comps['lore'] = mctags.text_list(
+                textwrap.wrap(self.ConvertEscapeChars(fortune), 30)[:10])
+        elif i.lore != '':
+            comps['lore'] = mctags.text_list(
+                [self.ConvertEscapeChars(l[:50]) for l in i.lore.split(':')[:10]])
+
         # Flag: Dyed item
-        if (i.flag == 'DYED'):
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
-            try:
-                item_tag['tag']['display']
-            except:
-                item_tag['tag']['display'] = nbt.TAG_Compound()
+        if i.flag == 'DYED':
             if i.flagparam == '':
-                item_tag['tag']['display']['color'] = nbt.TAG_Int(
-                    random.randint(
-                        0,
-                        16777215))
+                comps['dyed_color'] = Int(random.randint(0, 16777215))
             else:
-                item_tag['tag']['display']['color'] = nbt.TAG_Int(i.flagparam)
-        # Flags: Random Book or Painting
-        elif (i.flag == 'WRITTEN'):
-            item_tag = self.loadrandbooktext()
-        elif (i.flag == 'PAINT'):
-            item_tag = self.loadrandpainting()
+                comps['dyed_color'] = Int(int(i.flagparam))
         # Flag: Paint banner or shield with dungeon flag design
-        elif (i.flag == 'DUNGEON_FLAG'):
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
-            item_tag['tag']['BlockEntityTag'] = nbt.TAG_Compound()
-            item_tag['tag']['BlockEntityTag']['Base'] = nbt.TAG_Int(self.flag['Base'])
-            item_tag['tag']['BlockEntityTag']['Patterns'] = nbt.TAG_List()
-            for p in self.flag['Patterns']:
-                q = nbt.TAG_Compound()
-                q['Color'] = nbt.TAG_Int(p[0])
-                q['Pattern'] = nbt.TAG_String(p[1])
-                item_tag['tag']['BlockEntityTag']['Patterns'].append(q)
-            # Set the damage to match the base colour. This is a special case for
-            # banner items in chests
-            if i.id == 'minecraft:banner':
-                item_tag['Damage'] = nbt.TAG_Short(self.flag['Base'])
-        # Flag: Give item mob entity tag (spawn eggs)
-        elif (i.flag.startswith('ENTITYTAG:')):
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
-            item_tag['tag']['EntityTag'] = nbt.TAG_Compound()
-            # ENTITYTAG: is 10 characters, we want everything afterwards
-            item_tag['tag']['EntityTag']['id'] = nbt.TAG_String(i.flag[10:])
-        # Flag: Give random recipie from recipes.txt
-        elif (i.flag == 'RECIPE'):
-            try:
-                item_tag['tag']
-            except:
-                item_tag['tag'] = nbt.TAG_Compound()
-            item_tag['tag']['Recipes'] = nbt.TAG_List()
+        elif i.flag == 'DUNGEON_FLAG':
+            base = mctags.dye_colour(self.flag['Base'])
+            comps['banner_patterns'] = mctags.banner_patterns(self.flag['Patterns'])
+            if item_id.endswith('_banner'):
+                # A banner's base colour is the banner itself.
+                item_id = 'minecraft:%s_banner' % base
+            else:
+                comps['base_color'] = String(base)
+        # Flag: A specific map
+        elif i.flag.startswith('MAP_ID:'):
+            comps['map_id'] = Int(int(i.flag[7:]))
+        # Flag: Give random recipe from recipes.txt
+        elif i.flag == 'RECIPE':
             r = random_line_from_file(cfg.file_recipes, "minecraft:crafting_table")
-            item_tag['tag']['Recipes'].append(nbt.TAG_String(r))
+            comps['recipes'] = List([String(r)])
 
+        # Flag for hiding additional text
+        if i.flag in ('HIDE_EFFECTS', 'HIDE_ALL'):
+            hidden = [c for c in _HIDEABLE if c.split(':', 1)[1] in comps]
+            if hidden:
+                comps['tooltip_display'] = Compound({
+                    'hidden_components': List([String(c) for c in hidden], subtype=String)})
+
+        return self._finish(mctags.item(item_id, components=comps), i)
+
+    def _finish(self, item_tag, i):
         # Set the slot and count
-        if i.slot != None:
-            item_tag['Slot'] = nbt.TAG_Byte(i.slot)
-        item_tag['Count'] = nbt.TAG_Byte(i.count)
+        item_tag['count'] = Int(i.count)
+        if i.slot is not None:
+            item_tag['Slot'] = Byte(i.slot)
         return item_tag
-
 
     # Convert escape characters in a string. The following are available:
     # \n - Line Return
     # \s - Section Sign (used for formatting in minecraft)
     # \\ - Backslash
-    def ConvertEscapeChars(self,input):
-        out = input.replace('\\\\','<[BACKSLASH]>')
-        out = out.replace('\\n','\n')
-        out = out.replace('\\s',"\u00A7")
-        out = out.replace('<[BACKSLASH]>','\\')
+    def ConvertEscapeChars(self, input):
+        out = input.replace('\\\\', '<[BACKSLASH]>')
+        out = out.replace('\\n', '\n')
+        out = out.replace('\\s', "§")
+        out = out.replace('<[BACKSLASH]>', '\\')
         return out
 
     def SetDungeonFlag(self, flag):

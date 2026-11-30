@@ -1,22 +1,21 @@
-root:
-- id: minecraft:fireworks
-- Damage: !short "0"
-- Count: !byte "64"
-- tag:
-  - Fireworks:
-    - Flight: !byte "3"
-    - Explosions: !list_compound
-      - - Type: !byte "1"
-        - Flicker: !byte "1"
-        - Colors: !int_array
-          - 15790320
-          - 15790320
-          - 15790320
-          - 2437522
-          - 15790320
-          - 15790320
-  - RepairCost: 2
-  - display:
-    - Name: The Classic Boom
-  - HideFlags: 63
-
+? ''
+: - components:
+    - minecraft:fireworks:
+      - explosions: !list_compound
+        - - shape: large_ball
+          - colors: !list_int
+            - 15790320
+            - 15790320
+            - 15790320
+            - 2437522
+            - 15790320
+            - 15790320
+          - has_twinkle: !byte "1"
+      - flight_duration: !byte "3"
+    - minecraft:tooltip_display:
+      - hidden_components: !list_string
+        - minecraft:fireworks
+        - minecraft:enchantments
+    - minecraft:custom_name: The Classic Boom
+    - minecraft:repair_cost: 2
+  - id: minecraft:firework_rocket

@@ -2,8 +2,8 @@
 
 mcworld targets exactly one game version. World upgrades are one-way, so
 worlds saved by other versions are refused rather than half-understood.
-To move to a new version, regenerate mcworld/data/blocks.json with
-tools/gen_block_data.py, update these constants, and re-run the tests
+To move to a new version, regenerate mcworld/data/ with
+tools/gen_game_data.py, update these constants, and re-run the tests
 (including the server-backed ones) against the new server.
 """
 

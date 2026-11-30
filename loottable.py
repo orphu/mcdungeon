@@ -4,276 +4,81 @@ import sys
 
 import cfg
 import items
+import mctags
 import utils
-from pymclevel import nbt
+from mcworld import game
 
-# Armor enchantments
-PROTECTION = 0
-FIRE_PROTECTION = 1
-FEATHER_FALLING = 2
-BLAST_PROTECTION = 3
-PROJECTILE_PROTECTION = 4
-RESPIRATION = 5
-AQUA_AFFINITY = 6
-THORNS = 7
-DEPTH_STRIDER = 8
-FROST_WALKER = 9
-CURSE_OF_BINDING = 10
+# Enchantments come from the game's own definitions (mcworld/data/game.json):
+# weights, the enchanting cost range for each level, which items each one
+# applies to and which ones exclude each other.
+ENCHANTMENTS = game.ENCHANTMENTS
 
-# Weapon enchantments
-SHARPNESS = 16
-SMITE = 17
-BANE_OF_ARTHROPODS = 18
-KNOCKBACK = 19
-FIRE_ASPECT = 20
-LOOTING = 21
-SWEEPING_EDGE = 22
+# Weapon enchantments, which the extended and zistonian enchant systems also
+# allow on other items.
+WEAPON_ENCHANTMENTS = ('minecraft:sharpness', 'minecraft:smite',
+                       'minecraft:bane_of_arthropods', 'minecraft:knockback',
+                       'minecraft:fire_aspect', 'minecraft:looting')
 
-# Tool enchantments
-EFFICIENCY = 32
-SILK_TOUCH = 33
-UNBREAKING = 34
-FORTUNE = 35
+_level_name = {1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V'}
 
-# Bow Enchantments
-POWER = 48
-PUNCH = 49
-FLAME = 50
-INFINITY = 51
+_BOOKS = ('minecraft:book', 'minecraft:enchanted_book')
+_ENCHANTABLE_SOMEHOW = set()
+for _e in ENCHANTMENTS.values():
+    _ENCHANTABLE_SOMEHOW.update(_e['supported'])
 
-# Fishing Rod Enchantments
-LUCK_OF_THE_SEA = 61
-LURE = 62
 
-# Treasure Enchantments
-MENDING = 70
-CURSE_OF_VANISHING = 71
+def enchantment_name(ench):
+    '''"minecraft:bane_of_arthropods" -> "Bane Of Arthropods"'''
+    return ench.split(':', 1)[-1].replace('_', ' ').title()
 
-# Enchantment names
-_ench_name = {
-    PROTECTION: 'Protection',
-    FIRE_PROTECTION: 'Fire Protection',
-    FEATHER_FALLING: 'Feather Fall',
-    BLAST_PROTECTION: 'Blast Protection',
-    PROJECTILE_PROTECTION: 'Projectile Protection',
-    RESPIRATION: 'Respiration',
-    AQUA_AFFINITY: 'Aqua Affinity',
-    THORNS: 'Thorns',
-    DEPTH_STRIDER: 'Depth Strider',
-    SHARPNESS: 'Sharpness',
-    SMITE: 'Smite',
-    BANE_OF_ARTHROPODS: 'Bane of Arthropods',
-    KNOCKBACK: 'Knockback',
-    FIRE_ASPECT: 'Fire Aspect',
-    LOOTING: 'Looting',
-    SWEEPING_EDGE: 'Sweeping Edge',
-    EFFICIENCY: 'Efficiency',
-    SILK_TOUCH: 'Silk Touch',
-    UNBREAKING: 'Unbreaking',
-    FORTUNE: 'Fortune',
-    POWER: 'Power',
-    PUNCH: 'Punch',
-    FLAME: 'Flame',
-    INFINITY: 'Infinity',
-    LUCK_OF_THE_SEA: 'Luck of the Sea',
-    LURE: 'Lure',
-    FROST_WALKER: 'Frost Walker',
-    MENDING: 'Mending',
-    CURSE_OF_BINDING: 'Curse of Binding',
-    CURSE_OF_VANISHING: 'Curse of Vanishing'
-}
 
-# Level names
-_level_name = {
-    1: 'I',
-    2: 'II',
-    3: 'III',
-    4: 'IV',
-    5: 'V'
-}
+def level_range(ench, level):
+    '''(lowest, highest) modified enchanting level that gives ``level``.'''
+    info = ENCHANTMENTS[ench]
+    lo = info['min_cost'][0] + info['min_cost'][1] * (level - 1)
+    hi = info['max_cost'][0] + info['max_cost'][1] * (level - 1)
+    return lo, hi
 
-# Enchantment selection probabilities (weights)
-_ench_prob = {
-    PROTECTION: 10,
-    FIRE_PROTECTION: 5,
-    FEATHER_FALLING: 5,
-    BLAST_PROTECTION: 2,
-    PROJECTILE_PROTECTION: 5,
-    RESPIRATION: 2,
-    AQUA_AFFINITY: 2,
-    THORNS: 1,
-    DEPTH_STRIDER: 1,
-    SHARPNESS: 10,
-    SMITE: 5,
-    BANE_OF_ARTHROPODS: 5,
-    KNOCKBACK: 5,
-    FIRE_ASPECT: 2,
-    LOOTING: 2,
-    SWEEPING_EDGE: 2,
-    EFFICIENCY: 10,
-    SILK_TOUCH: 1,
-    UNBREAKING: 5,
-    FORTUNE: 2,
-    POWER: 10,
-    PUNCH: 2,
-    FLAME: 2,
-    INFINITY: 1,
-    LUCK_OF_THE_SEA: 5,
-    LURE: 5,
-    FROST_WALKER: 2,
-    MENDING: 2,
-    CURSE_OF_BINDING: 1,
-    CURSE_OF_VANISHING: 1
-}
 
-# Enchantment level table
-_ench_level = {
-    # Enchantment               I         II       III        IV        V
-    PROTECTION: [(1, 21), (12, 32), (23, 43), (34, 54), (0, 0)],
-    FIRE_PROTECTION: [(10, 22), (18, 30), (26, 38), (34, 46), (0, 0)],
-    FEATHER_FALLING: [(5, 15), (11, 21), (17, 27), (23, 33), (0, 0)],
-    BLAST_PROTECTION: [(5, 17), (13, 25), (21, 33), (29, 41), (0, 0)],
-    PROJECTILE_PROTECTION: [(3, 18), (9, 24), (15, 30), (21, 36), (0, 0)],
-    RESPIRATION: [(10, 40), (20, 50), (30, 60), (0, 0), (0, 0)],
-    AQUA_AFFINITY: [(1, 41), (0, 0), (0, 0), (0, 0), (0, 0)],
-    THORNS: [(10, 60), (30, 80), (50, 100), (0, 0), (0, 0)],
-    DEPTH_STRIDER: [(10, 25), (20, 35), (30, 45), (0, 0), (0, 0)],
-    SHARPNESS: [(1, 21), (12, 32), (23, 43), (34, 54), (45, 65)],
-    SMITE: [(5, 25), (13, 33), (21, 41), (29, 49), (37, 57)],
-    BANE_OF_ARTHROPODS: [(5, 25), (13, 33), (21, 41), (29, 49), (37, 57)],
-    KNOCKBACK: [(5, 55), (25, 75), (0, 0), (0, 0), (0, 0)],
-    FIRE_ASPECT: [(10, 60), (30, 80), (0, 0), (0, 0), (0, 0)],
-    LOOTING: [(15, 65), (34, 74), (33, 83), (0, 0), (0, 0)],
-    SWEEPING_EDGE: [(5, 20), (14, 29), (23, 38), (0, 0), (0, 0)],
-    EFFICIENCY: [(1, 51), (11, 61), (21, 71), (31, 81), (41, 91)],
-    SILK_TOUCH: [(15, 65), (0, 0), (0, 0), (0, 0), (0, 0)],
-    UNBREAKING: [(5, 55), (13, 63), (21, 71), (0, 0), (0, 0)],
-    FORTUNE: [(15, 65), (24, 74), (33, 83), (0, 0), (0, 0)],
-    POWER: [(1, 16), (11, 26), (21, 36), (31, 46), (41, 56)],
-    PUNCH: [(12, 37), (32, 57), (0, 0), (0, 0), (0, 0)],
-    FLAME: [(20, 50), (0, 0), (0, 0), (0, 0), (0, 0)],
-    INFINITY: [(20, 50), (0, 0), (0, 0), (0, 0), (0, 0)],
-    LUCK_OF_THE_SEA: [(15, 65), (24, 74), (33, 83), (0, 0), (0, 0)],
-    LURE: [(15, 65), (24, 74), (33, 83), (0, 0), (0, 0)],
-    FROST_WALKER: [(10, 25), (20, 35), (0, 0), (0, 0), (0, 0)],
-    MENDING: [(25, 75), (0, 0), (0, 0), (0, 0), (0, 0)],
-    CURSE_OF_BINDING: [(25, 50), (0, 0), (0, 0), (0, 0), (0, 0)],
-    CURSE_OF_VANISHING: [(25, 50), (0, 0), (0, 0), (0, 0), (0, 0)]
-}
+def applies(ench, item_id, system=None):
+    '''Can ``ench`` appear on ``item_id`` under the enchant system?
 
-# Enchantment valid items tables
-# table+book: All legal enchants achieved with tables and books.
-_ench_items_table_book = {
-    # Enchantment
-    PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    FIRE_PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    FEATHER_FALLING: ['book', 'boots'],
-    BLAST_PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    PROJECTILE_PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    RESPIRATION: ['book', 'helmet'],
-    AQUA_AFFINITY: ['book', 'helmet'],
-    THORNS: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    DEPTH_STRIDER: ['book','boots'],
-    SHARPNESS: ['book', 'sword', 'axe'],
-    SMITE: ['book', 'sword', 'axe'],
-    BANE_OF_ARTHROPODS: ['book', 'sword', 'axe'],
-    KNOCKBACK: ['book', 'sword'],
-    FIRE_ASPECT: ['book', 'sword'],
-    LOOTING: ['book', 'sword'],
-    SWEEPING_EDGE: ['book', 'sword'],
-    EFFICIENCY: ['book', 'tool', 'axe', 'shears'],
-    SILK_TOUCH: ['book', 'tool', 'axe', 'shears'],
-    UNBREAKING: ['book', 'helmet', 'chestplate', 'leggings', 'boots',
-                 'sword', 'tool', 'axe', 'bow', 'hoe', 'fishing rod',
-                 'shears', 'flint and steel', 'carrot on a stick',
-                 'shield', 'elytra'],
-    FORTUNE: ['book', 'tool', 'axe'],
-    POWER: ['book', 'bow'],
-    PUNCH: ['book', 'bow'],
-    FLAME: ['book', 'bow'],
-    INFINITY: ['book', 'bow'],
-    LUCK_OF_THE_SEA: ['book', 'fishing rod'],
-    LURE: ['book', 'fishing rod'],
-    FROST_WALKER: ['book', 'boots'],
-    MENDING: ['book', 'helmet', 'chestplate', 'leggings', 'boots',
-                 'sword', 'tool', 'axe', 'bow', 'hoe', 'fishing rod',
-                 'shears', 'flint and steel', 'carrot on a stick',
-                 'elytra'],
-    CURSE_OF_BINDING: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    CURSE_OF_VANISHING: ['book', 'helmet', 'chestplate', 'leggings', 'boots',
-                 'sword', 'tool', 'axe', 'bow', 'hoe', 'fishing rod',
-                 'shears', 'flint and steel', 'carrot on a stick',
-                 'elytra']
-}
+    table       what an enchanting table offers for the item
+    table+book  everything an anvil allows, including treasure enchantments
+    extended    table+book, and weapon enchantments on mining tools too
+    zistonian   extended, and weapon enchantments on items that normally
+                cannot be enchanted at all
+    anything    any enchantment on any item'''
+    system = system or cfg.enchant_system
+    info = ENCHANTMENTS[ench]
+    if system == 'anything':
+        return True
+    if item_id in _BOOKS:
+        return info['table'] if system == 'table' else True
+    if system == 'table':
+        return info['table'] and item_id in info.get('primary', info['supported'])
+    ok = item_id in info['supported']
+    if system in ('extended', 'zistonian') and ench in WEAPON_ENCHANTMENTS:
+        ok = ok or item_id in game.MINING_TOOLS
+        if system == 'zistonian' and item_id not in _ENCHANTABLE_SOMEHOW:
+            ok = True
+    return ok
 
-# Table: Only enchants that can be achieved with an enchanting table.
-_ench_items_table = {
-    # Enchantment
-    PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    FIRE_PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    FEATHER_FALLING: ['book', 'boots'],
-    BLAST_PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    PROJECTILE_PROTECTION: ['book', 'helmet', 'chestplate', 'leggings', 'boots'],
-    RESPIRATION: ['book', 'helmet'],
-    AQUA_AFFINITY: ['book', 'helmet'],
-    THORNS: ['book', 'chestplate'],
-    DEPTH_STRIDER: ['book', 'boots'],
-    SHARPNESS: ['book', 'sword'],
-    SMITE: ['book', 'sword'],
-    BANE_OF_ARTHROPODS: ['book', 'sword'],
-    KNOCKBACK: ['book', 'sword'],
-    FIRE_ASPECT: ['book', 'sword'],
-    LOOTING: ['book', 'sword'],
-    SWEEPING_EDGE: ['book', 'sword'],
-    EFFICIENCY: ['book', 'tool', 'axe'],
-    SILK_TOUCH: ['book', 'tool', 'axe'],
-    UNBREAKING: ['book', 'tool', 'axe'],
-    FORTUNE: ['book', 'tool', 'axe'],
-    POWER: ['book', 'bow'],
-    PUNCH: ['book', 'bow'],
-    FLAME: ['book', 'bow'],
-    INFINITY: ['book', 'bow'],
-    LUCK_OF_THE_SEA: ['book', 'fishing rod'],
-    LURE: ['book', 'fishing rod'],
-    FROST_WALKER: ['book'],
-    MENDING: ['book'],
-    CURSE_OF_BINDING: ['book'],
-    CURSE_OF_VANISHING: ['book']
-}
-
-# Extended: As normal, but all weapon enchants can appear on axes,
-#           pickaxes and shovels. Sweeping Edge not included as only swords
-#           can do Sweep Attacks.
-_ench_items_extended = _ench_items_table_book.copy()
-for i in (SHARPNESS, SMITE, BANE_OF_ARTHROPODS, KNOCKBACK, FIRE_ASPECT, LOOTING):
-    _ench_items_extended[i] = ['book', 'sword', 'axe', 'tool']
-
-# Zistonian: As extended, but all weapon enchants can appear on all
-# normally non-enchantable items
-_ench_items_zistonian = _ench_items_extended.copy()
-for i in (SHARPNESS, SMITE, BANE_OF_ARTHROPODS, KNOCKBACK, FIRE_ASPECT, LOOTING):
-    _ench_items_zistonian[i] = ['book', 'sword', 'axe', 'tool', 'none']
-
-# Anything: Complete madness! Anything on anything.
-_ench_items_anything = {}
-for (enchant, name) in list(_ench_name.items()):
-    _ench_items_anything[enchant] = ['any']
 
 _maxtier = -1
 _master_loot = {}
 
 
 class Loot (object):
+    '''One stack of loot. ``enchantments`` is [(enchantment id, level), ...].'''
 
-    def __init__(self, slot, count, id, damage, enchantments, p_effect='',
+    def __init__(self, slot, count, id, enchantments=(), p_effect='',
                  customname='', flag='', flagparam='', lore='', file=''):
         self.slot = slot
         self.id = id
         self.value = id
-        self.damage = damage
-        self.data = damage
         self.count = count
-        self.enchantments = enchantments
+        self.enchantments = list(enchantments)
         self.p_effect = p_effect
         self.customname = customname
         self.flag = flag
@@ -281,19 +86,20 @@ class Loot (object):
         self.lore = lore
         self.file = file
 
+    @classmethod
+    def of(cls, item, count=1, slot=None, enchantments=None, customname=None):
+        '''A stack of an ItemInfo.'''
+        return cls(slot, count, item.id,
+                   item.ench if enchantments is None else enchantments,
+                   item.p_effect,
+                   item.customname if customname is None else customname,
+                   item.flag, item.flagparam, item.lore, item.file)
+
     # Intentionally not printing lore
     def __str__(self):
-        return 'Slot: %d, ID: %d, Dmg: %d, Cnt: %d, E: %s, PE: %s, N: %s, F: %s, FP: %s, File: %s' % (
-            self.slot,
-            self.id,
-            self.damage,
-            self.count,
-            self.enchantments,
-            self.p_effect,
-            self.customname,
-            self.flag,
-            self.flagparam,
-            self.file)
+        return 'Slot: %s, ID: %s, Cnt: %d, E: %s, PE: %s, N: %s, F: %s, FP: %s, File: %s' % (
+            self.slot, self.id, self.count, self.enchantments, self.p_effect,
+            self.customname, self.flag, self.flagparam, self.file)
 
 
 def Load():
@@ -339,6 +145,7 @@ def Load():
             num += 1
 
 
+
 def rollLoot(tier, level):
     tiername = 'tier%s' % (tier)
     slot = 0
@@ -350,11 +157,7 @@ def rollLoot(tier, level):
             enchantments = []
             if item.name.startswith('magic_'):
                 ench_level = 0
-                if len(item.ench) > 0:
-                    for e in item.ench.split(','):
-                        k = int(e.split('-')[0])
-                        v = int(e.split('-')[-1])
-                        enchantments.append(dict({'id': k, 'lvl': v}))
+                enchantments = list(item.ench)
             elif 'level*' in loot['ench']:
                 ench_level = int(
                     level * float(loot['ench'].split('level*')[-1]))
@@ -386,106 +189,26 @@ def rollLoot(tier, level):
                     # Roll the enchantments after creating the stack
                     # This way each stack gets different enchantments
                     if ench_level > 0:
-                        enchantments = list(enchant(item.name, ench_level))
-                    thisloot = Loot(slot,
-                                    thisamount,
-                                    item.id,
-                                    item.data,
-                                    enchantments,
-                                    item.p_effect,
-                                    item.customname,
-                                    item.flag,
-                                    item.flagparam,
-                                    item.lore,
-                                    item.file)
-                    yield thisloot
+                        enchantments = list(enchant(item, ench_level))
+                    yield Loot.of(item, thisamount, slot, enchantments)
                     slot += 1
 
 
 def enchant(item, level, debug=False):
-    # Based on the info available in the wiki as of 1.3.1:
-    # http://www.minecraftwiki.net/wiki/Enchantment_Mechanics
-    #
-    # NBT for an item in a chest looks like this:
-    #
-    # Iron Sword (267) with Smite V, Knockback II, and Fire Aspect II
-    #
-    # TAG_List( "Items" ):
-    #     TAG_Compound():
-    #         TAG_Short( "id" ): 267
-    #         TAG_Short( "Damage" ): 0
-    #         TAG_Byte( "Count" ): 1
-    #         TAG_Compound( "tag" ):
-    #             TAG_List( "ench" ):
-    #                 TAG_Compound():
-    #                     TAG_Short( "id" ): 17
-    #                     TAG_Short( "lvl" ): 5
-    #
-    #                 TAG_Compound():
-    #                     TAG_Short( "id" ): 19
-    #                     TAG_Short( "lvl" ): 2
-    #
-    #                 TAG_Compound():
-    #                     TAG_Short( "id" ): 20
-    #                     TAG_Short( "lvl" ): 2
+    '''Roll enchantments for an item (an ItemInfo or item name) at an
+    enchanting level. Yields (enchantment id, level) pairs.
 
-    # Determine what type of item we are dealing with
-    type = 'none'
-    if 'sword' in item:
-        type = 'sword'
-    elif 'bow' in item and 'bowl' not in item:
-        type = 'bow'
-    elif ('pickaxe' in item or
-          'shovel' in item or
-          'shears' in item or
-          'hoe' in item or
-          'fishing rod' in item or
-          'carrot on a stick' in item or
-          'flint and steel' in item or
-          'axe' in item):
-        type = 'tool'
-    elif ('helmet' in item or
-          'chestplate' in item or
-          'leggings' in item or
-          'boots' in item):
-        type = 'armor'
-    elif (item == 'enchanted book'):
-        type = 'book'
-    elif ('shield' in item):
-        type = 'shield'
-    elif (item == 'elytra'):
-        type = 'elytra'
+    Follows the shape of the game's enchanting: the level is modified by the
+    item's enchantability, every applicable enchantment whose cost range
+    contains the modified level is a candidate at the highest level that
+    fits, and enchantments are picked by weight, each pick halving the level
+    and making another pick less likely.'''
+    if isinstance(item, str):
+        item = items.byName(item)
+    item_id = item.id
 
-    enchantability = 1.0
-    material = ''
-    # Determine material enchantability
-    if 'wooden' in item:
-        material = 'wood'
-        enchantability = 15.0
-    elif 'leather' in item:
-        material = 'leather'
-        enchantability = 15.0
-    elif 'stone' in item:
-        material = 'stone'
-        enchantability = 5.0
-    elif 'iron' in item:
-        material = 'iron'
-        enchantability = 14.0
-        if type == 'armor':
-            enchantability = 9.0
-    elif 'chainmail' in item:
-        material = 'chainmail'
-        enchantability = 12.0
-    elif 'diamond' in item:
-        material = 'diamond'
-        enchantability = 10.0
-        if type == 'armor':
-            enchantability = 10.0
-    elif 'gold' in item:
-        material = 'gold'
-        enchantability = 22.0
-        if type == 'armor':
-            enchantability = 25.0
+    # Items an enchanting table cannot enchant still get a little.
+    enchantability = max(game.enchantability(item_id), 1)
 
     # Modify the enchantment level
     # Step 1 = level plus random 0 - enchantability plus one
@@ -493,70 +216,29 @@ def enchant(item, level, debug=False):
     # Step 2 = vary by +- 25%
     mlevel = int(mlevel * random.triangular(0.75, 1.25) + .5)
 
-    # Further determine the type
-    if 'helmet' in item:
-        type = 'helmet'
-    elif 'chestplate' in item:
-        type = 'chestplate'
-    elif 'leggings' in item:
-        type = 'leggings'
-    elif 'boots' in item:
-        type = 'boots'
-    elif 'shears' in item:
-        type = 'shears'
-    elif 'hoe' in item:
-        type = 'hoe'
-    elif 'fishing rod' in item:
-        type = 'fishing rod'
-    elif 'carrot on a stick' in item:
-        type = 'carrot on a stick'
-    elif 'flint and steel' in item:
-        type = 'flint and steel'
-    elif 'axe' in item and 'pickaxe' not in item:
-        type = 'axe'
-
     # Gather a list of possible enchantments and levels
     enchantments = {}
     prob = []
-
-    def check_enchantment(ench, mlevel):
-        for x in range(4, -1, -1):
-            if (mlevel >= _ench_level[ench][x][0] and
-                    mlevel <= _ench_level[ench][x][1]):
-                enchantments[ench] = x + 1
-                prob.append((ench, _ench_prob[ench]))
-                return
-        return
-
-    if (cfg.enchant_system == 'table'):
-        item_filter = _ench_items_table
-    elif (cfg.enchant_system == 'extended'):
-        item_filter = _ench_items_extended
-    elif (cfg.enchant_system == 'zistonian'):
-        item_filter = _ench_items_zistonian
-    elif (cfg.enchant_system == 'anything'):
-        item_filter = _ench_items_anything
-    else:   # "table+book" and catch anything else
-        item_filter = _ench_items_table_book
-
-    # Loop through every enchantment and do check_enchantment if there
-    # is a match for the item type
-    for (enchant, name) in list(_ench_name.items()):
-        if (item_filter[enchant][0] == 'any' or
-                type in item_filter[enchant]):
-            check_enchantment(enchant, mlevel)
+    for ench, info in sorted(ENCHANTMENTS.items()):
+        if not applies(ench, item_id):
+            continue
+        for lvl in range(info['max_level'], 0, -1):
+            lo, hi = level_range(ench, lvl)
+            if lo <= mlevel <= hi:
+                enchantments[ench] = lvl
+                prob.append((ench, info['weight']))
+                break
 
     # Item did not result in any enchantments
     if len(enchantments) == 0:
         return
 
     if debug is True:
-        print('Enchanting', item)
-        print('Enchantability of', material, '=', enchantability)
+        print('Enchanting', item.name)
+        print('Enchantability =', enchantability)
         print('Modified level:', '(', level, ') ~=', mlevel)
-        print('Possible enchantments for', type, '@', 'level', mlevel)
         for k, v in list(enchantments.items()):
-            print('\t', _ench_name[k], _level_name[v], '@', _ench_prob[k])
+            print('\t', enchantment_name(k), _level_name.get(v, v), '@', ENCHANTMENTS[k]['weight'])
 
     # Pick some enchantments
     final = {}
@@ -565,27 +247,11 @@ def enchant(item, level, debug=False):
         ench = utils.weighted_choice(prob)
         # Add it.
         final[ench] = enchantments[ench]
-        # Remove it so we don't pick again.
-        prob.remove((ench, _ench_prob[ench]))
-        # Some enchantments conflict with each other. If we picked one, remove
-        # its counterparts.
-        if ench in [PROTECTION, FIRE_PROTECTION, BLAST_PROTECTION,
-                    PROJECTILE_PROTECTION]:
-            for x in [PROTECTION, FIRE_PROTECTION,
-                      BLAST_PROTECTION, PROJECTILE_PROTECTION]:
-                if (x, _ench_prob[x]) in prob:
-                    prob.remove((x, _ench_prob[x]))
-
-        if ench in [SHARPNESS, SMITE, BANE_OF_ARTHROPODS]:
-            for x in [SHARPNESS, SMITE, BANE_OF_ARTHROPODS]:
-                if (x, _ench_prob[x]) in prob:
-                    prob.remove((x, _ench_prob[x]))
-        
-        # Frost Walking conflicts with Depth strider
-        if ench in [FROST_WALKER, DEPTH_STRIDER]:
-            for x in [FROST_WALKER, DEPTH_STRIDER]:
-                if (x, _ench_prob[x]) in prob:
-                    prob.remove((x, _ench_prob[x]))
+        # Remove it, and anything it cannot be combined with, so we don't
+        # pick them again.
+        excluded = set(ENCHANTMENTS[ench].get('exclusive', ())) | {ench}
+        prob = [p for p in prob
+                if p[0] not in excluded and ench not in ENCHANTMENTS[p[0]].get('exclusive', ())]
         # Abort if we ran out of enchantments
         if len(prob) == 0:
             break
@@ -597,23 +263,18 @@ def enchant(item, level, debug=False):
     if debug is True:
         print('Final enchantments')
         for k, v in list(final.items()):
-            print('\t', _ench_name[k], _level_name[v])
+            print('\t', enchantment_name(k), _level_name.get(v, v))
 
     for k, v in list(final.items()):
-        yield dict({'id': k, 'lvl': v})
+        yield (k, v)
 
 
 def enchant_tags(item, level, debug=False):
-    tags = nbt.TAG_List()
-    for ench in enchant(item, level, debug):
-        e = nbt.TAG_Compound()
-        e['id'] = nbt.TAG_Short(ench['id'])
-        e['lvl'] = nbt.TAG_Short(ench['lvl'])
-        tags.append(e)
-    return tags
+    '''An enchantments component for a random roll.'''
+    return mctags.enchantments(dict(enchant(item, level, debug)))
 
 
 def print_enchant(item, level, debug=True):
-    for ench in enchant(item, level, debug):
+    for ench, lvl in enchant(item, level, debug):
         if debug is not True:
-            print(_ench_name[ench['id']], _level_name[ench['lvl']])
+            print(enchantment_name(ench), _level_name.get(lvl, lvl))

@@ -1,130 +1,201 @@
 ? ''
-: - SpawnPotentials: !list_compound
-    - - Weight: 1
-      - Entity:
-        - HandItems: !list_compound
-          - - id: minecraft:bow
-            - Damage: !short "0"
-            - Count: !byte "1"
-          - - Count: !byte "16"
-            - Damage: !short "0"
-            - id: minecraft:tipped_arrow
-            - tag:
-              - Potion: minecraft:poison
-        - ArmorItems: !list_compound
-          - []
-          - []
-          - []
-          - []
-        - id: minecraft:skeleton
-        - HandDropChances: !list_float
-          - 0.05000000074505806
-          - 0.05000000074505806
-    - - Weight: 1
-      - Entity:
-        - HandItems: !list_compound
-          - - id: minecraft:bow
-            - Damage: !short "0"
-            - Count: !byte "1"
-          - - Count: !byte "16"
-            - Damage: !short "0"
-            - id: minecraft:tipped_arrow
-            - tag:
-              - Potion: minecraft:harming
-        - ArmorItems: !list_compound
-          - []
-          - []
-          - []
-          - []
-        - id: minecraft:skeleton
-        - HandDropChances: !list_float
-          - 0.05000000074505806
-          - 0.05000000074505806
-    - - Weight: 1
-      - Entity:
-        - HandItems: !list_compound
-          - - id: minecraft:bow
-            - Damage: !short "0"
-            - Count: !byte "1"
-          - - Count: !byte "16"
-            - Damage: !short "0"
-            - id: minecraft:tipped_arrow
-            - tag:
-              - Potion: minecraft:weakness
-        - ArmorItems: !list_compound
-          - []
-          - []
-          - []
-          - []
-        - id: minecraft:skeleton
-        - HandDropChances: !list_float
-          - 0.05000000074505806
-          - 0.05000000074505806
-    - - Weight: 1
-      - Entity:
-        - HandItems: !list_compound
-          - - id: minecraft:bow
-            - Damage: !short "0"
-            - Count: !byte "1"
-          - - Count: !byte "16"
-            - Damage: !short "0"
-            - id: minecraft:tipped_arrow
-            - tag:
-              - Potion: minecraft:slowness
-        - ArmorItems: !list_compound
-          - []
-          - []
-          - []
-          - []
-        - id: minecraft:skeleton
-        - HandDropChances: !list_float
-          - 0.05000000074505806
-          - 0.05000000074505806
-    - - Weight: 1
-      - Entity:
-        - HandItems: !list_compound
-          - - id: minecraft:bow
-            - Damage: !short "0"
-            - Count: !byte "1"
-          - - Count: !byte "16"
-            - Damage: !short "0"
-            - id: minecraft:tipped_arrow
-            - tag:
-              - CustomPotionEffects: !list_compound
-                - - Id: !byte "17"
-                  - Amplifier: !byte "0"
-                  - Duration: 1800
-        - ArmorItems: !list_compound
-          - []
-          - []
-          - []
-          - []
-        - id: minecraft:skeleton
-        - HandDropChances: !list_float
-          - 0.05000000074505806
-          - 0.05000000074505806
-    - - Weight: 1
-      - Entity:
-        - HandItems: !list_compound
-          - - id: minecraft:bow
-            - Damage: !short "0"
-            - Count: !byte "1"
-          - - Count: !byte "16"
-            - Damage: !short "0"
-            - id: minecraft:tipped_arrow
-            - tag:
-              - CustomPotionEffects: !list_compound
-                - - Id: !byte "4"
-                  - Amplifier: !byte "0"
-                  - Duration: 3600
-        - ArmorItems: !list_compound
-          - []
-          - []
-          - []
-          - []
-        - id: minecraft:skeleton
-        - HandDropChances: !list_float
-          - 0.05000000074505806
-          - 0.05000000074505806
-  - Delay: !short "-1"
-
+: - Delay: !short "-1"
+  - SpawnPotentials: !list_compound
+    - - data:
+        - entity:
+          - drop_chances:
+            - mainhand: 0.05000000074505806
+            - offhand: 0.05000000074505806
+          - ArmorItems: !list_compound
+            - []
+            - []
+            - []
+            - []
+          - equipment:
+            - mainhand:
+              - count: 1
+              - id: minecraft:bow
+            - offhand:
+              - components:
+                - minecraft:potion_contents:
+                  - potion: minecraft:poison
+              - count: 16
+              - id: minecraft:tipped_arrow
+          - id: minecraft:skeleton
+          - HandItems: !list_compound
+            - - id: minecraft:bow
+              - Count: !byte "1"
+              - tag:
+                - Damage: 0
+            - - Count: !byte "16"
+              - id: minecraft:tipped_arrow
+              - tag:
+                - Potion: minecraft:poison
+      - weight: 1
+    - - data:
+        - entity:
+          - drop_chances:
+            - mainhand: 0.05000000074505806
+            - offhand: 0.05000000074505806
+          - ArmorItems: !list_compound
+            - []
+            - []
+            - []
+            - []
+          - equipment:
+            - mainhand:
+              - count: 1
+              - id: minecraft:bow
+            - offhand:
+              - components:
+                - minecraft:potion_contents:
+                  - potion: minecraft:harming
+              - count: 16
+              - id: minecraft:tipped_arrow
+          - id: minecraft:skeleton
+          - HandItems: !list_compound
+            - - id: minecraft:bow
+              - Count: !byte "1"
+              - tag:
+                - Damage: 0
+            - - Count: !byte "16"
+              - id: minecraft:tipped_arrow
+              - tag:
+                - Potion: minecraft:harming
+      - weight: 1
+    - - data:
+        - entity:
+          - drop_chances:
+            - mainhand: 0.05000000074505806
+            - offhand: 0.05000000074505806
+          - ArmorItems: !list_compound
+            - []
+            - []
+            - []
+            - []
+          - equipment:
+            - mainhand:
+              - count: 1
+              - id: minecraft:bow
+            - offhand:
+              - components:
+                - minecraft:potion_contents:
+                  - potion: minecraft:weakness
+              - count: 16
+              - id: minecraft:tipped_arrow
+          - id: minecraft:skeleton
+          - HandItems: !list_compound
+            - - id: minecraft:bow
+              - Count: !byte "1"
+              - tag:
+                - Damage: 0
+            - - Count: !byte "16"
+              - id: minecraft:tipped_arrow
+              - tag:
+                - Potion: minecraft:weakness
+      - weight: 1
+    - - data:
+        - entity:
+          - drop_chances:
+            - mainhand: 0.05000000074505806
+            - offhand: 0.05000000074505806
+          - ArmorItems: !list_compound
+            - []
+            - []
+            - []
+            - []
+          - equipment:
+            - mainhand:
+              - count: 1
+              - id: minecraft:bow
+            - offhand:
+              - components:
+                - minecraft:potion_contents:
+                  - potion: minecraft:slowness
+              - count: 16
+              - id: minecraft:tipped_arrow
+          - id: minecraft:skeleton
+          - HandItems: !list_compound
+            - - id: minecraft:bow
+              - Count: !byte "1"
+              - tag:
+                - Damage: 0
+            - - Count: !byte "16"
+              - id: minecraft:tipped_arrow
+              - tag:
+                - Potion: minecraft:slowness
+      - weight: 1
+    - - data:
+        - entity:
+          - drop_chances:
+            - mainhand: 0.05000000074505806
+            - offhand: 0.05000000074505806
+          - ArmorItems: !list_compound
+            - []
+            - []
+            - []
+            - []
+          - equipment:
+            - mainhand:
+              - count: 1
+              - id: minecraft:bow
+            - offhand:
+              - components:
+                - minecraft:potion_contents:
+                  - custom_effects: !list_compound
+                    - - duration: 1800
+                      - amplifier: !byte "0"
+                      - id: minecraft:hunger
+              - count: 16
+              - id: minecraft:tipped_arrow
+          - id: minecraft:skeleton
+          - HandItems: !list_compound
+            - - id: minecraft:bow
+              - Count: !byte "1"
+              - tag:
+                - Damage: 0
+            - - Count: !byte "16"
+              - id: minecraft:tipped_arrow
+              - tag:
+                - CustomPotionEffects: !list_compound
+                  - - Duration: 1800
+                    - Id: !byte "17"
+                    - Amplifier: !byte "0"
+      - weight: 1
+    - - data:
+        - entity:
+          - drop_chances:
+            - mainhand: 0.05000000074505806
+            - offhand: 0.05000000074505806
+          - ArmorItems: !list_compound
+            - []
+            - []
+            - []
+            - []
+          - equipment:
+            - mainhand:
+              - count: 1
+              - id: minecraft:bow
+            - offhand:
+              - components:
+                - minecraft:potion_contents:
+                  - custom_effects: !list_compound
+                    - - duration: 3600
+                      - amplifier: !byte "0"
+                      - id: minecraft:mining_fatigue
+              - count: 16
+              - id: minecraft:tipped_arrow
+          - id: minecraft:skeleton
+          - HandItems: !list_compound
+            - - id: minecraft:bow
+              - Count: !byte "1"
+              - tag:
+                - Damage: 0
+            - - Count: !byte "16"
+              - id: minecraft:tipped_arrow
+              - tag:
+                - CustomPotionEffects: !list_compound
+                  - - Duration: 3600
+                    - Id: !byte "4"
+                    - Amplifier: !byte "0"
+      - weight: 1

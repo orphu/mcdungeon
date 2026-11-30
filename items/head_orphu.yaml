@@ -1,6 +1,5 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: orphu
-
+? ''
+: - components:
+    - minecraft:profile:
+      - name: orphu
+  - id: minecraft:player_head

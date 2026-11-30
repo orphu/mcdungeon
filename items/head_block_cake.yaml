@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_Cake
-  - display:
-    - Name: !!python/str "\xA7rCake Block Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rCake Block Head"
+    - minecraft:profile:
+      - name: MHF_Cake
+  - id: minecraft:player_head

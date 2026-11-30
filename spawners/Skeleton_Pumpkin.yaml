@@ -1,25 +1,32 @@
 ? ''
 : - SpawnData:
-    - id: minecraft:skeleton
-    - HandItems: !list_compound
-      - - Damage: !short "0"
-        - Count: !byte "1"
-        - id: minecraft:bow
-      - []
-    - ArmorItems: !list_compound
-      - []
-      - []
-      - []
-      - - id: minecraft:pumpkin
-        - Count: !byte "1"
-        - Damage: !short "0"
-    - HandDropChances: !list_float
-      - 0.0
-      - 0.0
-    - ArmorDropChances: !list_float
-      - 0.0
-      - 0.0
-      - 0.0
-      - 0.0
-    - CustomName: Jack O'Lantern
-
+    - entity:
+      - drop_chances:
+        - head: 0.0
+        - mainhand: 0.0
+        - feet: 0.0
+        - chest: 0.0
+        - legs: 0.0
+        - offhand: 0.0
+      - CustomName:
+        - text: Jack O'Lantern
+      - ArmorItems: !list_compound
+        - []
+        - []
+        - []
+        - - id: minecraft:carved_pumpkin
+          - Count: !byte "1"
+      - equipment:
+        - head:
+          - count: 1
+          - id: minecraft:carved_pumpkin
+        - mainhand:
+          - count: 1
+          - id: minecraft:bow
+      - id: minecraft:skeleton
+      - HandItems: !list_compound
+        - - Count: !byte "1"
+          - id: minecraft:bow
+          - tag:
+            - Damage: 0
+        - []

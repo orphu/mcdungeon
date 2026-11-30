@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_LavaSlime
-  - display:
-    - Name: !!python/str "\xA7rMagma Cube Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rMagma Cube Head"
+    - minecraft:profile:
+      - name: MHF_LavaSlime
+  - id: minecraft:player_head

@@ -5,20 +5,22 @@
 # =======
 #
 # The format for potions with multiple effects is:
-# <name>,<effect id>-<level>-<duration>,<effect id>-<level>-<duration>...<,flag (optional)><,color (optional)>
+# <name>,<effect>-<amplifier>-<duration>,<effect>-<amplifier>-<duration>...<,flag (optional)><,color (optional)>
 # 
-# The format for 'basic' potions with only one effect is:
-# <name>,<effect name><,flag (optional)>
+# The format for 'basic' potions, which are the game's own potions, is:
+# <name>,<potion><,flag (optional)>
 #
-# When providing multiple potion effects groups of three values are
-# required: the id, level and duration. Duration is the time of the effect
-# in game ticks. (20 ticks = 1 second, 1200 ticks = 1 minute)
-# Potion Data values and effect ids can be found on the minecraft wiki,
-# * http://www.minecraftwiki.net/wiki/Potions
-# * http://www.minecraftwiki.net/wiki/Potion_effect
+# When providing potion effects, groups of three values are required: the
+# effect name (e.g. regeneration or minecraft:regeneration), the amplifier
+# (0 is level I) and the duration in game ticks (20 ticks = 1 second,
+# 1200 ticks = 1 minute). Effect names are listed on the Minecraft wiki:
+# * https://minecraft.wiki/w/Effect#Effect_list
 #
-# When just one effect is needed, use the potion effect string. Values can
-# be found on the minecraft wiki: http://minecraft.gamepedia.com/Potion#Data_values
+# For a basic potion use the game's potion name, e.g. strong_healing or
+# long_night_vision: https://minecraft.wiki/w/Potion#Item_data
+#
+# Effect and potion names are checked against the game's lists when
+# MCDungeon starts.
 #
 # The flag can be omitted. Use HIDE_EFFECTS to hide the potion effects
 # in-game, HIDE_PARTICLES to hide the player particles after drinking, or
@@ -37,47 +39,47 @@
 #  - Lingering Potion of XXX
 #
 # Examples:
-Potion of Wonder,8-0-1200,12-1-2400,3-2-600,HIDE_EFFECTS,28C3CC
-Potion of Raw Chaos,8206,7-22-1
+Potion of Wonder,jump_boost-0-1200,fire_resistance-1-2400,haste-2-600,HIDE_EFFECTS,28C3CC
+Potion of Raw Chaos,instant_damage-22-1
 
 # Basic potions that are normally unobtainable
-Potion of Haste,3-0-3600
-Potion of Dullness,4-0-1800
-Potion of Resistance,11-0-3600
-Potion of Blindness,15-0-1800
-Potion of Hunger,17-0-1800
-Potion of Decay,20-0-1800
-Potion of Boosting,21-0-900
-Potion of Absorption,22-0-900
-Potion of Satiation,23-0-40
-Potion of Glowing,24-0-1800
-Potion of Levitation,25-0-100
-Potion of Bad Luck,27-0-6000
+Potion of Haste,haste-0-3600
+Potion of Dullness,mining_fatigue-0-1800
+Potion of Resistance,resistance-0-3600
+Potion of Blindness,blindness-0-1800
+Potion of Hunger,hunger-0-1800
+Potion of Decay,wither-0-1800
+Potion of Boosting,health_boost-0-900
+Potion of Absorption,absorption-0-900
+Potion of Satiation,saturation-0-40
+Potion of Glowing,glowing-0-1800
+Potion of Levitation,levitation-0-100
+Potion of Bad Luck,unluck-0-6000
 
 # Level II versions
-Potion of Haste II,3-1-1800
-Potion of Dullness II,4-1-900
-Potion of Resistance II,11-1-1800
-Potion of Blindness II,15-1-900
-Potion of Hunger II,17-1-900
-Potion of Decay II,20-1-900
-Potion of Boosting II,21-1-450
-Potion of Absorption II,22-1-450
-Potion of Satiation II,23-1-20
-Potion of Glowing II,24-0-3600
-Potion of Levitation II,25-1-50
+Potion of Haste II,haste-1-1800
+Potion of Dullness II,mining_fatigue-1-900
+Potion of Resistance II,resistance-1-1800
+Potion of Blindness II,blindness-1-900
+Potion of Hunger II,hunger-1-900
+Potion of Decay II,wither-1-900
+Potion of Boosting II,health_boost-1-450
+Potion of Absorption II,absorption-1-450
+Potion of Satiation II,saturation-1-20
+Potion of Glowing II,glowing-0-3600
+Potion of Levitation II,levitation-1-50
 
 # Booze
-Bottle of Egg Nog,9-0-150,23-1-1,11-0-300,HIDE_ALL,FFFFFF
-Bottle of Cider,9-0-200,23-1-1,11-0-400,HIDE_ALL,FEC504
-Bottle of Mulled Wine,9-0-250,23-1-1,11-0-500,HIDE_ALL,4B031B
-Bottle of Mead,9-0-300,23-1-1,11-0-600,HIDE_ALL,BC7002
-Bottle of Dwarven Ale,9-0-350,23-1-1,11-0-700,HIDE_ALL,9F7845
-Bottle of Vintage Wine,9-0-400,23-1-1,11-0-800,HIDE_ALL,BE5858
-Bottle of Whisky,9-0-450,23-1-1,11-0-900,HIDE_ALL,FFA320
-Bottle of Grog,9-0-500,23-1-1,11-0-1000,15-0-60,HIDE_ALL,9CB204
-Bottle of Elven Brew,9-0-550,23-1-1,11-0-1100,15-0-80,HIDE_ALL,0000FF
-Bottle of Absinthe,9-0-600,23-1-1,11-0-1200,15-0-100,HIDE_ALL,00CC00
+Bottle of Egg Nog,nausea-0-150,saturation-1-1,resistance-0-300,HIDE_ALL,FFFFFF
+Bottle of Cider,nausea-0-200,saturation-1-1,resistance-0-400,HIDE_ALL,FEC504
+Bottle of Mulled Wine,nausea-0-250,saturation-1-1,resistance-0-500,HIDE_ALL,4B031B
+Bottle of Mead,nausea-0-300,saturation-1-1,resistance-0-600,HIDE_ALL,BC7002
+Bottle of Dwarven Ale,nausea-0-350,saturation-1-1,resistance-0-700,HIDE_ALL,9F7845
+Bottle of Vintage Wine,nausea-0-400,saturation-1-1,resistance-0-800,HIDE_ALL,BE5858
+Bottle of Whisky,nausea-0-450,saturation-1-1,resistance-0-900,HIDE_ALL,FFA320
+Bottle of Grog,nausea-0-500,saturation-1-1,resistance-0-1000,blindness-0-60,HIDE_ALL,9CB204
+Bottle of Elven Brew,nausea-0-550,saturation-1-1,resistance-0-1100,blindness-0-80,HIDE_ALL,0000FF
+Bottle of Absinthe,nausea-0-600,saturation-1-1,resistance-0-1200,blindness-0-100,HIDE_ALL,00CC00
 
 
 # Basic Potions

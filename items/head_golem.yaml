@@ -1,8 +1,6 @@
-root:
-- id: minecraft:skull
-- Damage: !short "3"
-- tag:
-  - SkullOwner: MHF_Golem
-  - display:
-    - Name: !!python/str "\xA7rGolem Head"
-
+? ''
+: - components:
+    - minecraft:custom_name: "\xA7rGolem Head"
+    - minecraft:profile:
+      - name: MHF_Golem
+  - id: minecraft:player_head

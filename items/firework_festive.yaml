@@ -1,25 +1,24 @@
-root:
-- id: minecraft:fireworks
-- Damage: !short "0"
-- Count: !byte "64"
-- tag:
-  - Fireworks:
-    - Flight: !byte "2"
-    - Explosions: !list_compound
-      - - Type: !byte "2"
-        - Flicker: !byte "1"
-        - Colors: !int_array
-          - 15790320
-      - - Type: !byte "2"
-        - Flicker: !byte "1"
-        - Colors: !int_array
-          - 11743532
-      - - Type: !byte "1"
-        - Colors: !int_array
-          - 3887386
-        - Trail: !byte "1"
-  - RepairCost: 2
-  - display:
-    - Name: Santa's Festive Treat
-  - HideFlags: 63
-
+? ''
+: - components:
+    - minecraft:fireworks:
+      - explosions: !list_compound
+        - - shape: star
+          - colors: !list_int
+            - 15790320
+          - has_twinkle: !byte "1"
+        - - shape: star
+          - colors: !list_int
+            - 11743532
+          - has_twinkle: !byte "1"
+        - - has_trail: !byte "1"
+          - shape: large_ball
+          - colors: !list_int
+            - 3887386
+      - flight_duration: !byte "2"
+    - minecraft:tooltip_display:
+      - hidden_components: !list_string
+        - minecraft:fireworks
+        - minecraft:enchantments
+    - minecraft:custom_name: Santa's Festive Treat
+    - minecraft:repair_cost: 2
+  - id: minecraft:firework_rocket

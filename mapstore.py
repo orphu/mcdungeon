@@ -1,80 +1,90 @@
 # Generates map items from MCDungeon block arrays
-
-# NBT Format for maps:
 #
-# TAG_Compound
-#   TAG_Compound "data"
-#       TAG_Byte "scale" (set to 0 for 1:1)
-#       TAG_Int "xCenter" (center of map in world coords)
-#       TAG_Int "zCenter" (center of map in world coords)
-#       TAG_Short "height" (must be 128)
-#       TAG_Short "width" (must be 128)
-#       TAG_Byte "dimension" (0 == overworld)
-#       TAG_Byte_Array "colors" (xoffset + zoffset * width) 0 == upper left
+# Minecraft 26.3 keeps map data in <world>/data/minecraft/maps/:
+#
+#   last_id.dat   {DataVersion, data: {map: Int}}  the last map id handed out
+#   <id>.dat      {DataVersion, data: {scale: Byte, dimension: String,
+#                  xCenter: Int, zCenter: Int, colors: ByteArray[16384],
+#                  locked: Byte, trackingPosition: Byte, unlimitedTracking: Byte}}
+#
+# Both are gzipped NBT. colors is indexed x + z * 128, 0 == upper left.
+# A map item is a minecraft:filled_map with a minecraft:map_id component.
+#
+# MCDungeon also keeps mcdungeon_maps.json there: the map ids each dungeon
+# uses, and the ids of deleted dungeons' maps, which can be reused.
 
 import os
 import sys
-import pickle
+import json
 import shutil
 import hashlib
 
 from numpy import uint8, zeros
 
-from pymclevel import nbt
+import mctags
+from mcworld import nbt, version
+from mcworld.nbt import Byte, Compound, Int, String
 from utils import Vec
 import materials
-import items
+
+CACHE_NAME = 'mcdungeon_maps.json'
+MAPS_DIR = os.path.join('data', 'minecraft', 'maps')
+
+_VALID_CHARACTERS = set("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                        "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ ")
+
+
+def _map_file(mapid):
+    return '%d.dat' % mapid
+
+
+def _clean(line):
+    return ''.join(x for x in line if x in _VALID_CHARACTERS)
 
 
 class new:
 
-    def __init__(self, mapstore, dir_paintings='paintings', mapcolor=11141120,
-                 paintingcolor=14079638):
-        self.mapstore = os.path.join(mapstore, 'data')
-        self.mapcolor = mapcolor
-        self.paintingcolor = paintingcolor
+    def __init__(self, mapstore, dir_paintings='paintings'):
+        self.mapstore = os.path.join(mapstore, MAPS_DIR)
+        os.makedirs(self.mapstore, exist_ok=True)
 
-        # Load the idcounts.dat NBT if it exists, otherwise make
-        # a new one.
-        try:
-            self.idcounts = nbt.load(
-                os.path.join(
-                    self.mapstore,
-                    'idcounts.dat'))
-        except:
-            print('No idcounts.dat file found. Creating a new one...')
-            self.idcounts = nbt.TAG_Compound()
+        # The game's last map id, if the world has made any maps.
+        self.last_id_path = os.path.join(self.mapstore, 'last_id.dat')
+        if os.path.isfile(self.last_id_path):
+            self.idcounts = nbt.load(self.last_id_path)
+        else:
+            self.idcounts = Compound()
+        self.idcounts.setdefault('data', Compound())
+        self.idcounts['DataVersion'] = Int(version.DATA_VERSION)
 
         # Load the mcdungeon map ID usage cache
-        if (os.path.isfile(os.path.join(self.mapstore, 'mcdungeon_maps'))):
+        cache = os.path.join(self.mapstore, CACHE_NAME)
+        if os.path.isfile(cache):
             try:
-                with open(os.path.join(self.mapstore, 'mcdungeon_maps'), 'rb') as FILE:
-                    # latin1 lets Python 2 era caches load without decode errors
-                    self.mapcache = pickle.load(FILE, encoding='latin1')
+                with open(cache) as f:
+                    raw = json.load(f)
+                self.mapcache = {
+                    'used': {str(k): set(int(m) for m in v)
+                             for k, v in raw['used'].items()},
+                    'available': set(int(m) for m in raw['available'])}
             except Exception as e:
                 print(e)
                 print("Failed to read the mcdungeon maps cache file.")
                 print("The file tracking MCDungeon map usage may be corrupt.")
                 print("You can try deleting or moving this file to recover:")
-                print(os.path.join(self.mapstore, 'mcdungeon_maps'))
+                print(cache)
                 sys.exit(1)
         else:
             print('Mapstore cache not found. Creating new one...')
-            self.mapcache = {'used': {}, 'available': set([])}
+            self.mapcache = {'used': {}, 'available': set()}
 
-        # Generate map hash table
+        # Map file hashes, so a painting already in the world is reused
         self.maphash = {}
         for file in os.listdir(self.mapstore):
-            if (str(file.lower()).endswith(".dat") and
-                    str(file.lower()).startswith("map_")):
-                # Gen hash and extract map ID
-                hash = hashlib.md5(
-                    open(
-                        os.path.join(
-                            self.mapstore,
-                            file),
-                        'rb').read()).digest()
-                self.maphash[hash] = int(file[4:-4])
+            stem = file[:-4]
+            if file.endswith('.dat') and stem.isdigit():
+                with open(os.path.join(self.mapstore, file), 'rb') as f:
+                    self.maphash[hashlib.md5(f.read()).digest()] = int(stem)
 
         # Store paintings path
         if os.path.isdir(os.path.join(sys.path[0], dir_paintings)):
@@ -84,23 +94,27 @@ class new:
         else:
             sys.exit("Error: Could not find the paintings folder!")
 
-    def update_mapstore(self):
-        '''Flushes the idcounts.dat and mcdungeon_maps cache to disk'''
-        try:
-            with open(os.path.join(self.mapstore, 'mcdungeon_maps'), 'wb') as FILE:
-                pickle.dump(self.mapcache, FILE, -1)
-        except Exception as e:
-            print(e)
-            sys.exit('Failed to write mcdungeon_maps.')
+    def _next_id(self):
+        '''Take the next map id from the game's counter.'''
+        data = self.idcounts['data']
+        mapid = int(data.get('map', -1)) + 1
+        data['map'] = Int(mapid)
+        return mapid
 
-        # Minecraft expects this one to be uncompressed. Compressed versions
-        # cause java exceptions in Minecraft.
+    def update_mapstore(self):
+        '''Flushes last_id.dat and the mcdungeon maps cache to disk'''
         try:
-            self.idcounts.save(os.path.join(self.mapstore, 'idcounts.dat'),
-                               compressed=False)
+            with open(os.path.join(self.mapstore, CACHE_NAME), 'w') as f:
+                json.dump({'used': {k: sorted(v) for k, v in self.mapcache['used'].items()},
+                           'available': sorted(self.mapcache['available'])}, f)
         except Exception as e:
             print(e)
-            sys.exit('Failed to write idcounts.dat.')
+            sys.exit('Failed to write %s.' % CACHE_NAME)
+        try:
+            nbt.save(self.idcounts, self.last_id_path)
+        except Exception as e:
+            print(e)
+            sys.exit('Failed to write last_id.dat.')
 
     def delete_maps(self, loc):
         '''Delete maps for the given dungeon key and return those map IDs to the
@@ -108,10 +122,9 @@ class new:
         if loc in self.mapcache['used']:
             self.mapcache['available'].update(self.mapcache['used'][loc])
             for m in self.mapcache['used'][loc]:
-                f = os.path.join(self.mapstore, 'map_%d.dat' % (m))
                 try:
-                    os.remove(f)
-                except:
+                    os.remove(os.path.join(self.mapstore, _map_file(m)))
+                except OSError:
                     pass
             del(self.mapcache['used'][loc])
             self.update_mapstore()
@@ -119,96 +132,70 @@ class new:
             print('No maps found for dungeon at ', loc)
 
     def add_painting(self, painting_file):
+        '''Copy a painting's map into the world (once) and return a map item
+        for it, named and described by the painting's .txt file.'''
         src = os.path.join(self.painting_path, painting_file + '.dat')
-        painting_file_hash = hashlib.md5(open(src, 'rb').read()).digest()
+        with open(src, 'rb') as f:
+            painting_file_hash = hashlib.md5(f.read()).digest()
         # Look up file in hashtable
         if painting_file_hash in self.maphash:
             mapid = self.maphash[painting_file_hash]
         else:
-            # Initialize the map count if it doesn't exist.
-            if 'map' not in self.idcounts:
-                self.idcounts['map'] = nbt.TAG_Short(-1)
-            # Increment and return id
-            self.idcounts['map'].value += 1
-            mapid = self.idcounts['map'].value
+            mapid = self._next_id()
             # Copy the map to the data dir
-            dest = os.path.join(self.mapstore, 'map_%d.dat' % (mapid))
+            dest = os.path.join(self.mapstore, _map_file(mapid))
             try:
                 shutil.copy(src, dest)
-            except:
+            except OSError:
                 sys.exit('Error when placing painting in map directory.')
             self.maphash[painting_file_hash] = mapid   # Update hashtable
             self.update_mapstore()
 
-        # Create map item tag
-        item = nbt.TAG_Compound()
-        item['id'] = nbt.TAG_String(items.byName('map').id)
-        item['Damage'] = nbt.TAG_Short(mapid)
-        item['Count'] = nbt.TAG_Byte(1)
-
-        # Fetch the lore text for this map
-        lorefile = open(
-            os.path.join(
-                self.painting_path,
-                painting_file +
-                '.txt'))
-        loredata = lorefile.read().splitlines()
-        lorefile.close()
-        # Create display tags
-        valid_characters = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~ "
-        item['tag'] = nbt.TAG_Compound()
-        item['tag']['display'] = nbt.TAG_Compound()
-        item['tag']['display']['Name'] = nbt.TAG_String(
-            ''.join(x for x in loredata.pop(0) if x in valid_characters))
-        item['tag']['display']['Lore'] = nbt.TAG_List()
-        # Slice at 5 lines of 50 chars each
-        for p in loredata[:5]:
-            line = ''.join(x for x in p if x in valid_characters)
-            item['tag']['display']['Lore'].append(nbt.TAG_String(line[:50]))
-        item['tag']['display']['MapColor'] = nbt.TAG_Int(self.paintingcolor)
-
-        return item
+        # The first line is the name; up to 5 lines of 50 chars of lore follow.
+        with open(os.path.join(self.painting_path, painting_file + '.txt')) as f:
+            loredata = f.read().splitlines()
+        name = _clean(loredata.pop(0)) if loredata else painting_file
+        lore = [_clean(p)[:50] for p in loredata[:5]]
+        comps = {'map_id': Int(mapid), 'custom_name': mctags.text(name)}
+        if lore:
+            comps['lore'] = mctags.text_list(lore)
+        return mctags.item('filled_map', components=comps)
 
     def generate_map(self, dungeon, level):
         '''Generate a new map, save it to disk, flush the cache, and return a
-        map item NBT with the appropriate map ID.'''
+        map item with the appropriate map ID.'''
 
         dungeon_key = '%s,%s' % (dungeon.position.x, dungeon.position.z)
         if dungeon_key not in self.mapcache['used']:
-            self.mapcache['used'][dungeon_key] = set([])
+            self.mapcache['used'][dungeon_key] = set()
 
         # Find a map id. Look in the available list for old mcdungeon maps
-        # that can be reused. If not, bump up the idcount and use that.
+        # that can be reused. If not, take the game's next id.
         if len(self.mapcache['available']) == 0:
-            # Initialize the map count if it doesn't exist.
-            if 'map' not in self.idcounts:
-                self.idcounts['map'] = nbt.TAG_Short(-1)
-
-            self.idcounts['map'].value += 1
-            mapid = self.idcounts['map'].value
-            self.mapcache['used'][dungeon_key].add(mapid)
+            mapid = self._next_id()
         else:
             mapid = self.mapcache['available'].pop()
-            self.mapcache['used'][dungeon_key].add(mapid)
-        filename = os.path.join(self.mapstore, 'map_%d.dat' % (mapid))
+        self.mapcache['used'][dungeon_key].add(mapid)
+        filename = os.path.join(self.mapstore, _map_file(mapid))
 
-        # Setup the defaults.
-        # Offset will be way off somewhere were players are unlikely to go
-        # to avoid the maps from being overwritten. Nothing else really
-        # matters.
-        tags = nbt.TAG_Compound()
-        tags['data'] = nbt.TAG_Compound()
-        tags['data']['scale'] = nbt.TAG_Byte(0)
-        tags['data']['xCenter'] = nbt.TAG_Int(-12500000)
-        tags['data']['zCenter'] = nbt.TAG_Int(-12500000)
-        tags['data']['height'] = nbt.TAG_Short(128)
-        tags['data']['width'] = nbt.TAG_Short(128)
-        tags['data']['dimension'] = nbt.TAG_Byte(0)
-        tags['data']['colors'] = nbt.TAG_Byte_Array(zeros(16384, uint8))
+        # The map is locked, so the game never redraws it. The centre is far
+        # away too, where players are unlikely to go.
+        tags = Compound({
+            'DataVersion': Int(version.DATA_VERSION),
+            'data': Compound({
+                'scale': Byte(0),
+                'dimension': String('minecraft:overworld'),
+                'xCenter': Int(-12500000),
+                'zCenter': Int(-12500000),
+                'locked': Byte(1),
+                'trackingPosition': Byte(0),
+                'unlimitedTracking': Byte(0),
+            }),
+        })
+        colors = zeros(16384, uint8)
 
         # Generate the map.
         blocks = dungeon.blocks
-        colors = tags['data']['colors'].value
         y = level * dungeon.room_height - 3
         # Scale the map. We only scale up, not down since scaling
         # looks terrible.
@@ -316,20 +303,13 @@ class new:
                         colors[x + sx + (z + sz) * 128] = 16
             sx += 4
 
-        # Save the map file, cache, and idcount.dat
-        tags.save(filename)
+        # Save the map file, cache, and last_id.dat
+        tags['data']['colors'] = nbt.ByteArray(colors.view('int8'))
+        nbt.save(tags, filename)
         self.update_mapstore()
 
         # Return a map item
-        item = nbt.TAG_Compound()
-        item['id'] = nbt.TAG_String(items.byName('map').id)
-        item['Damage'] = nbt.TAG_Short(mapid)
-        item['Count'] = nbt.TAG_Byte(1)
-        item['tag'] = nbt.TAG_Compound()
-        item['tag']['display'] = nbt.TAG_Compound()
-        name = dungeon.dungeon_name + ' Lv {l}'
-        item['tag']['display']['Name'] = nbt.TAG_String(name.format(l=level))
-        item['tag']['display']['MapColor'] = nbt.TAG_Int(self.mapcolor)
-        print(item['tag']['display']['Name'].value)
-
-        return item
+        name = (dungeon.dungeon_name + ' Lv {l}').format(l=level)
+        print(name)
+        return mctags.item('filled_map', components={
+            'map_id': Int(mapid), 'custom_name': mctags.text(name)})

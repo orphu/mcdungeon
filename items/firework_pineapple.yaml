@@ -1,26 +1,25 @@
-root:
-- Damage: !short "0"
-- Count: !byte "64"
-- tag:
-  - Fireworks:
-    - Flight: !byte "2"
-    - Explosions: !list_compound
-      - - Type: !byte "4"
-        - Colors: !int_array
-          - 11743532
-          - 14602026
-          - 15435844
-      - - Type: !byte "0"
-        - Colors: !int_array
-          - 4312372
-      - - Type: !byte "4"
-        - Colors: !int_array
-          - 11743532
-          - 14602026
-          - 15435844
-  - RepairCost: 2
-  - display:
-    - Name: The Pineapple Punch
-  - HideFlags: 63
-- id: minecraft:fireworks
-
+? ''
+: - components:
+    - minecraft:fireworks:
+      - explosions: !list_compound
+        - - shape: burst
+          - colors: !list_int
+            - 11743532
+            - 14602026
+            - 15435844
+        - - shape: small_ball
+          - colors: !list_int
+            - 4312372
+        - - shape: burst
+          - colors: !list_int
+            - 11743532
+            - 14602026
+            - 15435844
+      - flight_duration: !byte "2"
+    - minecraft:tooltip_display:
+      - hidden_components: !list_string
+        - minecraft:fireworks
+        - minecraft:enchantments
+    - minecraft:custom_name: The Pineapple Punch
+    - minecraft:repair_cost: 2
+  - id: minecraft:firework_rocket
