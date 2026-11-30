@@ -197,6 +197,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    * `tools/make_fixtures.py` rebuilds the test world in `tests/fixtures/`.
    * `tools/gen_block_data.py` regenerates `mcworld/data/blocks.json` (the
      table of blocks and their states) from the server's data reports.
+   * `tools/legacy_block_map.py` and `tools/convert_materials.py` record how
+     `materials.cfg` was converted from Minecraft 1.12 block ids: the 26.3
+     server upgrades a world holding every 1.12 block, and the result gives
+     each material's block state.
 
 ##CREDITS##
 

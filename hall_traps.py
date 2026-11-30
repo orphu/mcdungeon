@@ -80,6 +80,7 @@ class Blank(object):
                                 random.randint(1, 100) <= 50
                             ):
                                 continue
+                            # mat maps template codes to [material, props]
                             self.parent.setblock(
                                 q,
                                 mat[tmpl[d][l][w]][0],
@@ -127,14 +128,14 @@ class ArrowTrap(Blank):
         # Materials lookup
         # Default is looking East
         mat = {
-            'RW': [materials.RedstoneWire, 0],
-            '*>': [materials.RedstoneRepeaterOff, 2],
-            '<*': [materials.RedstoneRepeaterOff, 0],
-            'C1': [materials.CommandBlock, 0],
-            'C2': [materials.CommandBlock, 0],
-            '[]': [materials.StoneBrick, 3],
-            '~P': [materials.StonePressurePlate, 0],
-            '~T': [materials.TNT, 0],
+            'RW': [materials.RedstoneWire, None],
+            '*>': [materials.RedstoneRepeaterOff, {'facing': 'north'}],
+            '<*': [materials.RedstoneRepeaterOff, {'facing': 'south'}],
+            'C1': [materials.CommandBlock, None],
+            'C2': [materials.CommandBlock, None],
+            '[]': [materials.ChiseledStoneBrick, None],
+            '~P': [materials.StonePressurePlate, None],
+            '~T': [materials.TNT, None],
         }
 
         # Commands
@@ -151,8 +152,8 @@ class ArrowTrap(Blank):
         # If looking South, rotate some materials, and adjust the command
         # blocks.
         if self.direction == dirs.S:
-            mat['*>'][1] = 1
-            mat['<*'][1] = 3
+            mat['*>'][1] = {'facing': 'west'}
+            mat['<*'][1] = {'facing': 'east'}
             cmds = {
                 'C1': '/summon {0} ~1.8 ~3 ~ {{Motion:{1},direction:{1},{2}}}'.format(
                     name,
@@ -198,7 +199,9 @@ class ArrowTrap(Blank):
                 p in self.parent.blocks and
                 self.parent.blocks[p].material == materials.RedstoneRepeaterOff
             ):
-                self.parent.blocks[p].data += random.choice((4, 8, 12))
+                props = dict(self.parent.blocks[p].props or {})
+                props['delay'] = str(random.choice((2, 3, 4)))
+                self.parent.blocks[p].props = props
 
 
 class ExplodingArrowTrap(ArrowTrap):
@@ -222,28 +225,28 @@ class LavaTrap(Blank):
         # Materials lookup
         # Default is looking East
         mat = {
-            'CC': [materials._ceiling, 0],
-            'SF': [materials._subfloor, 0],
-            'RW': [materials.RedstoneWire, 0],
-            'RB': [materials.BlockOfRedstone, 0],
-            '-*': [materials.RedstoneTorchOn, 3],
-            '*-': [materials.RedstoneTorchOn, 4],
-            'P>': [materials.StickyPiston, 3 + 8],
-            '-|': [materials.PistonExtension, 3 + 8],
-            '<P': [materials.StickyPiston, 2 + 8],
-            '|-': [materials.PistonExtension, 2 + 8],
-            'C1': [materials.CommandBlock, 0],
-            'C2': [materials.CommandBlock, 0],
-            'C3': [materials.CommandBlock, 0],
-            'C4': [materials.CommandBlock, 0],
-            'C5': [materials.CommandBlock, 0],
-            'C6': [materials.CommandBlock, 0],
-            'C7': [materials.CommandBlock, 0],
-            'C8': [materials.CommandBlock, 0],
-            'PP': [materials.StonePressurePlate, 0],
-            'AR': [materials.Air, 0],
-            'LA': [materials.Lava, 0],
-            'ST': [materials.Stone, 0],
+            'CC': [materials._ceiling, None],
+            'SF': [materials._subfloor, None],
+            'RW': [materials.RedstoneWire, None],
+            'RB': [materials.BlockOfRedstone, None],
+            '-*': [materials.RedstoneWallTorch, {'facing': 'south', 'lit': 'true'}],
+            '*-': [materials.RedstoneWallTorch, {'facing': 'north', 'lit': 'true'}],
+            'P>': [materials.StickyPiston, {'facing': 'south', 'extended': 'true'}],
+            '-|': [materials.PistonExtension, {'facing': 'south', 'type': 'sticky'}],
+            '<P': [materials.StickyPiston, {'facing': 'north', 'extended': 'true'}],
+            '|-': [materials.PistonExtension, {'facing': 'north', 'type': 'sticky'}],
+            'C1': [materials.CommandBlock, None],
+            'C2': [materials.CommandBlock, None],
+            'C3': [materials.CommandBlock, None],
+            'C4': [materials.CommandBlock, None],
+            'C5': [materials.CommandBlock, None],
+            'C6': [materials.CommandBlock, None],
+            'C7': [materials.CommandBlock, None],
+            'C8': [materials.CommandBlock, None],
+            'PP': [materials.StonePressurePlate, None],
+            'AR': [materials.Air, None],
+            'LA': [materials.Lava, None],
+            'ST': [materials.Stone, None],
         }
         # Commands that open and close the trap.
         cmds = {'C1': '/fill ~2 ~1 ~-1 ~{} ~1 ~-1 minecraft:stone 0 replace'.format(tlength + 1),
@@ -259,12 +262,12 @@ class LavaTrap(Blank):
         # If looking South, rotate some materials, and adjust the command
         # blocks.
         if self.direction == dirs.S:
-            mat['-*'][1] = 1
-            mat['*-'][1] = 2
-            mat['P>'][1] = 5 + 8
-            mat['-|'][1] = 5 + 8
-            mat['<P'][1] = 4 + 8
-            mat['|-'][1] = 4 + 8
+            mat['-*'][1] = {'facing': 'east', 'lit': 'true'}
+            mat['*-'][1] = {'facing': 'west', 'lit': 'true'}
+            mat['P>'][1] = {'facing': 'east', 'extended': 'true'}
+            mat['-|'][1] = {'facing': 'east', 'type': 'sticky'}
+            mat['<P'][1] = {'facing': 'west', 'extended': 'true'}
+            mat['|-'][1] = {'facing': 'west', 'type': 'sticky'}
             cmds = {'C1': '/fill ~-1 ~1 ~2 ~-1 ~1 ~{} minecraft:stone 0 replace'.format(tlength + 1),
                     'C2': '/fill ~1 ~1 ~2 ~1 ~1 ~{} minecraft:stone 0 replace'.format(tlength + 1),
                     'C3': '/fill ~-1 ~1 ~-2 ~-1 ~1 ~-{} minecraft:stone 0 replace'.format(tlength + 1),
@@ -322,18 +325,18 @@ class Portcullis(Blank):
             + self.dl * (random.randint(0, max(0, self.length - 7)))
 
         mat = {
-            'RW': [materials.RedstoneWire, 0],
-            '^^': [materials.RedstoneRepeaterOff, 1 + 12],
-            ']]': [materials.WoodenButton, 3],
-            '[[': [materials.WoodenButton, 4],
-            'C1': [materials.CommandBlock, 0],
-            'C2': [materials.CommandBlock, 0],
-            'oo': [materials.Fence, 0],
-            'C3': [materials.CommandBlock, 0],
-            'C4': [materials.CommandBlock, 0],
-            'C5': [materials.CommandBlock, 0],
-            'C6': [materials.CommandBlock, 0],
-            'WA': [materials._wall, 0],
+            'RW': [materials.RedstoneWire, None],
+            '^^': [materials.RedstoneRepeaterOff, {'facing': 'west', 'delay': '4'}],
+            ']]': [materials.WoodenButton, {'face': 'wall', 'facing': 'south'}],
+            '[[': [materials.WoodenButton, {'face': 'wall', 'facing': 'north'}],
+            'C1': [materials.CommandBlock, None],
+            'C2': [materials.CommandBlock, None],
+            'oo': [materials.Fence, None],
+            'C3': [materials.CommandBlock, None],
+            'C4': [materials.CommandBlock, None],
+            'C5': [materials.CommandBlock, None],
+            'C6': [materials.CommandBlock, None],
+            'WA': [materials._wall, None],
         }
 
         # Random gate material.
@@ -386,9 +389,9 @@ class Portcullis(Blank):
         }
 
         if self.direction == dirs.S:
-            mat[']]'][1] = 1
-            mat['[['][1] = 2
-            mat['^^'][1] = 2 + 12
+            mat[']]'][1] = {'face': 'wall', 'facing': 'east'}
+            mat['[['][1] = {'face': 'wall', 'facing': 'west'}
+            mat['^^'][1] = {'facing': 'north', 'delay': '4'}
             cmds[
                 'C3'] = '/fill ~2 ~2 ~-2 ~{} ~2 ~-2 minecraft:{} 0 replace'.format(self.size - 1, gate[1])
             cmds[

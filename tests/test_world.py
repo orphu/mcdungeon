@@ -118,3 +118,34 @@ def test_delete_chunk(world_copy):
     with World(world_copy, readonly=True) as w:
         assert not w.has_chunk(-1, -1)
         assert w.entities(-1, -1) == []
+
+
+def test_game_rules(world_copy):
+    with World(world_copy, readonly=True) as w:
+        assert w.get_game_rule('command_block_output') is True
+        assert w.get_game_rule('minecraft:random_tick_speed') == 0      # set by the fixture
+        assert w.get_game_rule('no_such_rule', 'x') == 'x'
+    with World(world_copy) as w:
+        w.set_game_rule('command_block_output', False)
+        w.set_game_rule('max_command_forks', 1234)
+        with pytest.raises(WorldError):
+            w.set_game_rule('command_block_output', 'false')
+        w.save()
+    with World(world_copy, readonly=True) as w:
+        assert w.get_game_rule('command_block_output') is False
+        assert w.get_game_rule('max_command_forks') == 1234
+
+
+def test_read_chunk_does_not_cache(world_copy):
+    with World(world_copy) as w:
+        c = w.read_chunk(0, 0)
+        c.set_block(0, 100, 0, BlockState('stone'))      # not saved: not cached
+        assert w.get_chunk(0, 0) is not c
+        w.get_chunk(0, 0).set_block(1, 100, 0, BlockState('stone'))
+        assert w.read_chunk(0, 0).get_block(1, 100, 0) == BlockState('stone')
+        with pytest.raises(ChunkNotFound):
+            w.read_chunk(500, 500)
+        w.save()
+    with World(world_copy, readonly=True) as w:
+        assert w.get_block(0, 100, 0) != BlockState('stone')
+        assert w.get_block(1, 100, 0) == BlockState('stone')

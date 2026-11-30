@@ -17,7 +17,7 @@ from utils import *
 from disjoint_set import DisjointSet
 from pymclevel import nbt
 
-from dungeon import Dungeon, RelightHandler, Block
+from dungeon import Dungeon, Block
 
 # The Treasure Hunt class is a subclass of Dungeon and uses the same 
 # utility functions.  However, unlike Dungeon, self.position only holds the
@@ -142,7 +142,7 @@ class TreasureHunt (Dungeon):
             self.processBiomes()
 
             # Signature
-            self.setblock(Vec(0, 0, 0), materials.Chest, 0, hide=True)
+            self.setblock(Vec(0, 0, 0), materials.Chest, hide=True)
             self.tile_ents[Vec(0, 0, 0)] = encodeTHuntInfo(self,version)
             # Add to the dungeon cache.
             key = '%s,%s' % (
@@ -156,32 +156,15 @@ class TreasureHunt (Dungeon):
             # copy results to the world
             self.applychanges()
 
-            # Relight these chunks.
-            if (self.args.write is True and self.args.skiprelight is False):
-                # Super ugly, but does progress bars for lighting.
-                for handler in logging.root.handlers[:]:
-                    logging.root.removeHandler(handler)
-                h = RelightHandler()
-                logging.basicConfig(stream=h, level=logging.INFO)
-                self.world.generateLights()
-                h.done()
-                logging.getLogger().level = logging.CRITICAL
-                for handler in logging.root.handlers[:]:
-                    logging.root.removeHandler(handler)
-
             # Saving here allows us to pick up where we left off if we stop.
+            # Minecraft relights the changed chunks itself when it loads them.
             if (self.args.write is True):
                 print("Saving...")
-                self.world.saveInPlace()
+                # Keep command blocks from spamming chat.
+                self.world.set_game_rule('command_block_output', False)
+                self.world.save()
                 saveTHuntCache(cache_path, self.thunt_cache)
                 saveChunkCache(cache_path, self.chunk_cache)
-                # make sure commandBlockOutput is false.
-                root_tag = nbt.load(self.world.filename)
-                data_tag = root_tag['Data']
-                if 'GameRules' not in data_tag:
-                    data_tag['GameRules'] = nbt.TAG_Compound()
-                data_tag['GameRules']['commandBlockOutput'] = nbt.TAG_String('false')
-                root_tag.save(self.world.filename)
             else:
                 print("Skipping save! (--write disabled)")
 
@@ -267,19 +250,18 @@ class TreasureHunt (Dungeon):
                     d_chunks.add((p[0] + x, p[1] + z))
             if d_chunks.issubset(all_chunks):
                 # is this chunk valid?  Check for too steep, water, lava
-                chunk = world.getChunk(p[0],p[1])
-                miny = 256
-                maxy = -256
+                chunk = world.read_chunk(p[0],p[1])
+                miny = chunk.max_y + 1
+                maxy = chunk.min_y - 1
                 hasliquid = False
+                surface = chunk.heightmap('WORLD_SURFACE')
+                liquids = (materials.Lava.block, materials.Water.block)
                 for x in range(16):
                     for z in range(16):
-                        y = int(chunk.HeightMap[x,z])
-                        #print '  check - x,z = y %d,%d = %d'%(x,z,y)
-                        while y>-64 and chunk.Blocks[x,z,y] not in heightmap_solids:
-                            mat = chunk.Blocks[x,z,y]
-                            if mat in (materials.Lava.val,
-                                       materials.Water.val,
-                                       materials.StillWater.val):
+                        y = min(int(surface[z, x]), chunk.max_y)
+                        while (y > chunk.min_y and
+                               int(chunk.blocks[y - chunk.min_y, z, x]) not in heightmap_solids):
+                            if chunk.get_block(x, y, z).name in liquids:
                                 hasliquid = True
                             y = y - 1
                         #print '  check - x,z = y %d,%d = %d'%(x,z,y)
@@ -334,15 +316,15 @@ class TreasureHunt (Dungeon):
             if pos is not None:
                 # float to surface
                 try:
-                    chunk = self.world.getChunk(pos.x>>4, pos.z>>4)
-                except:
+                    chunk = self.world.read_chunk(pos.x>>4, pos.z>>4)
+                except Exception:
                     self.steps -= count
                     break
-                y = int(chunk.HeightMap[8,8]) - 1
-                while (y > -64 and
-                       chunk.Blocks[8, 8, y] not in heightmap_solids):
+                y = int(chunk.heightmap('WORLD_SURFACE')[8, 8]) - 1
+                while (y > chunk.min_y and
+                       int(chunk.blocks[y - chunk.min_y, 8, 8]) not in heightmap_solids):
                    y = y - 1
-                pos.y = min(y, self.world.Height)
+                pos.y = min(y, self.world.max_y)
 				# print 'placed [%d,%d,%d]' % (pos.x, pos.y, pos.z)
                 lm = landmarks.pickLandmark( self, pos  ) 
                 self.landmarks.append( lm )

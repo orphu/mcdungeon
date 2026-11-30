@@ -160,6 +160,8 @@ class World:
                 'Minecraft %s first to upgrade it.'
                 % (name, version, GAME_VERSION, DATA_VERSION, GAME_VERSION))
         self.level_dirty = False
+        self._game_rules = None
+        self.game_rules_dirty = False
 
         ns, _, name = dimension.partition(':')
         self.dimension = dimension
@@ -199,6 +201,44 @@ class World:
     def set_spawn(self, x, y, z):
         self.level['Data']['spawn']['pos'] = nbt.IntArray([x, y, z])
         self.level_dirty = True
+
+    # --- game rules (data/minecraft/game_rules.dat) ---
+
+    def _game_rules_path(self):
+        return os.path.join(self.path, 'data', 'minecraft', 'game_rules.dat')
+
+    def _rules(self):
+        if self._game_rules is None:
+            path = self._game_rules_path()
+            if os.path.isfile(path):
+                self._game_rules = nbt.load(path)
+            else:
+                self._game_rules = nbt.Compound({'data': nbt.Compound(),
+                                                 'DataVersion': nbt.Int(DATA_VERSION)})
+        return self._game_rules['data']
+
+    @staticmethod
+    def _rule_key(name):
+        return name if ':' in name else 'minecraft:' + name
+
+    def get_game_rule(self, name, default=None):
+        """A game rule's value (bool or int), e.g. 'command_block_output'.
+        Rules the world has never stored return ``default``."""
+        v = self._rules().get(self._rule_key(name))
+        if v is None:
+            return default
+        return bool(v) if isinstance(v, nbt.Byte) else int(v)
+
+    def set_game_rule(self, name, value):
+        """Set a boolean or integer game rule."""
+        if isinstance(value, bool):
+            tag = nbt.Byte(1 if value else 0)
+        elif isinstance(value, int):
+            tag = nbt.Int(value)
+        else:
+            raise WorldError('Game rule values are bools or ints, not %r' % (value,))
+        self._rules()[self._rule_key(name)] = tag
+        self.game_rules_dirty = True
 
     # --- regions ---
 
@@ -262,6 +302,19 @@ class World:
             c = Chunk(root)
             self._chunks[(cx, cz)] = c
         return c
+
+    def read_chunk(self, cx, cz):
+        """Read a chunk without caching it (for scanning many chunks). The
+        cached copy is returned if the chunk is already loaded. Changes to an
+        uncached chunk are not saved."""
+        c = self._chunks.get((cx, cz))
+        if c is not None:
+            return c
+        rx, rz = region_coords(cx, cz)
+        root = self._region('region', rx, rz).read_chunk(cx, cz)
+        if root is None:
+            raise ChunkNotFound((cx, cz))
+        return Chunk(root)
 
     def unload_chunk(self, cx, cz):
         """Drop a chunk from the cache, discarding unsaved changes."""
@@ -361,6 +414,11 @@ class World:
         if self.level_dirty:
             nbt.save(self.level, os.path.join(self.path, 'level.dat'))
             self.level_dirty = False
+        if self.game_rules_dirty:
+            self._game_rules['DataVersion'] = nbt.Int(DATA_VERSION)
+            os.makedirs(os.path.dirname(self._game_rules_path()), exist_ok=True)
+            nbt.save(self._game_rules, self._game_rules_path())
+            self.game_rules_dirty = False
 
 
 __all__ = ['World', 'WorldError', 'WorldVersionError', 'WorldLockedError', 'ChunkNotFound',

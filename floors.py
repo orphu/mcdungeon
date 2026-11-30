@@ -31,7 +31,6 @@ class Blank(object):
             n = n / ruinfactor
             if (n < d):
                 self.parent.parent.setblock(p, materials._floor)
-                self.parent.parent.blocks[p].data = 0
 
 
 class Cobble(Blank):
@@ -216,7 +215,6 @@ class RadialRug(Blank):
         for j in range(max_z - min_z + 1):
             for i in range(max_x - min_x + 1):
                 p = self.parent.loc + Vec(min_x + i, min_y, min_z + j)
-                self.parent.parent.setblock(p, self.mat)
                 if i < width:
                     i_adj = i
                 else:
@@ -225,8 +223,8 @@ class RadialRug(Blank):
                     j_adj = j
                 else:
                     j_adj = 2 * depth - 1 - j
-                self.parent.parent.blocks[p].data = \
-                    color_profile[points[i_adj][j_adj]]
+                self.parent.parent.setblock(
+                    p, materials.coloured(self.mat, color_profile[points[i_adj][j_adj]]))
         # Ruined
         if (self.ruin):
             self.ruinrender()
@@ -270,12 +268,12 @@ class CheckerRug(Blank):
             return
         color = random.choice(self.colors)
         for x in utils.iterate_points_inside_flat_poly(*self.parent.canvas):
-            self.parent.parent.setblock(x + self.parent.loc,
-                                        self.mat)
             if ((x.x + x.z) & 1 == 1):
-                self.parent.parent.blocks[x + self.parent.loc].data = color[0]
+                colour = color[0]
             else:
-                self.parent.parent.blocks[x + self.parent.loc].data = color[1]
+                colour = color[1]
+            self.parent.parent.setblock(x + self.parent.loc,
+                                        materials.coloured(self.mat, colour))
         # Runined
         if (self.ruin):
             self.ruinrender()
@@ -365,8 +363,9 @@ class Mosaic(Blank):
             for x in utils.iterate_points_inside_flat_poly(
                 *self.parent.canvas
             ):
-                data = pattern[x.x%hmax][x.z%wmax]
-                self.parent.parent.setblock(x + self.parent.loc, block, data)
+                # Patterns hold 1.12 rotations: 0-3 = south, west, north, east.
+                facing = ('south', 'west', 'north', 'east')[pattern[x.x%hmax][x.z%wmax]]
+                self.parent.parent.setblock(x + self.parent.loc, block, {'facing': facing})
             # Ruined
             if (self.ruin):
                 self.ruinrender(3.0)
@@ -397,11 +396,10 @@ class Mud(Blank):
             elif (n >= d + .30):
                 self.parent.parent.setblock(p, materials.SoulSand)
             elif (n >= d + .20):
-                self.parent.parent.setblock(p, materials.Farmland)
-                self.parent.parent.blocks[p].data = random.randint(0, 1)
+                self.parent.parent.setblock(
+                    p, materials.Farmland, {'moisture': str(random.randint(0, 1))})
             elif (n >= d + .10):
                 self.parent.parent.setblock(p, materials.Podzol)
-                self.parent.parent.blocks[p].data = 2   # Podzol data val
             elif (n >= d):
                 self.parent.parent.setblock(p, materials.Dirt)
 

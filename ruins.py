@@ -4,6 +4,8 @@ import math
 import random
 import sys
 
+import blockprops
+from blockprops import NORTH, SOUTH, EAST, WEST, stairs
 import cave_factory
 import cfg
 import items
@@ -191,7 +193,7 @@ class EvilRunestones(Blank):
         # This chunk
         cx = (self.parent.parent.position.x + self.parent.loc.x) >> 4
         cz = (self.parent.parent.position.z + self.parent.loc.z) >> 4
-        chunk = self.parent.parent.world.getChunk(cx, cz)
+        chunk = self.parent.parent.world.get_chunk(cx, cz)
         # dungeon y
         dy = self.parent.parent.position.y
         # Noise function
@@ -199,22 +201,23 @@ class EvilRunestones(Blank):
 
         # Replacement setblock function.
         def sb(p, mat, chunk=chunk):
-            chunk.Blocks[p.x, p.z, p.y] = mat.val
-            chunk.Data[p.x, p.z, p.y] = mat.data
+            chunk.set_block(p.x, p.y, p.z, mat.state)
 
         # Height of the runestones
         runes = {}
         for x in range(16):
             for z in range(16):
                 runes[x, z] = random.randint(height // 2, height)
+        # First free y above the surface, indexed [z, x]
+        heightmap = chunk.heightmap('WORLD_SURFACE')
         # Iterate over the chunk
         for x in range(16):
             for z in range(16):
                 # find the height at this block
-                y = int(chunk.HeightMap[z, x])
+                y = min(int(heightmap[z, x]), chunk.max_y)
                 while (
-                    y > 0 and
-                    chunk.Blocks[x, z, y] not in materials.heightmap_solids
+                    y > chunk.min_y and
+                    chunk.get_block(x, y, z) not in materials.heightmap_solids
                 ):
                     y = y - 1
                 q = Vec(x, y, z)
@@ -242,7 +245,8 @@ class EvilRunestones(Blank):
                 # Draw some creeping Netherrack and SoulSand.
                 # Clear the air above
                 for r in iterate_cube(q.down(1), q.trans(0, height, 0)):
-                    if chunk.Blocks[r.x, r.z, r.y] != materials.Obsidian.val:
+                    if (chunk.get_block(r.x, r.y, r.z).name !=
+                            materials.Obsidian.block):
                         sb(r, materials.Air)
                 d = ((Vec2f(q.x, q.z) - Vec2f(7, 7)).mag()) / 16
                 n = (pn.noise3(q.x / 4.0, 0, q.z / 4.0) + 1.0) / 2.0
@@ -478,7 +482,7 @@ class StepPyramid(Blank):
             self.parent.parent.setblock(
                 Vec(p.x, 0 + int(p.y // 2), p.z),
                 mat,
-                mat.data + ((p.y & 1) ^ 1) * 8
+                blockprops.slab('top' if (p.y & 1) == 0 else 'bottom')
                 )
         # Entrances.
         # Draw stairs up the sides.
@@ -493,7 +497,7 @@ class StepPyramid(Blank):
             for p in iterate_cube(c1.trans(y, -y, 30),
                                   c1.trans(y, -y, 33)):
                 self.parent.parent.setblock(p,
-                                            mat_stair, 0)
+                                            mat_stair, stairs(EAST))
                 self.parent.parent.delblock(p.up(1))
                 self.parent.parent.setblock(p.trans(1, 0, 0),
                                             mat_block)
@@ -504,11 +508,11 @@ class StepPyramid(Blank):
                                       c1.trans(y, -y, 35)):
                     for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(x, 0, 0),
-                                                    materials.Air, 0)
+                                                    materials.Air)
                     self.parent.parent.setblock(p.trans(6, 0, 0),
-                                                mat_stair, 0)
+                                                mat_stair, stairs(EAST))
                     self.parent.parent.setblock(p.trans(7, 0, 0),
-                                                mat_block, 0)
+                                                mat_block)
             # At entry level, draw a platform floor.
             if (self.ent_n == y):
                 for p in iterate_cube(c1.trans(y + 1, -y, 30),
@@ -545,20 +549,20 @@ class StepPyramid(Blank):
             for p in iterate_cube(c1.trans(63 - y, -y, 30),
                                   c1.trans(63 - y, -y, 33)):
                 self.parent.parent.setblock(p,
-                                            mat_stair, 1)
+                                            mat_stair, stairs(WEST))
                 self.parent.parent.delblock(p.up(1))
                 self.parent.parent.setblock(p.trans(-1, 0, 0),
-                                            mat_block, 0)
+                                            mat_block)
             if (y > 0 and y <= self.ent_s):
                 for p in iterate_cube(c1.trans(63 - y, -y, 28),
                                       c1.trans(63 - y, -y, 35)):
                     for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(-x, 0, 0),
-                                                    materials.Air, 0)
+                                                    materials.Air)
                     self.parent.parent.setblock(p.trans(-6, 0, 0),
-                                                mat_stair, 1)
+                                                mat_stair, stairs(WEST))
                     self.parent.parent.setblock(p.trans(-7, 0, 0),
-                                                mat_block, 0)
+                                                mat_block)
             if (self.ent_s == y):
                 for p in iterate_cube(c1.trans(63 - y - 1, -y, 30),
                                       c1.trans(63 - y - 8, -y, 33)):
@@ -591,20 +595,20 @@ class StepPyramid(Blank):
             self.parent.parent.setblock(c1.trans(34, -y - 1, y), mat_slab)
             for p in iterate_cube(c1.trans(30, -y, y),
                                   c1.trans(33, -y, y)):
-                self.parent.parent.setblock(p, mat_stair, 2)
+                self.parent.parent.setblock(p, mat_stair, stairs(SOUTH))
                 self.parent.parent.delblock(p.up(1))
                 self.parent.parent.setblock(p.trans(0, 0, 1),
-                                            mat_block, 0)
+                                            mat_block)
             if (y > 0 and y <= self.ent_w):
                 for p in iterate_cube(c1.trans(28, -y, y),
                                       c1.trans(35, -y, y)):
                     for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(0, 0, x),
-                                                    materials.Air, 0)
+                                                    materials.Air)
                     self.parent.parent.setblock(p.trans(0, 0, 6),
-                                                mat_stair, 2)
+                                                mat_stair, stairs(SOUTH))
                     self.parent.parent.setblock(p.trans(0, 0, 7),
-                                                mat_block, 0)
+                                                mat_block)
             if (self.ent_w == y):
                 for p in iterate_cube(c1.trans(30, -y, y + 1),
                                       c1.trans(33, -y, y + 8)):
@@ -638,20 +642,20 @@ class StepPyramid(Blank):
             for p in iterate_cube(c1.trans(30, -y, 63 - y),
                                   c1.trans(33, -y, 63 - y)):
                 self.parent.parent.setblock(p,
-                                            mat_stair, 3)
+                                            mat_stair, stairs(NORTH))
                 self.parent.parent.delblock(p.up(1))
                 self.parent.parent.setblock(p.trans(0, 0, -1),
-                                            mat_block, 0)
+                                            mat_block)
             if (y > 0 and y <= self.ent_e):
                 for p in iterate_cube(c1.trans(28, -y, 63 - y),
                                       c1.trans(35, -y, 63 - y)):
                     for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(0, 0, -x),
-                                                    materials.Air, 0)
+                                                    materials.Air)
                     self.parent.parent.setblock(p.trans(0, 0, -6),
-                                                mat_stair, 3)
+                                                mat_stair, stairs(NORTH))
                     self.parent.parent.setblock(p.trans(0, 0, -7),
-                                                mat_block, 0)
+                                                mat_block)
             if (self.ent_e == y):
                 for p in iterate_cube(c1.trans(30, -y, 63 - y - 1),
                                       c1.trans(33, -y, 63 - y - 8)):
@@ -736,27 +740,33 @@ class StepPyramid(Blank):
             self.parent.parent.setblock(c1.trans(29, -29, 29),
                                         materials.StoneBrickStairs)
             self.parent.parent.setblock(c1.trans(29, -30, 29),
-                                        materials.StoneBrickStairs, 1)
+                                        materials.StoneBrickStairs,
+                                        stairs(WEST))
             self.parent.parent.setblock(c1.trans(29, -31, 29),
                                         materials.StoneBrickStairs)
             self.parent.parent.setblock(c1.trans(34, -29, 29),
-                                        materials.StoneBrickStairs, 1)
+                                        materials.StoneBrickStairs,
+                                        stairs(WEST))
             self.parent.parent.setblock(c1.trans(34, -30, 29),
                                         materials.StoneBrickStairs)
             self.parent.parent.setblock(c1.trans(34, -31, 29),
-                                        materials.StoneBrickStairs, 1)
+                                        materials.StoneBrickStairs,
+                                        stairs(WEST))
             self.parent.parent.setblock(c1.trans(29, -29, 34),
                                         materials.StoneBrickStairs)
             self.parent.parent.setblock(c1.trans(29, -30, 34),
-                                        materials.StoneBrickStairs, 1)
+                                        materials.StoneBrickStairs,
+                                        stairs(WEST))
             self.parent.parent.setblock(c1.trans(29, -31, 34),
                                         materials.StoneBrickStairs)
             self.parent.parent.setblock(c3.trans(-29, -29, -29),
-                                        materials.StoneBrickStairs, 1)
+                                        materials.StoneBrickStairs,
+                                        stairs(WEST))
             self.parent.parent.setblock(c3.trans(-29, -30, -29),
                                         materials.StoneBrickStairs)
             self.parent.parent.setblock(c3.trans(-29, -31, -29),
-                                        materials.StoneBrickStairs, 1)
+                                        materials.StoneBrickStairs,
+                                        stairs(WEST))
             # Roof
             for p in iterate_cube(c1.trans(29, -32, 29),
                                   c3.trans(-29, -32, -29)):
@@ -858,7 +868,7 @@ class RoundTowerEntrance(Blank):
         clev = glev - rheight
         # Battlement level
         blev = glev - rheight * 2 * cfg.tower
-        maxlev = (self.parent.parent.world.Height -
+        maxlev = (self.parent.parent.world.max_y + 1 -
                   self.parent.parent.position.y)
         if -blev >= maxlev:
             blev = -maxlev + 2
@@ -966,7 +976,8 @@ class RoundTowerEntrance(Blank):
                                 Vec(start.x + 4, room_floor + 4, start.z + 4),
                                 (room_floor - blev) * 2):
             self.parent.parent.setblock(
-                Vec(p.x, p.y // 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
+                Vec(p.x, p.y // 2, p.z), mat,
+                blockprops.slab('top' if (p.y & 1) == 0 else 'bottom'))
         # Supply chest
         pos = Vec(b1.x, clev, b1.z - 1)
         self.parent.parent.setblock(pos, materials.Chest)
@@ -977,10 +988,11 @@ class RoundTowerEntrance(Blank):
                                                       pos.s(1).z)
 
         # Add a few details with upside-down stairs
-        N = 2 + 4  # Data values for a north side stair
-        S = 3 + 4  # South
-        E = 1 + 4  # East
-        W = 0 + 4  # West
+        # Upside-down stair states for each side
+        N = stairs(SOUTH, True)  # North side stair
+        S = stairs(NORTH, True)  # South
+        E = stairs(WEST, True)  # East
+        W = stairs(EAST, True)  # West
         sb = self.parent.parent.setblock
         # Ground level archways
         sb(c1.trans(6, 3, 0), self._stair, E)
@@ -1077,7 +1089,7 @@ class SquareTowerEntrance(Blank):
         clev = glev - rheight
         # Battlement level
         blev = glev - rheight * 2 * cfg.tower
-        maxlev = (self.parent.parent.world.Height -
+        maxlev = (self.parent.parent.world.max_y + 1 -
                   self.parent.parent.position.y)
         if -blev >= maxlev:
             blev = -maxlev + 2
@@ -1179,7 +1191,8 @@ class SquareTowerEntrance(Blank):
                                 Vec(start.x + 4, room_floor + 4, start.z + 4),
                                 (room_floor - blev) * 2):
             self.parent.parent.setblock(
-                Vec(p.x, p.y // 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
+                Vec(p.x, p.y // 2, p.z), mat,
+                blockprops.slab('top' if (p.y & 1) == 0 else 'bottom'))
         # Supply chest
         pos = c1.trans(1, 0, 1)
         self.parent.parent.setblock(pos, materials.Chest)
@@ -1190,10 +1203,11 @@ class SquareTowerEntrance(Blank):
                                                       pos.s(2).z)
 
         # Add a few details with upside-down stairs
-        N = 2 + 4  # Data values for a north side stair
-        S = 3 + 4  # South
-        E = 1 + 4  # East
-        W = 0 + 4  # West
+        # Upside-down stair states for each side
+        N = stairs(SOUTH, True)  # North side stair
+        S = stairs(NORTH, True)  # South
+        E = stairs(WEST, True)  # East
+        W = stairs(EAST, True)  # West
         sb = self.parent.parent.setblock
         # Some supports under the lower battlements
         sb(c1.trans(3, 1, 0), self._support, N)
@@ -1363,10 +1377,10 @@ class RuinedFane(Blank):
         doubleSlab = materials.StoneDoubleSlab
         stair = materials.StoneBrickStairs
 
-        N = 3  # Data values for a north ascending stair
-        S = 2  # South
-        E = 0  # East
-        W = 1  # West
+        N = stairs(NORTH)  # North ascending stair
+        S = stairs(SOUTH)  # South
+        E = stairs(EAST)  # East
+        W = stairs(WEST)  # West
 
         # Desert
         if self.parent.parent.biome in _desert_biomes:
@@ -1714,8 +1728,11 @@ class RuinedFane(Blank):
 
         # Supply chest
         loc = start.trans(8 + 3, -2, 2 + 2)
-        self.parent.parent.setblock(loc, materials.Chest, 2)
-        self.parent.parent.setblock(loc.trans(1, 0, 0), materials.Chest, 2)
+        # A double chest facing north (left half to the west)
+        self.parent.parent.setblock(loc, materials.Chest,
+                                    {'facing': NORTH, 'type': 'left'})
+        self.parent.parent.setblock(loc.trans(1, 0, 0), materials.Chest,
+                                    {'facing': NORTH, 'type': 'right'})
         self.parent.parent.addchest(loc, 0)
 
         # Exit Portal
@@ -1778,7 +1795,8 @@ class RuinedFane(Blank):
                 10
                 ):
             self.parent.parent.setblock(
-                Vec(p.x, p.y // 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
+                Vec(p.x, p.y // 2, p.z), mat,
+                blockprops.slab('top' if (p.y & 1) == 0 else 'bottom'))
         for p in iterate_four_walls(estart.trans(5, 0, 5),
                                     estart.trans(10, 0, 10),
                                     3):
@@ -1945,7 +1963,7 @@ class Barrow(Blank):
                         self.parent.parent.vines(p, grow=True)
 
         # Coffins
-        def ssb(p, m, d):
+        def ssb(p, m, props):
             if (
                 p in blocks and
                 (
@@ -1953,7 +1971,7 @@ class Barrow(Blank):
                     blocks[p].material == materials.Air
                 )
             ):
-                sb(p, m, d)
+                sb(p, m, props)
 
         def addnameplate(p, name):
             if (
@@ -1966,49 +1984,54 @@ class Barrow(Blank):
                                            '',
                                            '')
 
+        # Random wood slab types (1.12 wooden slab data 0-3)
+        woodslabs = (materials.OakWoodSlab,
+                     materials.SpruceWoodSlab,
+                     materials.BirchWoodSlab,
+                     materials.JungleWoodSlab)
         matsE = {
-            'W': (materials.OakWoodSlab, random.randint(2, 3)),
-            '-': (materials.StoneBrickSlab, 5 + 8),
-            '_': (materials.StoneBrickSlab, 5),
-            '1': (materials.StoneBrickStairs, 0 + 4),
-            '2': (materials.StoneBrickStairs, 1 + 4),
-            '3': (materials.StoneBrickStairs, 1),
-            '4': (materials.StoneBrickStairs, 0),
-            '#': (materials.meta_mossystonebrick, 0),
-            '*': (materials.Air, 0),
+            'W': (woodslabs[random.randint(2, 3)], None),
+            '-': (materials.StoneBrickSlab, blockprops.slab('top')),
+            '_': (materials.StoneBrickSlab, None),
+            '1': (materials.StoneBrickStairs, stairs(EAST, True)),
+            '2': (materials.StoneBrickStairs, stairs(WEST, True)),
+            '3': (materials.StoneBrickStairs, stairs(WEST)),
+            '4': (materials.StoneBrickStairs, stairs(EAST)),
+            '#': (materials.meta_mossystonebrick, None),
+            '*': (materials.Air, None),
         }
         matsW = {
-            'W': (materials.OakWoodSlab, random.randint(0, 3)),
-            '-': (materials.StoneBrickSlab, 5 + 8),
-            '_': (materials.StoneBrickSlab, 5),
-            '1': (materials.StoneBrickStairs, 1 + 4),
-            '2': (materials.StoneBrickStairs, 0 + 4),
-            '3': (materials.StoneBrickStairs, 0),
-            '4': (materials.StoneBrickStairs, 1),
-            '#': (materials.meta_mossystonebrick, 0),
-            '*': (materials.Air, 0),
+            'W': (woodslabs[random.randint(0, 3)], None),
+            '-': (materials.StoneBrickSlab, blockprops.slab('top')),
+            '_': (materials.StoneBrickSlab, None),
+            '1': (materials.StoneBrickStairs, stairs(WEST, True)),
+            '2': (materials.StoneBrickStairs, stairs(EAST, True)),
+            '3': (materials.StoneBrickStairs, stairs(EAST)),
+            '4': (materials.StoneBrickStairs, stairs(WEST)),
+            '#': (materials.meta_mossystonebrick, None),
+            '*': (materials.Air, None),
         }
         matsN = {
-            'W': (materials.OakWoodSlab, random.randint(0, 3)),
-            '-': (materials.StoneBrickSlab, 5 + 8),
-            '_': (materials.StoneBrickSlab, 5),
-            '1': (materials.StoneBrickStairs, 2 + 4),
-            '2': (materials.StoneBrickStairs, 3 + 4),
-            '3': (materials.StoneBrickStairs, 3),
-            '4': (materials.StoneBrickStairs, 2),
-            '#': (materials.meta_mossystonebrick, 0),
-            '*': (materials.Air, 0),
+            'W': (woodslabs[random.randint(0, 3)], None),
+            '-': (materials.StoneBrickSlab, blockprops.slab('top')),
+            '_': (materials.StoneBrickSlab, None),
+            '1': (materials.StoneBrickStairs, stairs(SOUTH, True)),
+            '2': (materials.StoneBrickStairs, stairs(NORTH, True)),
+            '3': (materials.StoneBrickStairs, stairs(NORTH)),
+            '4': (materials.StoneBrickStairs, stairs(SOUTH)),
+            '#': (materials.meta_mossystonebrick, None),
+            '*': (materials.Air, None),
         }
         matsS = {
-            'W': (materials.OakWoodSlab, random.randint(0, 3)),
-            '-': (materials.StoneBrickSlab, 5 + 8),
-            '_': (materials.StoneBrickSlab, 5),
-            '1': (materials.StoneBrickStairs, 3 + 4),
-            '2': (materials.StoneBrickStairs, 2 + 4),
-            '3': (materials.StoneBrickStairs, 2),
-            '4': (materials.StoneBrickStairs, 3),
-            '#': (materials.meta_mossystonebrick, 0),
-            '*': (materials.Air, 0),
+            'W': (woodslabs[random.randint(0, 3)], None),
+            '-': (materials.StoneBrickSlab, blockprops.slab('top')),
+            '_': (materials.StoneBrickSlab, None),
+            '1': (materials.StoneBrickStairs, stairs(NORTH, True)),
+            '2': (materials.StoneBrickStairs, stairs(SOUTH, True)),
+            '3': (materials.StoneBrickStairs, stairs(SOUTH)),
+            '4': (materials.StoneBrickStairs, stairs(NORTH)),
+            '#': (materials.meta_mossystonebrick, None),
+            '*': (materials.Air, None),
         }
         mid = (('2', '*', '*', '*', '1', '#'),
                ('3', 'W', 'W', 'W', '4', '#'))
@@ -2186,38 +2209,38 @@ class Barrow(Blank):
                 ):
                     p = c1 + Vec(16, -4, 16) + Vec(x, y, 0)
                     name = self.parent.parent.namegen.genname()
-                    ssb(p.n(1), materials.StoneBrickStairs, 3)
-                    ssb(p.n(2), materials.WallSign, 2)
+                    ssb(p.n(1), materials.StoneBrickStairs, stairs(NORTH))
+                    ssb(p.n(2), materials.WallSign, {'facing': NORTH})
                     addnameplate(p.n(2), name)
-                    ssb(p.s(1), materials.StoneBrickStairs, 2)
-                    ssb(p.s(2), materials.WallSign, 3)
+                    ssb(p.s(1), materials.StoneBrickStairs, stairs(SOUTH))
+                    ssb(p.s(2), materials.WallSign, {'facing': SOUTH})
                     addnameplate(p.s(2), name)
 
                     p = c1 + Vec(16, -4, 16) + Vec(-x, y, 0)
                     name = self.parent.parent.namegen.genname()
-                    ssb(p.n(1), materials.StoneBrickStairs, 3)
-                    ssb(p.n(2), materials.WallSign, 2)
+                    ssb(p.n(1), materials.StoneBrickStairs, stairs(NORTH))
+                    ssb(p.n(2), materials.WallSign, {'facing': NORTH})
                     addnameplate(p.n(2), name)
-                    ssb(p.s(1), materials.StoneBrickStairs, 2)
-                    ssb(p.s(2), materials.WallSign, 3)
+                    ssb(p.s(1), materials.StoneBrickStairs, stairs(SOUTH))
+                    ssb(p.s(2), materials.WallSign, {'facing': SOUTH})
                     addnameplate(p.s(2), name)
 
                     p = c1 + Vec(16, -4, 16) + Vec(0, y, x)
                     name = self.parent.parent.namegen.genname()
-                    ssb(p.e(1), materials.StoneBrickStairs, 0)
-                    ssb(p.e(2), materials.WallSign, 5)
+                    ssb(p.e(1), materials.StoneBrickStairs, stairs(EAST))
+                    ssb(p.e(2), materials.WallSign, {'facing': EAST})
                     addnameplate(p.e(2), name)
-                    ssb(p.w(1), materials.StoneBrickStairs, 1)
-                    ssb(p.w(2), materials.WallSign, 4)
+                    ssb(p.w(1), materials.StoneBrickStairs, stairs(WEST))
+                    ssb(p.w(2), materials.WallSign, {'facing': WEST})
                     addnameplate(p.w(2), name)
 
                     p = c1 + Vec(16, -4, 16) + Vec(0, y, -x)
                     name = self.parent.parent.namegen.genname()
-                    ssb(p.e(1), materials.StoneBrickStairs, 0)
-                    ssb(p.e(2), materials.WallSign, 5)
+                    ssb(p.e(1), materials.StoneBrickStairs, stairs(EAST))
+                    ssb(p.e(2), materials.WallSign, {'facing': EAST})
                     addnameplate(p.e(2), name)
-                    ssb(p.w(1), materials.StoneBrickStairs, 1)
-                    ssb(p.w(2), materials.WallSign, 4)
+                    ssb(p.w(1), materials.StoneBrickStairs, stairs(WEST))
+                    ssb(p.w(2), materials.WallSign, {'facing': WEST})
                     addnameplate(p.w(2), name)
 
                 # Corpses
@@ -2265,7 +2288,7 @@ class Barrow(Blank):
 
         # Supply chest
         loc = c1 + Vec(14, -int(height), 14)
-        sb(loc, materials.Chest, 2)
+        sb(loc, materials.Chest, {'facing': NORTH})
         self.parent.parent.addchest(loc, 0)
 
         # Exit Portal
@@ -2373,7 +2396,9 @@ class Oasis(Blank):
                 sb(p.up(2), materials.SugarCane)
                 sb(p.up(3), materials.SugarCane)
             elif random.randint(1, 100) <= 50:
-                sb(p.up(1), materials.TallGrass, random.randint(0, 2))
+                sb(p.up(1), (materials.DeadTallGrass,
+                             materials.TallGrass,
+                             materials.Fern)[random.randint(0, 2)])
 
         # Palms
         for p in palms:
@@ -2405,7 +2430,9 @@ class Oasis(Blank):
                     self.parent.parent.addentity(parrot)
             # No tree or reed has a 60% chance of being grass/fern/shrub
             elif random.randint(1, 100) <= 60:
-                sb(p.up(1), materials.TallGrass, random.randint(0, 2))
+                sb(p.up(1), (materials.DeadTallGrass,
+                             materials.TallGrass,
+                             materials.Fern)[random.randint(0, 2)])
 
         # Draw a little cistern around the stairwell.
         mats = [
@@ -2448,7 +2475,7 @@ class Oasis(Blank):
 
         # Supply chest
         loc = random.choice(list((set(reeds) & set(palms)) - set(notchest)))
-        sb(loc.up(1), materials.Chest, 2)
+        sb(loc.up(1), materials.Chest, {'facing': NORTH})
         self.parent.parent.addchest(loc.up(1), 0)
 
         # Exit Portal
@@ -2540,6 +2567,13 @@ class Arches(Blank):
             slab1 = materials.StoneBrickSlab
             slab2 = materials.CobblestoneSlab
 
+        # Upside-down stairs. (In ice biomes 'stair' is plain ice, which
+        # takes no stair properties.)
+        def ustair(facing):
+            if stair.block.endswith('_stairs'):
+                return stairs(facing, True)
+            return None
+
         for xo in range(2):
             for zo in range(2):
                 c1 = self.loc + Vec(8 * xo, 0, 8 * zo)
@@ -2552,14 +2586,14 @@ class Arches(Blank):
                     sb(p.trans(0, 0, 7), mat, hide=True)
                 # First level
                 p = c1.trans(0, -height + 2, 0)
-                sb(p.trans(1, 0, 0), stair, 1 + 4)
-                sb(p.trans(6, 0, 0), stair, 0 + 4)
-                sb(p.trans(0, 0, 1), stair, 3 + 4)
-                sb(p.trans(7, 0, 1), stair, 3 + 4)
-                sb(p.trans(0, 0, 6), stair, 2 + 4)
-                sb(p.trans(7, 0, 6), stair, 2 + 4)
-                sb(p.trans(1, 0, 7), stair, 1 + 4)
-                sb(p.trans(6, 0, 7), stair, 0 + 4)
+                sb(p.trans(1, 0, 0), stair, ustair(WEST))
+                sb(p.trans(6, 0, 0), stair, ustair(EAST))
+                sb(p.trans(0, 0, 1), stair, ustair(NORTH))
+                sb(p.trans(7, 0, 1), stair, ustair(NORTH))
+                sb(p.trans(0, 0, 6), stair, ustair(SOUTH))
+                sb(p.trans(7, 0, 6), stair, ustair(SOUTH))
+                sb(p.trans(1, 0, 7), stair, ustair(WEST))
+                sb(p.trans(6, 0, 7), stair, ustair(EAST))
                 # Second level
                 p = p.trans(0, -1, 0)
                 sb(p.trans(1, 0, 0), mat)
@@ -2571,14 +2605,14 @@ class Arches(Blank):
                 sb(p.trans(1, 0, 7), mat)
                 sb(p.trans(6, 0, 7), mat)
                 # ---
-                sb(p.trans(2, 0, 0), stair, 1 + 4)
-                sb(p.trans(5, 0, 0), stair, 0 + 4)
-                sb(p.trans(0, 0, 2), stair, 3 + 4)
-                sb(p.trans(7, 0, 2), stair, 3 + 4)
-                sb(p.trans(0, 0, 5), stair, 2 + 4)
-                sb(p.trans(7, 0, 5), stair, 2 + 4)
-                sb(p.trans(2, 0, 7), stair, 1 + 4)
-                sb(p.trans(5, 0, 7), stair, 0 + 4)
+                sb(p.trans(2, 0, 0), stair, ustair(WEST))
+                sb(p.trans(5, 0, 0), stair, ustair(EAST))
+                sb(p.trans(0, 0, 2), stair, ustair(NORTH))
+                sb(p.trans(7, 0, 2), stair, ustair(NORTH))
+                sb(p.trans(0, 0, 5), stair, ustair(SOUTH))
+                sb(p.trans(7, 0, 5), stair, ustair(SOUTH))
+                sb(p.trans(2, 0, 7), stair, ustair(WEST))
+                sb(p.trans(5, 0, 7), stair, ustair(EAST))
                 # Top layer
                 p = p.trans(0, -1, 0)
                 for p in iterate_four_walls(p, p.trans(7, 0, 7), 0):
@@ -2622,8 +2656,8 @@ class HouseFrame(Blank):
             stair = materials.StoneBrickStairs
 
         # what direction will the stairs face?
-        E = 0
-        W = 1
+        E = EAST
+        W = WEST
 
         # got the mats. now draw the base. start one higher so it's less buried
         start = self.loc.trans(3 + random.randint(0, 2),
@@ -2645,18 +2679,18 @@ class HouseFrame(Blank):
         for p in iterate_cube(start.trans(1, -4, head),
                               start.trans(5, -4, head)):
             self.parent.parent.setblock(p, mat)
-        self.parent.parent.setblock(start.trans(0, -4, head), stair, E)
-        self.parent.parent.setblock(start.trans(6, -4, head), stair, W)
+        self.parent.parent.setblock(start.trans(0, -4, head), stair, stairs(E))
+        self.parent.parent.setblock(start.trans(6, -4, head), stair, stairs(W))
 
         for p in iterate_cube(start.trans(2, -5, head),
                               start.trans(4, -5, head)):
             self.parent.parent.setblock(p, mat)
-        self.parent.parent.setblock(start.trans(1, -5, head), stair, E)
-        self.parent.parent.setblock(start.trans(5, -5, head), stair, W)
+        self.parent.parent.setblock(start.trans(1, -5, head), stair, stairs(E))
+        self.parent.parent.setblock(start.trans(5, -5, head), stair, stairs(W))
 
-        self.parent.parent.setblock(start.trans(2, -6, head), stair, E)
+        self.parent.parent.setblock(start.trans(2, -6, head), stair, stairs(E))
         self.parent.parent.setblock(start.trans(3, -6, head), mat)
-        self.parent.parent.setblock(start.trans(4, -6, head), stair, W)
+        self.parent.parent.setblock(start.trans(4, -6, head), stair, stairs(W))
 
         # cut out the window(s)
         if(random.randint(0, 100) < 50):
@@ -2672,9 +2706,11 @@ class HouseFrame(Blank):
             for p in iterate_cube(start.trans(2, 0, head),
                                   start.trans(4, -2, head)):
                 self.parent.parent.delblock(p)
-            self.parent.parent.setblock(start.trans(2, -3, head), stair, W + 4)
+            self.parent.parent.setblock(start.trans(2, -3, head), stair,
+                                        stairs(W, True))
             self.parent.parent.delblock(start.trans(3, -3, head))
-            self.parent.parent.setblock(start.trans(4, -3, head), stair, E + 4)
+            self.parent.parent.setblock(start.trans(4, -3, head), stair,
+                                        stairs(E, True))
 
         # then draw the long wall
         for p in iterate_cube(start, start.trans(0, 0, 7)):
@@ -2693,11 +2729,11 @@ class HouseFrame(Blank):
             self.parent.parent.setblock(start.trans(2 + random.randint(0, 3),
                                                     0,
                                                     2),
-                                        materials.FlowerPot, 0, soft=True)
+                                        materials.FlowerPot, soft=True)
             self.parent.parent.setblock(start.trans(2 + random.randint(0, 3),
                                                     0,
                                                     3),
-                                        materials.FlowerPot, 0, soft=True)
+                                        materials.FlowerPot, soft=True)
 
         # ruin it! (maybe)
         if (random.randint(1, 100) < 50):

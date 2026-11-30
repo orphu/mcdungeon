@@ -29,6 +29,11 @@ class ChunkError(ValueError):
     pass
 
 
+def _air_ids():
+    return [state_id(BlockState(n)) for n in
+            ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air')]
+
+
 # --- palette entries ---
 
 _entry_cache = {}
@@ -117,6 +122,11 @@ class Chunk:
         self._blocks = None
         self._biomes = None
         self._block_entities = None
+        # Block id under each block entity read from disk, recorded when the
+        # blocks are first decoded, so block entities whose block is later
+        # replaced (e.g. by a bulk array edit) can be dropped on save.
+        self._be_blocks = None
+        self._be_dirty = False
         self.blocks_dirty = False
         self.dirty = False
 
@@ -163,6 +173,14 @@ class Chunk:
         return self._blocks
 
     def _decode_blocks(self):
+        arr = self._decode_block_array()
+        self._be_blocks = {}
+        for (x, y, z) in self._be_index():
+            if self.min_y <= y <= self.max_y:
+                self._be_blocks[(x, y, z)] = int(arr[y - self.min_y, z & 15, x & 15])
+        return arr
+
+    def _decode_block_array(self):
         arr = numpy.zeros((self.height, 16, 16), dtype=numpy.uint32)
         for sy, sec in self._sections.items():
             bs = sec.get('block_states')
@@ -220,11 +238,28 @@ class Chunk:
         absolute y of the lowest air block above the column's highest
         matching block (so the surface block is at value - 1).
 
-        Raises KeyError if the chunk has no such heightmap (proto-chunks)."""
-        hm = self.root['Heightmaps'][kind]
+        Chunks saved by mcworld after a block change have no heightmaps
+        until the game rebuilds them; WORLD_SURFACE is then computed from
+        the blocks. Other kinds raise KeyError when missing (they depend on
+        block physics mcworld does not model), as does any kind in a
+        proto-chunk."""
+        hms = self.root.get('Heightmaps', {})
+        if kind not in hms or self.blocks_dirty:
+            if kind == 'WORLD_SURFACE' and self.section_count:
+                return self._world_surface()
+            raise KeyError(kind)
         bits = packing.bits_for(self.height + 1)
-        vals = packing.unpack(hm, bits, 256).astype(numpy.int32) + self.min_y
+        vals = packing.unpack(hms[kind], bits, 256).astype(numpy.int32) + self.min_y
         return vals.reshape(16, 16)
+
+    def _world_surface(self):
+        """WORLD_SURFACE heightmap computed from the blocks: one above the
+        highest block that is not air."""
+        solid = ~numpy.isin(self.blocks, _air_ids())
+        any_solid = solid.any(axis=0)
+        # Index of the highest solid block in each column.
+        top = self.height - 1 - numpy.argmax(solid[::-1], axis=0)
+        return numpy.where(any_solid, top + 1, 0).astype(numpy.int32) + self.min_y
 
     def surface_y(self, x, z, kind='WORLD_SURFACE'):
         """Absolute y of the highest matching block in column x, z (local)."""
@@ -278,7 +313,8 @@ class Chunk:
         return list(self._be_index().values())
 
     def block_entity(self, x, y, z):
-        """Block entity at absolute coordinates, or None."""
+        """Block entity at absolute coordinates, or None. To change one, pass
+        the modified compound to set_block_entity so it is saved."""
         return self._be_index().get((x, y, z))
 
     def set_block_entity(self, tag):
@@ -290,10 +326,14 @@ class Chunk:
         if (pos[0] >> 4, pos[2] >> 4) != (self.cx, self.cz):
             raise ChunkError('Block entity at %s is not in chunk %d,%d' % (pos, self.cx, self.cz))
         self._be_index()[pos] = tag
+        if self._be_blocks is not None:
+            self._be_blocks.pop(pos, None)     # added deliberately: keep it
+        self._be_dirty = True
         self.dirty = True
 
     def remove_block_entity(self, x, y, z):
         if self._be_index().pop((x, y, z), None) is not None:
+            self._be_dirty = True
             self.dirty = True
 
     # --- saving ---
@@ -306,6 +346,14 @@ class Chunk:
         the game rebuilds them."""
         root = self.root
         if self.blocks_dirty and self._blocks is not None:
+            # A block entity can only exist on its own kind of block; drop
+            # the ones whose block was replaced since the chunk was read.
+            for pos, sid in list((self._be_blocks or {}).items()):
+                x, y, z = pos
+                now = int(self._blocks[y - self.min_y, z & 15, x & 15])
+                if now != sid and state(now).name != state(sid).name:
+                    self.remove_block_entity(x, y, z)
+                    del self._be_blocks[pos]
             self._encode_blocks()
             if relight:
                 root['isLightOn'] = nbt.Byte(0)
@@ -318,9 +366,10 @@ class Chunk:
             if drop_heightmaps:
                 root['Heightmaps'] = nbt.Compound()
             self.blocks_dirty = False
-        if self._block_entities is not None:
+        if self._be_dirty:
             root['block_entities'] = nbt.List(list(self._block_entities.values()),
                                               subtype=nbt.Compound)
+            self._be_dirty = False
         root['DataVersion'] = nbt.Int(DATA_VERSION)
         return root
 

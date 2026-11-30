@@ -6,6 +6,7 @@ import sys
 import inspect
 
 import materials
+import blockprops
 import loottable
 import items
 import cfg
@@ -13,6 +14,7 @@ import random
 from utils import *
 import perlin
 from pymclevel import nbt
+import legacybiomes
 
 class Clearing(object):
     _name = 'clearing'
@@ -82,8 +84,8 @@ class Clearing(object):
         # centre is in world coordinates
         # identify the ground material at the centre
         try:
-            chunk = self.parent.world.getChunk(center.x>>4, center.z>>4)
-            mat = materials.materialById(chunk.Blocks[center.x & 15, center.z & 15, center.y])
+            chunk = self.parent.world.get_chunk(center.x>>4, center.z>>4)
+            mat = materials.materialByState(chunk.get_block(center.x & 15, center.y, center.z & 15))
         except:
             print('Cannot identify central material')
             mat = materials.Dirt
@@ -91,7 +93,7 @@ class Clearing(object):
         if mat is None or mat is False or not isinstance(mat, materials.Material):
             print('Center material is %s' % mat)
             mat = materials.Dirt
-        if mat.val == materials.Air.val or mat.val == materials.StillWater.val:
+        if materials.is_air(mat) or mat.block == materials.StillWater.block:
             mat = materials.Dirt
             self.offset.y -= 1
             sel.pos.y += 1
@@ -156,10 +158,11 @@ class CircleOfSkulls(Clearing):
                  self.parent.position.y - center.y,
                  center.z - size//2 + 1 - self.parent.position.z) 
         p1 = p0.trans(size-1, 0, size-1)
+        # (SkullType tile entity value, skull block material)
         skulls = (
-            (0, 100), # Plain Skull
-            (1, 5),  # Wither Skull
-            (3, 1),  # Steve Head
+            ((0, materials.MobHead), 100), # Plain Skull
+            ((1, materials.WitherSkeletonSkull), 5),  # Wither Skull
+            ((3, materials.PlayerHead), 1),  # Steve Head
         )
         counter = 0
         for p in iterate_ellipse(p0, p1):
@@ -168,18 +171,20 @@ class CircleOfSkulls(Clearing):
                 # Abort if there is no skull here
                 if (random.randint(0,100) < 33):
                     continue
-                SkullType = weighted_choice(skulls)
-                self.parent.setblock(p.up(2), materials.MobHead, 1)
+                SkullType, skull_mat = weighted_choice(skulls)
+                rot = random.randint(0,15)
+                # Floor-mounted skull; type and rotation are now block state
+                self.parent.setblock(p.up(2), skull_mat, {'rotation': str(rot)})
                 root_tag = nbt.TAG_Compound()
                 root_tag['id'] = nbt.TAG_String('Skull')
                 root_tag['x'] = nbt.TAG_Int(p.x)
                 root_tag['y'] = nbt.TAG_Int(p.y-2)
                 root_tag['z'] = nbt.TAG_Int(p.z)
                 root_tag['SkullType'] = nbt.TAG_Byte(SkullType)
-                root_tag['Rot'] = nbt.TAG_Byte(random.randint(0,15))
+                root_tag['Rot'] = nbt.TAG_Byte(rot)
                 self.parent.tile_ents[p.up(2)] = root_tag
             elif( random.randint(0,100) < 10 ):
-                self.parent.setblock(p.up(1), materials.Torch, 5)
+                self.parent.setblock(p.up(1), materials.Torch)
 
     def describe (self):
         return "a circle of skulls"
@@ -222,24 +227,24 @@ class SmallCottage(Clearing):
         # fireplace
         self.parent.setblock(self.offset+Vec(6,-1,8),materials.Air)
         self.parent.setblock(self.offset+Vec(5,-1,8),self.stone)
-        self.parent.setblock(self.offset+Vec(5,-2,8),self.stonesteps, 0)
+        self.parent.setblock(self.offset+Vec(5,-2,8),self.stonesteps)
 
         # add bed
-        self.parent.setblock(self.offset+Vec(9 ,-1,7),materials.BedBlock,3)
-        self.parent.setblock(self.offset+Vec(10,-1,7),materials.BedBlock,11)
+        self.parent.setblock(self.offset+Vec(9 ,-1,7),materials.BedBlock,{'facing': blockprops.EAST, 'part': 'foot'})
+        self.parent.setblock(self.offset+Vec(10,-1,7),materials.BedBlock,{'facing': blockprops.EAST, 'part': 'head'})
 		
         if self._ruined is False:
             # if not ruined, add roof, door and window
             self.parent.setblock(self.offset+Vec(10,-1,9),materials.CraftingTable)
             self.parent.setblock(self.offset+Vec(7,-2,10),materials.GlassPane)
             self.parent.setblock(self.offset+Vec(9,-2,6),materials.GlassPane)
-            self.parent.setblock(self.offset+Vec(9,-1,10),materials.WoodenDoor,3)
-            self.parent.setblock(self.offset+Vec(9,-2,10),materials.WoodenDoor,11)
+            self.parent.setblock(self.offset+Vec(9,-1,10),materials.WoodenDoor,blockprops.door(blockprops.NORTH, upper=False, hinge='right'))
+            self.parent.setblock(self.offset+Vec(9,-2,10),materials.WoodenDoor,blockprops.door(blockprops.NORTH, upper=True, hinge='right'))
             for x in range(6):
-                self.parent.setblock(self.offset+Vec(6+x,-3,10),materials.SpruceWoodStairs,3)
-                self.parent.setblock(self.offset+Vec(6+x,-4,9),materials.SpruceWoodStairs,3)
-                self.parent.setblock(self.offset+Vec(6+x,-3,6),materials.SpruceWoodStairs,2)
-                self.parent.setblock(self.offset+Vec(6+x,-4,7),materials.SpruceWoodStairs,2)
+                self.parent.setblock(self.offset+Vec(6+x,-3,10),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,9),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-3,6),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,7),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
                 self.parent.setblock(self.offset+Vec(6+x,-5,8),materials.SpruceWoodSlab,soft=False)
             # add table
             self.parent.setblock(self.offset+Vec(8,-1,8),materials.Fence)
@@ -250,8 +255,8 @@ class SmallCottage(Clearing):
                 self.parent.cobwebs(self.offset + Vec(8,0,8) + Vec(-2,0,2), self.offset + Vec(8,0,8) + Vec(3,-4,-2))
             else:
                 # if not abandoned, add torches inside
-                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(2,-3,0), materials.Torch, 2)
-                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(-1,-3,0), materials.Torch, 1)
+                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(2,-3,0), materials.WallTorch, {'facing': blockprops.WEST})
+                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(-1,-3,0), materials.WallTorch, {'facing': blockprops.EAST})
                 # add villager
                 shopkeeper_name = self.parent.namegen.genname()
                 pos = self.offset + Vec(8,-1,8)
@@ -311,13 +316,13 @@ class SignPost(Clearing):
     def render (self):
         # add a signpost at groundlevel
         try:
-            chunk = self.parent.world.getChunk(self.pos.x>>4, self.pos.z>>4)
-            mat = materials.materialById(chunk.Blocks[8,8,self.pos.y])
-            if mat is materials.Air:
-                self.parent.setblock(self.offset + Vec(8, 0, 8), self.stone,0)
+            chunk = self.parent.world.get_chunk(self.pos.x>>4, self.pos.z>>4)
+            mat = materials.materialByState(chunk.get_block(8, self.pos.y, 8))
+            if mat is not None and materials.is_air(mat):
+                self.parent.setblock(self.offset + Vec(8, 0, 8), self.stone)
         except:
             print('Cannot identify central material')
-        self.parent.setblock(self.offset + Vec(8, -1, 8), materials.SignPost, random.randint(0,7))
+        self.parent.setblock(self.offset + Vec(8, -1, 8), materials.SignPost, {'rotation': str(random.randint(0,7))})
         self.parent.addsign(self.offset + Vec(8,-1,8), "", 
             self.parent.owner, 
             '- was here -', 
@@ -371,14 +376,14 @@ class Monolith(Clearing):
         h = -random.randint(7,14)
         for p in iterate_plane(Vec(8,-2,8), Vec(8,h,8)):
             self.parent.setblock(self.offset + p, self.stone)
-        self.parent.setblock(self.offset + Vec(8,-2,7), self.stonesteps,2)
-        self.parent.setblock(self.offset + Vec(9,-2,7), self.stonesteps,2)
-        self.parent.setblock(self.offset + Vec(7,-2,9), self.stonesteps,3)
-        self.parent.setblock(self.offset + Vec(8,-2,9), self.stonesteps,3)
-        self.parent.setblock(self.offset + Vec(9,-2,9), self.stonesteps,3)
-        self.parent.setblock(self.offset + Vec(7,-2,8), self.stonesteps,0)
-        self.parent.setblock(self.offset + Vec(9,-2,8), self.stonesteps,1)
-        self.parent.setblock(self.offset + Vec(7,-2,7), self.stonesteps,2)
+        self.parent.setblock(self.offset + Vec(8,-2,7), self.stonesteps,blockprops.stairs(blockprops.SOUTH))
+        self.parent.setblock(self.offset + Vec(9,-2,7), self.stonesteps,blockprops.stairs(blockprops.SOUTH))
+        self.parent.setblock(self.offset + Vec(7,-2,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset + Vec(8,-2,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset + Vec(9,-2,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset + Vec(7,-2,8), self.stonesteps)
+        self.parent.setblock(self.offset + Vec(9,-2,8), self.stonesteps,blockprops.stairs(blockprops.WEST))
+        self.parent.setblock(self.offset + Vec(7,-2,7), self.stonesteps,blockprops.stairs(blockprops.SOUTH))
         self.parent.setblock(self.offset + Vec(8,h-1,8), materials.CobblestoneWall)
 
     def describe (self):
@@ -422,15 +427,15 @@ class Memorial(Clearing):
         self.parent.setblock(self.offset + Vec(8, -4, 8), self.stone)
         for p in iterate_plane(Vec(7,-1,8), Vec(9,-3,8)):
             self.parent.setblock(self.offset + p, self.stone)
-        self.parent.setblock(self.offset + Vec(7,-4,8), self.stonesteps,0)
-        self.parent.setblock(self.offset + Vec(9,-4,8), self.stonesteps,1)
-        self.parent.setblock(self.offset + Vec(6,-1,8), self.stonesteps,0)
-        self.parent.setblock(self.offset + Vec(10,-1,8), self.stonesteps,1)
-        self.parent.setblock(self.offset + Vec(6,-1,9), self.stonesteps,3)
-        self.parent.setblock(self.offset + Vec(7,-1,9), self.stonesteps,3)
-        self.parent.setblock(self.offset + Vec(8,-1,9), self.stonesteps,3)
-        self.parent.setblock(self.offset + Vec(9,-1,9), self.stonesteps,3)
-        self.parent.setblock(self.offset + Vec(10,-1,9), self.stonesteps,3)
+        self.parent.setblock(self.offset + Vec(7,-4,8), self.stonesteps)
+        self.parent.setblock(self.offset + Vec(9,-4,8), self.stonesteps,blockprops.stairs(blockprops.WEST))
+        self.parent.setblock(self.offset + Vec(6,-1,8), self.stonesteps)
+        self.parent.setblock(self.offset + Vec(10,-1,8), self.stonesteps,blockprops.stairs(blockprops.WEST))
+        self.parent.setblock(self.offset + Vec(6,-1,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset + Vec(7,-1,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset + Vec(8,-1,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset + Vec(9,-1,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset + Vec(10,-1,9), self.stonesteps,blockprops.stairs(blockprops.NORTH))
 
         picof = 'a picture'
         painting = self.parent.inventory.mapstore.add_painting(random.choice(self.parent.inventory.paintlist))
@@ -444,7 +449,7 @@ class Memorial(Clearing):
         # Place the item frame.
         self.parent.addentity(framed_painting)
 
-        self.parent.setblock(self.offset + Vec(8,-2,9), materials.WallSign, 3) # 3=south
+        self.parent.setblock(self.offset + Vec(8,-2,9), materials.WallSign, {'facing': blockprops.SOUTH})
         self.parent.addsign(self.offset + Vec(8,-2,9), 
             'In memory of', 
             picof, 
@@ -503,7 +508,7 @@ class FairyRing(Clearing):
             if (random.randint(0,100) < 20):
                 continue
             Shroom = weighted_choice(_mush)
-            self.parent.setblock(p.up(1), Shroom, 0)
+            self.parent.setblock(p.up(1), Shroom)
                 
     def describe (self):
         return "a fairy ring"
@@ -542,9 +547,10 @@ class FlowerGarden(Clearing):
             if (random.randint(0,100) < 10):
                 continue
             flower = weighted_choice(_flowers)
-            self.parent.setblock(p.up(1), flower, 0)
-            if ( flower.val == 175 or flower.val == 'minecraft:double_plant' ):
-                self.parent.setblock(p.up(2), flower, 8)
+            self.parent.setblock(p.up(1), flower)
+            # Double-height plants need their upper half too
+            if 'half' in flower.state.props:
+                self.parent.setblock(p.up(2), flower, {'half': 'upper'})
 
     def describe (self):
         return "a flower garden"
@@ -575,11 +581,11 @@ class Well(Clearing):
           self.parent.setblock(p,self.stone)
         for p in iterate_cube(self.offset+Vec(5,4,7),self.offset+Vec(6,3,8)):
           self.parent.setblock(p,materials.Air)
-        self.parent.setblock(self.offset + Vec(5,4,8), materials.Torch,5)
+        self.parent.setblock(self.offset + Vec(5,4,8), materials.Torch)
                 
         # secret door
-        self.parent.setblock(self.offset+Vec(7,3,8),materials.WallSign,2)
-        self.parent.setblock(self.offset+Vec(7,4,8),materials.WallSign,2)
+        self.parent.setblock(self.offset+Vec(7,3,8),materials.WallSign,{'facing': blockprops.NORTH})
+        self.parent.setblock(self.offset+Vec(7,4,8),materials.WallSign,{'facing': blockprops.NORTH})
         self.parent.addsign(self.offset+Vec(7,3,8), "", 
             self.parent.owner, 
             "- was here -", 
@@ -592,8 +598,8 @@ class Well(Clearing):
         self.parent.setblock(self.offset+Vec(7,-2,8),materials.Fence)
         self.parent.setblock(self.offset+Vec(9,-2,8),materials.Fence)
         for x in range(7,10):
-            self.parent.setblock(self.offset+Vec(x,-3,7),materials.SpruceWoodStairs,2)
-            self.parent.setblock(self.offset+Vec(x,-3,9),materials.SpruceWoodStairs,3)
+            self.parent.setblock(self.offset+Vec(x,-3,7),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
+            self.parent.setblock(self.offset+Vec(x,-3,9),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
             self.parent.setblock(self.offset+Vec(x,-4,8),materials.SpruceWoodSlab)
         self.parent.setblock(self.offset+Vec(7,-3,8),materials.SpruceWoodPlanks)
         self.parent.setblock(self.offset+Vec(9,-3,8),materials.SpruceWoodPlanks)
@@ -661,16 +667,16 @@ class Forge(Clearing):
         for p in iterate_plane(Vec(6,0,6), Vec(11,0,10)):
             self.parent.setblock(self.offset + p, self.stone, soft=False)
         # forge
-        self.parent.setblock(self.offset+Vec(8,-1,7),self.stonesteps,1)
-        self.parent.setblock(self.offset+Vec(8,-1,8),self.stonesteps,3)
-        self.parent.setblock(self.offset+Vec(7,-1,8),self.stonesteps,3)
+        self.parent.setblock(self.offset+Vec(8,-1,7),self.stonesteps,blockprops.stairs(blockprops.WEST))
+        self.parent.setblock(self.offset+Vec(8,-1,8),self.stonesteps,blockprops.stairs(blockprops.NORTH))
+        self.parent.setblock(self.offset+Vec(7,-1,8),self.stonesteps,blockprops.stairs(blockprops.NORTH))
 		
         if self._ruined is False:
             # if not ruined, add table and roof
             self.parent.setblock(self.offset+Vec(10,-1,10),materials.CraftingTable)
             for x in range(6):
-                self.parent.setblock(self.offset+Vec(6+x,-4,10),materials.SpruceWoodStairs,3)
-                self.parent.setblock(self.offset+Vec(6+x,-4,6),materials.SpruceWoodStairs,2)
+                self.parent.setblock(self.offset+Vec(6+x,-4,10),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,6),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
                 for i in range(3):
                     self.parent.setblock(self.offset+Vec(6+x,-5,7+i),materials.SpruceWoodSlab,soft=False)
             for i in range(3):
@@ -680,14 +686,14 @@ class Forge(Clearing):
             self.parent.setblock(self.offset+Vec(7,-1,10),materials.Fence)
             self.parent.setblock(self.offset+Vec(7,-2,10),materials.WoodenPressurePlate)
             # add door
-            self.parent.setblock(self.offset+Vec(11,-1,8),materials.WoodenDoor,2)
-            self.parent.setblock(self.offset+Vec(11,-2,8),materials.WoodenDoor,8)
+            self.parent.setblock(self.offset+Vec(11,-1,8),materials.WoodenDoor,blockprops.door(blockprops.WEST, upper=False, hinge='left'))
+            self.parent.setblock(self.offset+Vec(11,-2,8),materials.WoodenDoor,blockprops.door(blockprops.WEST, upper=True, hinge='left'))
             # Add fence
             self.parent.setblock(self.offset+Vec(6,-1,11),materials.Fence)
             self.parent.setblock(self.offset+Vec(11,-1,11),materials.Fence)
             for i in range(6,12):
                 self.parent.setblock(self.offset+Vec(i,-1,12),materials.Fence)
-            self.parent.setblock(self.offset+Vec(9,-1,12),materials.FenceGate,0)
+            self.parent.setblock(self.offset+Vec(9,-1,12),materials.FenceGate)
 
             if self._abandoned is True:
                 # if abandoned, add cobwebs (parent function) voxels relative
@@ -695,15 +701,15 @@ class Forge(Clearing):
                 # obsidian in forge
                 self.parent.setblock(self.offset+Vec(7,-1,7),materials.Obsidian)
                 # anvil
-                self.parent.setblock(self.offset+Vec(9,-1,7),materials.Anvil,5)
+                self.parent.setblock(self.offset+Vec(9,-1,7),materials.AnvilSlightlyDmg,{'facing': blockprops.WEST})
             else:
                 # if not abandoned, add torches inside
-                self.parent.setblock(self.offset + Vec(10,-3,10), materials.Torch, 2)
-                self.parent.setblock(self.offset + Vec(7,-3,10), materials.Torch, 1)
+                self.parent.setblock(self.offset + Vec(10,-3,10), materials.WallTorch, {'facing': blockprops.WEST})
+                self.parent.setblock(self.offset + Vec(7,-3,10), materials.WallTorch, {'facing': blockprops.EAST})
                 # lava in forge
                 self.parent.setblock(self.offset+Vec(7,-1,7),materials.StillLava)
                 # anvil
-                self.parent.setblock(self.offset+Vec(9,-1,7),materials.Anvil,1)
+                self.parent.setblock(self.offset+Vec(9,-1,7),materials.Anvil,{'facing': blockprops.WEST})
                 # add villager
                 villager_name = self.parent.namegen.genname()
                 pos = self.offset + Vec(9,-1,9)
@@ -718,7 +724,7 @@ class Forge(Clearing):
             # obsidian in forge
             self.parent.setblock(self.offset+Vec(7,-1,7),materials.Obsidian)
             # anvil
-            self.parent.setblock(self.offset+Vec(9,-1,7),materials.Anvil,9)
+            self.parent.setblock(self.offset+Vec(9,-1,7),materials.AnvilVeryDmg,{'facing': blockprops.WEST})
 
     def describe (self):
         return "a blacksmith's forge"
@@ -739,7 +745,7 @@ class Forge(Clearing):
 
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(10,-1,7)
-        self.parent.setblock( self.cluechest, materials.Chest, 1, lock=True)
+        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
         self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
 
     def spawnerloc ( self ):
@@ -812,7 +818,7 @@ class Graveyard(Clearing):
         # Different gravestone designs
         gtype = random.randint(0,4)
         if gtype==0:
-            self.parent.setblock(self.offset + pos + Vec(0,-1,1), steps, 0)
+            self.parent.setblock(self.offset + pos + Vec(0,-1,1), steps)
         elif gtype==1:
             self.parent.setblock(self.offset + pos + Vec(0,-1,1), stone)
             self.parent.setblock(self.offset + pos + Vec(0,-2,1), stone)
@@ -844,14 +850,14 @@ class Graveyard(Clearing):
                 flowers = ("poppy", "blue orchid", "allium", "azure bluet",
                            "red tulip", "orange tulip", "white tulip", "pink tulip",
                            "oxeye daisy", "dandelion", "dead bush", "air")
-                self.parent.setblock(self.offset + pos + Vec(2,-1,1), materials.FlowerPot, 0)
+                self.parent.setblock(self.offset + pos + Vec(2,-1,1), materials.FlowerPot)
                 self.parent.addflowerpot(self.offset + pos + Vec(2,-1,1),
                                          itemname=random.choice(flowers))
 
         # marker: same graves are unmarked
         if random.randint(0,100)>5:
             self._graves.append( [ grave_name, pos + Vec(0,1,1) ] )
-            self.parent.setblock(self.offset + pos + Vec(1,-1,1), materials.WallSign, 5) # face east
+            self.parent.setblock(self.offset + pos + Vec(1,-1,1), materials.WallSign, {'facing': blockprops.EAST})
             self.parent.addsign(self.offset + pos + Vec(1,-1,1), 
 			    'Here lies', 
 			    grave_name, 
@@ -869,7 +875,7 @@ class Graveyard(Clearing):
                 self.add_grave(Vec(x,0,z))
         for p in iterate_four_walls(self.offset + Vec(3,-1,3), self.offset + Vec(13,-1,14), 0):
             self.parent.setblock(p, materials.Fence)
-        self.parent.setblock(self.offset+Vec(13,-1,9), materials.FenceGate,3)
+        self.parent.setblock(self.offset+Vec(13,-1,9), materials.FenceGate,{'facing': blockprops.EAST})
 
     def describe (self):
         return "a graveyard"
@@ -904,13 +910,13 @@ class BigTree(Clearing):
         # We set 4 spaces of earth in the middle.  Clear the sky above,
         # and plant 4 saplings there to grow.
         # Only DarkOak, JungleTree and Spruce can make a big tree this way
-        tree_dv = 5
+        sapling = materials.DarkOakSapling
         self._treetype = "dark oak "
         # Should select a different tree if necessary to make it NOT
-        # match the biome.  Spruce is DV=1
+        # match the biome.
         if ( self.biome in [3,4,6,21,29,157,131,132,149,151] ):
             # in jungle, or oak forest
-            tree_dv = 1
+            sapling = materials.SpruceSapling
             self._treetype = "spruce "
 
         for x in range(-1,3):
@@ -918,13 +924,12 @@ class BigTree(Clearing):
                 self.parent.setblock(self.offset+Vec(8+x,0,8+z), materials.Dirt, lock=True)
                 self.parent.setblock(self.offset+Vec(8+x,-1,8+z), materials.Air)
         
-        # Set the counter to 8 (b1000) so it grows very soon
-        # This is not very well documented: the 0x8 bit and higher are apparently
-        # where the Counter is held, and when this gets 'large enough' and the other
-        # conditions are met, (space above and to the side, light level) the tree will grow.
+        # Set the growth stage to 1 so it grows very soon: when the other
+        # conditions are met (space above and to the side, light level) the
+        # tree will grow.
         for x in range(0,2):
             for z in range(0,2):
-                self.parent.setblock(self.offset+Vec(8+x,-1,8+z), materials.Sapling, tree_dv + 8, lock=True, soft=False)
+                self.parent.setblock(self.offset+Vec(8+x,-1,8+z), sapling, {'stage': '1'}, lock=True, soft=False)
 
         # Need to clear a 4x4 space, 16 spaces above the ground.
         for i in range(2,17):
@@ -983,8 +988,10 @@ def pickLandmark(thunt, pos,
     if (landmark_list is None):
         # Identify biome of this chunk
         # print 'identify biome for %d, %d' % ( thunt.position.x + pos.x, thunt.position.z + pos.z )
-        cdata = thunt.world.getChunk(pos.x >> 4, pos.z >> 4)
-        biome = numpy.argmax(numpy.bincount((cdata.Biomes.flatten())))
+        cdata = thunt.world.read_chunk(pos.x >> 4, pos.z >> 4)
+        # 1.12 biome ids until configs move to biome names
+        biome = int(numpy.argmax(numpy.bincount(
+            legacybiomes.surface_biome_ids(cdata))))
         # do we have a special landmark list for this biome, or take default list?
         try:
             landmark_list = weighted_shuffle(cfg.master_landmarks[biome])

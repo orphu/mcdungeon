@@ -53,7 +53,7 @@ class MinecraftServer:
     """
 
     def __init__(self, workdir, level_name='world', seed=None, jar=None,
-                 properties=None, memory='2G'):
+                 properties=None, memory='2G', extra_args=()):
         self.workdir = os.path.abspath(workdir)
         self.level_name = level_name
         self.seed = seed
@@ -63,6 +63,7 @@ class MinecraftServer:
                               'or set MCDUNGEON_SERVER_JAR.')
         self.properties = properties or {}
         self.memory = memory
+        self.extra_args = list(extra_args)   # e.g. ['--forceUpgrade']
         self.proc = None
         self.log = []                  # every console line, in order
         self._lines = queue.Queue()    # lines not yet consumed by a wait
@@ -108,7 +109,7 @@ class MinecraftServer:
     def start(self, timeout=300):
         self._write_config()
         self.proc = subprocess.Popen(
-            ['java', '-Xmx' + self.memory, '-jar', self.jar, '--nogui'],
+            ['java', '-Xmx' + self.memory, '-jar', self.jar, '--nogui'] + self.extra_args,
             cwd=self.workdir, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, bufsize=1)
         threading.Thread(target=self._reader, daemon=True).start()

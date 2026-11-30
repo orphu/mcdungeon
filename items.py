@@ -94,12 +94,13 @@ def LoadItems(filename='items.txt'):
     for material, obj in inspect.getmembers(materials):
         if (
             isinstance(obj, materials.Material) and
+            obj.item is not None and
             obj.name not in _items
         ):
             _items[obj.name] = ItemInfo(
                 obj.name,
-                obj.id,
-                obj.data,
+                obj.item,
+                0,
                 obj.stack,
                 ''
             )

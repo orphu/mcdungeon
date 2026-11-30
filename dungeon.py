@@ -22,7 +22,36 @@ import inventory
 from utils import *
 from disjoint_set import DisjointSet
 from pymclevel import nbt
+import numpy
+import blockprops
+import legacybiomes
+import mcworld
+import nbtbridge
+from mcworld.blocks import BlockState, known_block
 from nbtyamlbridge import tagsfromfile
+
+
+# Facing of a wall torch for each torch position code (1.12 torch data).
+_TORCH_FACING = {1: 'east', 2: 'west', 3: 'south', 4: 'north'}
+
+# Kinds of air a cave can be filled with.
+_AIR_STATES = [BlockState('minecraft:air'), BlockState('minecraft:cave_air')]
+
+# Blocks silverfish can hide in, and their infested versions.
+_INFESTABLE = {
+    'minecraft:stone': 'minecraft:infested_stone',
+    'minecraft:cobblestone': 'minecraft:infested_cobblestone',
+    'minecraft:stone_bricks': 'minecraft:infested_stone_bricks',
+    'minecraft:mossy_stone_bricks': 'minecraft:infested_mossy_stone_bricks',
+    'minecraft:cracked_stone_bricks': 'minecraft:infested_cracked_stone_bricks',
+    'minecraft:chiseled_stone_bricks': 'minecraft:infested_chiseled_stone_bricks',
+    'minecraft:deepslate': 'minecraft:infested_deepslate',
+}
+
+# Banner colours, indexed by the 1.12 dye number used for banner bases.
+_BANNER_COLOURS = ('black', 'red', 'green', 'brown', 'blue', 'purple', 'cyan',
+                   'light_gray', 'gray', 'pink', 'lime', 'yellow', 'light_blue',
+                   'magenta', 'orange', 'white')
 
 
 class Block(object):
@@ -30,7 +59,9 @@ class Block(object):
     def __init__(self, loc):
         self.loc = loc
         self.material = None
-        self.data = 0
+        # Block state properties applied over the material's state, e.g.
+        # {'facing': 'east', 'half': 'top'}. None to use the material as is.
+        self.props = None
         # Blank blocks are just drawn blank on the map
         self.blank = False
         # Hidden blocks are "see-though" on the map
@@ -48,26 +79,6 @@ class MazeCell(object):
         self.loc = loc
         self.depth = 0
         self.state = 0
-
-
-class RelightHandler(object):
-    _curr = 28
-    _count = 0
-
-    def __init__(self):
-        self.pm = pmeter.ProgressMeter()
-        self.pm.init(self._curr, label='Relighting chunks:')
-
-    def write(self, buff=''):
-        if 'Pass' in buff:
-            self._curr -= 1
-            self.pm.update_left(self._curr)
-
-    def flush(self):
-        pass
-
-    def done(self):
-        self.pm.set_complete()
 
 
 class Dungeon (object):
@@ -329,7 +340,7 @@ class Dungeon (object):
             self.placespawners()
 
             # Signature
-            self.setblock(Vec(0, 0, 0), materials.Chest, 0, hide=True)
+            self.setblock(Vec(0, 0, 0), materials.Chest, hide=True)
             self.tile_ents[Vec(0, 0, 0)] = encodeDungeonInfo(self,
                                                              version)
             # Add to the dungeon cache.
@@ -349,32 +360,15 @@ class Dungeon (object):
             # copy results to the world
             self.applychanges()
 
-            # Relight these chunks.
-            if (self.args.write is True and self.args.skiprelight is False):
-                # Super ugly, but does progress bars for lighting.
-                for handler in logging.root.handlers[:]:
-                    logging.root.removeHandler(handler)
-                h = RelightHandler()
-                logging.basicConfig(stream=h, level=logging.INFO)
-                self.world.generateLights()
-                h.done()
-                logging.getLogger().level = logging.CRITICAL
-                for handler in logging.root.handlers[:]:
-                    logging.root.removeHandler(handler)
-
             # Saving here allows us to pick up where we left off if we stop.
+            # Minecraft relights the changed chunks itself when it loads them.
             if (self.args.write is True):
                 print("Saving...")
-                self.world.saveInPlace()
+                # Keep the dungeon's command blocks from spamming chat.
+                self.world.set_game_rule('command_block_output', False)
+                self.world.save()
                 saveDungeonCache(cache_path, self.dungeon_cache)
                 saveChunkCache(cache_path, self.chunk_cache)
-                # make sure commandBlockOutput is false.
-                root_tag = nbt.load(self.world.filename)
-                data_tag = root_tag['Data']
-                if 'GameRules' not in data_tag:
-                    data_tag['GameRules'] = nbt.TAG_Compound()
-                data_tag['GameRules']['commandBlockOutput'] = nbt.TAG_String('false')
-                root_tag.save(self.world.filename)
             else:
                 print("Skipping save! (--write disabled)")
 
@@ -442,7 +436,7 @@ class Dungeon (object):
             self,
             loc,
             material,
-            data=0,
+            props=None,
             hide=False,
             lock=False,
             soft=False,
@@ -472,11 +466,8 @@ class Dungeon (object):
         # Setup the material
         self.blocks[loc].material = material
 
-        # Set the data value
-        if (data == 0):
-            self.blocks[loc].data = material.data
-        else:
-            self.blocks[loc].data = data
+        # Block state properties to apply over the material's state
+        self.blocks[loc].props = dict(props) if props else None
 
         # Hide this from the map generator if requested
         self.blocks[loc].hide = hide
@@ -560,10 +551,10 @@ class Dungeon (object):
     def worldmap(self, world, positions, note=None):
         #rows, columns = os.popen('stty size', 'r').read().split()
         columns = 39
-        bounds = world.bounds
+        all_chunks = world.chunk_positions()
         if self.args.spawn is None:
-            scx = world.playerSpawnPosition()[0] >> 4
-            scz = world.playerSpawnPosition()[2] >> 4
+            scx = world.spawn[0] >> 4
+            scz = world.spawn[2] >> 4
         else:
             scx = self.args.spawn[0]
             scz = self.args.spawn[1]
@@ -573,10 +564,10 @@ class Dungeon (object):
         else:
             note_chunk = Vec(0,0,0)
         # Draw a nice little map of the dungeon location
-        map_min_x = bounds.maxcx
-        map_max_x = bounds.mincx
-        map_min_z = bounds.maxcz
-        map_max_z = bounds.mincz
+        map_min_x = max(c[0] for c in all_chunks)
+        map_max_x = min(c[0] for c in all_chunks)
+        map_min_z = max(c[1] for c in all_chunks)
+        map_max_z = min(c[1] for c in all_chunks)
         for p in self.good_chunks:
             map_min_x = min(map_min_x, p[0] + 1)
             map_max_x = max(map_max_x, p[0] - 1)
@@ -597,7 +588,7 @@ class Dungeon (object):
         sz = self.position.z // self.room_size
         if self.args.debug:
             print('spos:', Vec(sx, 0, sz))
-        d_box = Box(Vec(sx, 0, sz), self.xsize, world.Height, self.zsize)
+        d_box = Box(Vec(sx, 0, sz), self.xsize, world.max_y + 1, self.zsize)
 
         for z in range(map_min_z - 1, map_max_z + 2):
             for x in range(map_min_x - 1, map_max_x + 2):
@@ -634,8 +625,10 @@ class Dungeon (object):
         # Calaculate the biome
         biomes = {}
         for chunk in d_chunks:
-            cdata = self.world.getChunk(chunk[0], chunk[1])
-            key = numpy.argmax(numpy.bincount((cdata.Biomes.flatten())))
+            cdata = self.world.read_chunk(chunk[0], chunk[1])
+            # 1.12 biome ids until configs move to biome names
+            key = int(numpy.argmax(numpy.bincount(
+                legacybiomes.surface_biome_ids(cdata))))
             if key in biomes:
                 biomes[key] += 1
             else:
@@ -644,7 +637,7 @@ class Dungeon (object):
         if self.args.debug:
             print('Biome: ', self.biome)
 
-        depth = self.world.Height
+        depth = self.world.max_y + 1
         for chunk in d_chunks:
             if (chunk not in self.good_chunks):
                 d1 = findChunkDepth(Vec(chunk[0], 0, chunk[1]), self.world)
@@ -653,11 +646,11 @@ class Dungeon (object):
                 d1 = self.good_chunks[chunk]
             d1 -= 2
             if not manual:
-                # Too shallow
-                if (d1 < min_depth):
+                # Too shallow (not enough room above the world's bottom)
+                if (d1 - self.world.min_y < min_depth):
                     return False
                 # Too high
-                elif (d1 > self.world.Height - 27):
+                elif (d1 > self.world.max_y + 1 - 27):
                     return False
 
             depth = min(depth, d1)
@@ -686,16 +679,11 @@ class Dungeon (object):
             soft = True
         else:
             soft = False
-        if self.getblock(pos.down(count)).val in materials.heightmap_solids:
+        if self.getblock(pos.down(count)) in materials.heightmap_solids:
             self.setblock(pos.down(count - 1), materials.Snow, soft=soft)
             # print 'snow placed: ',pos.down(count-1), soft
 
     def vines(self, pos, grow=False):
-        # Data values (1.9p5)
-        # 1 - South
-        # 2 - West
-        # 4 - North
-        # 8 - East
         b = self.getblock(pos)
         # Something here already
         if (b and b != materials.Air):
@@ -707,23 +695,18 @@ class Dungeon (object):
             soft = False
 
         # Look around for something to attach to
-        data = 0
-        b = self.getblock(pos.s(1))
-        if (b and b.val in materials.vine_solids):
-            data += 1
-        b = self.getblock(pos.w(1))
-        if (b and b.val in materials.vine_solids):
-            data += 2
-        b = self.getblock(pos.n(1))
-        if (b and b.val in materials.vine_solids):
-            data += 4
-        b = self.getblock(pos.e(1))
-        if (b and b.val in materials.vine_solids):
-            data += 8
+        props = {'up': 'false'}
+        attached = False
+        for side, neighbour in (('south', pos.s(1)), ('west', pos.w(1)),
+                                ('north', pos.n(1)), ('east', pos.e(1))):
+            b = self.getblock(neighbour)
+            solid = bool(b and b in materials.vine_solids)
+            props[side] = 'true' if solid else 'false'
+            attached = attached or solid
         # Nothing to attach to
-        if data == 0:
+        if not attached:
             return
-        self.setblock(pos, materials.Vines, data, soft=soft)
+        self.setblock(pos, materials.Vines, props, soft=soft)
         if not grow:
             return
         pos = pos.down(1)
@@ -733,7 +716,7 @@ class Dungeon (object):
                 soft = True
             else:
                 soft = False
-            self.setblock(pos, materials.Vines, data, soft=soft)
+            self.setblock(pos, materials.Vines, props, soft=soft)
             pos = pos.down(1)
             b = self.getblock(pos)
 
@@ -765,14 +748,18 @@ class Dungeon (object):
         wp = Vec(self.position.x, 0, self.position.z)
         count = self.xsize * 16 * self.zsize * 16
         self.pm.init(count, label='Processing biomes:')
+        chunk_biomes = {}
         for p in iterate_cube(Vec(0, 0, 0),
                               Vec(self.xsize * 16 - 1, 0, self.zsize * 16 - 1)):
             self.pm.update_left(count)
             count -= 1
             cx = (p.x + wp.x) // 16
             cz = (p.z + wp.z) // 16
-            chunk = self.world.getChunk(cx, cz)
-            biome = chunk.Biomes[p.x % 16][p.z % 16]
+            if (cx, cz) not in chunk_biomes:
+                # 1.12 biome ids until configs move to biome names
+                chunk_biomes[(cx, cz)] = legacybiomes.surface_biome_ids(
+                    self.world.read_chunk(cx, cz))
+            biome = chunk_biomes[(cx, cz)][((p.z + wp.z) % 16) * 16 + (p.x + wp.x) % 16]
             # Vines
             if biome in (6,     # Swampland
                          134,   # Swampland M
@@ -1018,9 +1005,22 @@ class Dungeon (object):
         self.addtileentity(root_tag)
 
     def addflowerpot(self, loc, itemname='air'):
-        item = loottable.items.byName(itemname.lower())
-        root_tag = get_tile_entity_tags(eid='flower_pot',Pos=loc,Item=item.id, Data=item.data)
-        self.addtileentity(root_tag)
+        '''Put a plant in the flower pot at loc. Potted plants are blocks of
+        their own (minecraft:potted_poppy, ...); an unknown or unpottable
+        plant leaves the pot empty.'''
+        pot = materials.FlowerPot
+        plant = materials.materialByName(itemname.lower())
+        if plant is not None and not materials.is_air(plant):
+            potted = 'minecraft:potted_' + plant.block.split(':', 1)[1]
+            if known_block(potted):
+                pot = materials.materialByState(BlockState(potted))
+            else:
+                print('WARNING: %s cannot be potted.' % itemname)
+        if loc in self.blocks:
+            self.blocks[loc].material = pot
+            self.blocks[loc].props = None
+        else:
+            self.setblock(loc, pot)
 
     def addentity(self, root_tag):
         self.ents.append(root_tag)
@@ -1638,7 +1638,10 @@ class Dungeon (object):
                     self.blocks[pos.down(offset)].material == materials.Air and
                     self.blocks[attach_pos].material == materials._wall and
                     pos.up(1).y // self.room_height == level):
-                self.setblock(pos.down(offset), materials.Torch, val)
+                # Torch positions record which wall the torch hangs on using
+                # 1.12 torch data: 1-4 = facing east, west, south, north.
+                self.setblock(pos.down(offset), materials.WallTorch,
+                              {'facing': _TORCH_FACING[val]})
                 count += 1
         if (level < self.levels - 1):
             self.placetorches(level + 1)
@@ -1648,26 +1651,26 @@ class Dungeon (object):
         count = 0
         # in MC space, 0=W, 1=N, 2=E, 3=S
         # doors are populated N->S and W->E
-        # This holds direction and starting hinge side
-        #           N      E      S      W
-        doordat = ((1, 1), (2, 1), (3, 0), (0, 0))
+        # This holds the door's facing and starting hinge side for each
+        # door direction.
+        #           N                  E                 S                 W
+        doordat = (('south', 'right'), ('west', 'right'), ('north', 'left'), ('east', 'left'))
         maxcount = perc * len(self.doors) // 100
         for pos, door in list(self.doors.items()):
             if (count < maxcount):
-                x = doordat[door.direction][1]
+                facing, hinge = doordat[door.direction]
                 for dpos in door.doors:
                     if(dpos in self.blocks and self.blocks[dpos].material == materials.Air):
                         self.setblock(dpos, materials._wall, hide=True)
+                        # Dungeon y grows downward: down(1) is the upper
+                        # half of the door, down(2) the lower half.
                         self.blocks[dpos.down(1)].material = door.material
-                        # self.blocks[dpos.down(1)].data =
-                        # doordat[door.direction][x] | 8 # Top door
-                        self.blocks[
-                            dpos.down(1)].data = 8 + x  # Top door & hinge
+                        self.blocks[dpos.down(1)].props = blockprops.door(
+                            facing, upper=True, hinge=hinge)
                         self.blocks[dpos.down(2)].material = door.material
-                        self.blocks[
-                            dpos.down(2)].data = doordat[
-                            door.direction][0]
-                    x = 1 - x
+                        self.blocks[dpos.down(2)].props = blockprops.door(
+                            facing, upper=False, hinge=hinge)
+                    hinge = 'left' if hinge == 'right' else 'right'
                 count += 1
 
     def placechests(self, level=0):
@@ -1706,15 +1709,15 @@ class Dungeon (object):
                         point.down(1) not in self.blocks):
                     continue
                 if(
-                    self.blocks[point].material.val in materials.vine_solids and
-                    self.blocks[point.up(1)].material.val == 0 and
-                    self.blocks[point.up(2)].material.val == 0
+                    self.blocks[point].material in materials.vine_solids and
+                    materials.is_air(self.blocks[point.up(1)].material) and
+                    materials.is_air(self.blocks[point.up(2)].material)
                 ):
                     points.append(point)
                 if (
-                    self.blocks[point.down(1)].material.val in materials.vine_solids and
-                    self.blocks[point].material.val == 0 and
-                    self.blocks[point.up(1)].material.val == 0
+                    self.blocks[point.down(1)].material in materials.vine_solids and
+                    materials.is_air(self.blocks[point].material) and
+                    materials.is_air(self.blocks[point.up(1)].material)
                 ):
                     points.append(point.down(1))
             # Pick a spot, if one exists.
@@ -1723,7 +1726,7 @@ class Dungeon (object):
                 # Decide if we are a trap
                 if randint(1, 100) <= cfg.chest_traps:
                     self.setblock(point.up(1), materials.TrappedChest)
-                    self.setblock(point, materials.Dispenser, 1)
+                    self.setblock(point, materials.Dispenser, {'facing': 'up'})
                     self.addchesttrap(point)
                 else:
                     self.setblock(point.up(1), materials.Chest)
@@ -1771,8 +1774,8 @@ class Dungeon (object):
                             point.down(1) not in self.blocks):
                         continue
                     if(
-                        self.blocks[point].material.val in materials.vine_solids and
-                        self.blocks[point.up(1)].material.val == 0
+                        self.blocks[point].material in materials.vine_solids and
+                        materials.is_air(self.blocks[point.up(1)].material)
                     ):
                         points.append(point)
             else:
@@ -1964,22 +1967,12 @@ class Dungeon (object):
                                        self.xsize * self.room_size,
                                        self.levels * self.room_height,
                                        self.zsize * self.room_size)
-                            self.blocks[Vec(x, y, z)].data = mat.data
-                        dat = self.blocks[Vec(x, y, z)].data
-
-                        # Doors are ... different
-                        if (mat in [materials.WoodenDoor, materials.IronDoor,
-                                    materials.SpruceDoor, materials.BirchDoor,
-                                    materials.JungleDoor, materials.DarkOakDoor,
-                                    materials.AcaciaDoor]):
-                            dat2 = self.blocks[Vec(x, y + 1, z)].data
-                            dat = ((dat & 1) << 3) + dat2
-
                         if self.blocks[Vec(x, y, z)].blank:
                             f.write('<td><img src=d/0.png>')
                         else:
-                            f.write('<td><img src=d/%d-%d.png>' %
-                                    (mat.val, dat))
+                            # Tiles are named after the block id.
+                            f.write('<td><img src=d/%s.png>' %
+                                    mat.block.split(':', 1)[1])
                     else:
                         f.write('<td><img src=d/0.png>')
             f.write('</table>')
@@ -2088,24 +2081,27 @@ class Dungeon (object):
             print('   World coord:', wcoord)
         baseheight = wcoord.y + 2  # plenum + floor
         #newheight = baseheight
-        low_height = self.world.Height
+        low_height = self.world.max_y + 1
         high_height = baseheight
         if self.args.debug:
             print('   Base height:', baseheight)
-        chunk = self.world.getChunk(wcoord.x >> 4, wcoord.z >> 4)
+        chunk = self.world.get_chunk(wcoord.x >> 4, wcoord.z >> 4)
+        surface = chunk.heightmap('WORLD_SURFACE')
         for x in range(wcoord.x + 4, wcoord.x + 12):
             for z in range(wcoord.z + 4, wcoord.z + 12):
                 xInChunk = x & 0xf
                 zInChunk = z & 0xf
                 # Heightmap is a good starting place, but I need to look
                 # down through foliage.
-                y = int(chunk.HeightMap[zInChunk, xInChunk]) - 1
+                y = int(surface[zInChunk, xInChunk]) - 1
                 while (
-                    chunk.Blocks[xInChunk, zInChunk, y] not in materials.heightmap_solids
+                    y > chunk.min_y and
+                    int(chunk.blocks[y - chunk.min_y, zInChunk, xInChunk])
+                    not in materials.heightmap_solids
                 ):
                     y -= 1
-                if (chunk.Blocks[xInChunk, zInChunk, y] == 9 or
-                        chunk.Blocks[xInChunk, zInChunk, y] == 79):
+                ground = chunk.get_block(xInChunk, y, zInChunk).name
+                if ground in (materials.StillWater.block, materials.Ice.block):
                     self.entrance.inwater = True
                 high_height = max(y, high_height)
                 low_height = min(y, low_height)
@@ -2121,8 +2117,8 @@ class Dungeon (object):
             self.entrance.high_height += high_height - baseheight
         self.entrance.u = int(cfg.tower * self.entrance.u)
         # Check the upper bounds of the tower
-        if (high_height + self.entrance.u >= self.world.Height):
-            self.entrance.u = self.world.Height - 3 - high_height
+        if (high_height + self.entrance.u >= self.world.max_y + 1):
+            self.entrance.u = self.world.max_y + 1 - 3 - high_height
 
     def generatemaps(self):
         for level in range(1, self.levels + 1):
@@ -2154,7 +2150,9 @@ class Dungeon (object):
         '''Write the block buffer to the specified world'''
         world = self.world
         changed_chunks = set()
+        written = set()   # world positions this dungeon wrote
         num_blocks = len(self.blocks)
+        floor_sid = mcworld.state_id(materials._floor.state)
         # Fill caves
         if (self.dinfo['fill_caves'] is True):
             num = (self.zsize + 10) * (self.xsize + 10)
@@ -2167,12 +2165,13 @@ class Dungeon (object):
                     pm.update_left(num)
                     num -= 1
                     if ((x, z) in self.good_chunks):
-                        p = Vec(x, 0, z)
-                        chunk = world.getChunk(x, z)
+                        chunk = world.get_chunk(x, z)
                         miny = self.good_chunks[(x, z)]
-                        air = (chunk.Blocks[:, :, 0:miny] == 0)
-                        chunk.Blocks[air] = materials._floor.val
-                        changed_chunks.add(chunk)
+                        below = chunk.blocks[:max(miny - chunk.min_y, 0)]
+                        air = numpy.isin(below, [mcworld.state_id(s) for s in _AIR_STATES])
+                        below[air] = floor_sid
+                        chunk.mark_blocks_dirty()
+                        changed_chunks.add((x, z))
                         del(self.good_chunks[(x, z)])
             pm.set_complete()
         # Regeneration
@@ -2186,29 +2185,21 @@ class Dungeon (object):
                                 (self.position.x >> 4) + self.xsize):
                     pm.update_left(num)
                     num -= 1
-                    p = Vec(x, 0, z)
-                    chunk = world.getChunk(x, z)
+                    chunk = world.get_chunk(x, z)
                     # Repopulate any above ground chests
-                    for tileEntity in chunk.TileEntities:
-                        if (
-                            tileEntity["id"].value == "Chest" or
-                            tileEntity["id"].value == "minecraft:chest"
-                        ):
-                            p = Vec(0, 0, 0)
-                            for name, tag in list(tileEntity.items()):
-                                if (name == 'x'):
-                                    p.x = int(tag.value) - self.position.x
-                                if (name == 'y'):
-                                    p.y = self.position.y - int(tag.value)
-                                if (name == 'z'):
-                                    p.z = int(tag.value) - self.position.z
+                    for tileEntity in chunk.block_entities():
+                        if tileEntity.get('id') == 'minecraft:chest':
+                            p = Vec(int(tileEntity['x']) - self.position.x,
+                                    self.position.y - int(tileEntity['y']),
+                                    int(tileEntity['z']) - self.position.z)
                             if p.y < 0:
                                 self.addchest(p, 0)
-                    # Fake some ores. First fill with Stone (id=1) and then pick
-                    # some random ones based on known ore distributions to fill
-                    # in ores.
-                    # Stone
-                    chunk.Blocks[:, :, 0:self.position.y] = materials.Stone.val
+                    # Fake some ores. First fill with stone up to the dungeon
+                    # and then pick some random ones based on known ore
+                    # distributions to fill in ores.
+                    top = max(self.position.y - chunk.min_y, 0)
+                    chunk.blocks[:top] = mcworld.state_id(materials.Stone.state)
+                    chunk.mark_blocks_dirty()
                     # Coal. 1% between 5 and 60
                     distribute(chunk, 5, min(self.position.y, 60),
                                1, materials.CoalOre)
@@ -2227,13 +2218,17 @@ class Dungeon (object):
                     # Diamond. .1% between 5 and 20
                     distribute(chunk, 5, min(self.position.y, 20),
                                .1, materials.DiamondOre)
-                    # Bedrock. 60% between 0 and 4
-                    distribute(chunk, 0, min(self.position.y, 4),
+                    # Bedrock. 60% in the bottom four layers
+                    distribute(chunk, chunk.min_y,
+                               min(self.position.y, chunk.min_y + 4),
                                60, materials.Bedrock)
+                    changed_chunks.add((x, z))
             pm.set_complete()
         # Blocks
         pm = pmeter.ProgressMeter()
         pm.init(num_blocks, label='Writing block buffer:')
+        sandbar_under = (materials.StillWater.block, materials.Water.block,
+                         materials.Ice.block)
         for block in list(self.blocks.values()):
             # Progress
             pm.update_left(num_blocks)
@@ -2246,7 +2241,7 @@ class Dungeon (object):
             y = self.position.y - block.loc.y
             z = block.loc.z + self.position.z
             # Due to bad planning, sometimes we try to draw outside the bounds
-            if (y < 0 or y >= world.Height):
+            if (y < world.min_y or y > world.max_y):
                 print('WARN: Block outside height bounds. y =', y)
                 continue
             # Figure out the chunk and chunk offset
@@ -2255,84 +2250,77 @@ class Dungeon (object):
             xInChunk = x & 0xf
             zInChunk = z & 0xf
             # get the chunk
-            if (world.containsChunk(chunk_x, chunk_z)):
-                chunk = world.getChunk(chunk_x, chunk_z)
+            if (world.has_chunk(chunk_x, chunk_z)):
+                chunk = world.get_chunk(chunk_x, chunk_z)
             else:
                 if (block.material != materials._sandbar):
                     print('Whoops! Block in nonexistent chunk!', end=' ')
                     print('crd: (%d, %d) chk: (%d, %d) mat: %s' % \
                         (x, z, chunk_x, chunk_z, block.material.name))
                 continue
+            yi = y - chunk.min_y
+            existing = int(chunk.blocks[yi, zInChunk, xInChunk])
             # Don't render soft blocks if there is something there already
-            if (block.soft is True and
-                    chunk.Blocks[xInChunk, zInChunk, y] > 0):
+            if (block.soft is True and not materials.is_air(existing)):
                 continue
             mat = block.material
-            dat = block.data
             # Update meta materials
             if (mat._meta):
                 mat.update(block.loc.x, block.loc.y, block.loc.z,
                            self.xsize * self.room_size,
                            self.levels * self.room_height,
                            self.zsize * self.room_size)
-                dat = mat.data
             # Sandbars only render over water
             if (mat == materials._sandbar and
-                    chunk.Blocks[xInChunk, zInChunk, y] != materials.Water.val and
-                    chunk.Blocks[xInChunk, zInChunk, y] != materials.StillWater.val and
-                    chunk.Blocks[xInChunk, zInChunk, y] != materials.Ice.val):
+                    mcworld.state(existing).name not in sandbar_under):
                 continue
             # Natural just looks like the existing world block
             if (mat == materials._natural):
                 continue
 
-            val = mat.val
+            state = mat.with_props(block.props)
+
             # Silverfish egg pass
-            # Look for cobblestone, stone (normal variant only) and all stone bricks
             if (cfg.silverfish > 0 and
-                    ((val == 1 and dat == 0) or val == 4 or val == 98) and
+                    state.name in _INFESTABLE and
                     random.randint(1, 100) <= cfg.silverfish):
-                if (val == 4):
-                    dat = 1  # Cobblestone
-                elif (val == 1):
-                    dat = 0  # Smooth Stone
-                elif (val == 98):
-                    if (dat == 0):
-                        dat = 2  # Bricks
-                    elif (dat == 1):
-                        dat = 3  # Mossy Bricks
-                    elif (dat == 2):
-                        dat = 4  # Cracked Bricks
-                    elif (dat == 3):
-                        dat = 5  # Chiseled Bricks
-                val = 97    # Switch to egg brick
+                state = BlockState(_INFESTABLE[state.name], dict(state.properties))
+
+            # Banners take their base colour from the block now.
+            pos = Vec(block.loc.x, block.loc.y, block.loc.z)
+            if state.name in ('minecraft:white_banner',
+                              'minecraft:white_wall_banner') and pos in self.tile_ents:
+                te = self.tile_ents[pos]
+                if 'Base' in te:
+                    colour = _BANNER_COLOURS[int(te['Base'].value) % 16]
+                    state = BlockState(state.name.replace('white', colour, 1),
+                                       dict(state.properties))
+                    del te['Base']
 
             # Write the block.
-            chunk.Blocks[xInChunk, zInChunk, y] = val
-            chunk.Data[xInChunk, zInChunk, y] = dat
-            # Add this to the list we want to relight later.
-            changed_chunks.add(chunk)
+            chunk.blocks[yi, zInChunk, xInChunk] = mcworld.state_id(state)
+            written.add((x, y, z))
+            # Add this to the list we want to save later.
+            changed_chunks.add((chunk_x, chunk_z))
             # Make sure we don't overwrite this chunk in the future.
             if ((chunk_x, chunk_z) in self.good_chunks and
                     mat != materials._sandbar):
                 del(self.good_chunks[(chunk_x, chunk_z)])
         pm.set_complete()
 
-        # Reset entities in chunks, and set a minimum DV
-        print('Upgrading chunks...')
-        for chunk in changed_chunks:
-            # Empty the tile entities from this chunk
-            chunk.TileEntities.value[:] = []
+        print('Updating chunks...')
+        for cx, cz in changed_chunks:
+            chunk = world.get_chunk(cx, cz)
+            chunk.mark_blocks_dirty()
+            # Block entities of blocks we replaced no longer belong there.
+            for te in chunk.block_entities():
+                if (int(te['x']), int(te['y']), int(te['z'])) in written:
+                    chunk.remove_block_entity(int(te['x']), int(te['y']), int(te['z']))
             # Empty the entities from this chunk
-            chunk.Entities.value[:] = []
-            if 'DataVersion' not in chunk.root_tag:
-                chunk.root_tag['DataVersion'] = nbt.TAG_Int(dv_version)
-                if self.args.debug:
-                    print('Added DavaVersion tag to', chunk.chunkPosition)
-            if chunk.root_tag['DataVersion'].value < dv_version:
-                chunk.root_tag['DataVersion'].value = dv_version
-                if self.args.debug:
-                    print('Upgraded', chunk.chunkPosition, 'to', dv_version)
+            ec = world.entity_chunk(cx, cz)
+            if len(ec.entities):
+                del ec.entities[:]
+                ec.mark_dirty()
 
         # Copy over tile entities
         print('Creating tile entities...')
@@ -2349,7 +2337,8 @@ class Dungeon (object):
             ent['y'].value = y
             ent['z'].value = z
             # Place the ent!
-            world.addTileEntity(ent)
+            if world.has_chunk(x >> 4, z >> 4):
+                world.set_block_entity(nbtbridge.to_mc(ent))
         # Copy over entities
         print('Creating entities...')
         num = len(self.ents)
@@ -2373,14 +2362,7 @@ class Dungeon (object):
                 ent['TileY'].value = int(self.position.y) - ent['TileY'].value
                 ent['TileZ'].value += int(self.position.z)
             # Place the ent!
-            world.addEntity(ent)
-        # Mark changed chunks so pymclevel knows to recompress/relight them.
-        print('Marking dirty chunks...')
-        num = len(changed_chunks)
-        for chunk in changed_chunks:
-            spin(num)
-            num -= 1
-            chunk.chunkChanged()
+            world.add_entity(nbtbridge.to_mc(ent))
 
     def keyName(self):
         ''' Generate a random name for a key 

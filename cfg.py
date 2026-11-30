@@ -509,9 +509,10 @@ def Load(filename='default.cfg'):
     s = [x.lower() for x in s]
     if (len(s) > 0 and s[0] != ''):
         for a in s:
-            v = materials.valByName(a)
-            if (v >= 0):
-                structure_values.append(v)
+            m = materials.materialByName(a)
+            if m is not None:
+                # Any state of the material's block counts as a structure.
+                structure_values.append(m.block)
             else:
                 sys.exit('Unable to find structure material: ' + str(a))
 

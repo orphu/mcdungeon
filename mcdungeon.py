@@ -493,25 +493,32 @@ def loadWorld(world_name):
 
     world = None
     clean_name = world_name.strip()
-    try:
+    # Only commands that change the world take the world's lock, so listing
+    # dungeons works while the world is open in Minecraft.
+    readonly = not (args.command in ('delete', 'regenerate') or
+                    getattr(args, 'write', False))
+    candidates = [world_name, os.path.join(utils.saves_dir(), world_name)]
+    for path in candidates:
+        if not os.path.isfile(os.path.join(path, 'level.dat')):
+            continue
         if args.quiet is False:
-            print("Trying to open:", clean_name)
-        world = mclevel.fromFile(world_name)
-    except:
-        saveFileDir = mclevel.saveFileDir
-        world_name = os.path.join(saveFileDir, world_name)
-        if args.quiet is False:
-            print("Trying to open:", clean_name)
+            print("Trying to open:", path)
         try:
-            world = mclevel.fromFile(world_name)
-        except:
+            world = mcworld.World(path, readonly=readonly)
+            world_name = path
+            break
+        except mcworld.WorldError as e:
             print("Failed to open world:", clean_name)
-            sys.exit(1)
+            sys.exit(str(e))
+    if world is None:
+        print("Failed to open world:", clean_name)
+        sys.exit(1)
     if args.quiet is False:
-        print('Loaded world: %s (%d chunks, %d blocks high)' % (
+        print('Loaded world: %s (%d chunks, y %d to %d)' % (
             clean_name,
-            world.chunkCount,
-            world.Height
+            world.chunk_count,
+            world.min_y,
+            world.max_y
             ))
     # Create the mcdungeon cache dir if needed.
     cache_path = os.path.join(world_name, cfg.cache_dir)
@@ -522,7 +529,7 @@ def loadWorld(world_name):
     if args.quiet is False:
         print('Looking for data directory...')
     if not os.path.exists(os.path.join(cfg.mapstore, 'data')):
-        cfg.mapstore = os.path.join(mclevel.saveFileDir, cfg.mapstore)
+        cfg.mapstore = os.path.join(utils.saves_dir(), cfg.mapstore)
         if args.quiet is False:
             print('Looking for data directory...')
         if not os.path.exists(os.path.join(cfg.mapstore, 'data')):
@@ -536,25 +543,17 @@ def classifyChunk(c):
     cx = c[0]
     cz = c[1]
 
-    # Load the chunk
-    chunk = world.getChunk(cx, cz)
+    # Load the chunk (uncached: we look at many chunks once each)
+    chunk = world.read_chunk(cx, cz)
 
-    # Incomplete chunk
-    # These keys may be optional in older MC versions.
-    if (
-        cfg.use_incomplete_chunks != True and
-        'LightPopulated' in chunk.root_tag['Level'] and
-        'TerrainPopulated' in chunk.root_tag['Level']
-    ):
-        if (
-            chunk.root_tag['Level']['LightPopulated'].value == 0 or
-            chunk.root_tag['Level']['TerrainPopulated'].value == 0
-        ):
-            return cx, cz, 'I', None, 0
+    # Incomplete chunk. Chunks that are not fully generated are still being
+    # built by the game and would be overwritten, so they are never used.
+    if not chunk.is_full:
+        return cx, cz, 'I', None, 0
 
-    # Biomes
-    biomes = chunk.Biomes.flatten()
-    biome_type = numpy.argmax(numpy.bincount(biomes))
+    # Biomes (as 1.12 biome ids until the configs move to biome names)
+    biomes = legacybiomes.surface_biome_ids(chunk)
+    biome_type = int(numpy.argmax(numpy.bincount(biomes)))
 
     # Exclude chunks that are 20% river.
     for river_biome in cfg.river_biomes:
@@ -567,35 +566,32 @@ def classifyChunk(c):
 
     # Structures
     if (len(cfg.structure_values) > 0):
-        mats = cfg.structure_values
-        t = False
-        i = 0
-        while (t == False and i < len(mats)):
-            x = (chunk.Blocks[:] == mats[i])
-            t = x.any()
-            i += 1
-        if t:
+        present = set(mcworld.state(int(sid)).name
+                      for sid in numpy.unique(chunk.blocks))
+        if present.intersection(cfg.structure_values):
             return cx, cz, 'S', biome_type, 0
 
     # Depths
-    min_depth = world.Height
-    max_depth = 0
+    blocks = chunk.blocks
+    surface = chunk.heightmap('WORLD_SURFACE')
+    min_depth = chunk.max_y + 1
+    max_depth = chunk.min_y
     for x in range(16):
         for z in range(16):
-            y = int(chunk.HeightMap[x, z]) - 1
-            while (y > 0 and
-                   chunk.Blocks[x, z, y] not in
+            y = int(surface[z, x]) - 1
+            while (y > chunk.min_y and
+                   int(blocks[y - chunk.min_y, z, x]) not in
                    materials.heightmap_solids):
                 y = y - 1
             min_depth = min(y, min_depth)
             max_depth = max(y, max_depth)
 
     # Surface too close to the max height
-    if max_depth > world.Height - 27:
+    if max_depth > chunk.max_y + 1 - 27:
         return cx, cz, 'H', biome_type, min_depth
 
     # Surface too close to the bottom of the world
-    if min_depth < 12:
+    if min_depth < chunk.min_y + 12:
         return cx, cz, 'L', biome_type, min_depth
 
     # Chunk is good
@@ -606,36 +602,18 @@ def checkDInfo(c):
     cx = c[0]
     cz = c[1]
     key = '%s,%s' % (cx * 16, cz * 16)
-    for tileEntity in world.getChunk(cx, cz).TileEntities:
-        if (
-            tileEntity['id'].value == 'Sign' and
-            '[MCD]' in tileEntity['Text1'].value
-        ):
-            key = '%s,%s' % (
-                tileEntity["x"].value,
-                tileEntity["z"].value
-            )
-            return key, 'dungeon', tileEntity
-        if (
-            (tileEntity['id'].value == 'Chest' or tileEntity['id'].value == 'minecraft:chest') and
-            'CustomName' in tileEntity and
-            tileEntity['CustomName'].value == 'MCDungeon Data Library'
-        ):
-            key = '%s,%s' % (
-                tileEntity["x"].value,
-                tileEntity["z"].value
-            )
-            return key, 'dungeon', tileEntity
-        if (
-            (tileEntity['id'].value == 'Chest' or tileEntity['id'].value == 'minecraft:chest') and
-            'CustomName' in tileEntity and
-            tileEntity['CustomName'].value == 'MCDungeon THunt Data Library'
-        ):
-            key = '%s,%s' % (
-                tileEntity["x"].value,
-                tileEntity["z"].value
-            )
-            return key, 'thunt', tileEntity
+    for tileEntity in world.read_chunk(cx, cz).block_entities():
+        if tileEntity.get('id') != 'minecraft:chest':
+            continue
+        name = tileEntity.get('CustomName')
+        if name == 'MCDungeon Data Library':
+            kind = 'dungeon'
+        elif name == 'MCDungeon THunt Data Library':
+            kind = 'thunt'
+        else:
+            continue
+        key = '%s,%s' % (int(tileEntity['x']), int(tileEntity['z']))
+        return key, kind, nbtbridge.from_mc(tileEntity)
 
     return key, None, None
 
@@ -657,7 +635,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
     tHuntCacheOld, mtime = utils.loadTHuntCache(cache_path)
     tHuntCache = {}
 
-    count = world.chunkCount
+    count = world.chunk_count
 
     # Pass 1 will prefilter the chunks for ones that might be interesting.
     if genpoi is False:
@@ -665,11 +643,11 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
         pm.init(count, label='Pass 1:')
 
     chunks = set()
-    for c in world.allChunks:
+    for c in world.chunk_positions():
         cx = c[0]
         cz = c[1]
         key = '%s,%s' % (cx * 16, cz * 16)
-        cmtime = world.worldFolder.getRegionForChunk(cx, cz).getTimestamp(cx, cz)
+        cmtime = world.chunk_timestamp(cx, cz)
         if (cmtime > mtime or key in dungeonCacheOld or key in tHuntCacheOld):
             chunks.add(c)
         count -= 1
@@ -677,7 +655,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
             pm.update_left(count)
 
     # Pass 2 will evaluate the interesting chunks.
-    count = world.chunkCount
+    count = world.chunk_count
     if genpoi is False:
         pm.set_complete()
         pm.init(count, label='Pass 2:')
@@ -923,8 +901,8 @@ def main():
 
         # Pick a map
         if args.dir is not None:
-            mclevel.saveFileDir = args.dir
-        saveFileDir = mclevel.saveFileDir
+            utils.set_saves_dir(args.dir)
+        saveFileDir = utils.saves_dir()
         print('\nYour save directory is:\n', saveFileDir)
         if (os.path.isdir(saveFileDir) is False):
             sys.exit('\nI cannot find your save directory! Aborting!')
@@ -1397,7 +1375,7 @@ def main():
         if args.outputdir is None:
             args.outputdir = 'C:\\overview'
         output = '#\n# Cut from here into your OverViewer config.py and customise\n#\n\n'
-        output += 'worlds[\'%s\'] = "%s\\%s"\n' % ( args.world, mclevel.saveFileDir, args.world )
+        output += 'worlds[\'%s\'] = "%s\\%s"\n' % ( args.world, utils.saves_dir(), args.world )
         output += 'outputdir = "%s"\n\n' % ( args.outputdir )
         output += 'def dungeonFilter(poi):\n\tif poi[\'id\'] == \'MCDungeon\':\n\t\ttry:\n\t\t\treturn (poi[\'name\'], poi[\'description\'])\n\t\texcept KeyError:\n\t\t\treturn poi[\'name\'] + \'\\n\'\n\n'
         output += 'def tHuntFilter(poi):\n\tif poi[\'id\'] == \'MCDungeonTH\':\n\t\ttry:\n\t\t\treturn (poi[\'name\'], poi[\'description\'])\n\t\texcept KeyError:\n\t\t\treturn poi[\'name\'] + \'\\n\'\n\n'
@@ -1580,8 +1558,8 @@ def main():
         ccache, cmtime = utils.loadChunkCache(cache_path)
         # Delete the chunks
         for c in chunks:
-            if world.containsChunk(c[0], c[1]):
-                world.deleteChunk(c[0], c[1])
+            if world.has_chunk(c[0], c[1]):
+                world.delete_chunk(c[0], c[1])
                 ckey = '%s,%s' % (c[0], c[1])
                 if ckey in ccache:
                     del ccache[ckey]
@@ -1589,7 +1567,7 @@ def main():
                     print('WARN: Chunk not in chunk cache! ' + ckey)
         # Save the world.
         print("Saving...")
-        world.saveInPlace()
+        world.save()
         utils.saveDungeonCache(cache_path, dcache)
         utils.saveTHuntCache(cache_path, tcache)
         utils.saveChunkCache(cache_path, ccache)
@@ -1897,16 +1875,16 @@ def main():
         # saves setup time when multiprocessing in pass 2.
         print('Finding good chunks:')
         pm = pmeter.ProgressMeter()
-        pm.init(world.chunkCount, label='Pass 1:')
+        pm.init(world.chunk_count, label='Pass 1:')
         cc = 0
         chunks = set()
         if args.spawn is not None:
             sx = args.spawn[0] >> 4
             sz = args.spawn[1] >> 4
         else:
-            sx = world.playerSpawnPosition()[0] >> 4
-            sz = world.playerSpawnPosition()[2] >> 4
-        for c in world.allChunks:
+            sx = world.spawn[0] >> 4
+            sz = world.spawn[2] >> 4
+        for c in world.chunk_positions():
             cx = c[0]
             cz = c[1]
             key = '%s,%s' % (cx, cz)
@@ -1920,7 +1898,7 @@ def main():
                 continue
             # Cached chunk
             if (
-                world.worldFolder.getRegionForChunk(cx, cz).getTimestamp(cx, cz) < chunk_mtime and
+                world.chunk_timestamp(cx, cz) < chunk_mtime and
                 key in chunk_cache
             ):
                 chunk_stats[chunk_cache[key][0]]['count'] += 1
@@ -1933,7 +1911,7 @@ def main():
 
         # Pass 2 will do the heavy lifting on the interesting chunks.
         pm = pmeter.ProgressMeter()
-        pm.init(world.chunkCount, label='Pass 2:')
+        pm.init(world.chunk_count, label='Pass 2:')
         cc = 0
         chunk_min = None
         chunk_max = None
@@ -2173,11 +2151,12 @@ if __name__ == "__main__":
     import mapstore
     import ruins
     import materials
+    import mcworld
+    import legacybiomes
+    import nbtbridge
 
-    # Silence some logging from pymclevel
     logging.basicConfig(level=logging.CRITICAL)
 
-    from pymclevel import mclevel
     import pmeter
 
     # Parse any command line arguments.

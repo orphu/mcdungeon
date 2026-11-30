@@ -13,11 +13,33 @@ import yaml
 import numpy
 
 from materials import heightmap_solids
-from pymclevel import mclevel, nbt
+from pymclevel import nbt
+import mcworld
 
 # Bumped to 9 for Python 3: older caches hold Python 2 pickles and are rebuilt.
 cache_version = '9'
 dv_version = 922
+
+
+_saves_dir_override = None
+
+
+def saves_dir():
+    '''The Minecraft saves folder for this platform (or the one set with
+    set_saves_dir).'''
+    if _saves_dir_override:
+        return _saves_dir_override
+    if sys.platform == 'win32':
+        base = os.environ.get('APPDATA') or os.path.expanduser('~')
+        return os.path.join(base, '.minecraft', 'saves')
+    if sys.platform == 'darwin':
+        return os.path.expanduser('~/Library/Application Support/minecraft/saves')
+    return os.path.expanduser('~/.minecraft/saves')
+
+
+def set_saves_dir(path):
+    global _saves_dir_override
+    _saves_dir_override = path
 
 
 def floor(n):
@@ -589,32 +611,22 @@ def drange(start, stop, step):
 
 
 def dumpEnts(world, EntId="minecraft:item_frame"):
-    for i, cPos in enumerate(world.allChunks):
-        try:
-            chunk = world.getChunk(*cPos)
-        except mclevel.ChunkMalformed:
-            continue
-        for Entity in chunk.Entities:
-            if (Entity["id"].value == EntId):
+    '''Debugging aid: print every entity and block entity with this id.'''
+    for i, cPos in enumerate(world.chunk_positions()):
+        chunk = world.read_chunk(*cPos)
+        for Entity in world.entities(*cPos):
+            if Entity.get("id") == EntId:
                 print("===========================================")
-                print("---", Entity["id"].value)
+                print("---", Entity["id"])
                 print(Entity)
-        for Entity in chunk.TileEntities:
-            if (Entity["id"].value == EntId):
+        for Entity in chunk.block_entities():
+            if Entity.get("id") == EntId:
                 print("===========================================")
-                print("---", Entity["id"].value)
+                print("---", Entity["id"])
                 print(Entity)
-                pos = Vec(0, 0, 0)
-                for name, tag in list(Entity.items()):
-                    if (name == 'x'):
-                        pos.x = tag.value & 0xf
-                    if (name == 'y'):
-                        pos.y = tag.value
-                    if (name == 'z'):
-                        pos.z = tag.value & 0xf
-                print(pos)
-                print('Block Value:', chunk.Blocks[pos.x, pos.z, pos.y])
-                print('Data Value:', chunk.Data[pos.x, pos.z, pos.y])
+                x, y, z = int(Entity['x']), int(Entity['y']), int(Entity['z'])
+                print(Vec(x, y, z))
+                print('Block:', chunk.get_block(x & 15, y, z & 15))
 
         if i % 100 == 0:
             print("Chunk {0}...".format(i))
@@ -628,38 +640,45 @@ def spin(c=''):
     sys.stdout.flush()
 
 
-def findChunkDepth(p, world):
-    try:
-        chunk = world.getChunk(p.x, p.z)
-    except:
-        return 0
-    depth = world.Height
+def _ground_depths(chunk):
+    '''Lowest and highest natural ground level (absolute y) in a chunk,
+    looking down through foliage from the surface.'''
+    blocks = chunk.blocks
+    surface = chunk.heightmap('WORLD_SURFACE')
+    min_depth = chunk.max_y + 1
+    max_depth = chunk.min_y
     for x in range(16):
         for z in range(16):
-            y = int(chunk.HeightMap[z, x]) - 1
-            while (y > 0 and
-                   chunk.Blocks[x, z, y] not in heightmap_solids):
-                y = y - 1
-            depth = min(y, depth)
-    return depth
-
-
-def findChunkDepths(p, world):
-    try:
-        chunk = world.getChunk(p.x, p.z)
-    except:
-        return 0
-    min_depth = world.Height
-    max_depth = 0
-    for x in range(16):
-        for z in range(16):
-            y = int(chunk.HeightMap[z, x]) - 1
-            while (y > 0 and
-                   chunk.Blocks[x, z, y] not in heightmap_solids):
+            y = int(surface[z, x]) - 1
+            while (y > chunk.min_y and
+                   int(blocks[y - chunk.min_y, z, x]) not in heightmap_solids):
                 y = y - 1
             min_depth = min(y, min_depth)
             max_depth = max(y, max_depth)
-    return (min_depth, max_depth)
+    return min_depth, max_depth
+
+
+def findChunkDepth(p, world):
+    '''Lowest natural ground level in chunk p (the world's bottom if the
+    chunk is missing or not fully generated).'''
+    try:
+        chunk = world.read_chunk(p.x, p.z)
+    except Exception:
+        return world.min_y
+    if not chunk.is_full:
+        return world.min_y
+    return _ground_depths(chunk)[0]
+
+
+def findChunkDepths(p, world):
+    '''(lowest, highest) natural ground level in chunk p.'''
+    try:
+        chunk = world.read_chunk(p.x, p.z)
+    except Exception:
+        return (world.min_y, world.min_y)
+    if not chunk.is_full:
+        return (world.min_y, world.min_y)
+    return _ground_depths(chunk)
 
 
 def enum(*sequential, **named):
@@ -674,13 +693,18 @@ def enum(*sequential, **named):
 
 
 def distribute(chunk, ymin, ymax, chance, material):
-    '''Ditributes a material through the strata of a given array'''
-    view = chunk.Blocks[:, :, ymin:ymax]
-    viewd = chunk.Data[:, :, ymin:ymax]
-    for i, v in numpy.ndenumerate(view):
+    '''Distributes a material through the absolute y range [ymin, ymax) of
+    a chunk.'''
+    lo = max(ymin, chunk.min_y) - chunk.min_y
+    hi = min(ymax, chunk.max_y + 1) - chunk.min_y
+    if hi <= lo:
+        return
+    view = chunk.blocks[lo:hi]
+    sid = mcworld.state_id(material.state)
+    for i in numpy.ndindex(view.shape):
         if random.uniform(0.0, 100.0) <= chance:
-            view[i] = material.val
-            viewd[i] = 0
+            view[i] = sid
+    chunk.mark_blocks_dirty()
 
 
 def loadDungeonCache(cache_path):

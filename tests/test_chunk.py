@@ -180,3 +180,44 @@ def test_add_block_entity():
     with pytest.raises(ChunkError):
         c.set_block_entity(nbt.Compound({'id': nbt.String('minecraft:barrel'), 'x': nbt.Int(40),
                                          'y': nbt.Int(70), 'z': nbt.Int(5)}))
+
+
+def test_world_surface_available_after_edits():
+    c = load(-2, 1)
+    stored = c.heightmap('WORLD_SURFACE').copy()
+    c.set_block(3, 300, 4, BlockState('stone'))
+    c.set_block(7, c.surface_y(7, 9), 9, BlockState('air'))     # dig out a surface block
+    nbt_root = c.to_nbt()
+    assert len(nbt_root['Heightmaps']) == 0
+    back = Chunk(nbt.read(nbt.write(nbt_root))[1])
+    for chunk in (c, back):
+        hm = chunk.heightmap('WORLD_SURFACE')
+        assert hm[4, 3] == 301
+        assert hm[9, 7] < stored[9, 7]
+        expected = stored.copy()
+        expected[4, 3] = 301
+        expected[9, 7] = hm[9, 7]
+        assert (hm == expected).all()
+        with pytest.raises(KeyError):
+            chunk.heightmap('MOTION_BLOCKING')
+
+
+def test_block_entities_of_replaced_blocks_are_dropped():
+    c = load(0, 0)
+    assert c.block_entity(8, 200, 2) is not None          # the fixture chest
+    # Bulk edit over the chest, like filling a volume with stone.
+    c.blocks[200 - c.min_y, 0:4, 6:12] = state_id(BlockState('stone'))
+    c.mark_blocks_dirty()
+    # A block entity added on purpose after reading is kept even though its
+    # block (stone) does not match; the caller is responsible for it.
+    added = nbt.Compound({'id': nbt.String('minecraft:barrel'), 'x': nbt.Int(9),
+                          'y': nbt.Int(200), 'z': nbt.Int(1)})
+    c.set_block_entity(added)
+    root = c.to_nbt()
+    positions = {(int(b['x']), int(b['y']), int(b['z'])) for b in root['block_entities']}
+    assert (8, 200, 2) not in positions
+    assert (9, 200, 1) in positions
+    # Changing a block's state but not the block keeps its block entity.
+    c2 = load(0, 0)
+    c2.set_block(8, 200, 2, BlockState('chest', {'facing': 'east'}), keep_block_entity=True)
+    assert any(int(b['x']) == 8 and int(b['z']) == 2 for b in c2.to_nbt()['block_entities'])

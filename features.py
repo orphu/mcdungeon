@@ -6,8 +6,41 @@ import loottable
 import items
 import shop
 from utils import *
+import blockprops as bp
 import perlin
 from pymclevel import nbt
+
+
+def _skull_material(skull_type):
+    '''Floor-standing head block for a 1.12 SkullType number.'''
+    return {0: materials.MobHead,               # Skeleton
+            1: materials.WitherSkeletonSkull,
+            2: materials.ZombieHead,
+            3: materials.PlayerHead,
+            4: materials.CreeperHead,
+            5: materials.DragonHead}[skull_type]
+
+
+# Lower and upper halves of two block tall plants.
+_PLANT_LOWER = {'half': 'lower'}
+_PLANT_UPPER = {'half': 'upper'}
+
+
+# Wool and carpet blocks indexed by their 1.12 colour data value.
+_WOOL_BY_COLOUR = (
+    materials.Wool, materials.OrangeWool, materials.MagentaWool,
+    materials.LightBlueWool, materials.YellowWool, materials.LightGreenWool,
+    materials.PinkWool, materials.GrayWool, materials.LightGrayWool,
+    materials.CyanWool, materials.PurpleWool, materials.BlueWool,
+    materials.BrownWool, materials.DarkGreenWool, materials.RedWool,
+    materials.BlackWool)
+_CARPET_BY_COLOUR = (
+    materials.WhiteCarpet, materials.OrangeCarpet, materials.MagentaCarpet,
+    materials.LightBlueCarpet, materials.YellowCarpet,
+    materials.LightGreenCarpet, materials.PinkCarpet, materials.GrayCarpet,
+    materials.LightGrayCarpet, materials.CyanCarpet, materials.PurpleCarpet,
+    materials.BlueCarpet, materials.BrownCarpet, materials.DarkGreenCarpet,
+    materials.RedCarpet, materials.BlackCarpet)
 
 
 class Blank(object):
@@ -70,7 +103,8 @@ class Entrance(Blank):
             self.parent.parent.setblock(start.trans(p.x,
                                                     floor(float(p.y) / 2.0),
                                                     p.z),
-                                        mat, mat.data + (p.y % 2) * 8)
+                                        mat,
+                                        bp.slab('top') if p.y % 2 else None)
 
 
 class Stairwell(Blank):
@@ -128,11 +162,11 @@ class TripleStairs(Stairwell):
         start = start.trans(0, -6, 0)
 
         # add a random deco object at the top
-        decos = ((materials.Cauldron, 2),
-                 (materials.Torch, 5),
-                 (materials.FlowerPot, 0),
-                 (materials.StoneDoubleSlab, 0),
-                 (materials.Air, 0))
+        decos = ((materials.WaterCauldron, {'level': '2'}),
+                 (materials.Torch, None),
+                 (materials.FlowerPot, None),
+                 (materials.StoneDoubleSlab, None),
+                 (materials.Air, None))
 
         deco = random.choice(decos)
 
@@ -145,14 +179,14 @@ class TripleStairs(Stairwell):
 
         # using the following materials...
         mats = [
-            (materials.Air, 0),  # 0
-            (materials.StoneBrick, 0),  # 1
-            (materials.StoneBrickStairs, 6),  # 2 upside down ascending south
-            (materials.StoneBrickStairs, 0),  # 3 ascending east
-            (materials.StoneBrickStairs, 1),  # 4 ascending west
-            (materials.StoneBrickStairs, 3),  # 5 ascending north
-            (materials.StoneBrickStairs, 7),  # 6 upside down ascending north
-            (materials.Torch, 3)  # 7
+            (materials.Air, None),  # 0
+            (materials.StoneBrick, None),  # 1
+            (materials.StoneBrickStairs, bp.stairs(bp.SOUTH, True)),  # 2 upside down ascending south
+            (materials.StoneBrickStairs, bp.stairs(bp.EAST)),  # 3 ascending east
+            (materials.StoneBrickStairs, bp.stairs(bp.WEST)),  # 4 ascending west
+            (materials.StoneBrickStairs, bp.stairs(bp.NORTH)),  # 5 ascending north
+            (materials.StoneBrickStairs, bp.stairs(bp.NORTH, True)),  # 6 upside down ascending north
+            (materials.WallTorch, {'facing': bp.SOUTH})  # 7
         ]
 
         #...create the stairs
@@ -229,13 +263,13 @@ class TowerWithLadder(Stairwell):
         start = start.trans(0, -6, 0)
 
         mats = [
-            (materials.Air, 0),  # 0
-            (materials.StoneBrick, 0),  # 1
-            (materials.Ladder, 3),  # 2 facing south
-            (materials.Ladder, 2),  # 3 facing north
-            (materials.StoneBrickStairs, 6),  # 4 upside down ascending south
-            (materials.StoneBrickStairs, 7),  # 5 upside down ascending north
-            (materials.IronBars, 0)  # 6
+            (materials.Air, None),  # 0
+            (materials.StoneBrick, None),  # 1
+            (materials.Ladder, {'facing': bp.SOUTH}),  # 2 facing south
+            (materials.Ladder, {'facing': bp.NORTH}),  # 3 facing north
+            (materials.StoneBrickStairs, bp.stairs(bp.SOUTH, True)),  # 4 upside down ascending south
+            (materials.StoneBrickStairs, bp.stairs(bp.NORTH, True)),  # 5 upside down ascending north
+            (materials.IronBars, None)  # 6
         ]
 
         template = [
@@ -270,7 +304,7 @@ class TowerWithLadder(Stairwell):
 
         # finish ladder
         for x in iterate_cube(start.trans(2, 0, 1), start.trans(3, 2, 1)):
-            sb(x, materials.Ladder, 3)
+            sb(x, materials.Ladder, {'facing': bp.SOUTH})
 
 
 class Scaffolding(Stairwell):
@@ -286,11 +320,11 @@ class Scaffolding(Stairwell):
         start = start.trans(0, -7, 0)
 
         mats = [
-            (materials.Air, 0),  # 0
-            (materials.Fence, 0),  # 1
-            (materials.OakWoodSlab, 0),  # 2
-            (materials.OakWoodStairs, 0),  # 3 Acending East
-            (materials.OakWoodStairs, 3)  # 4 Ascending North
+            (materials.Air, None),  # 0
+            (materials.Fence, None),  # 1
+            (materials.OakWoodSlab, None),  # 2
+            (materials.OakWoodStairs, bp.stairs(bp.EAST)),  # 3 Acending East
+            (materials.OakWoodStairs, bp.stairs(bp.NORTH))  # 4 Ascending North
         ]
 
         template = [
@@ -596,12 +630,12 @@ class MessHall(Blank):
                     q = p + Vec(5, 0, 6)
                     o = random.randint(0, 1)
                     while o <= 5:
-                        sb(q.e(o), materials.OakWoodStairs, 3)
+                        sb(q.e(o), materials.OakWoodStairs, bp.stairs(bp.NORTH))
                         o += random.randint(2, 3)
                     q = p + Vec(5, 0, 9)
                     o = random.randint(0, 1)
                     while o <= 5:
-                        sb(q.e(o), materials.OakWoodStairs, 2)
+                        sb(q.e(o), materials.OakWoodStairs, bp.stairs(bp.SOUTH))
                         o += random.randint(2, 3)
 
         # If the room is 1x1, stop here.
@@ -657,7 +691,7 @@ class Dais(Blank):
                       Vec(p0.x + 1, p0.y - 1, p1.z - 1), Vec(p1.x - 1, p0.y - 1, p0.z + 1)):
                 self.parent.parent.setblock(p, materials.Fence)
                 self.parent.parent.setblock(p.up(1), materials.Fence)
-                self.parent.parent.setblock(p.up(2), materials.Torch, 5)
+                self.parent.parent.setblock(p.up(2), materials.Torch)
         for p in pfunc(p0, p1):
             self.parent.parent.setblock(p.up(1), platform)
         for p in sfunc(p0, p1, 0):
@@ -793,23 +827,33 @@ class SecretRoom(Blank):
             print('dw:', dw)
             print()
 
+        # Block state helpers for the mechanism parts.
+        def piston(facing):
+            return {'facing': facing}
+
+        def rtorch(facing):
+            return {'facing': facing, 'lit': 'true'}
+
+        def repeater(facing, delay):
+            return {'facing': facing, 'delay': str(delay)}
+
         mats = [
-            [materials.Air, 0],                  # 0 (ignore these)
-            [materials.Air, 0],                  # 1
-            [materials._wall, 0],                # 2
-            [materials.Stone, 0],                # 3
-            [materials._wall, 0],                # 4
-            [materials.RedstoneWire, 0],         # 5
-            [materials.StickyPiston, 3],         # 6 - toggle piston
-            [materials.RedstoneTorchOn, 2],      # 7
-            [materials._ceiling, 0],             # 8
-            [materials.StickyPiston, 4],         # 9 - pusher piston
-            [materials.RedstoneRepeaterOff, 3],  # 10 - piston repeater
-            [materials.RedstoneRepeaterOff, 7],  # 11 - toggle repeater
-            [materials.Glowstone, 0],            # 12
-            [materials._secret_door, 0],         # 13
-            [materials._floor, 0],               # 14
-            [materials._subfloor, 0]             # 15
+            [materials.Air, None],                  # 0 (ignore these)
+            [materials.Air, None],                  # 1
+            [materials._wall, None],                # 2
+            [materials.Stone, None],                # 3
+            [materials._wall, None],                # 4
+            [materials.RedstoneWire, None],         # 5
+            [materials.StickyPiston, piston(bp.SOUTH)],         # 6 - toggle piston
+            [materials.RedstoneWallTorch, rtorch(bp.WEST)],     # 7
+            [materials._ceiling, None],             # 8
+            [materials.StickyPiston, piston(bp.WEST)],          # 9 - pusher piston
+            [materials.RedstoneRepeaterOff, repeater(bp.EAST, 1)],  # 10 - piston repeater
+            [materials.RedstoneRepeaterOff, repeater(bp.EAST, 2)],  # 11 - toggle repeater
+            [materials.Glowstone, None],            # 12
+            [materials._secret_door, None],         # 13
+            [materials._floor, None],               # 14
+            [materials._subfloor, None]             # 15
         ]
 
         template = [
@@ -850,62 +894,62 @@ class SecretRoom(Blank):
              [15, 15, 15, 15, 15],
              [15, 15, 15, 15, 15]],
         ]
-        bdata = 3
+        bfacing = bp.SOUTH
 
-        # Data adjustments for directions. There are 8, but the defaults are
-        # for East, low offset.
+        # Orientation adjustments for directions. There are 8, but the
+        # defaults are for East, low offset.
 
         # West
         if d == 0:
-            bdata = 4
+            bfacing = bp.NORTH
             if offset >= 7:
-                mats[6][1] = 2
-                mats[7][1] = 1
-                mats[9][1] = 5
-                mats[10][1] = 1
-                mats[11][1] = 5
+                mats[6][1] = piston(bp.NORTH)
+                mats[7][1] = rtorch(bp.EAST)
+                mats[9][1] = piston(bp.EAST)
+                mats[10][1] = repeater(bp.WEST, 1)
+                mats[11][1] = repeater(bp.WEST, 2)
             else:
-                mats[6][1] = 2
+                mats[6][1] = piston(bp.NORTH)
 
         # South
         if d == 1:
-            bdata = 1
+            bfacing = bp.EAST
             if offset >= 7:
-                mats[6][1] = 5
-                mats[7][1] = 3
-                mats[9][1] = 3
-                mats[10][1] = 2
-                mats[11][1] = 6
+                mats[6][1] = piston(bp.EAST)
+                mats[7][1] = rtorch(bp.SOUTH)
+                mats[9][1] = piston(bp.SOUTH)
+                mats[10][1] = repeater(bp.NORTH, 1)
+                mats[11][1] = repeater(bp.NORTH, 2)
             else:
-                mats[6][1] = 5
-                mats[7][1] = 4
-                mats[9][1] = 2
-                mats[10][1] = 0
-                mats[11][1] = 4
+                mats[6][1] = piston(bp.EAST)
+                mats[7][1] = rtorch(bp.NORTH)
+                mats[9][1] = piston(bp.NORTH)
+                mats[10][1] = repeater(bp.SOUTH, 1)
+                mats[11][1] = repeater(bp.SOUTH, 2)
 
         # East, flipped
         if (d == 2 and offset >= 7):
             # flip the pusher piston
-            mats[7][1] = 1
-            mats[9][1] = 5
-            mats[10][1] = 1
-            mats[11][1] = 5
+            mats[7][1] = rtorch(bp.EAST)
+            mats[9][1] = piston(bp.EAST)
+            mats[10][1] = repeater(bp.WEST, 1)
+            mats[11][1] = repeater(bp.WEST, 2)
 
         # North
         if d == 3:
-            bdata = 2
+            bfacing = bp.WEST
             if offset >= 7:
-                mats[6][1] = 4
-                mats[7][1] = 3
-                mats[9][1] = 3
-                mats[10][1] = 2
-                mats[11][1] = 6
+                mats[6][1] = piston(bp.WEST)
+                mats[7][1] = rtorch(bp.SOUTH)
+                mats[9][1] = piston(bp.SOUTH)
+                mats[10][1] = repeater(bp.NORTH, 1)
+                mats[11][1] = repeater(bp.NORTH, 2)
             else:
-                mats[6][1] = 4
-                mats[7][1] = 4
-                mats[9][1] = 2
-                mats[10][1] = 0
-                mats[11][1] = 4
+                mats[6][1] = piston(bp.WEST)
+                mats[7][1] = rtorch(bp.NORTH)
+                mats[9][1] = piston(bp.NORTH)
+                mats[10][1] = repeater(bp.SOUTH, 1)
+                mats[11][1] = repeater(bp.SOUTH, 2)
 
         # Draw the mechanism
         for y in range(6):
@@ -927,7 +971,8 @@ class SecretRoom(Blank):
             sb(p.down(1), materials.Stone, blank=True)
             p = p + dl
         sb(p, materials._wall, lock=True)
-        sb(p + dl, materials.StoneButton, bdata)
+        sb(p + dl, materials.StoneButton,
+           {'face': 'wall', 'facing': bfacing})
 
         # Extend the hallway into the room.
         o = spos + dw
@@ -993,17 +1038,17 @@ class SecretStudy(SecretRoom):
         for p in (Vec(2, -1, 2), Vec(2, -1, 7),
                   Vec(7, -1, 2), Vec(7, -1, 7)):
             sb(self.c1 + p, materials.Fence)
-            sb(self.c1 + p.up(1), materials.Torch, 5)
+            sb(self.c1 + p.up(1), materials.Torch)
 
         # Desk
         mats = [
-            (materials.Air, 0),          # 0
-            (materials.OakWoodStairs, 7),  # 1
-            (materials.Chest, 0),        # 2
-            (materials.CraftingTable, 0),  # 3
-            (materials.WallSign, 0),     # 4
-            (materials.OakWoodStairs, 0),  # 5
-            (materials.OakWoodStairs, 6),  # 6
+            (materials.Air, None),          # 0
+            (materials.OakWoodStairs, bp.stairs(bp.NORTH, True)),  # 1
+            (materials.Chest, None),        # 2
+            (materials.CraftingTable, None),  # 3
+            (materials.WallSign, None),     # 4
+            (materials.OakWoodStairs, None),  # 5
+            (materials.OakWoodStairs, bp.stairs(bp.SOUTH, True)),  # 6
         ]
         template = [
             [3, 1, 6, 2],
@@ -1016,21 +1061,22 @@ class SecretStudy(SecretRoom):
                 sb(p,
                    mats[template[x][z]][0],
                    mats[template[x][z]][1])
-        dungeon.blocks[self.c1 + Vec(5, -1, 4)].data = 2
-        dungeon.blocks[self.c1 + Vec(5, -1, 5)].data = 0
-        dungeon.blocks[self.c1 + Vec(5, -1, 6)].data = 3
+        dungeon.blocks[self.c1 + Vec(5, -1, 4)].props = {'facing': bp.NORTH}
+        dungeon.blocks[self.c1 + Vec(5, -1, 5)].props = None
+        dungeon.blocks[self.c1 + Vec(5, -1, 6)].props = {'facing': bp.SOUTH}
 
         if (random.random() < 0.1):
-            sb(self.c1.trans(4, -2, 4), materials.Cake, random.randrange(0, 6))
+            sb(self.c1.trans(4, -2, 4), materials.Cake,
+               {'bites': str(random.randrange(0, 6))})
         elif (random.random() < 0.4):
             flowers = ("poppy", "blue orchid", "allium", "azure bluet",
                        "red tulip", "orange tulip", "white tulip", "pink tulip",
                        "oxeye daisy", "dandelion", "fern", "cactus")
-            sb(self.c1.trans(4, -2, 4), materials.FlowerPot, 0)
+            sb(self.c1.trans(4, -2, 4), materials.FlowerPot)
             dungeon.addflowerpot(self.c1.trans(4, -2, 4),
                                  itemname=random.choice(flowers))
         else:
-            sb(self.c1.trans(4, -2, 4), materials.Torch, 5)
+            sb(self.c1.trans(4, -2, 4), materials.Torch)
 
         # A chest in a study should have writing supplies :)
         # item, probability, max stack amount
@@ -1082,18 +1128,18 @@ class SecretAlchemyLab(SecretRoom):
         for p in (Vec(2, -1, 2), Vec(2, -1, 7),
                   Vec(7, -1, 2), Vec(7, -1, 7)):
             sb(self.c1 + p, materials.Fence)
-            sb(self.c1 + p.up(1), materials.Torch, 5)
+            sb(self.c1 + p.up(1), materials.Torch)
 
         # Desk
         mats = [
-            (materials.Air, 0),          # 0
-            (materials.OakWoodStairs, 7),  # 1
-            (materials.Chest, 0),        # 2
-            (materials.CraftingTable, 0),  # 3
-            (materials.WallSign, 0),     # 4
-            (materials.OakWoodStairs, 0),  # 5
-            (materials.OakWoodStairs, 6),  # 6
-            (materials.OakWoodSlab, 8)    # 7
+            (materials.Air, None),          # 0
+            (materials.OakWoodStairs, bp.stairs(bp.NORTH, True)),  # 1
+            (materials.Chest, None),        # 2
+            (materials.CraftingTable, None),  # 3
+            (materials.WallSign, None),     # 4
+            (materials.OakWoodStairs, None),  # 5
+            (materials.OakWoodStairs, bp.stairs(bp.SOUTH, True)),  # 6
+            (materials.OakWoodSlab, bp.slab('top'))    # 7
         ]
         template = [
             [1, 7, 6, 2],
@@ -1106,21 +1152,23 @@ class SecretAlchemyLab(SecretRoom):
                 sb(p,
                    mats[template[x][z]][0],
                    mats[template[x][z]][1])
-        self.parent.parent.blocks[self.c1 + Vec(5, -1, 3)].data = 2
-        self.parent.parent.blocks[self.c1 + Vec(5, -1, 4)].data = 0
-        self.parent.parent.blocks[self.c1 + Vec(5, -1, 5)].data = 3
-        sb(self.c1.trans(4, -2, 5), materials.Torch, 5)
+        self.parent.parent.blocks[self.c1 + Vec(5, -1, 3)].props = {'facing': bp.NORTH}
+        self.parent.parent.blocks[self.c1 + Vec(5, -1, 4)].props = None
+        self.parent.parent.blocks[self.c1 + Vec(5, -1, 5)].props = {'facing': bp.SOUTH}
+        sb(self.c1.trans(4, -2, 5), materials.Torch)
 
         # Wither skulls are rare
         SkullType = weighted_choice(((0, 30), (1, 1)))
-        sb(self.c1.trans(4, -2, 3), materials.MobHead, 1)
+        SkullRot = random.randint(0, 15)
+        sb(self.c1.trans(4, -2, 3), _skull_material(SkullType),
+           {'rotation': str(SkullRot)})
         root_tag = nbt.TAG_Compound()
         root_tag['id'] = nbt.TAG_String('Skull')
         root_tag['x'] = nbt.TAG_Int(self.c1.trans(4, -2, 3).x)
         root_tag['y'] = nbt.TAG_Int(self.c1.trans(4, -2, 3).y)
         root_tag['z'] = nbt.TAG_Int(self.c1.trans(4, -2, 3).z)
         root_tag['SkullType'] = nbt.TAG_Byte(SkullType)
-        root_tag['Rot'] = nbt.TAG_Byte(random.randint(0, 15))
+        root_tag['Rot'] = nbt.TAG_Byte(SkullRot)
         self.parent.parent.tile_ents[self.c1.trans(4, -2, 3)] = root_tag
         #
         sb(self.c1.trans(4, -2, 4), materials.BrewingStand)
@@ -1184,32 +1232,32 @@ class SecretSepulchure(SecretRoom):
             bl = self.c3
             rt = Vec(-1, 0, 0)
             fw = Vec(0, 0, -1)
-            st_d = (1, 0, 3, 2)
-            chest = 2
+            st_d = (bp.WEST, bp.EAST, bp.NORTH, bp.SOUTH)
+            chest = bp.NORTH
             gems = ('W', 'E')
         # Hall on East side
         if self.direction == 1:
             bl = Vec(self.c1.x, self.c1.y, self.c3.z)
             rt = Vec(0, 0, -1)
             fw = Vec(1, 0, 0)
-            st_d = (3, 2, 0, 1)
-            chest = 5
+            st_d = (bp.NORTH, bp.SOUTH, bp.EAST, bp.WEST)
+            chest = bp.EAST
             gems = ('N', 'S')
         # Hall on South side
         if self.direction == 2:
             bl = self.c1
             rt = Vec(1, 0, 0)
             fw = Vec(0, 0, 1)
-            st_d = (0, 1, 2, 3)
-            chest = 3
+            st_d = (bp.EAST, bp.WEST, bp.SOUTH, bp.NORTH)
+            chest = bp.SOUTH
             gems = ('E', 'W')
         # Hall on West Side
         if self.direction == 3:
             bl = Vec(self.c3.x, self.c1.y, self.c1.z)
             rt = Vec(0, 0, 1)
             fw = Vec(-1, 0, 0)
-            st_d = (2, 3, 1, 0)
-            chest = 4
+            st_d = (bp.SOUTH, bp.NORTH, bp.WEST, bp.EAST)
+            chest = bp.WEST
             gems = ('S', 'N')
 
         # Different walls
@@ -1271,13 +1319,13 @@ class SecretSepulchure(SecretRoom):
 
         # Sarcophagus
         mats = (
-            (materials.Air, 0),
-            (materials.Sandstone, 0),
-            (materials.SandstoneSlab, 0),
-            (materials.StoneBrickStairs, st_d[1]),
-            (materials.Chest, chest),
-            (materials.StoneBrick, 0),
-            (materials.StoneBrickSlab, 0),
+            (materials.Air, None),
+            (materials.Sandstone, None),
+            (materials.SandstoneSlab, None),
+            (materials.StoneBrickStairs, bp.stairs(st_d[1])),
+            (materials.Chest, {'facing': chest}),
+            (materials.StoneBrick, None),
+            (materials.StoneBrickSlab, None),
         )
         template = ((
             (2, 1, 1, 2),
@@ -1306,14 +1354,14 @@ class SecretSepulchure(SecretRoom):
 
         # Snaaaaaake! It's a snaaaaaaaake!
         mats = (
-            (materials.Air, 0),
-            (materials.Torch, 5),
-            (materials.Sandstone, 2),
-            (materials.SandstoneStairs, st_d[2]),
-            (materials.SandstoneStairs, st_d[3]),
-            (materials.SandstoneStairs, st_d[2] + 4),
-            (materials.SandstoneStairs, st_d[3] + 4),
-            (materials.SandstoneSlab, 0),
+            (materials.Air, None),
+            (materials.Torch, None),
+            (materials.SmoothSandstone, None),
+            (materials.SandstoneStairs, bp.stairs(st_d[2])),
+            (materials.SandstoneStairs, bp.stairs(st_d[3])),
+            (materials.SandstoneStairs, bp.stairs(st_d[2], True)),
+            (materials.SandstoneStairs, bp.stairs(st_d[3], True)),
+            (materials.SandstoneSlab, None),
         )
         template = (
             (1, 0, 6, 5, 2),
@@ -1375,28 +1423,28 @@ class SecretShop(SecretRoom):
             bl = self.c3
             rt = Vec(-1, 0, 0)
             fw = Vec(0, 0, -1)
-            orient = {'L':3,'R':2,'U':4,'D':5}
+            orient = {'L': bp.SOUTH, 'R': bp.NORTH, 'U': bp.WEST, 'D': bp.EAST}
             frame_or = 'N'
         # Hall on East side
         if self.direction == 1:
             bl = Vec(self.c1.x, self.c1.y, self.c3.z)
             rt = Vec(0, 0, -1)
             fw = Vec(1, 0, 0)
-            orient = {'L':4,'R':5,'U':2,'D':3}
+            orient = {'L': bp.WEST, 'R': bp.EAST, 'U': bp.NORTH, 'D': bp.SOUTH}
             frame_or = 'E'
         # Hall on South side
         if self.direction == 2:
             bl = self.c1
             rt = Vec(1, 0, 0)
             fw = Vec(0, 0, 1)
-            orient = {'L':2,'R':3,'U':5,'D':4}
+            orient = {'L': bp.NORTH, 'R': bp.SOUTH, 'U': bp.EAST, 'D': bp.WEST}
             frame_or = 'S'
         # Hall on West Side
         if self.direction == 3:
             bl = Vec(self.c3.x, self.c1.y, self.c1.z)
             rt = Vec(0, 0, 1)
             fw = Vec(-1, 0, 0)
-            orient = {'L':5,'R':4,'U':3,'D':2}
+            orient = {'L': bp.EAST, 'R': bp.WEST, 'U': bp.SOUTH, 'D': bp.NORTH}
             frame_or = 'W'
 
         # materials by profession id
@@ -1454,7 +1502,7 @@ class SecretShop(SecretRoom):
                       [bl.up(3)+(rt*5)+(fw*6),orient['R']],
                       [bl.up(3)+(rt*1)+(fw*6),orient['R']]]
         for b in banner_pos:
-            sb(b[0], materials.WallBanner,b[1])
+            sb(b[0], materials.WallBanner, {'facing': b[1]})
             dungeon.addtileentity(get_tile_entity_tags(
                                     eid='Banner',
                                     Pos=b[0],
@@ -1465,7 +1513,7 @@ class SecretShop(SecretRoom):
         banner_pos = [[bl.up(3)+(rt*8)+(fw*1),orient['D']],
                       [bl.up(3)+(rt*1)+(fw*8),orient['L']]]
         for b in banner_pos:
-            sb(b[0], materials.WallBanner,b[1])
+            sb(b[0], materials.WallBanner, {'facing': b[1]})
             dungeon.adddungeonbanner(b[0])
 
         # Desks
@@ -1475,7 +1523,7 @@ class SecretShop(SecretRoom):
             sb(q, upperslab)
         # Ender chest
         p = bl.up(2)+rt+(fw*7)
-        sb(p, materials.EnderChest, orient['U'])
+        sb(p, materials.EnderChest, {'facing': orient['U']})
         dungeon.addtileentity(get_tile_entity_tags(
                                     eid='ender_chest',
                                     Pos=p))
@@ -1491,7 +1539,7 @@ class SecretShop(SecretRoom):
         )
 
         # Workshop blocks
-        sb(bl.up(1)+(rt*1)+(fw*1), materials.Furnace, orient['U'])
+        sb(bl.up(1)+(rt*1)+(fw*1), materials.Furnace, {'facing': orient['U']})
         sb(bl.up(1)+(rt*1)+(fw*2), materials.CraftingTable)
 
         # Top of booth
@@ -1509,7 +1557,7 @@ class SecretShop(SecretRoom):
         flowers = ("poppy", "blue orchid", "allium", "azure bluet",
                        "red tulip", "orange tulip", "white tulip", "pink tulip",
                        "oxeye daisy", "dandelion", "fern", "cactus")
-        sb(bl.up(2)+(rt*2)+(fw*5), materials.FlowerPot, 0)
+        sb(bl.up(2)+(rt*2)+(fw*5), materials.FlowerPot)
         dungeon.addflowerpot(bl.up(2)+(rt*2)+(fw*5),
                              itemname=random.choice(flowers))
 
@@ -1517,7 +1565,7 @@ class SecretShop(SecretRoom):
         redstonepos = ([1,0],[7,0],[0,7],[9,8],[5,5])
         lamppos =     ([1,1],[7,1],[1,7],[8,8],[6,5],[5,6])
         for p in redstonepos:
-            sb(bl.up(4)+(rt*p[0])+(fw*p[1]), materials.RedstoneTorchOn, 5)
+            sb(bl.up(4)+(rt*p[0])+(fw*p[1]), materials.RedstoneTorchOn)
         for p in lamppos:
             sb(bl.up(4)+(rt*p[0])+(fw*p[1]), materials.RedstoneLampOn)
 
@@ -1534,10 +1582,10 @@ class SecretShop(SecretRoom):
             signtext = ['',signtext[0],signtext[1],signtext[2]]
 
         spos = bl.up(3)+(rt*6)+(fw*3)
-        sb(spos, materials.WallSign, orient['U'])
+        sb(spos, materials.WallSign, {'facing': orient['U']})
         dungeon.addsign(spos,signtext[0],signtext[1],signtext[2],signtext[3])
         spos = bl.up(3)+(rt*3)+(fw*6)
-        sb(spos, materials.WallSign, orient['R'])
+        sb(spos, materials.WallSign, {'facing': orient['R']})
         dungeon.addsign(spos,signtext[0],signtext[1],signtext[2],signtext[3])
 
         # Create the shopkeeper
@@ -1621,7 +1669,7 @@ class SecretArmory(SecretRoom):
 
         # Different ceiling
         for q in iterate_cube(self.c1.up(4), self.c3.up(4)):
-            sb(q, materials.StoneBrickSlab, 13, hide=True)
+            sb(q, materials.StoneBrickSlab, bp.slab('top'), hide=True)
         # Differnt floor
         for q in iterate_cube(self.c1, self.c3):
             sb(q, materials.meta_mossystonebrick)
@@ -1638,12 +1686,12 @@ class SecretArmory(SecretRoom):
         # Lighting
         for p in (Vec(1, -2, 1), Vec(1, -2, 8),
                   Vec(8, -2, 1), Vec(8, -2, 8)):
-            sb(self.c1 + p, materials.Torch, 5)
+            sb(self.c1 + p, materials.Torch)
 
         # Thing in the middle
         for p in iterate_cube(Vec(4, -1, 4), Vec(5, -1, 5)):
             sb(self.c1 + p, materials.meta_mossycobblewall)
-            sb(self.c1 + p.up(3), materials.BlockOfQuartz, 1, hide=True)
+            sb(self.c1 + p.up(3), materials.ChiseledQuartz, hide=True)
 
         # Armory alcoves. We want to leave out the ones on the wall with the
         # hallway. Each entry here stores:
@@ -1651,20 +1699,20 @@ class SecretArmory(SecretRoom):
         alcoves = []
         # North Side
         if self.direction != 0:
-            alcoves.append([Vec(3, -1, 1), 3, Vec(3, -2, 0), 'S'])
-            alcoves.append([Vec(6, -1, 1), 3, Vec(6, -2, 0), 'S'])
+            alcoves.append([Vec(3, -1, 1), bp.SOUTH, Vec(3, -2, 0), 'S'])
+            alcoves.append([Vec(6, -1, 1), bp.SOUTH, Vec(6, -2, 0), 'S'])
         # East Side
         if self.direction != 1:
-            alcoves.append([Vec(8, -1, 3), 4, Vec(9, -2, 3), 'W'])
-            alcoves.append([Vec(8, -1, 6), 4, Vec(9, -2, 6), 'W'])
+            alcoves.append([Vec(8, -1, 3), bp.WEST, Vec(9, -2, 3), 'W'])
+            alcoves.append([Vec(8, -1, 6), bp.WEST, Vec(9, -2, 6), 'W'])
         # South Side
         if self.direction != 2:
-            alcoves.append([Vec(3, -1, 8), 2, Vec(3, -2, 9), 'N'])
-            alcoves.append([Vec(6, -1, 8), 2, Vec(6, -2, 9), 'N'])
+            alcoves.append([Vec(3, -1, 8), bp.NORTH, Vec(3, -2, 9), 'N'])
+            alcoves.append([Vec(6, -1, 8), bp.NORTH, Vec(6, -2, 9), 'N'])
         # West Side
         if self.direction != 3:
-            alcoves.append([Vec(1, -1, 3), 5, Vec(0, -2, 3), 'E'])
-            alcoves.append([Vec(1, -1, 6), 5, Vec(0, -2, 6), 'E'])
+            alcoves.append([Vec(1, -1, 3), bp.EAST, Vec(0, -2, 3), 'E'])
+            alcoves.append([Vec(1, -1, 6), bp.EAST, Vec(0, -2, 6), 'E'])
 
         # Now, add a random item to each frame.
         gear = (
@@ -1751,7 +1799,7 @@ class SecretArmory(SecretRoom):
             # Owner's name
             name = dungeon.namegen.genname()
             # The plaque
-            sb(self.c1 + p[0], materials.WallSign, p[1])
+            sb(self.c1 + p[0], materials.WallSign, {'facing': p[1]})
             sb(self.c1 + p[0].up(1), materials.Air)
             if name.endswith("s"):
                 dungeon.addsign(self.c1 + p[0],
@@ -1921,7 +1969,7 @@ class SecretEnchantingLibrary(SecretRoom):
             bl = self.c3
             rt = Vec(-1, 0, 0)
             fw = Vec(0, 0, -1)
-            chests = (4, 2, 5)
+            chests = (bp.WEST, bp.NORTH, bp.EAST)
         # Hall on East side
         if self.direction == 1:
             self.c1 = self.c1.n(1)
@@ -1929,7 +1977,9 @@ class SecretEnchantingLibrary(SecretRoom):
             bl = Vec(self.c1.x, self.c1.y, self.c3.z)
             rt = Vec(0, 0, -1)
             fw = Vec(1, 0, 0)
-            chests = (4, 1, 3)
+            # 1.12 had (4, 1, 3) here; 1 is not a chest facing. Follow the
+            # rotation the other three hall directions use.
+            chests = (bp.NORTH, bp.EAST, bp.SOUTH)
         # Hall on South side
         if self.direction == 2:
             self.c1 = self.c1.n(1)
@@ -1937,7 +1987,7 @@ class SecretEnchantingLibrary(SecretRoom):
             bl = self.c1
             rt = Vec(1, 0, 0)
             fw = Vec(0, 0, 1)
-            chests = (5, 3, 4)
+            chests = (bp.EAST, bp.SOUTH, bp.WEST)
         # Hall on West Side
         if self.direction == 3:
             self.c3 = self.c3.e(1)
@@ -1945,13 +1995,13 @@ class SecretEnchantingLibrary(SecretRoom):
             bl = Vec(self.c3.x, self.c1.y, self.c1.z)
             rt = Vec(0, 0, 1)
             fw = Vec(-1, 0, 0)
-            chests = (3, 4, 2)
+            chests = (bp.SOUTH, bp.WEST, bp.NORTH)
 
         # Reform the room (again)
         for q in iterate_cube(self.c1.up(1), self.c3.up(3)):
             sb(q, materials.Air)
         for q in iterate_cube(self.c1.up(4), self.c3.up(4)):
-            sb(q, materials.StoneBrickSlab, 13, hide=True)
+            sb(q, materials.StoneBrickSlab, bp.slab('top'), hide=True)
         for q in iterate_cube(self.c1, self.c3):
             sb(q, materials.ChiseledStoneBrick)
         for q in iterate_four_walls(self.c1, self.c3, self.parent.parent.room_height - 2):
@@ -1959,13 +2009,14 @@ class SecretEnchantingLibrary(SecretRoom):
 
         # Fancy carpet
         mats = [
-            materials.BlackWool.data,
-            materials.GrayWool.data,
-            materials.LightGrayWool.data,
-            materials.OrangeWool.data,
+            materials.BlackWool,
+            materials.GrayWool,
+            materials.LightGrayWool,
+            materials.OrangeWool,
         ]
         # Random stripe color (skip white, grays, and black)
-        mats[3] = random.randint(1, 6) + random.randint(0, 1) * 8
+        mats[3] = _WOOL_BY_COLOUR[random.randint(1, 6) +
+                                  random.randint(0, 1) * 8]
 
         template = (
             (1, 3, 3, 1, 3, 1, 3, 3, 1),
@@ -1982,9 +2033,7 @@ class SecretEnchantingLibrary(SecretRoom):
             for z in range(9):
                 if template[z][x] != 1:
                     p = bl + rt * (x + 1) + fw * (z + 1)
-                    sb(p,
-                       materials.PinkWool,
-                       mats[template[z][x]])
+                    sb(p, mats[template[z][x]])
                 # Columns
                 else:
                     p = bl + rt * (x + 1) + fw * (z + 1)
@@ -2032,17 +2081,17 @@ class SecretEnchantingLibrary(SecretRoom):
 
         # Loot chests
         p = (bl + rt * 1 + fw * 5).up(1)
-        sb(p, materials.Chest, chests[0])
+        sb(p, materials.Chest, {'facing': chests[0]})
         tags = nbt.TAG_Compound()
         dungeon.addchest(p)
         p = (bl + rt * 9 + fw * 5).up(1)
-        sb(p, materials.Chest, chests[2])
+        sb(p, materials.Chest, {'facing': chests[2]})
         tags = nbt.TAG_Compound()
         dungeon.addchest(p)
 
         # Ender chest
         p = (bl + rt * 5 + fw * 1).up(1)
-        sb(p, materials.EnderChest, chests[1])
+        sb(p, materials.EnderChest, {'facing': chests[1]})
         tags = nbt.TAG_Compound()
         tags['id'] = nbt.TAG_String('ender_chest')
         tags['x'] = nbt.TAG_Int(p.x)
@@ -2076,22 +2125,22 @@ class Forge(Blank):
         # Note: Anvil block damage values are different from when they are
         # in the player's inventory
         mats = [
-            (materials.Air, 0),             # 0
-            (materials.Furnace, 0),         # 1
-            (materials.StoneDoubleSlab, 0),      # 2
-            (materials.Water, 0),           # 3
-            (materials.BrickBlock, 0),      # 4
-            (materials.StoneSlab, 0),       # 5
-            (materials.Lava, 0),            # 6
-            (materials.Chest, 0),           # 7
-            (materials.CraftingTable, 0),   # 8
-            (materials.Anvil, 0),           # 9
-            (materials.AnvilSlightlyDmg, 4),  # 10
-            (materials.AnvilVeryDmg, 8),    # 11
-            (materials.Cauldron, 0),        # 12
-            (materials.Cauldron, 1),        # 13
-            (materials.Cauldron, 2),        # 14
-            (materials.Cauldron, 3),        # 15
+            (materials.Air, None),             # 0
+            (materials.Furnace, None),         # 1
+            (materials.StoneDoubleSlab, None),      # 2
+            (materials.Water, None),           # 3
+            (materials.BrickBlock, None),      # 4
+            (materials.StoneSlab, None),       # 5
+            (materials.Lava, None),            # 6
+            (materials.Chest, None),           # 7
+            (materials.CraftingTable, None),   # 8
+            (materials.Anvil, None),           # 9
+            (materials.AnvilSlightlyDmg, {'facing': bp.SOUTH}),  # 10
+            (materials.AnvilVeryDmg, {'facing': bp.SOUTH}),    # 11
+            (materials.Cauldron, None),        # 12
+            (materials.WaterCauldron, {'level': '1'}),  # 13
+            (materials.WaterCauldron, {'level': '2'}),  # 14
+            (materials.WaterCauldron, {'level': '3'}),  # 15
         ]
 
         template = [
@@ -2146,25 +2195,25 @@ class Forge(Blank):
                 if mats[template[x][z]][0] == materials.Chest:
                     dungeon.addchest(p, loot=supplyloot)
 
-        sb(o.trans(0, 0, 3), materials.StoneStairs, 0)
-        sb(o.trans(0, 0, 4), materials.StoneStairs, 0)
-        sb(o.trans(3, 0, 3), materials.StoneStairs, 1)
-        sb(o.trans(3, 0, 4), materials.StoneStairs, 1)
-        sb(o.trans(1, 0, 5), materials.StoneStairs, 3)
-        sb(o.trans(2, 0, 5), materials.StoneStairs, 3)
+        sb(o.trans(0, 0, 3), materials.StoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(0, 0, 4), materials.StoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(3, 0, 3), materials.StoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(3, 0, 4), materials.StoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(1, 0, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
+        sb(o.trans(2, 0, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
 
         # Tall rooms won't have a flume
         if self.parent.canvasHeight() > 4:
             return
 
-        sb(o.trans(0, -2, 3), materials.StoneStairs, 0)
-        sb(o.trans(0, -2, 4), materials.StoneStairs, 0)
-        sb(o.trans(3, -2, 3), materials.StoneStairs, 1)
-        sb(o.trans(3, -2, 4), materials.StoneStairs, 1)
-        sb(o.trans(1, -2, 5), materials.StoneStairs, 3)
-        sb(o.trans(2, -2, 5), materials.StoneStairs, 3)
-        sb(o.trans(1, -2, 2), materials.StoneStairs, 2)
-        sb(o.trans(2, -2, 2), materials.StoneStairs, 2)
+        sb(o.trans(0, -2, 3), materials.StoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(0, -2, 4), materials.StoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(3, -2, 3), materials.StoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(3, -2, 4), materials.StoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(1, -2, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
+        sb(o.trans(2, -2, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
+        sb(o.trans(1, -2, 2), materials.StoneStairs, bp.stairs(bp.SOUTH))
+        sb(o.trans(2, -2, 2), materials.StoneStairs, bp.stairs(bp.SOUTH))
 
 
 class Pool(Blank):
@@ -2251,17 +2300,19 @@ class CircleOfSkulls(Blank):
                     SkullOwner = random.choice(custom_skulls)
                 else:
                     SkullOwner = None
-                dun.setblock(p.up(2), materials.MobHead, 1)
+                SkullRot = random.randint(0, 15)
+                dun.setblock(p.up(2), _skull_material(SkullType),
+                             {'rotation': str(SkullRot)})
                 root_tag = get_tile_entity_tags(eid="skull",
                                                 SkullType=SkullType,
                                                 ExtraType=SkullOwner,
-                                                Rot=random.randint(0, 15),
+                                                Rot=SkullRot,
                                                 Pos=(p.x, p.y - 2, p.z))
                 dun.tile_ents[p.up(2)] = root_tag
 
             elif(random.randint(0, 100) < 33):
                 ensurefloor(p)
-                dun.setblock(p.up(1), materials.Torch, 5)
+                dun.setblock(p.up(1), materials.Torch)
 
 
 class Cell(Blank):
@@ -2274,9 +2325,9 @@ class Cell(Blank):
         sb = self.parent.parent.setblock
 
         mats = [
-            (materials.Air, 0),  # 0
-            (materials._wall, 0),  # 1
-            (materials.IronBars, 0)  # 2
+            (materials.Air, None),  # 0
+            (materials._wall, None),  # 1
+            (materials.IronBars, None)  # 2
         ]
 
         center = self.parent.canvasCenter()
@@ -2337,8 +2388,7 @@ class Cell(Blank):
                        mats[template[x][z]][0],
                        mats[template[x][z]][1])
                     sb(p.up(2),
-                       materials._wall,
-                       0)
+                       materials._wall)
 
 
 class Farm(Blank):
@@ -2405,26 +2455,26 @@ class Farm(Blank):
         sb = self.parent.parent.setblock
 
         crops = [
-            (materials.Fern, 2),
-            (materials.TallGrass, 1),
-            (materials.DeadBush, 0),
-            (materials.RedMushroom, 0),
-            (materials.BrownMushroom, 0),
-            (materials.NetherWart, 0)
+            (materials.Fern, None),
+            (materials.TallGrass, None),
+            (materials.DeadBush, None),
+            (materials.RedMushroom, None),
+            (materials.BrownMushroom, None),
+            (materials.NetherWart, None)
         ]
 
         for loc in locs:
             # choose a random crop. there's a 33% change it'll be a dead bush
             # i mean good lord, it's in an UNDERGROUND ABANDONED dungeon (:
             if(random.randint(0, 100) < 34):
-                crop = (materials.DeadBush, 0)
+                crop = (materials.DeadBush, None)
             else:
                 crop = random.choice(crops)
 
             # choose an appropriate soil
-            soil = (materials.Dirt, 0)
+            soil = (materials.Dirt, None)
             if(crop[0] == materials.NetherWart):
-                soil = (materials.SoulSand, 0)
+                soil = (materials.SoulSand, None)
 
             # torches if it needs it to survive
             needsLight = 0
@@ -2441,45 +2491,48 @@ class Farm(Blank):
                     sb(p.down(1), soil[0], soil[1])
 
                     if(x == 0 or x == 5 or z == 0 or z == 5):
-                        sb(p, materials.Fence, 0)
+                        sb(p, materials.Fence)
 
             if(needsLight == 1):
-                sb(loc.trans(0, -1, 5), materials.Torch, 5)
-                sb(loc.trans(5, -1, 5), materials.Torch, 5)
-                sb(loc.trans(5, -1, 0), materials.Torch, 5)
-                sb(loc.trans(0, -1, 0), materials.Torch, 5)
+                sb(loc.trans(0, -1, 5), materials.Torch)
+                sb(loc.trans(5, -1, 5), materials.Torch)
+                sb(loc.trans(5, -1, 0), materials.Torch)
+                sb(loc.trans(0, -1, 0), materials.Torch)
 
             # Add some gates
-            sb(loc.trans(2, 0, 0), materials.FenceGate, 0)
-            sb(loc.trans(2, 0, 5), materials.FenceGate, 0)
+            sb(loc.trans(2, 0, 0), materials.FenceGate)
+            sb(loc.trans(2, 0, 5), materials.FenceGate)
 
 
 class WildGrowth(Farm):
     _name = 'wildgrowth'
 
     grassPercentage = 15
-    # format: mat, block val, top block val (tall flowers only)
+    # format: mat, block props, top block props (tall flowers only)
     flowers = [
-        ((materials.Air, 0), 80),
-        ((materials.Poppy, 0), 4),
-        ((materials.BlueOrchid, 1), 4),
-        ((materials.Allium, 2), 4),
-        ((materials.AzureBluet, 3), 4),
-        ((materials.RedTulip, 4), 1),
-        ((materials.OrangeTulip, 5), 1),
-        ((materials.WhiteTulip, 6), 1),
-        ((materials.PinkTulip, 7), 1),
-        ((materials.OxeyeDaisy, 8), 4),
-        ((materials.Dandelion, 0), 4),
-        ((materials.Lilac, 1, 8), 4),
-        ((materials.RoseBush, 4, 8), 4),
-        ((materials.Peony, 5, 8), 4),
-        ((materials.Fern, 2), 40),
-        ((materials.DeadBush, 0), 40),
-        ((materials.TallGrass, 1), 40),
-        ((materials.DoubleTallGrass, 3, 8), 40),
-        ((materials.DoubleFern, 2, 8), 40)
-        # (materials.Sunflower, 0, 8), #Doesn't look right underground
+        ((materials.Air, None), 80),
+        ((materials.Poppy, None), 4),
+        ((materials.BlueOrchid, None), 4),
+        ((materials.Allium, None), 4),
+        ((materials.AzureBluet, None), 4),
+        ((materials.RedTulip, None), 1),
+        ((materials.OrangeTulip, None), 1),
+        ((materials.WhiteTulip, None), 1),
+        ((materials.PinkTulip, None), 1),
+        ((materials.OxeyeDaisy, None), 4),
+        ((materials.Dandelion, None), 4),
+        ((materials.Lilac, _PLANT_LOWER, _PLANT_UPPER), 4),
+        ((materials.RoseBush, _PLANT_LOWER, _PLANT_UPPER), 4),
+        ((materials.Peony, _PLANT_LOWER, _PLANT_UPPER), 4),
+        ((materials.Fern, None), 40),
+        ((materials.DeadBush, None), 40),
+        ((materials.TallGrass, None), 40),
+        # In 1.12 these two entries were (DoubleTallGrass, 3) and
+        # (DoubleFern, 2), whose data values actually placed a large fern
+        # and tall grass respectively.
+        ((materials.DoubleFern, _PLANT_LOWER, _PLANT_UPPER), 40),
+        ((materials.DoubleTallGrass, _PLANT_LOWER, _PLANT_UPPER), 40)
+        # (materials.Sunflower, _PLANT_LOWER, _PLANT_UPPER), #Doesn't look right underground
     ]
 
     def plant(self, locs):
@@ -2496,9 +2549,9 @@ class WildGrowth(Farm):
                             sb(p.up(1), flower[0], flower[2])
                         # Place dirt/grass only under flowers
                         if(random.randint(0, 100) < self.grassPercentage):
-                            sb(p.down(1), materials.Grass, 0)
+                            sb(p.down(1), materials.Grass)
                         else:
-                            sb(p.down(1), materials.Dirt, 1)    # No grass dirt
+                            sb(p.down(1), materials.CoarseDirt)    # No grass dirt
         # Grow some vines
         sx = self.parent.size.x * self.parent.parent.room_size
         sz = self.parent.size.z * self.parent.parent.room_size
@@ -2542,43 +2595,47 @@ class WildGarden(WildGrowth):
     _name = 'wildgarden'
 
     grassPercentage = 45
-    # format: mat, block val, top block val (tall flowers only)
+    # format: mat, block props, top block props (tall flowers only)
     flowers = [
-        ((materials.Air, 0), 20),
-        ((materials.Poppy, 0), 4),
-        ((materials.BlueOrchid, 1), 4),
-        ((materials.Allium, 2), 4),
-        ((materials.AzureBluet, 3), 4),
-        ((materials.RedTulip, 4), 1),
-        ((materials.OrangeTulip, 5), 1),
-        ((materials.WhiteTulip, 6), 1),
-        ((materials.PinkTulip, 7), 1),
-        ((materials.OxeyeDaisy, 8), 4),
-        ((materials.Dandelion, 0), 4),
-        ((materials.Lilac, 1, 8), 4),
-        ((materials.RoseBush, 4, 8), 4),
-        ((materials.Peony, 5, 8), 4),
-        ((materials.Fern, 2), 2),
-        ((materials.TallGrass, 1), 2),
-        ((materials.DoubleTallGrass, 3, 8), 2),
-        ((materials.DoubleFern, 2, 8), 2)
-        # (materials.Sunflower, 0, 8), #Doesn't look right underground
+        ((materials.Air, None), 20),
+        ((materials.Poppy, None), 4),
+        ((materials.BlueOrchid, None), 4),
+        ((materials.Allium, None), 4),
+        ((materials.AzureBluet, None), 4),
+        ((materials.RedTulip, None), 1),
+        ((materials.OrangeTulip, None), 1),
+        ((materials.WhiteTulip, None), 1),
+        ((materials.PinkTulip, None), 1),
+        ((materials.OxeyeDaisy, None), 4),
+        ((materials.Dandelion, None), 4),
+        ((materials.Lilac, _PLANT_LOWER, _PLANT_UPPER), 4),
+        ((materials.RoseBush, _PLANT_LOWER, _PLANT_UPPER), 4),
+        ((materials.Peony, _PLANT_LOWER, _PLANT_UPPER), 4),
+        ((materials.Fern, None), 2),
+        ((materials.TallGrass, None), 2),
+        # In 1.12 these two entries were (DoubleTallGrass, 3) and
+        # (DoubleFern, 2), whose data values actually placed a large fern
+        # and tall grass respectively.
+        ((materials.DoubleFern, _PLANT_LOWER, _PLANT_UPPER), 2),
+        ((materials.DoubleTallGrass, _PLANT_LOWER, _PLANT_UPPER), 2)
+        # (materials.Sunflower, _PLANT_LOWER, _PLANT_UPPER), #Doesn't look right underground
     ]
 
 
 class Chapel(Blank):
     _name = 'chapel'
 
-    decos = ((materials.Cauldron, 2),
-             (materials.BlockOfRedstone, 0),
-             (materials.Banner, 4),
-             (materials.Chest, 5))
+    decos = ((materials.WaterCauldron, {'level': '2'}),
+             (materials.BlockOfRedstone, None),
+             (materials.Banner, {'rotation': '4'}),
+             (materials.Chest, {'facing': bp.EAST}))
 
     def render(self):
         if (self.parent.canvasWidth() < 8 or self.parent.canvasLength() < 8):
             return
 
-        # Choose a carpet color
+        # Choose a carpet color (a 1.12 colour number indexing
+        # _WOOL_BY_COLOUR / _CARPET_BY_COLOUR)
         # (Exclude some of the gaudier colours, e.g. pinks)
         carpetColor = random.choice([0, 1, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15])
 
@@ -2639,30 +2696,28 @@ class Chapel(Blank):
                             self.parent.canvasLength() // 2 - S_margin, 1):
                 p = o.trans(x, 0, z)
                 if(z == carpet_pos or z == carpet_pos + 1):
-                    sb(p.down(1),
-                       materials.Wool, carpetColor)
-                    sb(p, materials.WhiteCarpet, carpetColor)
+                    sb(p.down(1), _WOOL_BY_COLOUR[carpetColor])
+                    sb(p, _CARPET_BY_COLOUR[carpetColor])
                 elif(x % 2 == 0):
                     sb(p,
-                       materials.OakWoodStairs, 1)
+                       materials.OakWoodStairs, bp.stairs(bp.WEST))
 
         # carpet continues in front of pews
         for x in range(self.parent.canvasWidth() // 2 - E_margin,
                         self.parent.canvasWidth() // 2 - E_margin + 3, 1):
             for z in range(carpet_pos, carpet_pos + 2, 1):
                 p = o.trans(x, 0, z)
-                sb(p.down(1),
-                   materials.Wool, carpetColor)
-                sb(p, materials.WhiteCarpet, carpetColor)
+                sb(p.down(1), _WOOL_BY_COLOUR[carpetColor])
+                sb(p, _CARPET_BY_COLOUR[carpetColor])
 
         #altar and deco
         deco = random.choice(self.decos)
 
         mats = [
-            (materials.Air, 0),  # 0
+            (materials.Air, None),  # 0
             deco,  # 1
-            (materials.StoneBrickStairs, 6),  # 2
-            (materials.StoneBrickStairs, 7)  # 3
+            (materials.StoneBrickStairs, bp.stairs(bp.SOUTH, True)),  # 2
+            (materials.StoneBrickStairs, bp.stairs(bp.NORTH, True))  # 3
         ]
 
         template = [1, 0, 2, 3, 0, 1]
@@ -2805,7 +2860,7 @@ class ConstructionArea(Blank):
         if random.random() < .1:
             p = random.choice(list(canvas))
             canvas.remove(p)
-            sb(p + loc, materials.AnvilVeryDmg, 8)
+            sb(p + loc, materials.AnvilVeryDmg, {'facing': bp.SOUTH})
             sb(p.down(1) + loc, materials._floor)
 
         # Some random lumber
@@ -2820,25 +2875,25 @@ class ConstructionArea(Blank):
                     p + d * 2 not in canvas):
                 continue
 
-            data = 4
+            props = {'axis': 'x'}
             if d == Vec(0, 0, 1):
-                data = 8
+                props = {'axis': 'z'}
             num -= 1
             canvas.remove(p)
             canvas.remove(p + d)
             canvas.remove(p + d * 2)
-            sb(p + loc, materials.Wood, data)
+            sb(p + loc, materials.Wood, props)
             sb(p.down(1) + loc, materials._floor)
-            sb(p + d + loc, materials.Wood, data)
+            sb(p + d + loc, materials.Wood, props)
             sb(p.down(1) + d + loc, materials._floor)
-            sb(p + d * 2 + loc, materials.Wood, data)
+            sb(p + d * 2 + loc, materials.Wood, props)
             sb(p.down(1) + d * 2 + loc, materials._floor)
             # maybe stack them
             if (random.random() < .5):
                 p += Vec(0, -1, 0)
-                sb(p + loc, materials.Wood, data)
-                sb(p + d + loc, materials.Wood, data)
-                sb(p + d * 2 + loc, materials.Wood, data)
+                sb(p + loc, materials.Wood, props)
+                sb(p + d + loc, materials.Wood, props)
+                sb(p + d * 2 + loc, materials.Wood, props)
 
         # Scaffolding
         num = int(area // 128) + 1
