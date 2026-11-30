@@ -36,7 +36,7 @@ class Blank(object):
         self.floors = []
         self.ruins = []
         self.setData()
-        for x in xrange(4):
+        for x in range(4):
             if self.hallLength[x] == 0:
                 self.halls[x] = halls.new('Blank', self, x, 0)
 
@@ -493,7 +493,7 @@ class GreatHallNS(Basic):
             (materials.meta_stonedungeon, materials.StoneDoubleSlab),
             (materials.meta_mossycobblewall, materials.meta_mossycobble)
         ))
-        for n in xrange(0, 26, 3):
+        for n in range(0, 26, 3):
             if self.size.x > self.size.z:
                 p = self.c1 + Vec(3 + n, -1, 3)
                 d = Vec(0, 0, 9)
@@ -513,12 +513,12 @@ class GreatHallNS(Basic):
                 materials.IronBars
             ))
             s = self.parent.room_size - 1
-            for x in xrange(self.size.x):
-                for z in xrange(self.size.z):
-                    p = self.c1 + Vec(x * s + s / 2 + random.randint(0, 1),
+            for x in range(self.size.x):
+                for z in range(self.size.z):
+                    p = self.c1 + Vec(x * s + s // 2 + random.randint(0, 1),
                                       -height + 1,
-                                      z * s + s / 2 + random.randint(0, 1))
-                    for y in xrange(random.randint(1, 2)):
+                                      z * s + s // 2 + random.randint(0, 1))
+                    for y in range(random.randint(1, 2)):
                         self.parent.setblock(p, mat)
                         p = p.down(1)
                     for q in iterate_cube(p + Vec(-1, 0, -1), p + Vec(1, 0, 1)):
@@ -529,11 +529,11 @@ class GreatHallNS(Basic):
         # Type B - Hanging pendant
         else:
             s = self.parent.room_size - 1
-            for x in xrange(self.size.x):
-                for z in xrange(self.size.z):
-                    p = self.c1 + Vec(x * s + s / 2 + random.randint(0, 1),
+            for x in range(self.size.x):
+                for z in range(self.size.z):
+                    p = self.c1 + Vec(x * s + s // 2 + random.randint(0, 1),
                                       -height + 1,
-                                      z * s + s / 2 + random.randint(0, 1))
+                                      z * s + s // 2 + random.randint(0, 1))
                     self.parent.setblock(p, materials.Fence)
                     self.parent.setblock(p.down(1), materials.Fence)
                     self.parent.setblock(p.down(2), materials.Piston, 1)
@@ -563,7 +563,7 @@ class GreatHallNS(Basic):
         for p in iterate_cube(self.c1 + Vec(1, -1, 1),
                               self.c3 + Vec(-1, -height + 1, -1)):
             count = 0
-            perc = 90 - (p.y - self.loc.down(1).y) * (70 / 3)
+            perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
                     self.parent.blocks[p].material != materials.Air):
                 continue
@@ -576,7 +576,7 @@ class GreatHallNS(Basic):
                     count += 1
             if count >= 3:
                 webs[p] = True
-        for p, q in webs.items():
+        for p, q in list(webs.items()):
             self.parent.setblock(p, materials.Cobweb)
 
 
@@ -698,7 +698,7 @@ class CellBlock(Basic2x2):
                                      materials._wall, hide=True)
             # Extra chests for solving the combo.
             if (random.randint(1, 100) <= chest_rate):
-                chest_rate /= 2
+                chest_rate //= 2
                 cp = ss + doffset + Vec(-3, 0, 0)
                 if p.x > 1:
                     cp = ss + doffset + Vec(3, 0, 0)
@@ -706,7 +706,7 @@ class CellBlock(Basic2x2):
                 self.parent.addchest(cp)
             # Extra spawners becuase I'm a bastard.
             elif (random.randint(1, 100) <= spawner_rate):
-                spawner_rate /= 2
+                spawner_rate //= 2
                 cp = ss + doffset + Vec(-3, 0, 0)
                 if p.x > 1:
                     cp = ss + doffset + Vec(3, 0, 0)
@@ -1074,7 +1074,7 @@ class ThroneRoom(Basic):
             ssb(p, materials.Fence)
 
         # Entry stairs
-        for x in xrange(6):
+        for x in range(6):
             ssb(Vec(6, 5 + x, 1 + x), materials.meta_mossycobble)
             ssb(Vec(7, 5 + x, 1 + x), materials.meta_mossycobble)
             ssb(Vec(6, 5 + x, 2 + x), materials.meta_mossycobble)
@@ -1087,7 +1087,7 @@ class ThroneRoom(Basic):
                 ssb(p, materials.StoneStairs, 3)
 
         # Columns
-        for i in xrange(6):
+        for i in range(6):
             j = i * 4
             for p in iterate_cube(Vec(3, 0, 4 + j), Vec(3, 11, 5 + j)):
                 ssb(p, cmat[0])
@@ -1099,13 +1099,13 @@ class ThroneRoom(Basic):
             ssb(p, dmat[2])
         for p in iterate_cube(Vec(7, 10, 9), Vec(7, 10, 25)):
             ssb(p, dmat[3])
-        for x in xrange(20):
+        for x in range(20):
             p = Vec(random.randint(6, 9), 10, random.randint(9, 25))
             sb(o + p, materials.Air)
 
         # Throne
         # Stairs
-        for x in xrange(3):
+        for x in range(3):
             ssb(Vec(7, 10 - x, 24 + x), materials.StoneStairs, 2)
             ssb(Vec(7, 10 - x, 25 + x), materials.meta_mossycobble)
             ssb(Vec(7, 10 - x, 26 + x), materials.meta_mossycobble)
@@ -1182,8 +1182,8 @@ class ThroneRoom(Basic):
         )
         w = random.choice([materials.BlackWool,
                            materials.RedWool])
-        for y in xrange(10):
-            for x in xrange(16):
+        for y in range(10):
+            for x in range(16):
                 if wall[y][x] == 1:
                     sb(o + Vec(x, y + 1, 31), w)
                 elif wall[y][x] == 2:
@@ -1200,7 +1200,7 @@ class ThroneRoom(Basic):
             self.parent.addchest(o + Vec(8, 7, 30), 0)
 
         # Spawners
-        for i in xrange(7):
+        for i in range(7):
             j = i * 4
             if (random.random() < 0.5):
                 sb(o + Vec(0, 10, 4 + j), materials.Spawner)
@@ -1227,7 +1227,7 @@ class ThroneRoom(Basic):
         webs = {}
         for p in iterate_cube(o.down(1), o.trans(15, 4, 31)):
             count = 0
-            perc = 90 - (p.y - self.loc.down(1).y) * (70 / 3)
+            perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
                     self.parent.blocks[p].material != materials.Air):
                 continue
@@ -1240,7 +1240,7 @@ class ThroneRoom(Basic):
                     count += 1
             if count >= 3:
                 webs[p] = True
-        for p, q in webs.items():
+        for p, q in list(webs.items()):
             self.parent.setblock(p, materials.Cobweb)
 
 
@@ -1385,7 +1385,7 @@ class SpiderLair(Basic):
             self.parent.room_height
         q = self.loc + Vec(0, 4, 0)
         for p in inner_cave.iterate_map(cave_factory.FLOOR):
-            for x in xrange(pit_depth + 1):
+            for x in range(pit_depth + 1):
                 self.parent.setblock(q + Vec(p[0], x, p[1]), materials.Air)
             self.parent.setblock(q + Vec(p[0], 0, p[1]), materials.Cobweb)
             pit_blocks.append(q + Vec(p[0], 0, p[1]))
@@ -1402,7 +1402,7 @@ class SpiderLair(Basic):
             self.parent.addchest(c, loottable._maxtier)
         # Spider spawners, Easy mode version is in the web
         if (self._is_easymode):
-            for x in xrange(3):
+            for x in range(3):
                 s = random.choice(pit_blocks)
                 pit_blocks.remove(s)
                 self.parent.setblock(s, materials.Spawner)
@@ -1427,7 +1427,7 @@ class SpiderLair(Basic):
         webs = {}
         for p in iterate_cube(self.loc.down(1), self.loc.trans(15, 3, 31)):
             count = 0
-            perc = 90 - (p.y - self.loc.down(1).y) * (70 / 3)
+            perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
                     self.parent.blocks[p].material != materials.Air):
                 continue
@@ -1440,7 +1440,7 @@ class SpiderLair(Basic):
                     count += 1
             if count >= 3:
                 webs[p] = True
-        for p, q in webs.items():
+        for p, q in list(webs.items()):
             self.parent.setblock(p, materials.Cobweb)
 
 
@@ -1567,7 +1567,7 @@ class EndPortal(Basic2x2):
         for room in rooms:
             r = self.parent.rooms[room]
             r._pistontrap = False
-            for h in xrange(4):
+            for h in range(4):
                 if r.hallLength[h] > 0:
                     if (h == 0 or h == 3):
                         r.hallLength[h] = 3
@@ -1596,8 +1596,8 @@ class EndPortal(Basic2x2):
         # custom setblock
         def sb(p, mat, data=0, hide=False, stairdat=False, flip=False):
             if stairdat:
-                x = p.x - o.x - (sx - 1) / 2
-                z = p.z - o.z - (sz - 1) / 2
+                x = p.x - o.x - (sx - 1) // 2
+                z = p.z - o.z - (sz - 1) // 2
                 if (abs(x) == abs(z)):
                     mat = materials.StoneBrick
                     data = 0
@@ -1774,8 +1774,8 @@ class EndPortal(Basic2x2):
                     [0, 0, 0, 3, 0, 0, 0],
                     [0, 0, 0, 3, 0, 0, 0]]
             ])
-        for y in xrange(7):
-            for x in xrange(7):
+        for y in range(7):
+            for x in range(7):
                 if wall[y][x] == 2:
                     sb(o + Vec(x + 12, y + 1, 0), dmat[0])
                     sb(o + Vec(x + 12, y + 1, 30), dmat[0])
@@ -1819,7 +1819,7 @@ class Arena(Basic2x2):
         #sy = self.parent.room_height
         for room in rooms:
             r = self.parent.rooms[room]
-            for h in xrange(4):
+            for h in range(4):
                 if r.hallLength[h] > 0:
                     r.hallLength[h] = 1
             r.hallSize = [[1, sx - 1],
@@ -1913,7 +1913,7 @@ class Arena(Basic2x2):
         ssb(Vec(15, 4, 5), materials.OakWoodSlab)
 
         # Stairs
-        for y in xrange(5, sy - 3):
+        for y in range(5, sy - 3):
             p = Vec(25 - 2 * y, y, 4)
             for q in iterate_cube(p, p.trans(-1, 0, 1)):
                 ssb(q, materials.OakWoodPlanks)
@@ -2066,7 +2066,7 @@ class Crypt(Basic):
             ssb(p + Vec(1, -1, 0), materials.IronBars)
 
         # Entry stairs
-        for x in xrange(6):
+        for x in range(6):
             ssb(Vec(6, 5 + x, 1 + x), materials.meta_mossystonebrick)
             ssb(Vec(7, 5 + x, 1 + x), materials.meta_mossystonebrick)
             ssb(Vec(6, 5 + x, 2 + x), materials.meta_mossystonebrick)
@@ -2083,7 +2083,7 @@ class Crypt(Basic):
             ssb(p, dmat[1])
         for p in iterate_cube(Vec(7, 11, 9), Vec(7, 11, 25)):
             ssb(p, dmat[0])
-        for x in xrange(20):
+        for x in range(20):
             p = Vec(random.randint(6, 9), 11, random.randint(9, 25))
             sb(o + p, materials._floor)
 
@@ -2140,8 +2140,8 @@ class Crypt(Basic):
             ]
         )
         w = materials.StoneBrick
-        for y in xrange(10):
-            for x in xrange(16):
+        for y in range(10):
+            for x in range(16):
                 if wall[y][x] == 1:
                     sb(o + Vec(x, y + 1, 31), w)
                 elif wall[y][x] == 2:
@@ -2153,12 +2153,12 @@ class Crypt(Basic):
         loota = []
         lootb = []
         bone = items.byName('bone')
-        for slot in xrange(11, 15, 1):
+        for slot in range(11, 15, 1):
             loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
             lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
-        for slot in xrange(18, 27, 1):
+        for slot in range(18, 27, 1):
             loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
-        for slot in xrange(0, 9, 1):
+        for slot in range(0, 9, 1):
             lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
 
         # Random stuff to be buried with.
@@ -2192,7 +2192,7 @@ class Crypt(Basic):
                     (items.byName('creeper head'), 1)]
 
         # Small sarcophagi
-        for zoff in xrange(0, 24, 6):
+        for zoff in range(0, 24, 6):
             ssb(Vec(2, 10, 1 + zoff), materials.Sandstone)
             ssb(Vec(1, 10, 2 + zoff), materials.Sandstone)
             ssb(Vec(3, 10, 2 + zoff), materials.Sandstone)
@@ -2333,7 +2333,7 @@ class Crypt(Basic):
         webs = {}
         for p in iterate_cube(o.down(1), o.trans(15, 4, 31)):
             count = 0
-            perc = 90 - (p.y - self.loc.down(1).y) * (70 / 3)
+            perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
                     self.parent.blocks[p].material != materials.Air):
                 continue
@@ -2346,7 +2346,7 @@ class Crypt(Basic):
                     count += 1
             if count >= 3:
                 webs[p] = True
-        for p, q in webs.items():
+        for p, q in list(webs.items()):
             self.parent.setblock(p, materials.Cobweb)
 
 
@@ -2470,7 +2470,7 @@ class IllagerLibrary(Basic):
             sb(o + p, materials.Fence)
 
         # Entry stairs
-        for x in xrange(6):
+        for x in range(6):
             ssb(Vec(7, 5 + x, 1 + x), materials.meta_mossycobble)
             ssb(Vec(7, 5 + x, 2 + x), materials.meta_mossycobble)
             ssb(Vec(7, 5 + x, 3 + x), materials.StoneStairs, 3)
@@ -2483,24 +2483,24 @@ class IllagerLibrary(Basic):
 
         # Book Cases
         # Cases along walls
-        for i in xrange(8):
+        for i in range(8):
             j = i * 4
             for p in iterate_cube(Vec(1, 1, 1 + j), Vec(1, 10, 3 + j)):
                 ssb(p, materials.Bookshelf)
         # 50% of the cases along the walls have extensions
         locations = set(
         )
-        for i in xrange(8):
-            for j in xrange(2):
+        for i in range(8):
+            for j in range(2):
                 locations.add(Vec(2+j*8, 8, 2+i*4))
-        for i in xrange(len(locations)/2):
+        for i in range(len(locations)//2):
             j = random.choice(list(locations))
             locations.remove(j)
             for p in iterate_cube(j, j+Vec(3, 2, 0)):
                 sb(o+p, materials.Bookshelf)
 
         # Ladders
-        for i in xrange(1, 8, 2):
+        for i in range(1, 8, 2):
             j = i * 4
             for p in iterate_cube(Vec(1, 1, j), Vec(1, 10, j)):
                 sb(o + p, materials.Ladder, 5)
@@ -2513,7 +2513,7 @@ class IllagerLibrary(Basic):
         for p in iterate_cube(Vec(7, 10, 11), Vec(8, 10, 16)):
             sb(o + p, dmat[1])
             sb(o + p.s(9), dmat[1])
-        for x in xrange(20):
+        for x in range(20):
             p = Vec(random.randint(6, 9), 10, random.randint(9, 29))
             sb(o + p, materials.Air)
             sb(o + p.down(1), materials._floor)
@@ -2548,7 +2548,7 @@ class IllagerLibrary(Basic):
         webs = {}
         for p in iterate_cube(o.down(1), o.trans(15, 4, 31)):
             count = 0
-            perc = 90 - (p.y - self.loc.down(1).y) * (70 / 3)
+            perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
                     self.parent.blocks[p].material != materials.Air):
                 continue
@@ -2561,7 +2561,7 @@ class IllagerLibrary(Basic):
                     count += 1
             if count >= 3:
                 webs[p] = True
-        for p, q in webs.items():
+        for p, q in list(webs.items()):
             self.parent.setblock(p, materials.Cobweb)
 
         # A little light
@@ -2663,7 +2663,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(self.halls[0].size):
+            for p in range(self.halls[0].size):
                 self.entrances.add(
                     (
                         self.halls[0].offset+p,
@@ -2682,7 +2682,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(room_sw.halls[0].size):
+            for p in range(room_sw.halls[0].size):
                 self.entrances.add(
                     (
                         16 + room_sw.halls[0].offset + p,
@@ -2702,7 +2702,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(room_se.halls[1].size):
+            for p in range(room_se.halls[1].size):
                 self.entrances.add(
                     (
                         self.sz - 1,
@@ -2721,7 +2721,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(room_sw.halls[1].size):
+            for p in range(room_sw.halls[1].size):
                 self.entrances.add(
                     (
                         self.sz - 1,
@@ -2741,7 +2741,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(room_ne.halls[2].size):
+            for p in range(room_ne.halls[2].size):
                 self.entrances.add(
                     (
                         room_ne.halls[2].offset + p,
@@ -2760,7 +2760,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(room_se.halls[2].size):
+            for p in range(room_se.halls[2].size):
                 self.entrances.add(
                     (
                         16 + room_se.halls[2].offset + p,
@@ -2780,7 +2780,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(self.halls[3].size):
+            for p in range(self.halls[3].size):
                 self.entrances.add(
                     (
                         0,
@@ -2799,7 +2799,7 @@ class DiamondCavern(Blank):
                 )
             )
             # Note entrance
-            for p in xrange(room_ne.halls[3].size):
+            for p in range(room_ne.halls[3].size):
                 self.entrances.add(
                     (
                         0,
@@ -2843,13 +2843,13 @@ class DiamondCavern(Blank):
         for p in cave.iterate_map(cave_factory.FLOOR):
             q = Vec(p[0], 0, p[1])
             sb(q, materials.StoneMonsterEgg, hide=True)
-            for i in xrange(sy-2):
+            for i in range(sy-2):
                 sb(q.down(i+1), materials.Air)
             sb(q.down(sy-1), materials.StoneMonsterEgg)
         # Walls
         for p in cave.iterate_walls():
             q = Vec(p[0], 0, p[1])
-            for i in xrange(sy):
+            for i in range(sy):
                 sb(q.down(i), materials.StoneMonsterEgg)
 
         # Slope walls
@@ -2865,7 +2865,7 @@ class DiamondCavern(Blank):
             sb(q.down(sy-2), materials.StoneMonsterEgg)
 
         # Draw slopes down from any entrances
-        for y in xrange(sy):
+        for y in range(sy):
             for p in self.entrances:
                 p1 = Vec(p[0]-y, y+4, p[1]-y)
                 p2 = Vec(p[0]+y, y+4, p[1]+y)
@@ -3092,7 +3092,7 @@ class SandstoneCavern(Blank):
             Vec(self.sx - 1, self.sy - 2, self.sz - 1),
             Vec(0, self.sy - 2, self.sz - 1))
         self.features.append(features.new('blank', self))
-        if self._floortype is not '':
+        if self._floortype != '':
             self.floors.append(floors.new(self._floortype, self))
 
     def placeCavernHalls(self, cave):
@@ -3430,7 +3430,7 @@ class Diamond(Blank):
         func = iterate_points_inside_flat_poly
         p = self.loc
         # Air space
-        for y in xrange(self.loc.y, self.loc.y+height):
+        for y in range(self.loc.y, self.loc.y+height):
             for x in func(*self.poly):
                 q = p + x
                 self.parent.setblock(Vec(q.x, y, q.z), materials.Air)
@@ -3441,7 +3441,7 @@ class Diamond(Blank):
         for x in func(*self.poly):
             self.parent.setblock(p+x, materials._ceiling)
         # Walls
-        for y in xrange(self.loc.y, self.loc.y+height):
+        for y in range(self.loc.y, self.loc.y+height):
             for x in iterate_flat_poly(*self.poly):
                 q = p + x
                 self.parent.setblock(Vec(q.x, y, q.z), materials._wall)
@@ -3634,15 +3634,16 @@ class Pit(Blank):
     def render(self):
         pn = perlin.SimplexNoise(256)
         # Sand pit!
-        maxhall = max(map(lambda x: x.size, self.halls))
+        maxhall = max([x.size for x in self.halls])
         if (self.depth > 1 and
                 random.randint(1, 100) <= cfg.sand_traps):
             self.sandpit = True
-            if [f for f in self.floors if f._name == 'bridges']:
-                f.sandpit = True
+            for f in self.floors:
+                if f._name == 'bridges':
+                    f.sandpit = True
             # 50/50 chance of adding some columns to further the illusion.
             if ([f for f in cfg.master_features if (f[0] == 'columns' and
-                                                    f[1] > 0)] and
+                                                    int(f[1]) > 0)] and
                     random.randint(1, 100) <= 50):
                 self.features.append(features.new('columns', self))
 
@@ -3660,9 +3661,9 @@ class Pit(Blank):
             # these can be traversed without building.
             b = set()
             y = self.canvasHeight() + 1
-            for h in xrange(4):
+            for h in range(4):
                 if (self.halls[h].size > 0):
-                    for x in xrange(1, self.halls[h].size - 1):
+                    for x in range(1, self.halls[h].size - 1):
                         if h == 0:
                             b.add (
                                 Vec(
@@ -3946,7 +3947,7 @@ class PitBottom(Blank):
 
     def placed(self):
         self.floor = random.choice(('floor', 'lava', 'cactus'))
-        if (self.floor is not 'floor'):
+        if (self.floor != 'floor'):
             self.floors.append(floors.new('blank', self))
             self.features.append(features.new('blank', self))
         return [self.pos]
@@ -3967,9 +3968,9 @@ class PitBottom(Blank):
             # these can be traversed without building.
             b = set()
             y = self.canvasHeight() + 1
-            for h in xrange(4):
+            for h in range(4):
                 if (self.halls[h].size > 0):
-                    for x in xrange(1, self.halls[h].size - 1):
+                    for x in range(1, self.halls[h].size - 1):
                         if h == 0:
                             b.add (
                                 Vec(
@@ -4135,15 +4136,15 @@ class Corridor(Blank):
         if (self.halls[2].size):
             x1 = min(x1, self.halls[2].offset)
             numhalls += 1
-        if (x1 is 1000):
-            x1 = self.parent.room_size / 2 - 2
+        if (x1 == 1000):
+            x1 = self.parent.room_size // 2 - 2
         # x2 bounds (East side)
         if (self.halls[0].size):
             x2 = self.halls[0].offset + self.halls[0].size - 1
         if (self.halls[2].size):
             x2 = max(x2, self.halls[2].offset + self.halls[2].size - 1)
-        if (x2 is -1):
-            x2 = self.parent.room_size / 2 + 2
+        if (x2 == -1):
+            x2 = self.parent.room_size // 2 + 2
         # z1 bounds (North side)
         if (self.halls[1].size):
             z1 = self.halls[1].offset
@@ -4151,15 +4152,15 @@ class Corridor(Blank):
         if (self.halls[3].size):
             z1 = min(z1, self.halls[3].offset)
             numhalls += 1
-        if (z1 is 1000):
-            z1 = self.parent.room_size / 2 - 2
+        if (z1 == 1000):
+            z1 = self.parent.room_size // 2 - 2
         # z2 bounds (South side)
         if (self.halls[1].size):
             z2 = self.halls[1].offset + self.halls[1].size - 1
         if (self.halls[3].size):
             z2 = max(z2, self.halls[3].offset + self.halls[3].size - 1)
-        if (z2 is -1):
-            z2 = self.parent.room_size / 2 + 2
+        if (z2 == -1):
+            z2 = self.parent.room_size // 2 + 2
         # Orient the sides
         if (x1 > x2):
             t = x1
@@ -4245,8 +4246,8 @@ class Corridor(Blank):
                 stepw = Vec(0, 0, 1)
                 stepl = Vec(1, 0, 0)
             h = 1
-            for l in xrange(length):
-                for w in xrange(width):
+            for l in range(length):
+                for w in range(width):
                     p = start + (stepw * w) + (stepl * l)
                     for x in iterate_cube(p, p.up(h + random.randint(0, 1))):
                         mat = weighted_choice(ores)
@@ -4261,7 +4262,7 @@ def drawExitPortal(pos, dungeon, NS=False):
         return
     # If portal exit isn't set, abort.
     if dungeon.dinfo['portal_exit'] == Vec(0, 0, 0):
-        print 'WARNING: Skipping exit portal. portal_exit is', dungeon.dinfo['portal_exit']
+        print('WARNING: Skipping exit portal. portal_exit is', dungeon.dinfo['portal_exit'])
         return
     # are we drawing WE or NS?
     if NS:
@@ -4328,7 +4329,7 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
 def new(name, parent, pos):
     '''Return a new instance of the room of a given name. Supply the parent
     dungeon object and maze position.'''
-    if name in _rooms.keys():
+    if name in list(_rooms.keys()):
         return _rooms[name](parent, pos)
     return Blank(parent, pos)
 
@@ -4382,8 +4383,8 @@ def pickRoom(dungeon, dsize, pos,
         # Generate a list of horizontal offsets to test, and test them in a
         # random order.
         of = []
-        for x in xrange(size.x + 1):
-            for z in xrange(size.z + 1):
+        for x in range(size.x + 1):
+            for z in range(size.z + 1):
                 of.append(Vec(-x, 0, -z))
         random.shuffle(of)
         for o in of:

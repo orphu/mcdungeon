@@ -30,7 +30,7 @@ class TempLevel(object):
         elif createFunc:
             createFunc(tmpname)
         else:
-            raise IOError, "File %s not found." % filename
+            raise IOError("File %s not found." % filename)
 
         self.tmpname = tmpname
         self.level = mclevel.fromFile(tmpname)
@@ -50,5 +50,5 @@ class TempLevel(object):
 
             if os.path.isdir(filename):
                 shutil.rmtree(filename)
-            else:
+            elif os.path.exists(filename):
                 os.unlink(filename)

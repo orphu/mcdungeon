@@ -103,7 +103,7 @@ class Stairwell(Blank):
                 (materials.StoneBrickStairs, materials.meta_stonedungeon)
             ])
             # Draw the steps
-            for x in xrange(6):
+            for x in range(6):
                 for p in iterate_cube(start.trans(x, -x, 1),
                                       start.trans(x, -x, 4)):
                     self.parent.parent.setblock(p,
@@ -206,9 +206,9 @@ class TripleStairs(Stairwell):
              [0, 0, 5, 5, 0, 0]]
         ]
         # place the stuff
-        for y in xrange(6):
-            for x in xrange(6):
-                for z in xrange(7):
+        for y in range(6):
+            for x in range(6):
+                for z in range(7):
                     sb(start.trans(x, y, z),
                         mats[template[y][z][x]][0],
                         mats[template[y][z][x]][1])
@@ -255,9 +255,9 @@ class TowerWithLadder(Stairwell):
             [0, 1, 1, 1, 1, 0]]
 
         # place the stuff
-        for y in xrange(2):
-            for x in xrange(6):
-                for z in xrange(6):
+        for y in range(2):
+            for x in range(6):
+                for z in range(6):
                     sb(start.trans(x, y * 6 - 1, z),
                        mats[template[z][x]][0],
                        mats[template[z][x]][1])
@@ -345,9 +345,9 @@ class Scaffolding(Stairwell):
         ]
 
         # place the stuff
-        for y in xrange(7):
-            for x in xrange(6):
-                for z in xrange(6):
+        for y in range(7):
+            for x in range(6):
+                for z in range(6):
                     sb(start.trans(x, y, z),
                        mats[template[y][z][x]][0],
                        mats[template[y][z][x]][1])
@@ -365,7 +365,7 @@ class Chasm(Blank):
         # We'll render across the whole block, since that will look cool
         y = self.parent.canvasHeight()
         flip = random.randint(0, 1)
-        for x in xrange(2, self.parent.parent.room_size * self.parent.size.x - 2):
+        for x in range(2, self.parent.parent.room_size * self.parent.size.x - 2):
             if (flip == 1):
                 for p in iterate_cube(self.parent.loc +
                                       Vec(self.parent.parent.room_size * self.parent.size.x - x - 1,
@@ -438,11 +438,11 @@ class Columns(Blank):
             return
         c = self.parent.canvasCenter()
         height = self.parent.canvasHeight() - 1
-        start = random.randint(0, limit / 2 - 1)
-        stop = limit / 2
+        start = random.randint(0, limit // 2 - 1)
+        stop = limit // 2
         step = random.randint(2, 3)
         mat = random.choice(self.mats)
-        for x in xrange(start, stop, step):
+        for x in range(start, stop, step):
             for p in iterate_cube(Vec(c.x - x, 1, c.z - x),
                                   Vec(c.x - x, height, c.z - x)):
                 self.parent.parent.setblock(self.parent.loc + p, mat)
@@ -485,11 +485,11 @@ class Arcane(Blank):
             o = self.parent.loc + Vec(center.x,
                                       self.parent.canvasHeight() - 1,
                                       center.z)
-            o = o + Vec(-self.parent.canvasWidth() / 2,
+            o = o + Vec(-self.parent.canvasWidth() // 2,
                         0,
-                        -self.parent.canvasLength() / 2)
-            for x in xrange(self.parent.canvasWidth() / 3 + 1):
-                for z in xrange(self.parent.canvasLength() / 3 + 1):
+                        -self.parent.canvasLength() // 2)
+            for x in range(self.parent.canvasWidth() // 3 + 1):
+                for z in range(self.parent.canvasLength() // 3 + 1):
                     if random.random() < 0.5:
                         q = Vec(o.x + x * 3, o.y, o.z + z * 3)
                         sb(q, materials.RedstoneWire)
@@ -580,11 +580,11 @@ class MessHall(Blank):
             return
         sb = self.parent.parent.setblock
         # Draw tables. cram several in the room if it is large enough.
-        for x in xrange(self.parent.size.x):
-            for z in xrange(self.parent.size.z):
+        for x in range(self.parent.size.x):
+            for z in range(self.parent.size.z):
                 rp = self.parent.pos + Vec(x, 0, z)
                 if (self.parent.parent.rooms[rp].features[0]._is_stairwell is False and
-                        self.parent.parent.rooms[rp].features[0]._name is not 'blank'):
+                        self.parent.parent.rooms[rp].features[0]._name != 'blank'):
                     p = self.parent.loc + Vec(
                         x * self.parent.parent.room_size,
                         self.parent.canvasHeight() - 1,
@@ -610,9 +610,9 @@ class MessHall(Blank):
         # Draw a fire pit in the middle
         center = self.parent.canvasCenter()
         size = 2
-        p0 = Vec(center.x - size / 2 + 1,
+        p0 = Vec(center.x - size // 2 + 1,
                  self.parent.canvasHeight(),
-                 center.z - size / 2 + 1) + self.parent.loc
+                 center.z - size // 2 + 1) + self.parent.loc
         p1 = p0.trans(size - 1, 0, size - 1)
         for p in iterate_disc(p0 + Vec(-2, 0, -2), p1 + Vec(2, 0, 2)):
             sb(p, materials._floor)
@@ -647,9 +647,9 @@ class Dais(Blank):
             pfunc = iterate_disc
             sfunc = iterate_tube
 
-        p0 = Vec(center.x - size / 2 + 1,
+        p0 = Vec(center.x - size // 2 + 1,
                  self.parent.canvasHeight(),
-                 center.z - size / 2 + 1) + self.parent.loc
+                 center.z - size // 2 + 1) + self.parent.loc
         p1 = p0.trans(size - 1, 0, size - 1)
 
         if torches:
@@ -737,7 +737,7 @@ class SecretRoom(Blank):
 
         room = self.parent
         d = 0
-        for x in xrange(4):
+        for x in range(4):
             if room.halls[x]._name != 'blank':
                 d = x
         offset = room.halls[d].offset
@@ -785,13 +785,13 @@ class SecretRoom(Blank):
         spos = spos + dl * length - dw * 2
 
         if self.parent.parent.args.debug:
-            print
-            print 'room:', room.pos
-            print 'dir:', d
-            print 'offset:', offset
-            print 'dl:', dl
-            print 'dw:', dw
-            print
+            print()
+            print('room:', room.pos)
+            print('dir:', d)
+            print('offset:', offset)
+            print('dl:', dl)
+            print('dw:', dw)
+            print()
 
         mats = [
             [materials.Air, 0],                  # 0 (ignore these)
@@ -908,9 +908,9 @@ class SecretRoom(Blank):
                 mats[11][1] = 4
 
         # Draw the mechanism
-        for y in xrange(6):
-            for w in xrange(6):
-                for l in xrange(5):
+        for y in range(6):
+            for w in range(6):
+                for l in range(5):
                     p = spos + dl * l + dw * w + Vec(0, 1, 0) * y
                     sb(p,
                        mats[template[y][w][l]][0],
@@ -1010,8 +1010,8 @@ class SecretStudy(SecretRoom):
             [0, 4, 5, 4]
         ]
         oo = self.c1.trans(4, -1, 3)
-        for x in xrange(2):
-            for z in xrange(4):
+        for x in range(2):
+            for z in range(4):
                 p = oo.trans(x, 0, z)
                 sb(p,
                    mats[template[x][z]][0],
@@ -1100,8 +1100,8 @@ class SecretAlchemyLab(SecretRoom):
             [4, 5, 4, 0]
         ]
         oo = self.c1.trans(4, -1, 3)
-        for x in xrange(2):
-            for z in xrange(4):
+        for x in range(2):
+            for z in range(4):
                 p = oo.trans(x, 0, z)
                 sb(p,
                    mats[template[x][z]][0],
@@ -1220,12 +1220,12 @@ class SecretSepulchure(SecretRoom):
         loota = []
         lootb = []
         bone = items.byName('bone')
-        for slot in xrange(11, 15, 1):
+        for slot in range(11, 15, 1):
             loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
             lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
-        for slot in xrange(18, 27, 1):
+        for slot in range(18, 27, 1):
             loota.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
-        for slot in xrange(0, 9, 1):
+        for slot in range(0, 9, 1):
             lootb.append(loottable.Loot(slot, 1, bone.value, bone.data, ''))
 
         # Random stuff to be buried with. Like Crypt, but not as good.
@@ -1290,9 +1290,9 @@ class SecretSepulchure(SecretRoom):
         )
         )
         tomb_name = 'Here lies ' + self.parent.parent.namegen.genname()
-        for y in xrange(2):
-            for x in xrange(4):
-                for z in xrange(3):
+        for y in range(2):
+            for x in range(4):
+                for z in range(3):
                     p = bl + rt * (x + 3) + fw * (z + 2) + \
                         Vec(0, -1, 0) * (y + 1)
                     sb(p,
@@ -1320,8 +1320,8 @@ class SecretSepulchure(SecretRoom):
             (6, 0, 5, 0, 0),
             (4, 7, 3, 0, 0),
         )
-        for y in xrange(3):
-            for z in xrange(5):
+        for y in range(3):
+            for z in range(5):
                 p = bl + rt + fw * (z + 1) + Vec(0, 1, 0) * (-3 + y)
                 sb(p,
                    mats[template[y][z]][0],
@@ -1882,7 +1882,7 @@ class SecretArmory(SecretRoom):
         else:
             displayname = name + "'s " + item.split()[-1]
 
-        xplevel = (int(self.c1.y / dungeon.room_height) + 1) * 5
+        xplevel = (int(self.c1.y // dungeon.room_height) + 1) * 5
         tags = get_entity_item_tags("item",
                                     Pos=self.c1 + pos.up(1),
                                     Age=-32768,
@@ -1978,8 +1978,8 @@ class SecretEnchantingLibrary(SecretRoom):
             (3, 3, 2, 0, 2, 0, 2, 3, 3),
             (1, 3, 3, 3, 3, 3, 3, 3, 1)
         )
-        for x in xrange(9):
-            for z in xrange(9):
+        for x in range(9):
+            for z in range(9):
                 if template[z][x] != 1:
                     p = bl + rt * (x + 1) + fw * (z + 1)
                     sb(p,
@@ -2001,7 +2001,7 @@ class SecretEnchantingLibrary(SecretRoom):
             sb(self.c1 + p.up(1), materials.BlockOfRedstone, hide=True)
 
         # The book cases
-        levs = int(self.c1.y / dungeon.room_height) + 1
+        levs = int(self.c1.y // dungeon.room_height) + 1
         spots = [
             Vec(5, 2, 3), Vec(5, 1, 3),
             Vec(3, 2, 6), Vec(3, 1, 6),
@@ -2137,8 +2137,8 @@ class Forge(Blank):
                         '',
                         flag=s[0].flag))
 
-        for x in xrange(4):
-            for z in xrange(6):
+        for x in range(4):
+            for z in range(6):
                 p = o.trans(x, 0, z)
                 sb(p,
                    mats[template[x][z]][0],
@@ -2183,9 +2183,9 @@ class Pool(Blank):
         size = random.randint(4,
                               min(self.parent.canvasWidth(),
                                   self.parent.canvasLength()) - 2)
-        p0 = Vec(center.x - size / 2 + 1,
+        p0 = Vec(center.x - size // 2 + 1,
                  self.parent.canvasHeight(),
-                 center.z - size / 2 + 1) + self.parent.loc
+                 center.z - size // 2 + 1) + self.parent.loc
         p1 = p0.trans(size - 1, 0, size - 1)
         for p in iterate_disc(p0, p1):
             self.parent.parent.setblock(p, materials.Water)
@@ -2205,9 +2205,9 @@ class CircleOfSkulls(Blank):
         size = random.randint(6,
                               min(self.parent.canvasWidth(),
                                   self.parent.canvasLength()) - 1)
-        p0 = Vec(center.x - size / 2 + 1,
+        p0 = Vec(center.x - size // 2 + 1,
                  self.parent.canvasHeight(),
-                 center.z - size / 2 + 1) + self.parent.loc
+                 center.z - size // 2 + 1) + self.parent.loc
         p1 = p0.trans(size - 1, 0, size - 1)
 
         skulls = (
@@ -2327,8 +2327,8 @@ class Cell(Blank):
                 [1, 1, s, s, 1, 1]
             ]
 
-            for x in xrange(6):
-                for z in xrange(6):
+            for x in range(6):
+                for z in range(6):
                     p = loc.trans(x, 0, z)
                     sb(p,
                        mats[template[x][z]][0],
@@ -2432,8 +2432,8 @@ class Farm(Blank):
                     or crop[0] == materials.TallGrass):
                 needsLight = 1
 
-            for x in xrange(6):
-                for z in xrange(6):
+            for x in range(6):
+                for z in range(6):
                     p = loc.trans(x, 0, z)
                     if(random.randint(0, 100) < 40):
                         sb(p, crop[0], crop[1])
@@ -2486,8 +2486,8 @@ class WildGrowth(Farm):
         sb = self.parent.parent.setblock
 
         for loc in locs:
-            for x in xrange(6):
-                for z in xrange(6):
+            for x in range(6):
+                for z in range(6):
                     p = loc.trans(x, 0, z)
                     if(random.randint(0, 100) < 45):
                         flower = weighted_choice(self.flowers)
@@ -2633,10 +2633,10 @@ class Chapel(Blank):
                 carpet_pos -= 4
 
         # pews
-        for x in xrange(-1 * self.parent.canvasWidth() / 2 + W_margin,
-                        self.parent.canvasWidth() / 2 - E_margin, 1):
-            for z in xrange(-1 * self.parent.canvasLength() / 2 + N_margin,
-                            self.parent.canvasLength() / 2 - S_margin, 1):
+        for x in range(-1 * self.parent.canvasWidth() // 2 + W_margin,
+                        self.parent.canvasWidth() // 2 - E_margin, 1):
+            for z in range(-1 * self.parent.canvasLength() // 2 + N_margin,
+                            self.parent.canvasLength() // 2 - S_margin, 1):
                 p = o.trans(x, 0, z)
                 if(z == carpet_pos or z == carpet_pos + 1):
                     sb(p.down(1),
@@ -2647,9 +2647,9 @@ class Chapel(Blank):
                        materials.OakWoodStairs, 1)
 
         # carpet continues in front of pews
-        for x in xrange(self.parent.canvasWidth() / 2 - E_margin,
-                        self.parent.canvasWidth() / 2 - E_margin + 3, 1):
-            for z in xrange(carpet_pos, carpet_pos + 2, 1):
+        for x in range(self.parent.canvasWidth() // 2 - E_margin,
+                        self.parent.canvasWidth() // 2 - E_margin + 3, 1):
+            for z in range(carpet_pos, carpet_pos + 2, 1):
                 p = o.trans(x, 0, z)
                 sb(p.down(1),
                    materials.Wool, carpetColor)
@@ -2667,9 +2667,9 @@ class Chapel(Blank):
 
         template = [1, 0, 2, 3, 0, 1]
 
-        for z in xrange(6):
+        for z in range(6):
             p = o.trans(
-                self.parent.canvasWidth() /
+                self.parent.canvasWidth() //
                 2 -
                 1,
                 0,
@@ -2700,9 +2700,9 @@ class ConstructionArea(Blank):
         loc = self.parent.loc + Vec(0, -1, 0)
 
         # Replace some wall sections with wooden "rebar"
-        for x in xrange(self.parent.parent.room_size * self.parent.size.x):
-            for z in xrange(self.parent.parent.room_size * self.parent.size.z):
-                for y in xrange(self.parent.parent.room_height * self.parent.size.y - 3):
+        for x in range(self.parent.parent.room_size * self.parent.size.x):
+            for z in range(self.parent.parent.room_size * self.parent.size.z):
+                for y in range(self.parent.parent.room_height * self.parent.size.y - 3):
                     p = self.parent.loc.trans(x, y, z) + Vec(0, 1, 0)
                     if (gb(p) == materials._wall and
                             pn.noise3(p.x / 4.0, (p.y + 1337) / 4.0, p.z / 4.0) < 0):
@@ -2741,27 +2741,27 @@ class ConstructionArea(Blank):
                                                    Vec(16, y_level, 32)))
 
         # A few crafting tables
-        num = int(area / 128) + 1
+        num = int(area // 128) + 1
         if num > 0:
-            for x in xrange(num):
+            for x in range(num):
                 p = random.choice(list(canvas))
                 canvas.remove(p)
                 sb(p + loc, materials.CraftingTable)
                 sb(p.down(1) + loc, materials._floor)
 
         # Some piles of wall blocks
-        num = int(area / 128) + 2
+        num = int(area // 128) + 2
         if num > 0:
-            for x in xrange(num):
+            for x in range(num):
                 p = random.choice(list(canvas))
                 canvas.remove(p)
                 sb(p + loc, materials._wall)
                 sb(p.down(1) + loc, materials._floor)
 
         # Some supply chests
-        num = int(area / 256) + 1
+        num = int(area // 256) + 1
         if num > 0:
-            for x in xrange(num):
+            for x in range(num):
                 p = random.choice(list(canvas))
                 canvas.remove(p)
                 sb(p + loc, materials.Chest)
@@ -2809,7 +2809,7 @@ class ConstructionArea(Blank):
             sb(p.down(1) + loc, materials._floor)
 
         # Some random lumber
-        num = int(area / 128) + 2
+        num = int(area // 128) + 2
         trys = 0
         while (num > 0 and trys < 100):
             trys += 1
@@ -2841,7 +2841,7 @@ class ConstructionArea(Blank):
                 sb(p + d * 2 + loc, materials.Wood, data)
 
         # Scaffolding
-        num = int(area / 128) + 1
+        num = int(area // 128) + 1
         trys = 0
         while (num > 0 and trys < 100):
             trys += 1
@@ -2899,6 +2899,6 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
 def new(name, parent):
     '''Return a new instance of the feature of a given name. Supply the parent
     dungeon object.'''
-    if name in _features.keys():
+    if name in list(_features.keys()):
         return _features[name](parent)
     return Blank(parent)

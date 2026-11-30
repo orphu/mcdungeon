@@ -96,23 +96,23 @@ def drawHall(hall):
         dd1 = 3
         dd2 = 2
         torch_dat = 1
-    for j in xrange(length):
+    for j in range(length):
         pen = start + stepl * j
         # First wall
-        for k in xrange(hall.parent.parent.room_height - 1):
+        for k in range(hall.parent.parent.room_height - 1):
             hall.parent.parent.setblock(pen.down(k), materials._wall)
         # hallway (ceiling and floor)
-        for x in xrange(hall.size - 2):
+        for x in range(hall.size - 2):
             pen += stepw
             hall.parent.parent.setblock(pen, materials._ceiling)
-            for k in xrange(1, hall.parent.parent.room_height - 2):
+            for k in range(1, hall.parent.parent.room_height - 2):
                 hall.parent.parent.setblock(pen.down(k), materials.Air)
             hall.parent.parent.setblock(
                 pen.down(hall.parent.parent.room_height - 2),
                 materials._floor)
         # Second wall
         pen += stepw
-        for k in xrange(hall.parent.parent.room_height - 1):
+        for k in range(hall.parent.parent.room_height - 1):
             hall.parent.parent.setblock(pen.down(k), materials._wall)
 
     # Possible torches.
@@ -141,7 +141,7 @@ def drawHall(hall):
             hall.parent.parent.doors[door].material = hall.parent.parent.doormaterial
             hall.parent.parent.doors[door].direction = hall.direction
             # place the actual door positions
-            for x in xrange(hall.size - 2):
+            for x in range(hall.size - 2):
                 pen += stepw
                 hall.parent.parent.doors[door].doors.append(pen)
 
@@ -158,7 +158,7 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
 def new(name, parent, direction, offset):
     '''Return a new instance of the hall of a given name. Supply the parent
     dungeon object.'''
-    if name in _halls.keys():
+    if name in list(_halls.keys()):
         return _halls[name](parent, direction, offset)
     return Blank(parent, direction, offset)
 

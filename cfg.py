@@ -1,4 +1,4 @@
-import ConfigParser
+import configparser
 from copy import copy
 import os
 import re
@@ -101,7 +101,7 @@ th_intermediate = 0
 th_spawners = 'False'
 master_landmark_mobs = []
 
-parser = ConfigParser.SafeConfigParser()
+parser = configparser.ConfigParser(strict=False)
 
 
 def get(section, var, default):
@@ -179,7 +179,7 @@ def LoadSpawners(path='spawners'):
                     file
                 )
     except:
-        print 'Could not find spawners directory!'
+        print('Could not find spawners directory!')
 
 
 def Load(filename='default.cfg'):
@@ -216,11 +216,11 @@ def Load(filename='default.cfg'):
     except:
         filename = os.path.join('configs', filename)
 
-    print 'Reading config from', filename, '...'
+    print('Reading config from', filename, '...')
     try:
-        parser.readfp(open(filename))
+        parser.read_file(open(filename))
     except Exception as e:
-        print "Failed to read config file!"
+        print("Failed to read config file!")
         sys.exit(e.message)
 
     # Load the various extra file locations
@@ -245,33 +245,33 @@ def Load(filename='default.cfg'):
     # These are not used until actual generation begins, so check they are
     # good now.
     if isFile(file_fortunes) is False:
-        print "Warning: fortune file '" + file_fortunes + "' not found."
+        print("Warning: fortune file '" + file_fortunes + "' not found.")
     if isFile(file_recipes) is False:
-        print "Warning: recipes file '" + file_recipes + "' not found."
+        print("Warning: recipes file '" + file_recipes + "' not found.")
     if isDir(dir_paintings) is False:
-        print "Warning: paintings directory '" + dir_paintings + "' not found."
+        print("Warning: paintings directory '" + dir_paintings + "' not found.")
     if isDir(dir_books) is False:
-        print "Warning: books directory '" + dir_books + "' not found."
+        print("Warning: books directory '" + dir_books + "' not found.")
     if isDir(dir_shops) is False:
-        print "Warning: shops directory '" + dir_shops + "' not found."
+        print("Warning: shops directory '" + dir_shops + "' not found.")
     if dir_extra_spawners != '':
         if isDir(dir_extra_spawners) is False:
-            print "Warning: extra spawners directory '" +\
+            print("Warning: extra spawners directory '" +\
                   dir_extra_spawners +\
-                  "' not found."
+                  "' not found.")
             dir_extra_spawners = ''
     if dir_extra_items != '':
         if isDir(dir_extra_items) is False:
-            print "Warning: extra items directory '" +\
+            print("Warning: extra items directory '" +\
                   dir_extra_items +\
-                  "' not found."
+                  "' not found.")
             dir_extra_items = ''
 
     # Only vanilla items have been loaded so far, we can now load the rest
     if file_extra_items != '':
         items.LoadItems(file_extra_items)
     if dir_extra_items != '':
-        items.LoadNBTFiles(dir_extra_items)
+        items.LoadYAMLFiles(dir_extra_items)
     items.LoadDyedArmour(file_dyes)
     items.LoadPotions(file_potions)
     items.LoadMagicItems(file_magic_items)
@@ -281,14 +281,14 @@ def Load(filename='default.cfg'):
     if dir_extra_spawners != '':
         LoadSpawners(dir_extra_spawners)
     if len(custom_spawners) > 0:
-        print 'Loaded', len(custom_spawners), 'custom spawners.'
+        print('Loaded', len(custom_spawners), 'custom spawners.')
 
     # Load master tables from .cfg.
     master_halls = parser.items('halls')
     try:
         master_hall_traps = parser.items('hall traps')
     except:
-        print 'WARNING: No hall traps section found in config. Using default.'
+        print('WARNING: No hall traps section found in config. Using default.')
         master_hall_traps = [['Blank', 100]]
 
     master_rooms = parser.items('rooms')
@@ -300,19 +300,19 @@ def Load(filename='default.cfg'):
     try:
         temp_projectile_traps = parser.items('projectile traps')
     except:
-        print 'WARNING: No projectile traps section found in config. Using default.'
+        print('WARNING: No projectile traps section found in config. Using default.')
         temp_projectile_traps = master_projectile_traps
 
     temp_chest_traps = parser.items('chest_traps')
     try:
         master_ruins = parser.items('ruins')
     except:
-        print 'WARNING: No ruins section found in config. Using default.'
+        print('WARNING: No ruins section found in config. Using default.')
     try:
         master_treasure = parser.items('treasure rooms')
     except:
-        print 'WARNING: No treasure rooms section found in config. '\
-              ' Using default.'
+        print('WARNING: No treasure rooms section found in config. '\
+              ' Using default.')
 
     # Load per-biome entrances.
     # First, the default
@@ -345,14 +345,14 @@ def Load(filename='default.cfg'):
     # Load the mob spawner tables
     max_mob_tier = 0
     if parser.has_section('mobs'):
-        print 'WARNING: This config file contains old-stye mob definitions.'
-        print 'You should update your config file with the new mob features.'
+        print('WARNING: This config file contains old-stye mob definitions.')
+        print('You should update your config file with the new mob features.')
         temp_mobs = parser.items('mobs')
     elif parser.has_section('mobs.0'):
         temp_mobs = parser.items('mobs.0')
     else:
         sys.exit('Failed to read mob config from config file.')
-    while len(temp_mobs) is not 0:
+    while len(temp_mobs) != 0:
         for mob in temp_mobs:
             mob_name = mob[0]
             if max_mob_tier not in master_mobs:
@@ -491,7 +491,7 @@ def Load(filename='default.cfg'):
         sys.ext('torches_position should be between 1-3. Check the cfg file.')
 
     # Set the wall, ceiling, and floor materials
-    for name, val in materials.__dict__.items():
+    for name, val in list(materials.__dict__.items()):
         if isinstance(val, materials.Material):
             if (val.name == wall):
                 materials._wall = copy(val)
@@ -507,7 +507,7 @@ def Load(filename='default.cfg'):
     # Load structure list
     s = [x.strip() for x in str(get('dungeon', 'structures', '')).split(',')]
     s = [x.lower() for x in s]
-    if (len(s) > 0 and s[0] is not ''):
+    if (len(s) > 0 and s[0] != ''):
         for a in s:
             v = materials.valByName(a)
             if (v >= 0):
@@ -523,8 +523,8 @@ def Load(filename='default.cfg'):
             river_biomes
         ).split(',')])
     except:
-        print 'WARNING: Unable to parse river_biomes from config.'\
-              ' Using default.'
+        print('WARNING: Unable to parse river_biomes from config.'\
+              ' Using default.')
 
     # Load ocean biomes
     try:
@@ -534,8 +534,8 @@ def Load(filename='default.cfg'):
             ocean_biomes
         ).split(',')])
     except:
-        print 'WARNING: Unable to parse ocean_biomes from config.'\
-              ' Using default.'
+        print('WARNING: Unable to parse ocean_biomes from config.'\
+              ' Using default.')
 
     use_incomplete_chunks = str2bool(get('dungeon', 'use_incomplete_chunks',
                                      use_incomplete_chunks))

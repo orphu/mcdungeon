@@ -2,7 +2,7 @@ import itertools
 import os
 import unittest
 from pymclevel import mclevel
-from templevel import TempLevel, mktemp
+from .templevel import TempLevel, mktemp
 from pymclevel.schematic import MCSchematic
 from pymclevel.box import BoundingBox
 
@@ -35,7 +35,7 @@ class TestSchematics(unittest.TestCase):
         tempSchematic.copyBlocksFrom(schem, BoundingBox((0, 0, 0), (1, 1, 3)), (0, 0, 0))
 
         level = self.anvilLevel.level
-        for cx, cz in itertools.product(xrange(0, 4), xrange(0, 4)):
+        for cx, cz in itertools.product(range(0, 4), range(0, 4)):
             try:
                 level.createChunk(cx, cz)
             except ValueError:
@@ -61,8 +61,8 @@ class TestSchematics(unittest.TestCase):
         level = self.anvilLevel.level
 
         x, y, z = level.bounds.origin
-        x += level.bounds.size[0]/2 & ~15
-        z += level.bounds.size[2]/2 & ~15
+        x += level.bounds.size[0]//2 & ~15
+        z += level.bounds.size[2]//2 & ~15
 
         box = BoundingBox((x, y, z), (64, 64, 64,))
         zs = level.extractZipSchematic(box)

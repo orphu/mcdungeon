@@ -1,5 +1,5 @@
 import code
-import cPickle
+import pickle
 import json
 import math
 import os
@@ -15,7 +15,8 @@ import numpy
 from materials import heightmap_solids
 from pymclevel import mclevel, nbt
 
-cache_version = '8'
+# Bumped to 9 for Python 3: older caches hold Python 2 pickles and are rebuilt.
+cache_version = '9'
 dv_version = 922
 
 
@@ -259,18 +260,18 @@ class Box(object):
 
 
 def iterate_plane(loc1, loc2):
-    for x in xrange(min(loc1.x, loc2.x), max(loc1.x, loc2.x) + 1):
-        for y in xrange(min(loc1.y, loc2.y), max(loc1.y, loc2.y) + 1):
-            for z in xrange(min(loc1.z, loc2.z), max(loc1.z, loc2.z) + 1):
+    for x in range(min(loc1.x, loc2.x), max(loc1.x, loc2.x) + 1):
+        for y in range(min(loc1.y, loc2.y), max(loc1.y, loc2.y) + 1):
+            for z in range(min(loc1.z, loc2.z), max(loc1.z, loc2.z) + 1):
                 yield Vec(x, y, z)
 
 
 def iterate_cube(*points):
-    for x in xrange(min([p.x for p in points]),
+    for x in range(min([p.x for p in points]),
                     max([p.x for p in points]) + 1):
-        for y in xrange(min([p.y for p in points]),
+        for y in range(min([p.y for p in points]),
                         max([p.y for p in points]) + 1):
-            for z in xrange(min([p.z for p in points]),
+            for z in range(min([p.z for p in points]),
                             max([p.z for p in points]) + 1):
                 yield Vec(x, y, z)
 
@@ -314,7 +315,7 @@ def iterate_flat_poly(*poly_points):
     def point_inside(p):
         if isinstance(p, Vec2f):
             p = Vec(p.x, 0, p.z)
-        for i in xrange(num_points):
+        for i in range(num_points):
             a = poly_points[i]
             b = poly_points[(i + 1) % num_points]
 
@@ -331,8 +332,8 @@ def iterate_flat_poly(*poly_points):
                 return False
         return True
 
-    for x in xrange(min_x, max_x + 1):
-        for z in xrange(min_z, max_z + 1):
+    for x in range(min_x, max_x + 1):
+        for z in range(min_z, max_z + 1):
             p = Vec(x, min_y, z)
             if (
                 point_inside(p) and
@@ -357,7 +358,7 @@ def iterate_points_inside_flat_poly(*poly_points):
     def point_inside(p):
         if isinstance(p, Vec2f):
             p = Vec(p.x, 0, p.z)
-        for i in xrange(num_points):
+        for i in range(num_points):
             a = poly_points[i]
             b = poly_points[(i + 1) % num_points]
 
@@ -374,8 +375,8 @@ def iterate_points_inside_flat_poly(*poly_points):
                 return False
         return True
 
-    for x in xrange(min_x, max_x + 1):
-        for z in xrange(min_z, max_z + 1):
+    for x in range(min_x, max_x + 1):
+        for z in range(min_z, max_z + 1):
             p = Vec(x, min_y, z)
             if point_inside(p):
                 yield p
@@ -389,7 +390,7 @@ def random_point_inside_flat_poly(*poly_points):
     points = {}
     for p in iterate_points_inside_flat_poly(*poly_points):
         points[p] = True
-    return random.choice(points.keys())
+    return random.choice(list(points.keys()))
 
 
 def iterate_points_surrounding_box(box):
@@ -402,7 +403,7 @@ def iterate_spiral(p1, p2, height):
     p = p1
     box = Box(p1.trans(0, -height, 0), p2.x - p1.x, height, p2.z - p1.z)
     step = Vec(1, -1, 0)
-    for y in xrange(int(height)):
+    for y in range(int(height)):
         yield p
         if (box.containsPoint(p + step) is False):
             if (step == Vec(1, -1, 0)):
@@ -489,12 +490,12 @@ def topheavy_random(min, max):
 
 
 def str2Vec(string):
-    m = re.search('(-{0,1}\d+)[\s,]*(-{0,1}\d+)[\s,]*(-{0,1}\d+)', string)
+    m = re.search(r'(-{0,1}\d+)[\s,]*(-{0,1}\d+)[\s,]*(-{0,1}\d+)', string)
     return Vec(m.group(1), m.group(2), m.group(3))
 
 
 def iterate_tube(e0, e1, height):
-    for y in xrange(height + 1):
+    for y in range(height + 1):
         for p in iterate_ellipse(e0.up(y), e1.up(y)):
             yield p
 
@@ -509,7 +510,7 @@ def iterate_cylinder(*points):
     e0 = Vec(xmin, ymax, zmin)
     e1 = Vec(xmax, ymax, zmax)
     height = ymax - ymin
-    for y in xrange(0, height + 1):
+    for y in range(0, height + 1):
         for p in iterate_disc(e0.up(y), e1.up(y)):
             yield p
 
@@ -518,7 +519,7 @@ def iterate_disc(e0, e1):
     for (p0, p1) in zip(*[iter(iterate_ellipse(e0, e1))] * 2):
         # A little wasteful. We get a few points more than once,
         # but oh well.
-        for x in xrange(p0.x, p1.x + 1):
+        for x in range(p0.x, p1.x + 1):
             yield Vec(x, p0.y, p0.z)
 
 
@@ -546,7 +547,7 @@ def iterate_ellipse(p0, p1):
         x1 += a
     if (y0 > y1):
         y0 = y1
-    y0 += (b + 1) / 2
+    y0 += (b + 1) // 2
     y1 = y0 - b1
     a *= 8 * a
     b1 = 8 * b * b
@@ -595,28 +596,28 @@ def dumpEnts(world, EntId="minecraft:item_frame"):
             continue
         for Entity in chunk.Entities:
             if (Entity["id"].value == EntId):
-                print "==========================================="
-                print "---", Entity["id"].value
-                print Entity
+                print("===========================================")
+                print("---", Entity["id"].value)
+                print(Entity)
         for Entity in chunk.TileEntities:
             if (Entity["id"].value == EntId):
-                print "==========================================="
-                print "---", Entity["id"].value
-                print Entity
+                print("===========================================")
+                print("---", Entity["id"].value)
+                print(Entity)
                 pos = Vec(0, 0, 0)
-                for name, tag in Entity.items():
+                for name, tag in list(Entity.items()):
                     if (name == 'x'):
                         pos.x = tag.value & 0xf
                     if (name == 'y'):
                         pos.y = tag.value
                     if (name == 'z'):
                         pos.z = tag.value & 0xf
-                print pos
-                print 'Block Value:', chunk.Blocks[pos.x, pos.z, pos.y]
-                print 'Data Value:', chunk.Data[pos.x, pos.z, pos.y]
+                print(pos)
+                print('Block Value:', chunk.Blocks[pos.x, pos.z, pos.y])
+                print('Data Value:', chunk.Data[pos.x, pos.z, pos.y])
 
         if i % 100 == 0:
-            print "Chunk {0}...".format(i)
+            print("Chunk {0}...".format(i))
 
 
 def spin(c=''):
@@ -633,9 +634,9 @@ def findChunkDepth(p, world):
     except:
         return 0
     depth = world.Height
-    for x in xrange(16):
-        for z in xrange(16):
-            y = chunk.HeightMap[z, x] - 1
+    for x in range(16):
+        for z in range(16):
+            y = int(chunk.HeightMap[z, x]) - 1
             while (y > 0 and
                    chunk.Blocks[x, z, y] not in heightmap_solids):
                 y = y - 1
@@ -650,9 +651,9 @@ def findChunkDepths(p, world):
         return 0
     min_depth = world.Height
     max_depth = 0
-    for x in xrange(16):
-        for z in xrange(16):
-            y = chunk.HeightMap[z, x] - 1
+    for x in range(16):
+        for z in range(16):
+            y = int(chunk.HeightMap[z, x]) - 1
             while (y > 0 and
                    chunk.Blocks[x, z, y] not in heightmap_solids):
                 y = y - 1
@@ -668,7 +669,7 @@ def enum(*sequential, **named):
         0
         > Numbers.ONE
         1'''
-    enums = dict(zip(sequential, range(len(sequential))), **named)
+    enums = dict(list(zip(sequential, list(range(len(sequential))))), **named)
     return type('Enum', (), enums)
 
 
@@ -691,17 +692,17 @@ def loadDungeonCache(cache_path):
     if not os.path.exists(
         os.path.join(cache_path, 'dungeon_scan_version_' + cache_version)
     ):
-        print 'Dungeon cache missing, or is an old version. Resetting...'
+        print('Dungeon cache missing, or is an old version. Resetting...')
         return dungeonCache, mtime
 
     # Try to load the cache
     if os.path.exists(os.path.join(cache_path, 'dungeon_scan_cache')):
         try:
             FILE = open(os.path.join(cache_path, 'dungeon_scan_cache'), 'rb')
-            dungeonCache = cPickle.load(FILE)
+            dungeonCache = pickle.load(FILE)
             FILE.close()
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to read the dungeon_scan_cache file. '
                      ' Check permissions and try again.')
 
@@ -709,10 +710,10 @@ def loadDungeonCache(cache_path):
     if os.path.exists(os.path.join(cache_path, 'dungeon_scan_mtime')):
         try:
             FILE = open(os.path.join(cache_path, 'dungeon_scan_mtime'), 'rb')
-            mtime = cPickle.load(FILE)
+            mtime = pickle.load(FILE)
             FILE.close()
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to read the dungeon_scan_mtime file. '
                      ' Check permissions and try again.')
     return dungeonCache, mtime
@@ -726,17 +727,17 @@ def loadTHuntCache(cache_path):
     # Try some basic versioning.
     if not os.path.exists(os.path.join(cache_path,
                                        'thunt_scan_version_' + cache_version)):
-        print 'Treasure Hunt cache missing, or is an old version. Resetting...'
+        print('Treasure Hunt cache missing, or is an old version. Resetting...')
         return tHuntCache, mtime
 
     # Try to load the cache
     if os.path.exists(os.path.join(cache_path, 'thunt_scan_cache')):
         try:
             FILE = open(os.path.join(cache_path, 'thunt_scan_cache'), 'rb')
-            tHuntCache = cPickle.load(FILE)
+            tHuntCache = pickle.load(FILE)
             FILE.close()
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to read the thunt_scan_cache file. '
                      ' Check permissions and try again.')
 
@@ -744,10 +745,10 @@ def loadTHuntCache(cache_path):
     if os.path.exists(os.path.join(cache_path, 'thunt_scan_mtime')):
         try:
             FILE = open(os.path.join(cache_path, 'thunt_scan_mtime'), 'rb')
-            mtime = cPickle.load(FILE)
+            mtime = pickle.load(FILE)
             FILE.close()
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to read the thunt_scan_mtime file. '
                      ' Check permissions and try again.')
     return tHuntCache, mtime
@@ -758,19 +759,19 @@ def saveDungeonCache(cache_path, dungeonCache):
     global cache_version
     try:
         FILE = open(os.path.join(cache_path, 'dungeon_scan_cache'), 'wb')
-        cPickle.dump(dungeonCache, FILE, -1)
+        pickle.dump(dungeonCache, FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write dungeon_scan_cache. '
                  ' Check permissions and try again.')
     mtime = int(time.time())
     try:
         FILE = open(os.path.join(cache_path, 'dungeon_scan_mtime'), 'wb')
-        cPickle.dump(mtime, FILE, -1)
+        pickle.dump(mtime, FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write dungeon_scan_mtime.'
                  'Check permissions and try again.')
     try:
@@ -783,10 +784,10 @@ def saveDungeonCache(cache_path, dungeonCache):
                 'dungeon_scan_version_' +
                 cache_version),
             'wb')
-        cPickle.dump('SSsssss....BOOM', FILE, -1)
+        pickle.dump('SSsssss....BOOM', FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write dungeon_scan_version.'
                  'Check permissions and try again.')
 
@@ -796,12 +797,12 @@ def saveDungeonCache(cache_path, dungeonCache):
                 cache_path,
                 'dungeon_scan_cache.yaml'
             ),
-            'wb')
-        decodedCache = [decodeDungeonInfo(d) for d in dungeonCache.values()]
-        print >> FILE, yaml.dump(decodedCache, default_flow_style=False)
+            'w')
+        decodedCache = [decodeDungeonInfo(d) for d in list(dungeonCache.values())]
+        print(yaml.dump(decodedCache, default_flow_style=False), file=FILE)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write dungeon_scan_cache.yaml. '
                  'Check permissions and try again.')
 
@@ -811,19 +812,19 @@ def saveTHuntCache(cache_path, tHuntCache):
     global cache_version
     try:
         FILE = open(os.path.join(cache_path, 'thunt_scan_cache'), 'wb')
-        cPickle.dump(tHuntCache, FILE, -1)
+        pickle.dump(tHuntCache, FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write thunt_scan_cache. '
                  ' Check permissions and try again.')
     mtime = int(time.time())
     try:
         FILE = open(os.path.join(cache_path, 'thunt_scan_mtime'), 'wb')
-        cPickle.dump(mtime, FILE, -1)
+        pickle.dump(mtime, FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write thunt_scan_mtime.'
                  'Check permissions and try again.')
     try:
@@ -836,10 +837,10 @@ def saveTHuntCache(cache_path, tHuntCache):
                 'thunt_scan_version_' +
                 cache_version),
             'wb')
-        cPickle.dump('SSsssss....BOOM', FILE, -1)
+        pickle.dump('SSsssss....BOOM', FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write thunt_scan_version.'
                  'Check permissions and try again.')
     try:
@@ -848,18 +849,18 @@ def saveTHuntCache(cache_path, tHuntCache):
                 cache_path,
                 'thunt_scan_cache.yaml'
             ),
-            'wb')
+            'w')
 
-        decodedCache = [decodeTHuntInfo(h) for h in tHuntCache.values()]
+        decodedCache = [decodeTHuntInfo(h) for h in list(tHuntCache.values())]
 
         # HACK for getting pyyaml to understand a list of Vecs
         for d in decodedCache:
             d['landmarks'] = str(d['landmarks'])
 
-        print >> FILE, yaml.dump(decodedCache, default_flow_style=False)
+        print(yaml.dump(decodedCache, default_flow_style=False), file=FILE)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write thunt_scan_cache.yaml. '
                  'Check permissions and try again.')
 
@@ -874,26 +875,26 @@ def loadChunkCache(cache_path):
     # Try some basic versioning.
     if not os.path.exists(os.path.join(cache_path,
                                        'chunk_scan_version_' + cache_version)):
-        print 'Chunk cache missing, or is an old version. Resetting...'
+        print('Chunk cache missing, or is an old version. Resetting...')
         return chunkCache, chunkMTime
 
     if os.path.exists(os.path.join(cache_path, 'chunk_scan_cache')):
         try:
             FILE = open(os.path.join(cache_path, 'chunk_scan_cache'), 'rb')
-            chunkCache = cPickle.load(FILE)
+            chunkCache = pickle.load(FILE)
             FILE.close()
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to read the chunk_scan_cache file.'
                      'Check permissions and try again.')
     # Try to read the cache mtime
     if os.path.exists(os.path.join(cache_path, 'chunk_scan_mtime')):
         try:
             FILE = open(os.path.join(cache_path, 'chunk_scan_mtime'), 'rb')
-            chunkMTime = cPickle.load(FILE)
+            chunkMTime = pickle.load(FILE)
             FILE.close()
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to read the dungeon_scan_mtime file.'
                      'Check permissions and try again.')
     return chunkCache, chunkMTime
@@ -904,19 +905,19 @@ def saveChunkCache(cache_path, chunkCache):
     global cache_version
     try:
         FILE = open(os.path.join(cache_path, 'chunk_scan_cache'), 'wb')
-        cPickle.dump(chunkCache, FILE, -1)
+        pickle.dump(chunkCache, FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write chunk_scan_cache.'
                  'Check permissions and try again.')
     chunkMTime = int(time.time())
     try:
         FILE = open(os.path.join(cache_path, 'chunk_scan_mtime'), 'wb')
-        cPickle.dump(chunkMTime, FILE, -1)
+        pickle.dump(chunkMTime, FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write chunk_scan_mtime.'
                  'Check permissions and try again.')
     try:
@@ -925,10 +926,10 @@ def saveChunkCache(cache_path, chunkCache):
                 os.remove(os.path.join(cache_path, f))
         FILE = open(os.path.join(cache_path,
                                  'chunk_scan_version_' + cache_version), 'wb')
-        cPickle.dump('SSsssss....BOOM', FILE, -1)
+        pickle.dump('SSsssss....BOOM', FILE, -1)
         FILE.close()
     except Exception as e:
-        print e
+        print(e)
         sys.exit('Failed to write dungeon_scan_version.'
                  'Check permissions and try again.')
 
@@ -985,7 +986,7 @@ def encodeDungeonInfo(dungeon, version):
             page = 0
         slot += 1
         tag_tag['pages'].append(
-            nbt.TAG_String(encodeJSONtext(cPickle.dumps({key: items[key]})))
+            nbt.TAG_String(encodeJSONtext(encodeBookPickle({key: items[key]})))
         )
         page += 1
         if page >= 50:
@@ -1046,12 +1047,24 @@ def encodeTHuntInfo(thunt, version):
             page = 0
         slot += 1
         tag_tag['pages'].append(
-            nbt.TAG_String(encodeJSONtext(cPickle.dumps({key: items[key]})))
+            nbt.TAG_String(encodeJSONtext(encodeBookPickle({key: items[key]})))
         )
         page += 1
         if page >= 50:
             newslot = True
     return root_tag
+
+
+def encodeBookPickle(obj):
+    '''Pickle obj as text suitable for a book page. Protocol 0 keeps the
+    output ASCII-compatible and matches what Python 2 versions wrote.'''
+    return pickle.dumps(obj, protocol=0).decode('latin-1')
+
+
+def decodeBookPickle(text):
+    '''Inverse of encodeBookPickle. Also reads data libraries written by the
+    Python 2 version of MCDungeon (protocol 0, byte strings as UTF-8).'''
+    return pickle.loads(text.encode('latin-1'), encoding='utf-8')
 
 
 def encodeJSONtext(string):
@@ -1084,7 +1097,7 @@ def decodeDungeonInfo(lib):
     # Look for legacy sign-based entity.
     if lib['id'].value == "Sign":
 
-        m = re.search('E:(\d+),(\d+)', lib["Text4"].value)
+        m = re.search(r'E:(\d+),(\d+)', lib["Text4"].value)
         items['entrance_pos'] = Vec(int(m.group(1)), 0, int(m.group(2)))
         m = re.search('T:(..)', lib["Text4"].value)
         items['entrance_height'] = int(m.group(1), 16)
@@ -1110,12 +1123,12 @@ def decodeDungeonInfo(lib):
             (book['id'].value != 387 and book['id'].value != 'minecraft:written_book') or
             book['tag']['title'].value.startswith('MCDungeon Data Volume') is False
         ):
-            print 'Non-book or odd book found in chest!', items['position'], 'id:', book['id']
+            print('Non-book or odd book found in chest!', items['position'], 'id:', book['id'])
             if 'tag' in book and 'title' in book['tag'].value:
-                print '\t', book['tag']['title'].value
+                print('\t', book['tag']['title'].value)
             continue
         for page in book['tag']['pages']:
-            items.update(cPickle.loads(str(decodeJSONtext(page.value))))
+            items.update(decodeBookPickle(decodeJSONtext(page.value)))
     return items
 
 
@@ -1147,15 +1160,15 @@ def decodeTHuntInfo(lib):
         if (
             'title' not in book['tag']
         ):
-            print 'Strange book with no title found in cache chest'
+            print('Strange book with no title found in cache chest')
             continue
         if (
             book['tag']['title'].value.startswith('MCDungeon Data Volume') is False
         ):
-            print 'Strange book found in cache chest: %s' % (book['tag']['title'].value)
+            print('Strange book found in cache chest: %s' % (book['tag']['title'].value))
             continue
         for page in book['tag']['pages']:
-            items.update(cPickle.loads(str(decodeJSONtext(page.value))))
+            items.update(decodeBookPickle(decodeJSONtext(page.value)))
     return items
 
 
@@ -1931,6 +1944,6 @@ def DebugBreakpoint(banner="Debugger started (CTRL-D to quit)"):
     namespace = frame.f_globals.copy()
     namespace.update(frame.f_locals)
 
-    print "START DEBUG"
+    print("START DEBUG")
     code.interact(banner=banner, local=namespace)
-    print "END DEBUG"
+    print("END DEBUG")

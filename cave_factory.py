@@ -34,12 +34,12 @@ class new:
         self.__cpt = (int(self.__length / 2), int(self.__width / 2))
 
     def resize_map(self, new_length, new_width, center=True):
-        new_map = [[WALL for i in xrange(new_width)]
-                   for j in xrange(new_length)]
+        new_map = [[WALL for i in range(new_width)]
+                   for j in range(new_length)]
         ox = int(new_width / 2.0 - self.__width / 2.0 + 0.5)
         oy = int(new_length / 2.0 - self.__length / 2.0 + 0.5)
-        for i in xrange(self.__width):
-            for j in xrange(self.__length):
+        for i in range(self.__width):
+            for j in range(self.__length):
                 x2 = ox + i
                 y2 = oy + j
                 if (
@@ -56,27 +56,27 @@ class new:
         self.__cpt = (int(self.__length / 2), int(self.__width / 2))
 
     def print_map(self):
-        for c in xrange(0, self.__width):
-            for r in xrange(0, self.__length):
+        for c in range(0, self.__width):
+            for r in range(0, self.__length):
                 if self.__map[r][c] == WALL:
                     sys.stdout.write('#')
                 elif self.__map[r][c] == TUNNEL:
                     sys.stdout.write('+')
                 else:
                     sys.stdout.write(' ')
-            print
-        print
+            print()
+        print()
 
     def iterate_walls(self):
-        for c in xrange(0, self.__width):
-            for r in xrange(0, self.__length):
+        for c in range(0, self.__width):
+            for r in range(0, self.__length):
                 if self.__map[r][c] == WALL:
                     if (self.__adj_flr_count(r, c) > 0):
                         yield (c, r)
 
     def iterate_map(self, cell_type):
-        for c in xrange(0, self.__width):
-            for r in xrange(0, self.__length):
+        for c in range(0, self.__width):
+            for r in range(0, self.__length):
                 if self.__map[r][c] == cell_type:
                     yield (c, r)
 
@@ -91,13 +91,13 @@ class new:
                 sys.exit('WARN: Exit out of range', pt1)
             else:
                 self.__exits.append(pt1)
-            pt1 = (pt1[0] + cmp(pt2[0], pt1[0]),
-                   pt1[1] + cmp(pt2[1], pt1[1]))
+            pt1 = (pt1[0] + (pt2[0] > pt1[0]) - (pt2[0] < pt1[0]),
+                   pt1[1] + (pt2[1] > pt1[1]) - (pt2[1] < pt1[1]))
 
     def purge_exits(self):
         self.__exits = []
-        for c in xrange(0, self.__width):
-            for r in xrange(0, self.__length):
+        for c in range(0, self.__width):
+            for r in range(0, self.__length):
                 if (
                     c == 0 or c == self.__width - 1 or
                     r == 0 or r == self.__length - 1
@@ -130,12 +130,12 @@ class new:
 
     def __generation(self, count, r1_cutoff, r2_cutoff):
         while (count > 0):
-            self.__buf_map = [[WALL for i in xrange(self.__width)]
-                              for j in xrange(self.__length)]
+            self.__buf_map = [[WALL for i in range(self.__width)]
+                              for j in range(self.__length)]
             self.__gen_walls(self.__buf_map)
             self.__gen_walls(self.__map)
-            for r in xrange(1, self.__length - 1):
-                for c in xrange(1, self.__width - 1):
+            for r in range(1, self.__length - 1):
+                for c in range(1, self.__width - 1):
                     adjcount_r1 = self.__adj_wall_count(r, c, 1)
                     adjcount_r2 = self.__adj_wall_count(r, c, 2)
                     if(adjcount_r1 >= r1_cutoff or
@@ -152,8 +152,8 @@ class new:
                 return WALL
             return FLOOR
 
-        self.__map = [[rwall(fillprob) for i in xrange(self.__width)]
-                      for j in xrange(self.__length)]
+        self.__map = [[rwall(fillprob) for i in range(self.__width)]
+                      for j in range(self.__length)]
         self.__gen_walls(self.__map)
 
     def __gen_walls(self, a_map):
@@ -199,8 +199,8 @@ class new:
     def __adj_wall_count(self, sr, sc, rng=1):
         count = 0
 
-        for r in xrange(-rng, rng + 1):
-            for c in xrange(-rng, rng + 1):
+        for r in range(-rng, rng + 1):
+            for c in range(-rng, rng + 1):
                 # if (r == 0 and c == 0):
                 #    continue
                 if (abs(r) == 2 and abs(c) == 2):
@@ -216,15 +216,15 @@ class new:
 
     def __join_rooms(self):
         # Divide all cells into joined sets
-        for r in xrange(0, self.__length):
-            for c in xrange(0, self.__width):
+        for r in range(0, self.__length):
+            for c in range(0, self.__width):
                 if self.__map[r][c] != WALL:
                     self.__union_adj_sqr(r, c)
 
         all_caves = self.__ds.split_sets()
 
         while len(all_caves) > 1:
-            self.__join_points(all_caves[choice(all_caves.keys())][0])
+            self.__join_points(all_caves[choice(list(all_caves.keys()))][0])
             all_caves = self.__ds.split_sets()
 
     def __union_adj_sqr(self, sr, sc):

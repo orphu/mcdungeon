@@ -3,10 +3,10 @@ import os
 import struct
 import zlib
 
-from numpy import fromstring
+from numpy import frombuffer
 import time
-from mclevelbase import notclosing, RegionMalformed, ChunkNotPresent
-import nbt
+from .mclevelbase import notclosing, RegionMalformed, ChunkNotPresent
+from . import nbt
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ class MCRegionFile(object):
 
     @property
     def file(self):
-        openfile = lambda: file(self.path, "rb+")
+        openfile = lambda: open(self.path, "rb+")
         if MCRegionFile.holdFileOpen:
             if self._file is None:
                 self._file = openfile()
@@ -45,7 +45,7 @@ class MCRegionFile(object):
         self.regionCoords = regionCoords
         self._file = None
         if not os.path.exists(path):
-            file(path, "w").close()
+            open(path, "w").close()
 
         with self.file as f:
 
@@ -62,11 +62,11 @@ class MCRegionFile(object):
             offsetsData = f.read(self.SECTOR_BYTES)
             modTimesData = f.read(self.SECTOR_BYTES)
 
-            self.freeSectors = [True] * (filesize / self.SECTOR_BYTES)
+            self.freeSectors = [True] * (filesize // self.SECTOR_BYTES)
             self.freeSectors[0:2] = False, False
 
-            self.offsets = fromstring(offsetsData, dtype='>u4')
-            self.modTimes = fromstring(modTimesData, dtype='>u4')
+            self.offsets = frombuffer(offsetsData, dtype='>u4').copy()
+            self.modTimes = frombuffer(modTimesData, dtype='>u4').copy()
 
         needsRepair = False
 
@@ -74,10 +74,10 @@ class MCRegionFile(object):
             sector = offset >> 8
             count = offset & 0xff
 
-            for i in xrange(sector, sector + count):
+            for i in range(sector, sector + count):
                 if i >= len(self.freeSectors):
                     # raise RegionMalformed("Region file offset table points to sector {0} (past the end of the file)".format(i))
-                    print  "Region file offset table points to sector {0} (past the end of the file)".format(i)
+                    print("Region file offset table points to sector {0} (past the end of the file)".format(i))
                     needsRepair = True
                     break
                 if self.freeSectors[i] is False:
@@ -136,7 +136,7 @@ class MCRegionFile(object):
                     zPos = lev["zPos"].value
                     overlaps = False
 
-                    for i in xrange(sectorStart, sectorStart + sectorCount):
+                    for i in range(sectorStart, sectorStart + sectorCount):
                         if _freeSectors[i] is False:
                             overlaps = True
                         _freeSectors[i] = False
@@ -149,12 +149,12 @@ class MCRegionFile(object):
                         else:
                             raise RegionMalformed("Chunk {found} (in slot {expected}) has overlapping sectors with another chunk!".format(found=(xPos, zPos), expected=(cx, cz)))
 
-                except Exception, e:
+                except Exception as e:
                     log.info("Unexpected chunk data at sector {sector} ({exc})".format(sector=sectorStart, exc=e))
                     self.setOffset(cx, cz, 0)
                     deleted += 1
 
-        for cPos, foundData in lostAndFound.iteritems():
+        for cPos, foundData in lostAndFound.items():
             cx, cz = cPos
             if self.getOffset(cx, cz) == 0:
                 log.info("Found chunk {found} and its slot is empty, recovering it".format(found=cPos))
@@ -183,7 +183,7 @@ class MCRegionFile(object):
             f.seek(sectorStart * self.SECTOR_BYTES)
             data = f.read(numSectors * self.SECTOR_BYTES)
         if len(data) < 5:
-            raise RegionMalformed, "Chunk data is only %d bytes long (expected 5)" % len(data)
+            raise RegionMalformed("Chunk data is only %d bytes long (expected 5)" % len(data))
 
         # log.debug("REGION LOAD {0},{1} sector {2}".format(cx, cz, sectorStart))
 
@@ -225,7 +225,7 @@ class MCRegionFile(object):
 
         sectorNumber = offset >> 8
         sectorsAllocated = offset & 0xff
-        sectorsNeeded = (len(data) + self.CHUNK_HEADER_SIZE) / self.SECTOR_BYTES + 1
+        sectorsNeeded = (len(data) + self.CHUNK_HEADER_SIZE) // self.SECTOR_BYTES + 1
 
         if sectorsNeeded >= 256:
             raise ChunkTooBig("Chunk too big! %d bytes exceeds 1MB" % len(data))
@@ -237,7 +237,7 @@ class MCRegionFile(object):
             # we need to allocate new sectors
 
             # mark the sectors previously used for this chunk as free
-            for i in xrange(sectorNumber, sectorNumber + sectorsAllocated):
+            for i in range(sectorNumber, sectorNumber + sectorsAllocated):
                 self.freeSectors[i] = True
 
             runLength = 0
@@ -316,7 +316,7 @@ class MCRegionFile(object):
         self.offsets[cx + cz * 32] = offset
         with self.file as f:
             f.seek(0)
-            f.write(self.offsets.tostring())
+            f.write(self.offsets.tobytes())
 
     def getTimestamp(self, cx, cz):
         cx &= 0x1f
@@ -332,10 +332,10 @@ class MCRegionFile(object):
         self.modTimes[cx + cz * 32] = timestamp
         with self.file as f:
             f.seek(self.SECTOR_BYTES)
-            f.write(self.modTimes.tostring())
+            f.write(self.modTimes.tobytes())
 
     SECTOR_BYTES = 4096
-    SECTOR_INTS = SECTOR_BYTES / 4
+    SECTOR_INTS = SECTOR_BYTES // 4
     CHUNK_HEADER_SIZE = 5
     VERSION_GZIP = 1
     VERSION_DEFLATE = 2

@@ -5,6 +5,16 @@
 # http://pixelenvy.ca/wa/ca_cave.html
 
 
+def _is_parent(value):
+    '''Stored values are either a negative int rank (for a root) or the
+    parent element. Python 2 compared any number as smaller than any object,
+    so the original "value > 0" check was True for non-numeric elements such
+    as Vec; keep that behaviour explicitly.'''
+    if isinstance(value, (int, float)):
+        return value > 0
+    return True
+
+
 class DisjointSet:
     size = 0
 
@@ -22,7 +32,7 @@ class DisjointSet:
 
     def find(self, x):
         try:
-            while self.__items[x] > 0:
+            while _is_parent(self.__items[x]):
                 x = self.__items[x]
 
         except KeyError:
@@ -34,15 +44,15 @@ class DisjointSet:
         sets = {}
         j = 0
 
-        for j in self.__items.keys():
+        for j in list(self.__items.keys()):
             root = self.find(j)
 
-            if root > 0:
+            if _is_parent(root):
                 if root in sets:
-                    list = sets[root]
-                    list.append(j)
+                    members = sets[root]
+                    members.append(j)
 
-                    sets[root] = list
+                    sets[root] = members
                 else:
                     sets[root] = [j]
 
@@ -50,7 +60,7 @@ class DisjointSet:
 
     def dump(self):
         sets = self.split_sets()
-        for k, v in sets.items():
-            print k
+        for k, v in list(sets.items()):
+            print(k)
             for l in v:
-                print '\t', l
+                print('\t', l)

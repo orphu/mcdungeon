@@ -6,11 +6,11 @@ Created on Jul 22, 2011
 
 __all__ = ["MCJavaLevel"]
 
-from cStringIO import StringIO
+from io import BytesIO
 import gzip
-from level import MCLevel
+from .level import MCLevel
 from logging import getLogger
-from numpy import fromstring
+from numpy import frombuffer
 import os
 import re
 
@@ -40,7 +40,7 @@ class MCJavaLevel(MCLevel):
         Length = 64
         Height = 64
         if data.shape[0] <= (32 * 32 * 64) * 2:
-            log.warn(u"Can't guess the size of a {0} byte level".format(data.shape[0]))
+            log.warn("Can't guess the size of a {0} byte level".format(data.shape[0]))
             raise IOError("MCJavaLevel attempted for smaller than 64 blocks cubed")
         if data.shape[0] > (64 * 64 * 64) * 2:
             Width = 128
@@ -69,21 +69,21 @@ class MCJavaLevel(MCLevel):
 
     def __init__(self, filename, data):
         self.filename = filename
-        if isinstance(data, basestring):
-            data = fromstring(data, dtype='uint8')
+        if isinstance(data, bytes):
+            data = frombuffer(data, dtype='uint8').copy()
         self.filedata = data
 
         # try to take x,z,y from the filename
-        r = re.findall("\d+", os.path.basename(filename))
+        r = re.findall(r"\d+", os.path.basename(filename))
         if r and len(r) >= 3:
-            (w, l, h) = map(int, r[-3:])
+            (w, l, h) = list(map(int, r[-3:]))
             if w * l * h > data.shape[0]:
                 log.info("Not enough blocks for size " + str((w, l, h)))
                 w, l, h = self.guessSize(data)
         else:
             w, l, h = self.guessSize(data)
 
-        log.info(u"MCJavaLevel created for potential level of size " + str((w, l, h)))
+        log.info("MCJavaLevel created for potential level of size " + str((w, l, h)))
 
         blockCount = h * l * w
         if blockCount > data.shape[0]:
@@ -110,24 +110,24 @@ class MCJavaLevel(MCLevel):
 
     def saveInPlace(self):
 
-        s = StringIO()
+        s = BytesIO()
         g = gzip.GzipFile(fileobj=s, mode='wb')
 
 
-        g.write(self.filedata.tostring())
+        g.write(self.filedata.tobytes())
         g.flush()
         g.close()
 
         try:
             os.rename(self.filename, self.filename + ".old")
-        except Exception, e:
+        except Exception as e:
             pass
 
         try:
             with open(self.filename, 'wb') as f:
                 f.write(s.getvalue())
-        except Exception, e:
-            log.info(u"Error while saving java level in place: {0}".format(e))
+        except Exception as e:
+            log.info("Error while saving java level in place: {0}".format(e))
             try:
                 os.remove(self.filename)
             except:
@@ -136,7 +136,7 @@ class MCJavaLevel(MCLevel):
 
         try:
             os.remove(self.filename + ".old")
-        except Exception, e:
+        except Exception as e:
             pass
 
 

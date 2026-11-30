@@ -1,19 +1,19 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import random
 import sys
 
 import ruins
 import namegenerator
 
-print
-for x in xrange(50):
+print()
+for x in range(50):
     n = namegenerator.namegenerator(random.randint(0, 39))
     o = n.genroyalname()
     if o.endswith("s"):
         os = o + "'"
     else:
         os = o + "'s"
-    print random.choice([
+    print(random.choice([
         ruins.Blank.nameDungeon().format(
             owner=o,
             owners=os
@@ -46,4 +46,4 @@ for x in xrange(50):
             owner=o,
             owners=os
         ),
-    ])
+    ]))

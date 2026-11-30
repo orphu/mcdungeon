@@ -256,7 +256,7 @@ for i in (SHARPNESS, SMITE, BANE_OF_ARTHROPODS, KNOCKBACK, FIRE_ASPECT, LOOTING)
 
 # Anything: Complete madness! Anything on anything.
 _ench_items_anything = {}
-for (enchant, name) in _ench_name.items():
+for (enchant, name) in list(_ench_name.items()):
     _ench_items_anything[enchant] = ['any']
 
 _maxtier = -1
@@ -297,7 +297,7 @@ class Loot (object):
 
 
 def Load():
-    print 'Reading loot tables...'
+    print('Reading loot tables...')
     global _maxtier
 
     while (cfg.parser.has_section('tier%d' % (_maxtier + 1))):
@@ -315,18 +315,18 @@ def Load():
                 minimum = minmax.split('-')[0]
                 maximum = minmax.split('-')[-1]
             except:
-                print 'WARNING: Cannot parse loot table entry around line:'
-                print '  {}: {} (skipping...)'.format(
+                print('WARNING: Cannot parse loot table entry around line:')
+                print('  {}: {} (skipping...)'.format(
                     line[0],
                     line[1]
-                )
+                ))
                 continue
 
             ilist = []
             for i in line[0].split(','):
                 thisitem = items.byName(i.strip())
                 if thisitem is None:
-                    print 'ERROR: Tried to reference loot that does not exist.'
+                    print('ERROR: Tried to reference loot that does not exist.')
                     sys.exit()
                 ilist.append(items.byName(i.strip()))
             thistable[num] = dict([
@@ -342,7 +342,7 @@ def Load():
 def rollLoot(tier, level):
     tiername = 'tier%s' % (tier)
     slot = 0
-    for key, loot in _master_loot[tiername].items():
+    for key, loot in list(_master_loot[tiername].items()):
         if (loot['chance'] >= random.randint(1, 100)):
             amount = random.randint(loot['min'], loot['max'])
             item = random.choice(loot['item'])
@@ -520,7 +520,7 @@ def enchant(item, level, debug=False):
     prob = []
 
     def check_enchantment(ench, mlevel):
-        for x in xrange(4, -1, -1):
+        for x in range(4, -1, -1):
             if (mlevel >= _ench_level[ench][x][0] and
                     mlevel <= _ench_level[ench][x][1]):
                 enchantments[ench] = x + 1
@@ -541,7 +541,7 @@ def enchant(item, level, debug=False):
 
     # Loop through every enchantment and do check_enchantment if there
     # is a match for the item type
-    for (enchant, name) in _ench_name.items():
+    for (enchant, name) in list(_ench_name.items()):
         if (item_filter[enchant][0] == 'any' or
                 type in item_filter[enchant]):
             check_enchantment(enchant, mlevel)
@@ -551,12 +551,12 @@ def enchant(item, level, debug=False):
         return
 
     if debug is True:
-        print 'Enchanting', item
-        print 'Enchantability of', material, '=', enchantability
-        print 'Modified level:', '(', level, ') ~=', mlevel
-        print 'Possible enchantments for', type, '@', 'level', mlevel
-        for k, v in enchantments.items():
-            print '\t', _ench_name[k], _level_name[v], '@', _ench_prob[k]
+        print('Enchanting', item)
+        print('Enchantability of', material, '=', enchantability)
+        print('Modified level:', '(', level, ') ~=', mlevel)
+        print('Possible enchantments for', type, '@', 'level', mlevel)
+        for k, v in list(enchantments.items()):
+            print('\t', _ench_name[k], _level_name[v], '@', _ench_prob[k])
 
     # Pick some enchantments
     final = {}
@@ -590,16 +590,16 @@ def enchant(item, level, debug=False):
         if len(prob) == 0:
             break
         # Check for additional enchantments
-        mlevel /= 2
+        mlevel //= 2
         if random.randint(1, 50) > mlevel + 1:
             break
 
     if debug is True:
-        print 'Final enchantments'
-        for k, v in final.items():
-            print '\t', _ench_name[k], _level_name[v]
+        print('Final enchantments')
+        for k, v in list(final.items()):
+            print('\t', _ench_name[k], _level_name[v])
 
-    for k, v in final.items():
+    for k, v in list(final.items()):
         yield dict({'id': k, 'lvl': v})
 
 
@@ -616,4 +616,4 @@ def enchant_tags(item, level, debug=False):
 def print_enchant(item, level, debug=True):
     for ench in enchant(item, level, debug):
         if debug is not True:
-            print _ench_name[ench['id']], _level_name[ench['lvl']]
+            print(_ench_name[ench['id']], _level_name[ench['lvl']])

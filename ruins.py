@@ -204,14 +204,14 @@ class EvilRunestones(Blank):
 
         # Height of the runestones
         runes = {}
-        for x in xrange(16):
-            for z in xrange(16):
-                runes[x, z] = random.randint(height / 2, height)
+        for x in range(16):
+            for z in range(16):
+                runes[x, z] = random.randint(height // 2, height)
         # Iterate over the chunk
-        for x in xrange(16):
-            for z in xrange(16):
+        for x in range(16):
+            for z in range(16):
                 # find the height at this block
-                y = chunk.HeightMap[z, x]
+                y = int(chunk.HeightMap[z, x])
                 while (
                     y > 0 and
                     chunk.Blocks[x, z, y] not in materials.heightmap_solids
@@ -397,7 +397,7 @@ class StepPyramid(Blank):
                     c1.y,
                     self.parent.loc.z + 5)
         # Walls and airspace of the pyramid
-        for y in xrange(29):
+        for y in range(29):
             for p in iterate_cube(c1.trans(y + 1, -y, y + 1),
                                   c3.trans(-y - 1, -y, -y - 1)):
                 self.parent.parent.setblock(p, materials.Air)
@@ -437,7 +437,7 @@ class StepPyramid(Blank):
             pp2 = pp1.trans(13, 0, 13)
             # place a chest here
             if random.randint(1, 100) <= cchance:
-                cchance /= 5
+                cchance //= 5
                 cp = pp1.trans(3, -1, 3)
                 if random.randint(1, 100) <= 50:
                     self.parent.parent.setblock(cp, materials.Chest)
@@ -476,13 +476,13 @@ class StepPyramid(Blank):
                                 Vec(start.x + 5, 7, start.z + 5),
                                 (abs(c1.y) + 3) * 2):
             self.parent.parent.setblock(
-                Vec(p.x, 0 + int(p.y / 2), p.z),
+                Vec(p.x, 0 + int(p.y // 2), p.z),
                 mat,
                 mat.data + ((p.y & 1) ^ 1) * 8
                 )
         # Entrances.
         # Draw stairs up the sides.
-        for y in xrange(29):
+        for y in range(29):
             # North Side
             # caps on either side
             self.parent.parent.setblock(c1.trans(y, -y - 1, 29), mat_slab)
@@ -502,7 +502,7 @@ class StepPyramid(Blank):
             if (y > 0 and y <= self.ent_n):
                 for p in iterate_cube(c1.trans(y, -y, 28),
                                       c1.trans(y, -y, 35)):
-                    for x in xrange(2, 6):
+                    for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(x, 0, 0),
                                                     materials.Air, 0)
                     self.parent.parent.setblock(p.trans(6, 0, 0),
@@ -552,7 +552,7 @@ class StepPyramid(Blank):
             if (y > 0 and y <= self.ent_s):
                 for p in iterate_cube(c1.trans(63 - y, -y, 28),
                                       c1.trans(63 - y, -y, 35)):
-                    for x in xrange(2, 6):
+                    for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(-x, 0, 0),
                                                     materials.Air, 0)
                     self.parent.parent.setblock(p.trans(-6, 0, 0),
@@ -598,7 +598,7 @@ class StepPyramid(Blank):
             if (y > 0 and y <= self.ent_w):
                 for p in iterate_cube(c1.trans(28, -y, y),
                                       c1.trans(35, -y, y)):
-                    for x in xrange(2, 6):
+                    for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(0, 0, x),
                                                     materials.Air, 0)
                     self.parent.parent.setblock(p.trans(0, 0, 6),
@@ -645,7 +645,7 @@ class StepPyramid(Blank):
             if (y > 0 and y <= self.ent_e):
                 for p in iterate_cube(c1.trans(28, -y, 63 - y),
                                       c1.trans(35, -y, 63 - y)):
-                    for x in xrange(2, 6):
+                    for x in range(2, 6):
                         self.parent.parent.setblock(p.trans(0, 0, -x),
                                                     materials.Air, 0)
                     self.parent.parent.setblock(p.trans(0, 0, -6),
@@ -690,7 +690,7 @@ class StepPyramid(Blank):
                 topperglass = materials.OrangeStainedGlass
             else:
                 topperglass = materials.Glass
-            for y in xrange(29, 33):
+            for y in range(29, 33):
                 for p in iterate_cube(c1.trans(y, -y, y),
                                       c3.trans(-y, -y, -y)):
                     self.parent.parent.setblock(p, materials.Air)
@@ -712,7 +712,7 @@ class StepPyramid(Blank):
                 self.parent.parent.setblock(p, materials.Air)
                 # Spires
             if self.parent.parent.biome in _desert_biomes:
-                for y in xrange(6):
+                for y in range(6):
                     self.parent.parent.setblock(c1.trans(20, -20 - y, 20),
                                                 materials.ChiseledSandstone)
                     self.parent.parent.setblock(c1.trans(43, -20 - y, 20),
@@ -721,7 +721,7 @@ class StepPyramid(Blank):
                                                 materials.ChiseledSandstone)
                     self.parent.parent.setblock(c3.trans(-43, -20 - y, -20),
                                                 materials.ChiseledSandstone)
-                for y in xrange(2):
+                for y in range(2):
                     self.parent.parent.setblock(c1.trans(20, -26 - y, 20),
                                                 materials.Fence)
                     self.parent.parent.setblock(c1.trans(43, -26 - y, 20),
@@ -966,7 +966,7 @@ class RoundTowerEntrance(Blank):
                                 Vec(start.x + 4, room_floor + 4, start.z + 4),
                                 (room_floor - blev) * 2):
             self.parent.parent.setblock(
-                Vec(p.x, p.y / 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
+                Vec(p.x, p.y // 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
         # Supply chest
         pos = Vec(b1.x, clev, b1.z - 1)
         self.parent.parent.setblock(pos, materials.Chest)
@@ -1004,7 +1004,7 @@ class RoundTowerEntrance(Blank):
         d = 2
         s1 = Vec(wstart.x - 3, glev + 1, wstart.z - 3)
         s3 = Vec(wstart.x + 8, glev + 1, wstart.z + 8)
-        for y in xrange(rheight):
+        for y in range(rheight):
             for p in iterate_disc(s1.trans(-d, y, -d),
                                   s3.trans(d, y, d)):
                 if (p not in self.parent.parent.blocks):
@@ -1179,7 +1179,7 @@ class SquareTowerEntrance(Blank):
                                 Vec(start.x + 4, room_floor + 4, start.z + 4),
                                 (room_floor - blev) * 2):
             self.parent.parent.setblock(
-                Vec(p.x, p.y / 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
+                Vec(p.x, p.y // 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
         # Supply chest
         pos = c1.trans(1, 0, 1)
         self.parent.parent.setblock(pos, materials.Chest)
@@ -1244,7 +1244,7 @@ class SquareTowerEntrance(Blank):
         d = 2
         s1 = Vec(wstart.x - 3, glev + 1, wstart.z - 3)
         s3 = Vec(wstart.x + 8, glev + 1, wstart.z + 8)
-        for y in xrange(rheight):
+        for y in range(rheight):
             for p in iterate_disc(s1.trans(-d, y, -d),
                                   s3.trans(d, y, d)):
                 if (p not in self.parent.parent.blocks):
@@ -1706,9 +1706,9 @@ class RuinedFane(Blank):
         ]
 
         o = start.trans(8, -2, 2)
-        for y in xrange(3):
-            for x in xrange(8):
-                for z in xrange(6):
+        for y in range(3):
+            for x in range(8):
+                for z in range(6):
                     p = o.trans(x, -y, z)
                     self.parent.parent.setblock(p, mats[template[y][z][x]])
 
@@ -1778,7 +1778,7 @@ class RuinedFane(Blank):
                 10
                 ):
             self.parent.parent.setblock(
-                Vec(p.x, p.y / 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
+                Vec(p.x, p.y // 2, p.z), mat, mat.data + ((p.y & 1) ^ 1) * 8)
         for p in iterate_four_walls(estart.trans(5, 0, 5),
                                     estart.trans(10, 0, 10),
                                     3):
@@ -1884,14 +1884,14 @@ class Barrow(Blank):
 
         # Mound
         height = max(self.high - self.low + 2, 6)
-        for z in xrange(32):
-            for x in xrange(32):
+        for z in range(32):
+            for x in range(32):
                 x1 = (x - 16) / 16.0
                 z1 = (z - 16) / 16.0
                 if math.sqrt(x1 * x1 + z1 * z1) > 1:
                     continue
                 y = math.sqrt(abs(1.0 - x1 * x1 - z1 * z1))
-                for yy in xrange(int(y * height)):
+                for yy in range(int(y * height)):
                     sb(c1 + Vec(x, -yy, z), self._earth)
                 sb(c1 + Vec(x, 0, z), self._floor)
                 sb(c1 + Vec(x, -y * height, z), self._grass)
@@ -1900,20 +1900,20 @@ class Barrow(Blank):
         for p in iterate_ellipse(c1 + Vec(8, 0, 8), c3 - Vec(8, 0, 8)):
             if (random.randint(0, 100) < 80):
                 continue
-            for y in xrange(1, int(height) + 4):
+            for y in range(1, int(height) + 4):
                 sb(p.up(y), self._stones)
 
         # Hollow it out.
         air = []
         blocks = self.parent.parent.blocks
-        for x in xrange(32):
-            for z in xrange(32):
-                for y in xrange(1, 5):
+        for x in range(32):
+            for z in range(32):
+                for y in range(1, 5):
                     p = c1 + Vec(x, -y, z)
                     if (
                         p in blocks and
-                        x is not 16 and
-                        z is not 16 and
+                        x != 16 and
+                        z != 16 and
                         p.up(1) in blocks and
                         p.n(1) in blocks and
                         p.s(1) in blocks and
@@ -1925,21 +1925,21 @@ class Barrow(Blank):
             sb(p, materials.Air)
 
         # A way in.
-        for x in xrange(15, 18):
-            for z in xrange(15, 18):
-                for y in xrange(1, int(height) + 1):
+        for x in range(15, 18):
+            for z in range(15, 18):
+                for y in range(1, int(height) + 1):
                     p = c1 + Vec(x, -y, z)
                     sb(p, materials.Air)
-        for x in xrange(15, 18):
-            for z in xrange(15, 18):
-                for y in xrange(1, int(height) + 1):
+        for x in range(15, 18):
+            for z in range(15, 18):
+                for y in range(1, int(height) + 1):
                     p = c1 + Vec(x, -y, z)
                     self.parent.parent.vines(p, grow=True)
 
         # More vines
-        for x in xrange(32):
-            for z in xrange(32):
-                for y in xrange(int(height), int(height) + 4):
+        for x in range(32):
+            for z in range(32):
+                for y in range(int(height), int(height) + 4):
                     if (random.randint(0, 100) < 30):
                         p = c1 + Vec(x, -y, z)
                         self.parent.parent.vines(p, grow=True)
@@ -2026,22 +2026,22 @@ class Barrow(Blank):
 
             # Some offsets
             # South
-            if rot is 's':
+            if rot == 's':
                 off1 = (0.5, 0.0, 1.0)
                 off2 = (0.5, -0.75, -0.5)
                 r = 180
             # East
-            elif rot is 'e':
+            elif rot == 'e':
                 off1 = (1.0, 0.0, 0.5)
                 off2 = (-0.5, -0.75, 0.5)
                 r = 90
             # North
-            elif rot is 'n':
+            elif rot == 'n':
                 off1 = (0.5, 0.0, 0.0)
                 off2 = (0.5, -0.75, 1.5)
                 r = 0
             # West
-            elif rot is 'w':
+            elif rot == 'w':
                 off1 = (0.0, 0.0, 0.5)
                 off2 = (1.5, -0.75, 0.5)
                 r = 270
@@ -2132,9 +2132,9 @@ class Barrow(Blank):
             self.parent.parent.addentity(tags)
 
         # Build the tombs.
-        for x in xrange(3, 16):
+        for x in range(3, 16):
             # The stone parts
-            for y in xrange(4):
+            for y in range(4):
                 p = c1 + Vec(16, -4, 16) + Vec(x, y, 0)
                 ssb(p,
                     matsE[mid[y % 2][(x - 3) % 6]][0],
@@ -2247,9 +2247,9 @@ class Barrow(Blank):
                                 's', invisible=1)
 
         # Grass
-        for x in xrange(32):
-            for z in xrange(32):
-                for y in xrange(1, int(height) + 1):
+        for x in range(32):
+            for z in range(32):
+                for y in range(1, int(height) + 1):
                     if (random.randint(0, 100) < 80):
                         continue
                     p = c1 + Vec(x, -y, z)
@@ -2326,9 +2326,9 @@ class Oasis(Blank):
         x1 = (self.pos.x - self.spos.x) * 16 + 5
         y1 = (self.pos.z - self.spos.z) * 16 + 5
         stairwell = []
-        for p in xrange(y1, y1 + 6):
+        for p in range(y1, y1 + 6):
             pond.add_exit((p, x1), (p, x1 + 5))
-            for x in xrange(6):
+            for x in range(6):
                 stairwell.append(c1 + Vec(x1 + x, 0, p))
         pond.gen_map(mode=random.choice(('default', 'room')))
 
@@ -2356,7 +2356,7 @@ class Oasis(Blank):
 
         # Now progressively clear out space above.
         # Now add air.
-        for h in xrange(1, self.high - self.low + 10):
+        for h in range(1, self.high - self.low + 10):
             for p in pond.iterate_map(cave_factory.FLOOR):
                 q = c1 + Vec(p[0], -h, p[1])
                 sb(q, materials.Air)
@@ -2540,8 +2540,8 @@ class Arches(Blank):
             slab1 = materials.StoneBrickSlab
             slab2 = materials.CobblestoneSlab
 
-        for xo in xrange(2):
-            for zo in xrange(2):
+        for xo in range(2):
+            for zo in range(2):
                 c1 = self.loc + Vec(8 * xo, 0, 8 * zo)
                 c3 = c1 + Vec(7, 0, 7)
                 # columns
@@ -2774,9 +2774,9 @@ class MazeEntrance(Blank):
         canvas_width = cw - ((cw) + 1) % 2
         canvas_length = cl - ((cl) + 1) % 2
         blocks = [
-            [0 for j in xrange(canvas_length)] for i in xrange(canvas_width)
+            [0 for j in range(canvas_length)] for i in range(canvas_width)
         ]
-        start_x = random.randint(0, canvas_width / 2 - 1) * 2 + 1
+        start_x = random.randint(0, canvas_width // 2 - 1) * 2 + 1
         start_z = 1
         unvisited = []  # keep track of the unvisited nodes in a stack
         cur = (start_x, start_z)
@@ -2808,22 +2808,22 @@ class MazeEntrance(Blank):
                 break
         # add an entrance on each side
         # front
-        x = random.randint(0, canvas_width / 2 - 1) * 2 + 1
+        x = random.randint(0, canvas_width // 2 - 1) * 2 + 1
         blocks[x][0] = 1
         # back
-        x = random.randint(0, canvas_width / 2 - 1) * 2 + 1
+        x = random.randint(0, canvas_width // 2 - 1) * 2 + 1
         blocks[x][canvas_length - 1] = 1
         # left
-        z = random.randint(0, canvas_length / 2 - 1) * 2 + 1
+        z = random.randint(0, canvas_length // 2 - 1) * 2 + 1
         blocks[0][z] = 1
         # right
-        z = random.randint(0, canvas_length / 2 - 1) * 2 + 1
+        z = random.randint(0, canvas_length // 2 - 1) * 2 + 1
         blocks[canvas_width - 1][z] = 1
 
         # post-process to smooth out turns in the maze
         # use a sliding 2x2 window
-        for i in xrange(canvas_width - 2):
-            for j in xrange(canvas_length - 2):
+        for i in range(canvas_width - 2):
+            for j in range(canvas_length - 2):
                 count = blocks[i][j] + \
                     2 * blocks[i + 1][j] + \
                     4 * blocks[i][j + 1] + \
@@ -2878,12 +2878,12 @@ class MazeEntrance(Blank):
         glev = room_floor - self.parent.parent.entrance.high_height
         # start = self.parent.loc.trans(-16, glev, -16)
 
-        sc = int(self._size / 2) * 16
+        sc = int(self._size // 2) * 16
         start = Vec(self.loc.x - sc, self.parent.loc.y + glev, self.loc.z - sc)
 
         # render the floor of the labyrinth
-        for i in xrange(len(blocks)):
-            for j in xrange(len(blocks[0])):
+        for i in range(len(blocks)):
+            for j in range(len(blocks[0])):
                 self.parent.parent.setblock(start.trans(i, 0, j),
                                             weighted_choice(mats))
 
@@ -2894,8 +2894,8 @@ class MazeEntrance(Blank):
         open_x_end = sc + 11
         open_z_end = sc + 11
 
-        for i in xrange(len(blocks)):
-            for j in xrange(len(blocks[0])):
+        for i in range(len(blocks)):
+            for j in range(len(blocks[0])):
                 if (
                     i <= open_x_start
                     or i >= open_x_end
@@ -2909,9 +2909,9 @@ class MazeEntrance(Blank):
                             pn.noise2(i/32.0, j/32.0)+1.0
                         )/2.0*self.parent.parent.room_height
                     )*(
-                        (16*self._size)/(abs(j-(sc+8))+abs(i-(sc+8)))
+                        (16*self._size)//(abs(j-(sc+8))+abs(i-(sc+8)))
                     )+7
-                    for y in xrange(int(height)):
+                    for y in range(int(height)):
                         if blocks[i][j] == 0:  # wall
                             self.parent.parent.setblock(
                                 start.trans(i, -y, j),
@@ -2923,12 +2923,12 @@ class MazeEntrance(Blank):
                                 materials.Air
                             )
                 else:
-                    for y in xrange(20):
+                    for y in range(20):
                         self.parent.parent.setblock(
                             start.trans(i, -y, j),
                             materials.Air
                         )
-                for y in xrange(abs(glev) + 1):
+                for y in range(abs(glev) + 1):
                     self.parent.parent.setblock(
                         start.trans(i, y, j),
                         weighted_choice(mats)
@@ -2958,7 +2958,7 @@ class MazeEntrance(Blank):
             s3 = Vec(gstart.x + self._size * 3 + 3,
                      glev + 1,
                      start.z + self._size * 3 + 3)
-            for y in xrange(rheight):
+            for y in range(rheight):
                 for p in iterate_disc(s1.trans(-d, y, -d),
                                       s3.trans(d, y, d)):
                     if (p not in self.parent.parent.blocks):
@@ -2973,8 +2973,8 @@ def ruinBlocks(p1, p2, height, dungeon, override=False, aggressive=False):
         cfg.ruin_ruins is False
     ):
         return
-    for x in xrange(p1.x, p2.x + 1):
-        for z in xrange(p1.z, p2.z + 1):
+    for x in range(p1.x, p2.x + 1):
+        for z in range(p1.z, p2.z + 1):
             depth = (pn.noise3(x / 4.0, 0, z / 4.0) + 1.0) / 2.0 * height
             for p in iterate_cube(Vec(x, p1.y - depth, z),
                                   Vec(x, p1.y - height, z)):
@@ -3016,7 +3016,7 @@ def ruinBlocks(p1, p2, height, dungeon, override=False, aggressive=False):
     # for some structures.
     if aggressive is True:
         for p in iterate_cube(p1, p2):
-            for q in xrange(p.y, p.up(height).y, -1):
+            for q in range(p.y, p.up(height).y, -1):
                 pp = Vec(p.x, q, p.z)
                 if (
                     pp.down(1) not in dungeon.blocks or
@@ -3037,6 +3037,6 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
 def new(name, parent):
     '''Return a new instance of the ruin of a given name. Supply the parent
     dungeon object.'''
-    if name in _ruins.keys():
+    if name in list(_ruins.keys()):
         return _ruins[name](parent)
     return Blank(parent)

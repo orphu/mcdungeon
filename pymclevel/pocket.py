@@ -1,9 +1,9 @@
-from level import FakeChunk
+from .level import FakeChunk
 import logging
-from materials import pocketMaterials
-from mclevelbase import ChunkNotPresent, notclosing
-from nbt import TAG_List
-from numpy import array, fromstring, zeros
+from .materials import pocketMaterials
+from .mclevelbase import ChunkNotPresent, notclosing
+from .nbt import TAG_List
+from numpy import array, frombuffer, zeros
 import os
 import struct
 
@@ -19,7 +19,7 @@ class PocketChunksFile(object):
 
     @property
     def file(self):
-        openfile = lambda: file(self.path, "rb+")
+        openfile = lambda: open(self.path, "rb+")
         if PocketChunksFile.holdFileOpen:
             if self._file is None:
                 self._file = openfile()
@@ -36,7 +36,7 @@ class PocketChunksFile(object):
         self.path = path
         self._file = None
         if not os.path.exists(path):
-            file(path, "w").close()
+            open(path, "w").close()
 
         with self.file as f:
 
@@ -52,10 +52,10 @@ class PocketChunksFile(object):
             f.seek(0)
             offsetsData = f.read(self.SECTOR_BYTES)
 
-            self.freeSectors = [True] * (filesize / self.SECTOR_BYTES)
+            self.freeSectors = [True] * (filesize // self.SECTOR_BYTES)
             self.freeSectors[0] = False
 
-            self.offsets = fromstring(offsetsData, dtype='<u4')
+            self.offsets = frombuffer(offsetsData, dtype='<u4').copy()
 
         needsRepair = False
 
@@ -63,10 +63,10 @@ class PocketChunksFile(object):
             sector = offset >> 8
             count = offset & 0xff
 
-            for i in xrange(sector, sector + count):
+            for i in range(sector, sector + count):
                 if i >= len(self.freeSectors):
                     # raise RegionMalformed("Region file offset table points to sector {0} (past the end of the file)".format(i))
-                    print  "Region file offset table points to sector {0} (past the end of the file)".format(i)
+                    print("Region file offset table points to sector {0} (past the end of the file)".format(i))
                     needsRepair = True
                     break
                 if self.freeSectors[i] is False:
@@ -199,7 +199,7 @@ class PocketChunksFile(object):
 
         data = chunk._savedData()
 
-        sectorsNeeded = (len(data) + self.CHUNK_HEADER_SIZE) / self.SECTOR_BYTES + 1
+        sectorsNeeded = (len(data) + self.CHUNK_HEADER_SIZE) // self.SECTOR_BYTES + 1
         if sectorsNeeded >= 256:
             return
 
@@ -210,7 +210,7 @@ class PocketChunksFile(object):
             # we need to allocate new sectors
 
             # mark the sectors previously used for this chunk as free
-            for i in xrange(sectorNumber, sectorNumber + sectorsAllocated):
+            for i in range(sectorNumber, sectorNumber + sectorsAllocated):
                 self.freeSectors[i] = True
 
             runLength = 0
@@ -285,15 +285,15 @@ class PocketChunksFile(object):
         self.offsets[cx + cz * 32] = offset
         with self.file as f:
             f.seek(0)
-            f.write(self.offsets.tostring())
+            f.write(self.offsets.tobytes())
 
     def chunkCoords(self):
         indexes = (i for (i, offset) in enumerate(self.offsets) if offset)
         coords = ((i % 32, i // 32) for i in indexes)
         return coords
 
-from infiniteworld import ChunkedLevelMixin
-from level import MCLevel, LightedChunk
+from .infiniteworld import ChunkedLevelMixin
+from .level import MCLevel, LightedChunk
 
 
 class PocketWorld(ChunkedLevelMixin, MCLevel):
@@ -341,7 +341,7 @@ class PocketWorld(ChunkedLevelMixin, MCLevel):
         return all([os.path.exists(os.path.join(filename, f)) for f in clp])
 
     def saveInPlace(self):
-        for chunk in self._loadedChunks.itervalues():
+        for chunk in self._loadedChunks.values():
             if chunk.dirty:
                 self.chunkFile.saveChunk(chunk)
                 chunk.dirty = False
@@ -353,7 +353,7 @@ class PocketWorld(ChunkedLevelMixin, MCLevel):
 
     @property
     def chunksNeedingLighting(self):
-        for chunk in self._loadedChunks.itervalues():
+        for chunk in self._loadedChunks.values():
             if chunk.needsLighting:
                 yield chunk.chunkPosition
 
@@ -368,7 +368,7 @@ class PocketChunk(LightedChunk):
     def __init__(self, cx, cz, data, world):
         self.chunkPosition = (cx, cz)
         self.world = world
-        data = fromstring(data, dtype='uint8')
+        data = frombuffer(data, dtype='uint8').copy()
 
         self.Blocks, data = data[:32768], data[32768:]
         self.Data, data = data[:16384], data[16384:]
@@ -408,7 +408,7 @@ class PocketChunk(LightedChunk):
         def packData(dataArray):
             assert dataArray.shape[2] == self.world.Height
 
-            data = array(dataArray).reshape(16, 16, self.world.Height / 2, 2)
+            data = array(dataArray).reshape(16, 16, self.world.Height // 2, 2)
             data[..., 1] <<= 4
             data[..., 1] |= data[..., 0]
             return array(data[:, :, :, 1])
@@ -419,9 +419,9 @@ class PocketChunk(LightedChunk):
             # we only track modifications at the chunk level.
             self.DirtyColumns[:] = 255
 
-        return "".join([self.Blocks.tostring(),
-                       packData(self.Data).tostring(),
-                       packData(self.SkyLight).tostring(),
-                       packData(self.BlockLight).tostring(),
-                       self.DirtyColumns.tostring(),
+        return b"".join([self.Blocks.tobytes(),
+                       packData(self.Data).tobytes(),
+                       packData(self.SkyLight).tobytes(),
+                       packData(self.BlockLight).tobytes(),
+                       self.DirtyColumns.tobytes(),
                        ])

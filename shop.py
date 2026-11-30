@@ -1,4 +1,4 @@
-import ConfigParser
+import configparser
 import os
 import sys
 import random
@@ -105,13 +105,13 @@ def LoadShop(filename):
     except:
         filename = os.path.join('shops', filename)
 
-    parser = ConfigParser.SafeConfigParser()
+    parser = configparser.ConfigParser(strict=False)
 
     #print 'Reading config from', filename, '...'
     try:
-        parser.readfp(open(filename))
-    except Exception, e:
-        print "Failed to read config file!"
+        parser.read_file(open(filename))
+    except Exception as e:
+        print("Failed to read config file!")
         sys.exit(e.message)
     
     name = parser.get('shop', 'name')
@@ -152,7 +152,7 @@ def Load(dir_shops):
                 shoplist.append(file)
     for shop in shoplist:
         LoadShop(shop)
-    print 'Loaded', len(shoplist), 'shops.'
+    print('Loaded', len(shoplist), 'shops.')
 
 # A Random shop with random trades
 def rollShop():

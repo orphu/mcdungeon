@@ -1,4 +1,4 @@
-import ConfigParser
+import configparser
 from copy import copy
 import os
 import platform
@@ -35,7 +35,7 @@ if (platform.system() == 'Windows'):
 
 def valByName(name):
     '''Return a material block value given a name string.'''
-    for oname, obj in sys.modules[__name__].__dict__.items():
+    for oname, obj in list(sys.modules[__name__].__dict__.items()):
         if isinstance(obj, Material):
             if (obj.name.lower() == name):
                 return obj.val
@@ -43,7 +43,7 @@ def valByName(name):
 
 def materialById(id):
     ''' return a Material object given an object identifier '''
-    for oname, obj in sys.modules[__name__].__dict__.items():
+    for oname, obj in list(sys.modules[__name__].__dict__.items()):
         if isinstance(obj, Material):
             if obj.val == id or obj.name == id:
                 return obj
@@ -84,7 +84,7 @@ class Material(object):
         if color in globals():
             self.color = globals()[color]
         else:
-            print 'WARNING: Invalid color in materials.cfg "{0}"'.format(color)
+            print('WARNING: Invalid color in materials.cfg "{0}"'.format(color))
             self.color = WHITE
 
         # Windows terminal can't handle ANSI color.
@@ -116,7 +116,7 @@ class MetaMaterial(Material):
 
 
 # Config parser with default values.
-parser = ConfigParser.SafeConfigParser({
+parser = configparser.ConfigParser(strict=False, defaults={
     'blockid': '0',
     'datavalue': '0',
     'maxstack': '64',
@@ -136,9 +136,9 @@ except:
     filename = os.path.join('materials.cfg')
 
 try:
-    parser.readfp(open(filename))
+    parser.read_file(open(filename))
 except Exception as e:
-    print "Failed to read materials config file!"
+    print("Failed to read materials config file!")
     sys.exit(e.message)
 
 # Convert materials.cfg into Materials objects.
@@ -147,7 +147,7 @@ except Exception as e:
 # But is sure is convenient.
 num_materials = 0
 for material in parser.sections():
-    material_id = re.sub('\s+', '', material)
+    material_id = re.sub(r'\s+', '', material)
     if material_id not in globals():
         globals()[material_id] = Material(
             name=material,
@@ -163,19 +163,19 @@ for material in parser.sections():
         )
         num_materials += 1
     else:
-        print 'WARNING: Duplicate material:', material
-print 'Loaded', num_materials, 'materials.'
+        print('WARNING: Duplicate material:', material)
+print('Loaded', num_materials, 'materials.')
 
 # Create a convenience set of blockids for heightmap blocks.
 heightmap_solids = set()
-for oname, obj in sys.modules[__name__].__dict__.items():
+for oname, obj in list(sys.modules[__name__].__dict__.items()):
     if isinstance(obj, Material):
         if obj.heightmap is True:
             heightmap_solids.add(obj.val)
 
 # Create a convenience set of blockids for vine blocks.
 vine_solids = set()
-for oname, obj in sys.modules[__name__].__dict__.items():
+for oname, obj in list(sys.modules[__name__].__dict__.items()):
     if isinstance(obj, Material):
         if obj.attach_vines is True:
             vine_solids.add(obj.val)

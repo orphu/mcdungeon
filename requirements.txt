@@ -1,0 +1,3 @@
+numpy
+pyyaml>=5.1
+nbt2yaml

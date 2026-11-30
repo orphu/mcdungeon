@@ -4,6 +4,12 @@ import math
 
 _Vector = namedtuple("_Vector", ("x", "y", "z"))
 
+
+def _div(a, b):
+    if isinstance(a, int) and isinstance(b, int):
+        return a // b
+    return a / b
+
 class Vector(_Vector):
 
     __slots__ = ()
@@ -21,12 +27,12 @@ class Vector(_Vector):
         return Vector(self[0] * other[0], self[1] * other[1], self[2] * other[2])
 
     def __truediv__(self, other):
+        # Preserve Python 2 semantics: integer operands floor-divide.
         if isinstance(other, (int, float)):
-            return Vector(self[0] / other, self[1] / other, self[2] / other)
+            return Vector(_div(self[0], other), _div(self[1], other), _div(self[2], other))
 
-        return Vector(self[0] / other[0], self[1] / other[1], self[2] / other[2])
+        return Vector(_div(self[0], other[0]), _div(self[1], other[1]), _div(self[2], other[2]))
 
-    __div__ = __truediv__
 
     def length(self):
         return math.sqrt(self[0] * self[0] + self[1] * self[1] + self[2] * self[2])
@@ -115,9 +121,9 @@ class BoundingBox (object):
     def positions(self):
         """iterate through all of the positions within this selection box"""
         return itertools.product(
-            xrange(self.minx, self.maxx),
-            xrange(self.miny, self.maxy),
-            xrange(self.minz, self.maxz)
+            range(self.minx, self.maxx),
+            range(self.miny, self.maxy),
+            range(self.minz, self.maxz)
         )
 
     def intersect(self, box):
@@ -187,8 +193,28 @@ class BoundingBox (object):
 
         return True
 
-    def __cmp__(self, b):
-        return cmp((self.origin, self.size), (b.origin, b.size))
+    def _cmpkey(self):
+        return (self.origin, self.size)
+
+    def __eq__(self, b):
+        if not isinstance(b, BoundingBox):
+            return NotImplemented
+        return self._cmpkey() == b._cmpkey()
+
+    def __lt__(self, b):
+        return self._cmpkey() < b._cmpkey()
+
+    def __le__(self, b):
+        return self._cmpkey() <= b._cmpkey()
+
+    def __gt__(self, b):
+        return self._cmpkey() > b._cmpkey()
+
+    def __ge__(self, b):
+        return self._cmpkey() >= b._cmpkey()
+
+    def __hash__(self):
+        return hash(self._cmpkey())
 
 
     # --- Chunk positions ---
@@ -222,7 +248,7 @@ class BoundingBox (object):
     @property
     def chunkPositions(self):
         #iterate through all of the chunk positions within this selection box
-        return itertools.product(xrange(self.mincx, self.maxcx), xrange(self.mincz, self.maxcz))
+        return itertools.product(range(self.mincx, self.maxcx), range(self.mincz, self.maxcz))
 
     @property
     def chunkCount(self):

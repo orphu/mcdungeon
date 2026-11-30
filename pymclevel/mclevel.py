@@ -170,16 +170,16 @@ def fillBlocks(self, box, blockType, blockData = 0):
 Copyright 2010 David Rio Vierra
 """
 
-from indev import MCIndevLevel
-from infiniteworld import MCInfdevOldLevel
-from javalevel import MCJavaLevel
+from .indev import MCIndevLevel
+from .infiniteworld import MCInfdevOldLevel
+from .javalevel import MCJavaLevel
 from logging import getLogger
-from mclevelbase import saveFileDir
-import nbt
-from numpy import fromstring
+from .mclevelbase import saveFileDir
+from . import nbt
+from numpy import frombuffer
 import os
-from pocket import PocketWorld
-from schematic import INVEditChest, MCSchematic, ZipSchematic
+from .pocket import PocketWorld
+from .schematic import INVEditChest, MCSchematic, ZipSchematic
 import sys
 import traceback
 
@@ -193,7 +193,7 @@ def fromFile(filename, loadInfinite=True, readonly=False):
     ''' The preferred method for loading Minecraft levels of any type.
     pass False to loadInfinite if you'd rather not load infdev levels.
     '''
-    log.info(u"Identifying " + filename)
+    log.info("Identifying " + filename)
 
     if not filename:
         raise IOError("File not found: " + filename)
@@ -210,7 +210,7 @@ def fromFile(filename, loadInfinite=True, readonly=False):
         return PocketWorld(filename)
 
     if MCInfdevOldLevel._isLevel(filename):
-        log.info(u"Detected Infdev level.dat")
+        log.info("Detected Infdev level.dat")
         if loadInfinite:
             return MCInfdevOldLevel(filename=filename, readonly=readonly)
         else:
@@ -219,18 +219,18 @@ def fromFile(filename, loadInfinite=True, readonly=False):
     if os.path.isdir(filename):
         raise ValueError("Folder {0} was not identified as a Minecraft level.".format(os.path.basename(filename)))
 
-    f = file(filename, 'rb')
+    f = open(filename, 'rb')
     rawdata = f.read()
     f.close()
     if len(rawdata) < 4:
         raise ValueError("{0} is too small! ({1}) ".format(filename, len(rawdata)))
 
-    data = fromstring(rawdata, dtype='uint8')
+    data = frombuffer(rawdata, dtype='uint8').copy()
     if not data.any():
         raise ValueError("{0} contains only zeroes. This file is damaged beyond repair.")
 
     if MCJavaLevel._isDataLevel(data):
-        log.info(u"Detected Java-style level")
+        log.info("Detected Java-style level")
         lev = MCJavaLevel(filename, data)
         lev.compressed = False
         return lev
@@ -240,8 +240,8 @@ def fromFile(filename, loadInfinite=True, readonly=False):
     unzippedData = None
     try:
         unzippedData = nbt.gunzip(rawdata)
-    except Exception, e:
-        log.info(u"Exception during Gzip operation, assuming {0} uncompressed: {1!r}".format(filename, e))
+    except Exception as e:
+        log.info("Exception during Gzip operation, assuming {0} uncompressed: {1!r}".format(filename, e))
         if unzippedData is None:
             compressed = False
             unzippedData = rawdata
@@ -249,7 +249,7 @@ def fromFile(filename, loadInfinite=True, readonly=False):
     #data =
     data = unzippedData
     if MCJavaLevel._isDataLevel(data):
-        log.info(u"Detected compressed Java-style level")
+        log.info("Detected compressed Java-style level")
         lev = MCJavaLevel(filename, data)
         lev.compressed = compressed
         return lev
@@ -257,27 +257,27 @@ def fromFile(filename, loadInfinite=True, readonly=False):
     try:
         root_tag = nbt.load(buf=data)
 
-    except Exception, e:
-        log.info(u"Error during NBT load: {0!r}".format(e))
+    except Exception as e:
+        log.info("Error during NBT load: {0!r}".format(e))
         log.info(traceback.format_exc())
-        log.info(u"Fallback: Detected compressed flat block array, yzx ordered ")
+        log.info("Fallback: Detected compressed flat block array, yzx ordered ")
         try:
             lev = MCJavaLevel(filename, data)
             lev.compressed = compressed
             return lev
-        except Exception, e2:
+        except Exception as e2:
             raise LoadingError(("Multiple errors encountered", e, e2), sys.exc_info()[2])
 
     else:
         if MCIndevLevel._isTagLevel(root_tag):
-            log.info(u"Detected Indev .mclevel")
+            log.info("Detected Indev .mclevel")
             return MCIndevLevel(root_tag, filename)
         if MCSchematic._isTagLevel(root_tag):
-            log.info(u"Detected Schematic.")
+            log.info("Detected Schematic.")
             return MCSchematic(root_tag=root_tag, filename=filename)
 
         if INVEditChest._isTagLevel(root_tag):
-            log.info(u"Detected INVEdit inventory file")
+            log.info("Detected INVEdit inventory file")
             return INVEditChest(root_tag=root_tag, filename=filename)
 
     raise IOError("Cannot detect file type.")
@@ -290,5 +290,5 @@ def loadWorld(name):
 
 def loadWorldNumber(i):
     #deprecated
-    filename = u"{0}{1}{2}{3}{1}".format(saveFileDir, os.sep, u"World", i)
+    filename = "{0}{1}{2}{3}{1}".format(saveFileDir, os.sep, "World", i)
     return fromFile(filename)

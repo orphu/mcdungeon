@@ -1,6 +1,6 @@
 from pymclevel import nbt
 from nbt2yaml import parse_yaml, parse
-from numpy import fromstring
+from numpy import frombuffer
 
 _tag_cache = {}
 
@@ -36,7 +36,7 @@ def convert(tag):
     if (tag.type is parse.TAG_Byte):
         out = nbt.TAG_Byte(value=tag.data, name=tag.name)
     elif (tag.type is parse.TAG_Byte_Array):
-        out = nbt.TAG_Byte_Array(value=fromstring(tag.data), name=tag.name)
+        out = nbt.TAG_Byte_Array(value=frombuffer(tag.data).copy(), name=tag.name)
     elif (tag.type is parse.TAG_Double):
         out = nbt.TAG_Double(value=tag.data, name=tag.name)
     elif (tag.type is parse.TAG_Float):

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import argparse
 import copy
@@ -13,6 +13,15 @@ import traceback
 
 if platform.system() != 'Windows':
     import concurrent.futures as cf
+    import multiprocessing
+
+
+def _fork_context():
+    '''Worker processes rely on inheriting module globals (the open world,
+    config, caches) from the parent. Python 3 defaults to "spawn" on macOS
+    (and "forkserver" on Linux from 3.14), which starts workers with fresh
+    globals, so request "fork" explicitly. Windows never multiprocesses.'''
+    return multiprocessing.get_context('fork')
 
 # Version info
 __version__ = '0.18.0'
@@ -483,27 +492,27 @@ def loadWorld(world_name):
     global cache_path
 
     world = None
-    clean_name = world_name.encode('utf-8').strip()
+    clean_name = world_name.strip()
     try:
         if args.quiet is False:
-            print "Trying to open:", clean_name
+            print("Trying to open:", clean_name)
         world = mclevel.fromFile(world_name)
     except:
         saveFileDir = mclevel.saveFileDir
         world_name = os.path.join(saveFileDir, world_name)
         if args.quiet is False:
-            print "Trying to open:", clean_name
+            print("Trying to open:", clean_name)
         try:
             world = mclevel.fromFile(world_name)
         except:
-            print "Failed to open world:", clean_name
+            print("Failed to open world:", clean_name)
             sys.exit(1)
     if args.quiet is False:
-        print 'Loaded world: %s (%d chunks, %d blocks high)' % (
+        print('Loaded world: %s (%d chunks, %d blocks high)' % (
             clean_name,
             world.chunkCount,
             world.Height
-            )
+            ))
     # Create the mcdungeon cache dir if needed.
     cache_path = os.path.join(world_name, cfg.cache_dir)
     if os.path.exists(cache_path) is False:
@@ -511,13 +520,13 @@ def loadWorld(world_name):
 
     # Find the mapstore path
     if args.quiet is False:
-        print 'Looking for data directory...'
+        print('Looking for data directory...')
     if not os.path.exists(os.path.join(cfg.mapstore, 'data')):
         cfg.mapstore = os.path.join(mclevel.saveFileDir, cfg.mapstore)
         if args.quiet is False:
-            print 'Looking for data directory...'
+            print('Looking for data directory...')
         if not os.path.exists(os.path.join(cfg.mapstore, 'data')):
-            print "Cannot find world data directory!"
+            print("Cannot find world data directory!")
             sys.exit(1)
 
     return world
@@ -571,9 +580,9 @@ def classifyChunk(c):
     # Depths
     min_depth = world.Height
     max_depth = 0
-    for x in xrange(16):
-        for z in xrange(16):
-            y = chunk.HeightMap[x, z] - 1
+    for x in range(16):
+        for z in range(16):
+            y = int(chunk.HeightMap[x, z]) - 1
             while (y > 0 and
                    chunk.Blocks[x, z, y] not in
                    materials.heightmap_solids):
@@ -652,7 +661,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
 
     # Pass 1 will prefilter the chunks for ones that might be interesting.
     if genpoi is False:
-        print 'Scanning world for existing dungeons and treasure hunts:'
+        print('Scanning world for existing dungeons and treasure hunts:')
         pm.init(count, label='Pass 1:')
 
     chunks = set()
@@ -676,7 +685,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
     # Handle this in the main thread if we aren't multiprocessing.
     if args.workers is not None and args.workers < 2:
         if args.debug:
-            print 'Working with a single process.'
+            print('Working with a single process.')
         for c in chunks:
             (key, d_type, entity) = checkDInfo(c)
             if entity:
@@ -691,8 +700,9 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
     # Process chunks in parallel.
     else:
         if args.debug:
-            print 'Working with multiple processes. workers =', args.workers
-        with cf.ProcessPoolExecutor(max_workers = args.workers) as executor:
+            print('Working with multiple processes. workers =', args.workers)
+        with cf.ProcessPoolExecutor(max_workers = args.workers,
+                                    mp_context = _fork_context()) as executor:
             chunk_scans = {executor.submit(checkDInfo, c): c for c in chunks}
             for future in cf.as_completed(chunk_scans):
                 (key, d_type, entity) = future.result()
@@ -732,12 +742,12 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
     output += '+-----------+----------------+---------+-------+----+'\
               '-------------------------+\n'
 
-    for tileEntity in dungeonCache.values():
+    for tileEntity in list(dungeonCache.values()):
         info = utils.decodeDungeonInfo(tileEntity)
         try:
             (major, minor, patch) = info['version'].split('.')
         except KeyError:
-            print 'Strange Dungeon Info cache found?'
+            print('Strange Dungeon Info cache found?')
             continue
         version = float(major + '.' + minor)
 
@@ -814,7 +824,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
         output += '+-----------+----------------+---------+-------+----+'\
                   '-------------------------+\n'
 
-    for tileEntity in tHuntCache.values():
+    for tileEntity in list(tHuntCache.values()):
         info = utils.decodeTHuntInfo(tileEntity)
         try:
             (major, minor, patch) = info['version'].split('.')
@@ -885,11 +895,11 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
             '-------------------------+\n'
 
     if genpoi is True:
-        print poiOutput
+        print(poiOutput)
     elif len(tHunts) > 0 or len(dungeons) > 0:
-        print output
+        print(output)
     else:
-        print 'No dungeons or treasure hunts found!'
+        print('No dungeons or treasure hunts found!')
 
     return dungeons, tHunts
 
@@ -909,16 +919,16 @@ def main():
 
     # Interactive mode
     if (args.command == 'interactive'):
-        print 'Starting interactive mode!'
+        print('Starting interactive mode!')
 
         # Pick a map
         if args.dir is not None:
             mclevel.saveFileDir = args.dir
         saveFileDir = mclevel.saveFileDir
-        print '\nYour save directory is:\n', saveFileDir
+        print('\nYour save directory is:\n', saveFileDir)
         if (os.path.isdir(saveFileDir) is False):
             sys.exit('\nI cannot find your save directory! Aborting!')
-        print '\nWorlds in your save directory:\n'
+        print('\nWorlds in your save directory:\n')
         count = 0
         worlds = []
         for file in os.listdir(saveFileDir):
@@ -927,7 +937,7 @@ def main():
                 os.path.isdir(file_path) and
                 os.path.isfile(file_path + '/level.dat')
             ):
-                print '\t[{}] {}'.format(count+1, file.encode('utf-8').strip())
+                print('\t[{}] {}'.format(count+1, file.strip()))
                 count += 1
                 args.world = file_path
                 worlds.append(file)
@@ -937,7 +947,7 @@ def main():
         if count > 1:
             w = -1
             while (w < 0 or w > len(worlds)-1):
-                w = raw_input(
+                w = input(
                     '\nEnter the number for the world you wish to modify: '
                     )
                 try:
@@ -946,20 +956,20 @@ def main():
                     w = -1
             args.world = os.path.join(saveFileDir, worlds[w])
         else:
-            print '\nOnly one world available.'
+            print('\nOnly one world available.')
 
         # Pick a mode
-        print '\nChoose an action:\n-----------------\n'
-        print '\t[a] Add new dungeon(s) to this map.'
-        print '\t[t] Add new treasure hunt(s) to this map.'
-        print '\t[l] List dungeons and treasure hunts already in this map.'
-        print '\t[d] Delete dungeons or treasure hunts from this map.'
-        print '\t[r] Regenerate a dungeon or treasure hunt in this map.'
-        print '\t[p] Generate OverViewer POI file for dungeons and treasure hunts'
-        print '\t    already in this map.'
-        print '\t[w] Generate a WorldGuard regions file for dungeons already in'
-        print '\t    this map.'
-        command = raw_input('\nEnter choice or q to quit: ')
+        print('\nChoose an action:\n-----------------\n')
+        print('\t[a] Add new dungeon(s) to this map.')
+        print('\t[t] Add new treasure hunt(s) to this map.')
+        print('\t[l] List dungeons and treasure hunts already in this map.')
+        print('\t[d] Delete dungeons or treasure hunts from this map.')
+        print('\t[r] Regenerate a dungeon or treasure hunt in this map.')
+        print('\t[p] Generate OverViewer POI file for dungeons and treasure hunts')
+        print('\t    already in this map.')
+        print('\t[w] Generate a WorldGuard regions file for dungeons already in')
+        print('\t    this map.')
+        command = input('\nEnter choice or q to quit: ')
 
         if command == 'a':
             args.command = 'add'
@@ -978,18 +988,18 @@ def main():
                     file_path.endswith('.cfg') and
                     file != 'default'):
                     choices.append(file)
-            print '\nConfigurations in your configs directory:\n'
+            print('\nConfigurations in your configs directory:\n')
             count = 1
             config = None
             for file in choices:
-                    print '\t[{}] {}'.format(count, file)
+                    print('\t[{}] {}'.format(count, file))
                     count += 1
             while config is None:
-                config = raw_input('\nChoose a config (enter for default): ')
+                config = input('\nChoose a config (enter for default): ')
                 if config == '':
                     config = 'default'
                 else:
-                    if config in [str(x+1) for x in xrange(len(choices))]:
+                    if config in [str(x+1) for x in range(len(choices))]:
                         config = choices[int(config)-1]
                     else:
                         config = None
@@ -998,22 +1008,22 @@ def main():
 
             # Prompt for a mapstore if we need to
             if (cfg.mapstore == '' and args.mapstore is None):
-                print '\nSome configurations may generate dungeon maps. If you are'
-                print 'using multiverse you need supply the name of your'
-                print 'primary world for this to work. You can also provide this'
-                print 'in the config file or as a command switch.'
-                print '\n(if you don\'t use multiverse, just hit enter)'
-                cfg.mapstore = raw_input('Name of primary multiverse world: ')
+                print('\nSome configurations may generate dungeon maps. If you are')
+                print('using multiverse you need supply the name of your')
+                print('primary world for this to work. You can also provide this')
+                print('in the config file or as a command switch.')
+                print('\n(if you don\'t use multiverse, just hit enter)')
+                cfg.mapstore = input('Name of primary multiverse world: ')
 
             # Prompt for max_dist
-            print '\nEnter the maximum distance (in chunks) from spawn to place'
-            print 'dungeons. Take care to pick a value that matches your needs.'
-            print 'If this value is too high and you add few dungeons, they'
-            print 'may be hard to find. If this value is too low and you'
-            print 'add many dungeons, they will not cover much of the map.'
+            print('\nEnter the maximum distance (in chunks) from spawn to place')
+            print('dungeons. Take care to pick a value that matches your needs.')
+            print('If this value is too high and you add few dungeons, they')
+            print('may be hard to find. If this value is too low and you')
+            print('add many dungeons, they will not cover much of the map.')
             input_max_dist = None
             while input_max_dist is None:
-                input_max_dist = raw_input(
+                input_max_dist = input(
                     '\nMax Distance (leave blank for config value, ' +
                     str(cfg.max_dist) + '): '
                 )
@@ -1026,12 +1036,12 @@ def main():
                         input_max_dist = None
             cfg.max_dist = int(input_max_dist)
 
-            print '\nEnter the size of the dungeon(s) in chunks from West to' \
-                  ' East. (X size)'
-            print 'You can enter a fixed value >= 4, or a range (ie: 4-7)'
+            print('\nEnter the size of the dungeon(s) in chunks from West to' \
+                  ' East. (X size)')
+            print('You can enter a fixed value >= 4, or a range (ie: 4-7)')
             choice = None
             while choice is None:
-                choice = raw_input('\nX size: ')
+                choice = input('\nX size: ')
                 if choice.isdigit():
                     if int(choice) < 4:
                         choice = None
@@ -1045,12 +1055,12 @@ def main():
                     choice = None
             args.x = choice
 
-            print '\nEnter the size of the dungeon(s) in chunks from North to' \
-                  ' South. (Z size)'
-            print 'You can enter a fixed value >= 4, or a range (ie: 4-7)'
+            print('\nEnter the size of the dungeon(s) in chunks from North to' \
+                  ' South. (Z size)')
+            print('You can enter a fixed value >= 4, or a range (ie: 4-7)')
             choice = None
             while choice is None:
-                choice = raw_input('\nZ size: ')
+                choice = input('\nZ size: ')
                 if choice.isdigit():
                     if int(choice) < 4:
                         choice = None
@@ -1064,11 +1074,11 @@ def main():
                     choice = None
             args.z = choice
 
-            print '\nEnter a number of levels.'
-            print 'You can enter a fixed value between 1 and 42, or a range (ie: 3-5)'
+            print('\nEnter a number of levels.')
+            print('You can enter a fixed value between 1 and 42, or a range (ie: 3-5)')
             choice = None
             while choice is None:
-                choice = raw_input('\nLevels: ')
+                choice = input('\nLevels: ')
                 if choice.isdigit():
                     if int(choice) < 1:
                         choice = None
@@ -1082,14 +1092,14 @@ def main():
                     choice = None
             args.levels = choice
 
-            print '\nEnter the maximum number of dungeons to add.'
-            print 'Depending on the characteristics of your world, and size ' \
-                  ' of your'
-            print 'dungeons, the actual number placed may be less.'
-            print 'Enter -1 to add as many dungeons as possible.'
+            print('\nEnter the maximum number of dungeons to add.')
+            print('Depending on the characteristics of your world, and size ' \
+                  ' of your')
+            print('dungeons, the actual number placed may be less.')
+            print('Enter -1 to add as many dungeons as possible.')
             choice = None
             while choice is None:
-                choice = raw_input('\nNumber of dungeons (enter for 1): ')
+                choice = input('\nNumber of dungeons (enter for 1): ')
                 if choice == '':
                     choice = 1
                 elif choice == '-1':
@@ -1119,18 +1129,18 @@ def main():
                     file_path.endswith('.cfg') and
                     file != 'default'):
                     choices.append(file)
-            print '\nConfigurations in your configs directory:\n'
+            print('\nConfigurations in your configs directory:\n')
             count = 1
             config = None
             for file in choices:
-                    print '\t[{}] {}'.format(count, file)
+                    print('\t[{}] {}'.format(count, file))
                     count += 1
             while config is None:
-                config = raw_input('\nChoose a config (enter for default): ')
+                config = input('\nChoose a config (enter for default): ')
                 if config == '':
                     config = 'default'
                 else:
-                    if config in [str(x+1) for x in xrange(len(choices))]:
+                    if config in [str(x+1) for x in range(len(choices))]:
                         config = choices[int(config)-1]
                     else:
                         config = None
@@ -1139,22 +1149,22 @@ def main():
 
             # Prompt for a mapstore if we need to
             if (cfg.mapstore == '' and args.mapstore is None):
-                print '\nSome configurations may generate dungeon maps. If you are'
-                print 'using multiverse you need supply the name of your'
-                print 'primary world for this to work. You can also provide this'
-                print 'in the config file or as a command switch.'
-                print '\n(if you don\'t use multiverse, just hit enter)'
-                cfg.mapstore = raw_input('Name of primary multiverse world: ')
+                print('\nSome configurations may generate dungeon maps. If you are')
+                print('using multiverse you need supply the name of your')
+                print('primary world for this to work. You can also provide this')
+                print('in the config file or as a command switch.')
+                print('\n(if you don\'t use multiverse, just hit enter)')
+                cfg.mapstore = input('Name of primary multiverse world: ')
 
             # Prompt for max_dist
-            print '\nEnter the maximum distance (in chunks) from spawn to the start'
-            print 'of the treasure hunt. Take care to pick a value that matches'
-            print 'your needs.  If this value is too high and you add few hunts,'
-            print 'they may be hard to find. If this value is too low and you'
-            print 'add many hunts, they will overlap too much.\n'
+            print('\nEnter the maximum distance (in chunks) from spawn to the start')
+            print('of the treasure hunt. Take care to pick a value that matches')
+            print('your needs.  If this value is too high and you add few hunts,')
+            print('they may be hard to find. If this value is too low and you')
+            print('add many hunts, they will overlap too much.\n')
             input_max_dist = None
             while input_max_dist is None:
-                input_max_dist = raw_input(
+                input_max_dist = input(
                     '\nMax Distance (leave blank for config value, ' +
                     str(cfg.max_dist) + '): '
                 )
@@ -1167,11 +1177,11 @@ def main():
                         input_max_dist = None
             cfg.max_dist = int(input_max_dist)
 
-            print '\nEnter the distance between waypoints in a hunt in chunks'
-            print 'You can enter a fixed value >= 1 and <=16, or a range (eg: 5-10)'
+            print('\nEnter the distance between waypoints in a hunt in chunks')
+            print('You can enter a fixed value >= 1 and <=16, or a range (eg: 5-10)')
             choice = None
             while choice is None:
-                choice = raw_input('\nStep distance: ')
+                choice = input('\nStep distance: ')
                 if choice.isdigit():
                     if int(choice) < 1 or int(choice) > 16:
                         choice = None
@@ -1185,11 +1195,11 @@ def main():
                     choice = None
             args.distance = choice
 
-            print '\nEnter a number of steps (including the start).'
-            print 'You can enter a fixed value > 1, or a range (ie: 3-5)'
+            print('\nEnter a number of steps (including the start).')
+            print('You can enter a fixed value > 1, or a range (ie: 3-5)')
             choice = None
             while choice is None:
-                choice = raw_input('\nSteps: ')
+                choice = input('\nSteps: ')
                 if choice.isdigit():
                     if int(choice) < 1:
                         choice = None
@@ -1203,13 +1213,13 @@ def main():
                     choice = None
             args.steps = choice
 
-            print '\nEnter the maximum number of treasure hunts to add.'
-            print 'Depending on the characteristics of your world, and'
-            print 'the number of steps, the actual number placed may be less.'
-            print 'Enter -1 to add as many hunts as possible.'
+            print('\nEnter the maximum number of treasure hunts to add.')
+            print('Depending on the characteristics of your world, and')
+            print('the number of steps, the actual number placed may be less.')
+            print('Enter -1 to add as many hunts as possible.')
             choice = None
             while choice is None:
-                choice = raw_input('\nNumber of treasure hunts (enter for 1): ')
+                choice = input('\nNumber of treasure hunts (enter for 1): ')
                 if choice == '':
                     choice = 1
                 elif choice == '-1':
@@ -1239,18 +1249,18 @@ def main():
                     file_path.endswith('.cfg') and
                     file != 'default'):
                     choices.append(file)
-            print '\nConfigurations in your configs directory:\n'
+            print('\nConfigurations in your configs directory:\n')
             count = 1
             config = None
             for file in choices:
-                    print '\t[{}] {}'.format(count, file)
+                    print('\t[{}] {}'.format(count, file))
                     count += 1
             while config is None:
-                config = raw_input('\nChoose a config (enter for default): ')
+                config = input('\nChoose a config (enter for default): ')
                 if config == '':
                     config = 'default'
                 else:
-                    if config in [str(x+1) for x in xrange(len(choices))]:
+                    if config in [str(x+1) for x in range(len(choices))]:
                         config = choices[int(config)-1]
                     else:
                         config = None
@@ -1259,12 +1269,12 @@ def main():
 
             # Prompt for a mapstore if we need to
             if (cfg.maps > 0 and cfg.mapstore == '' and args.mapstore is None):
-                print '\nThis configuration may generate dungeon maps. If you are'
-                print 'using multiverse you need supply the name of your'
-                print 'primary world for this to work. You can also provide this'
-                print 'in the config file or as a command switch.'
-                print '\n(if you don\'t use multiverse, just hit enter)'
-                cfg.mapstore = raw_input('Name of primary multiverse world: ')
+                print('\nThis configuration may generate dungeon maps. If you are')
+                print('using multiverse you need supply the name of your')
+                print('primary world for this to work. You can also provide this')
+                print('in the config file or as a command switch.')
+                print('\n(if you don\'t use multiverse, just hit enter)')
+                cfg.mapstore = input('Name of primary multiverse world: ')
 
             if (cfg.mapstore == ''):
                 cfg.mapstore = args.world
@@ -1275,27 +1285,27 @@ def main():
             dlist, tlist = loadCaches()
             if len(dlist) == 0:
                 sys.exit()
-            print 'Choose a dungeon to regenerate:'
-            print '-------------------------------\n'
-            print '\t[a] Regenerate ALL dungeons in this map.'
-            for i in xrange(len(dlist)):
-                print '\t[%d] Dungeon at %d %d.' % (
+            print('Choose a dungeon to regenerate:')
+            print('-------------------------------\n')
+            print('\t[a] Regenerate ALL dungeons in this map.')
+            for i in range(len(dlist)):
+                print('\t[%d] Dungeon at %d %d.' % (
                     i + 1,
                     dlist[i][0],
                     dlist[i][1]
-                )
+                ))
             while (args.all is False and args.dungeons == []):
-                d = raw_input('\nEnter choice, or q to quit: ')
+                d = input('\nEnter choice, or q to quit: ')
                 if d == 'a':
                     args.all = True
                 elif d.isdigit() and int(d) > 0 and int(d) <= len(dlist):
                     d = int(d)
                     args.dungeons = [[dlist[d - 1][0], dlist[d - 1][1]]]
                 elif d == 'q':
-                    print 'Quitting...'
+                    print('Quitting...')
                     sys.exit()
                 else:
-                    print '"%s" is not a valid choice!' % d
+                    print('"%s" is not a valid choice!' % d)
 
         elif command == 'l':
             args.command = 'list'
@@ -1310,12 +1320,12 @@ def main():
 
             # Prompt for a mapstore if we need to
             if args.mapstore is None:
-                print '\nIf you are using multiverse you need supply the'
-                print 'name of your primary world so any existing dungeon maps'
-                print 'can be removed. You can also provide this as a command'
-                print 'switch.'
-                print '\n(if you don\'t use multiverse, just hit enter)'
-                cfg.mapstore = raw_input('Name of primary multiverse world: ')
+                print('\nIf you are using multiverse you need supply the')
+                print('name of your primary world so any existing dungeon maps')
+                print('can be removed. You can also provide this as a command')
+                print('switch.')
+                print('\n(if you don\'t use multiverse, just hit enter)')
+                cfg.mapstore = input('Name of primary multiverse world: ')
 
             if (cfg.mapstore == ''):
                 cfg.mapstore = args.world
@@ -1326,25 +1336,25 @@ def main():
             if len(dungeons) == 0 and len(tHunts) == 0:
                 sys.exit()
 
-            print 'Choose object(s) to delete:\n----------------------------\n'
-            print '\t[a] Delete ALL dungeons and hunts from this map.'
+            print('Choose object(s) to delete:\n----------------------------\n')
+            print('\t[a] Delete ALL dungeons and hunts from this map.')
             if len(dungeons) > 0:
-                for i in xrange(len(dungeons)):
-                    print '\t[%d] Dungeon at %d %d.' % (
+                for i in range(len(dungeons)):
+                    print('\t[%d] Dungeon at %d %d.' % (
                         i + 1,
                         dungeons[i][0],
                         dungeons[i][1]
-                    )
+                    ))
             if len(tHunts) > 0:
-                for i in xrange(len(tHunts)):
-                    print '\t[%d] Treasure Hunt at %d %d.' % (
+                for i in range(len(tHunts)):
+                    print('\t[%d] Treasure Hunt at %d %d.' % (
                         i + 1 + len(dungeons),
                         tHunts[i][0],
                         tHunts[i][1]
-                    )
+                    ))
 
             while (args.all is False and args.dungeons == []):
-                d = raw_input('\nEnter choice, or q to quit: ')
+                d = input('\nEnter choice, or q to quit: ')
                 if d == 'a':
                     args.all = True
                 elif d.isdigit() and int(d) > 0 and int(d) <= (len(dungeons)+len(tHunts)):
@@ -1354,12 +1364,12 @@ def main():
                     else:
                         args.dungeons = [[tHunts[d - 1 - len(dungeons)][0], tHunts[d - 1 - len(dungeons)][1]]]
                 elif d == 'q':
-                    print 'Quitting...'
+                    print('Quitting...')
                     sys.exit()
                 else:
-                    print '"%s" is not a valid choice!' % d
+                    print('"%s" is not a valid choice!' % d)
         else:
-            print 'Quitting...'
+            print('Quitting...')
             sys.exit()
     elif(args.command == 'add' or args.command == 'regenerate' or args.command == 'addth' ):
         cfg.Load(args.config)
@@ -1393,7 +1403,7 @@ def main():
         output += 'def tHuntFilter(poi):\n\tif poi[\'id\'] == \'MCDungeonTH\':\n\t\ttry:\n\t\t\treturn (poi[\'name\'], poi[\'description\'])\n\t\texcept KeyError:\n\t\t\treturn poi[\'name\'] + \'\\n\'\n\n'
         output += 'def tHuntWPFilter(poi):\n\tif poi[\'id\'] == \'MCDungeonTHW\':\n\t\ttry:\n\t\t\treturn (poi[\'name\'], poi[\'description\'])\n\t\texcept KeyError:\n\t\t\treturn poi[\'name\'] + \'\\n\'\n\n'
         output += 'renders["mcdungeon"] = {\n\t\'world\': \'%s\',\n\t\'title\': \'MCDungeon\',\n\t\'rendermode\': \'smooth_lighting\',\n\t\'manualpois\':[' % ( args.world )
-        print output
+        print(output)
 
         dungeons, tHunts = loadCaches(genpoi=True)
         output = '\t],\n\t\'markers\': [\n'
@@ -1401,7 +1411,7 @@ def main():
         output += '\t\tdict(name="TreasureHunts", filterFunction=tHuntFilter, icon="icons/marker_chest_red.png", checked=True),\n'
         output += '\t\tdict(name="Waypoints", filterFunction=tHuntWPFilter, icon="icons/marker_chest.png", checked=False),\n'
         output += '\t]\n}\n'
-        print output
+        print(output)
         sys.exit()
 
     # Genregions mode
@@ -1412,13 +1422,13 @@ def main():
         if( args.regionfile is None ):
             args.regionfile = 'regions.yml'
 
-        print 'Generating WorldGuard regions file in %s\n' % (args.regionfile)
+        print('Generating WorldGuard regions file in %s\n' % (args.regionfile))
 
         try:
             stream = open( args.regionfile , 'r')
-            regions = yaml.load( stream )
+            regions = yaml.safe_load( stream ) or {}
         except:
-            print 'Unable to read any existing Region file.'
+            print('Unable to read any existing Region file.')
             regions = {}
 
         if 'regions' not in regions:
@@ -1438,18 +1448,18 @@ def main():
             }
 
         # load in the list of existing dungeons
-        print 'Loading in list of dungeons...'
+        print('Loading in list of dungeons...')
         dungeons, tHunts = loadCaches(genpoi=False)
 
         # Build/update YAML
-        print 'Generating YAML...'
+        print('Generating YAML...')
         dnames = {}
         for d in dungeons:
             info = d[4]
-            name = 'mcd_' + re.sub('\W','',re.sub(' ','_',info.get('full_name', 'Dungeon'))).lower()
+            name = 'mcd_' + re.sub(r'\W','',re.sub(' ','_',info.get('full_name', 'Dungeon'))).lower()
             dnames[name] = True
             if not name in regions['regions']:
-                print 'Adding new region: %s' % (name)
+                print('Adding new region: %s' % (name))
                 if '__mcd_default__' in regions['regions']:
                     regions['regions'][name] = copy.deepcopy(regions['regions']['__mcd_default__'])
                 else:
@@ -1473,11 +1483,11 @@ def main():
 
         for r in list(regions['regions'].keys()):
             if re.match('^mcd_',r) != None and not r in dnames:
-                print 'Deleting old region: %s' % (r)
+                print('Deleting old region: %s' % (r))
                 del regions['regions'][r]
 
         # Write new YAML to file
-        print 'Writing YAML...'
+        print('Writing YAML...')
         try:
             stream = open( args.regionfile, 'w' )
             stream.write("# Created by MCDungeon\n")
@@ -1487,7 +1497,7 @@ def main():
             yaml.dump( regions, stream )
         except:
             e = sys.exc_info()[0]
-            print 'Unable to write to file "%s": %s' % ( args.regionfile, e )
+            print('Unable to write to file "%s": %s' % ( args.regionfile, e ))
 
         sys.exit()
 
@@ -1495,8 +1505,8 @@ def main():
     if (args.command == 'delete'):
         # Check to make sure the user specified what they want to do.
         if args.dungeons == None and args.all is False:
-            print 'You must specify either --all or at least one -d option' \
-                  ' when deleting dungeons or treasure hunts.'
+            print('You must specify either --all or at least one -d option' \
+                  ' when deleting dungeons or treasure hunts.')
             sys.exit(1)
         # Get a list of known dungeons and their size.
         if dungeons == [] and tHunts == []:
@@ -1532,8 +1542,8 @@ def main():
         ms = mapstore.new(cfg.mapstore, cfg.dir_paintings, cfg.mapcolor,
                           cfg.paintingcolor)
         for d in to_delete:
-            p = [d[0] / 16, d[1] / 16]
-            print 'Deleting dungeon/hunt at %d %d...' % (d[0], d[1])
+            p = [d[0] // 16, d[1] // 16]
+            print('Deleting dungeon/hunt at %d %d...' % (d[0], d[1]))
             dkey = '%s,%s' % (d[0], d[1])
             ms.delete_maps(dkey)
             if dkey in dcache:
@@ -1541,7 +1551,7 @@ def main():
             elif dkey in tcache:
                 del tcache[dkey]
             else:
-                print 'WARN: Object not in dungeon cache or thunt cache! ' + dkey
+                print('WARN: Object not in dungeon cache or thunt cache! ' + dkey)
             xsize = 0
             zsize = 0
             for e in dungeons:
@@ -1554,8 +1564,8 @@ def main():
                         p[1] -= 5
                         xsize += 10
                         zsize += 10
-                    for x in xrange(xsize):
-                        for z in xrange(zsize):
+                    for x in range(xsize):
+                        for z in range(zsize):
                             chunks.append((p[0] + x, p[1] + z))
                     break
             for e in tHunts:
@@ -1576,9 +1586,9 @@ def main():
                 if ckey in ccache:
                     del ccache[ckey]
                 else:
-                    print 'WARN: Chunk not in chunk cache! ' + ckey
+                    print('WARN: Chunk not in chunk cache! ' + ckey)
         # Save the world.
-        print "Saving..."
+        print("Saving...")
         world.saveInPlace()
         utils.saveDungeonCache(cache_path, dcache)
         utils.saveTHuntCache(cache_path, tcache)
@@ -1589,8 +1599,8 @@ def main():
     if (args.command == 'regenerate'):
         # Check to make sure the user specified what they want to do.
         if args.dungeons == None and args.all is False:
-            print 'You must specify either --all or at least one -d option when ' \
-                  'regnerating dungeons.'
+            print('You must specify either --all or at least one -d option when ' \
+                  'regnerating dungeons.')
             sys.exit(1)
         # Get a list of known dungeons and their size.
         if dungeons == []:
@@ -1612,7 +1622,7 @@ def main():
                         to_regen.append(d)
 
         if len(to_regen) == 0:
-            print 'Unable to locate specified dungeons!'
+            print('Unable to locate specified dungeons!')
             sys.exit(1)
 
         # We'll need caches and map stores
@@ -1645,7 +1655,7 @@ def main():
             cfg.portal_exit = d[4].get('portal_exit', Vec(0, 0, 0))
             cfg.dungeon_name = d[4].get('dungeon_name', ruins.Blank.nameDungeon())
 
-            print 'Regenerating dungeon at', cfg.offset, '...'
+            print('Regenerating dungeon at', cfg.offset, '...')
             dungeon = Dungeon(args,
                               world,
                               chunk_cache,
@@ -1654,7 +1664,7 @@ def main():
                               map_store)
             result = dungeon.generate(cache_path, __version__)
             if result is False:
-                print 'Failed to regenerate dungeon! Aborting!'
+                print('Failed to regenerate dungeon! Aborting!')
                 sys.ext(1)
         sys.exit()
 
@@ -1668,7 +1678,7 @@ def main():
         cfg.max_levels = 8
 
         # Range for X
-        result = re.search('(\d+)-(\d+)', args.x)
+        result = re.search(r'(\d+)-(\d+)', args.x)
         if (result):
             cfg.min_x = int(result.group(1))
             cfg.max_x = int(result.group(2))
@@ -1684,7 +1694,7 @@ def main():
             sys.exit('Minimum X must be equal or greater than 4.')
 
         # Range for Z
-        result = re.search('(\d+)-(\d+)', args.z)
+        result = re.search(r'(\d+)-(\d+)', args.z)
         if (result):
             cfg.min_z = int(result.group(1))
             cfg.max_z = int(result.group(2))
@@ -1700,7 +1710,7 @@ def main():
             sys.exit('Minimum Z must be equal or greater than 4.')
 
         # Range for Levels
-        result = re.search('(\d+)-(\d+)', args.levels)
+        result = re.search(r'(\d+)-(\d+)', args.levels)
         if (result):
             cfg.min_levels = int(result.group(1))
             cfg.max_levels = int(result.group(2))
@@ -1736,14 +1746,14 @@ def main():
                     args.entrance[1] < 0
                 )
         ):
-            print 'Entrance offset values out of range.'
-            print 'These should be >= 0 and < the maximum width or length of' \
-                  ' the dungeon.'
+            print('Entrance offset values out of range.')
+            print('These should be >= 0 and < the maximum width or length of' \
+                  ' the dungeon.')
             sys.exit(1)
 
     if (args.command == 'addth'):
         # Step count range for treasure hunts
-        result = re.search('(\d+)-(\d+)', args.steps)
+        result = re.search(r'(\d+)-(\d+)', args.steps)
         if (result):
             cfg.min_steps = int(result.group(1))
             cfg.max_steps = int(result.group(2))
@@ -1761,7 +1771,7 @@ def main():
             sys.exit('Maximum steps must be equal or less than 20.')
 
         # Step distance for treasure hunts
-        result = re.search('(\d+)-(\d+)', args.distance)
+        result = re.search(r'(\d+)-(\d+)', args.distance)
         if (result):
             cfg.min_distance = int(result.group(1))
             cfg.max_distance = int(result.group(2))
@@ -1785,49 +1795,49 @@ def main():
 
 
     # Some options don't work with multidungeons
-    if args.number is not 1:
+    if args.number != 1:
         if args.offset is not None:
-            print 'WARN: Offset option is ignored when generating multiple ' \
-                  ' dungeons.'
+            print('WARN: Offset option is ignored when generating multiple ' \
+                  ' dungeons.')
             cfg.offset = None
         if args.seed is not None:
-            print 'WARN: Seed option is ignored when generating multiple dungeons.'
+            print('WARN: Seed option is ignored when generating multiple dungeons.')
             args.seed = None
-        if args.command is not 'addth':
+        if args.command != 'addth':
             if args.entrance is not None:
-                print 'WARN: Entrance option is ignored when generating multiple ' \
-                      ' dungeons.'
+                print('WARN: Entrance option is ignored when generating multiple ' \
+                      ' dungeons.')
                 args.entrance = None
             if args.html is not None:
-                print 'WARN: HTML option is ignored when generating multiple dungeons.'
+                print('WARN: HTML option is ignored when generating multiple dungeons.')
                 args.html = None
 
     # Load lewts
     loottable.Load()
 
-    print "MCDungeon", __version__, "startup complete. "
+    print("MCDungeon", __version__, "startup complete. ")
 
     if args.debug:
         if (args.command == 'addth'):
-            print 'S:', args.steps
-            print '   ', cfg.min_steps
-            print '   ', cfg.max_steps
-            print 'D:', args.distance
-            print '   ', cfg.min_distance
-            print '   ', cfg.max_distance
+            print('S:', args.steps)
+            print('   ', cfg.min_steps)
+            print('   ', cfg.max_steps)
+            print('D:', args.distance)
+            print('   ', cfg.min_distance)
+            print('   ', cfg.max_distance)
         else:
-            print 'Z:', args.z
-            print '   ', cfg.min_z
-            print '   ', cfg.max_z
-            print 'X:', args.x
-            print '   ', cfg.min_x
-            print '   ', cfg.max_x
-            print 'L:', args.levels
-            print '   ', cfg.min_levels
-            print '   ', cfg.max_levels
+            print('Z:', args.z)
+            print('   ', cfg.min_z)
+            print('   ', cfg.max_z)
+            print('X:', args.x)
+            print('   ', cfg.min_x)
+            print('   ', cfg.max_x)
+            print('L:', args.levels)
+            print('   ', cfg.min_levels)
+            print('   ', cfg.max_levels)
 
     # Look for good chunks
-    if (cfg.offset is None or cfg.offset is ''):
+    if (cfg.offset is None or cfg.offset == ''):
         # Load the chunk cache
         chunk_cache, chunk_mtime = utils.loadChunkCache(cache_path)
         cached = 0
@@ -1885,7 +1895,7 @@ def main():
         # Preprocess chunks
         # Pass 1 will prefilter the chunks, weeding out the trivial cases. This
         # saves setup time when multiprocessing in pass 2.
-        print 'Finding good chunks:'
+        print('Finding good chunks:')
         pm = pmeter.ProgressMeter()
         pm.init(world.chunkCount, label='Pass 1:')
         cc = 0
@@ -1931,7 +1941,7 @@ def main():
         # Handle this in the main thread if we aren't multiprocessing.
         if args.workers is not None and args.workers < 2:
             if args.debug:
-                print 'Working with a single process.'
+                print('Working with a single process.')
             for c in chunks:
                 (cx, cz, result, biome, depth) = classifyChunk(c)
 
@@ -1966,8 +1976,9 @@ def main():
         # Process chunks in parallel.
         else:
             if args.debug:
-                print 'Working with multiple processes. workers =', args.workers
-            with cf.ProcessPoolExecutor(max_workers = args.workers) as executor:
+                print('Working with multiple processes. workers =', args.workers)
+            with cf.ProcessPoolExecutor(max_workers = args.workers,
+                                        mp_context = _fork_context()) as executor:
                 chunk_scans = {executor.submit(classifyChunk, c): c for c in chunks}
                 for future in cf.as_completed(chunk_scans):
                     (cx, cz, result, biome, depth) = future.result()
@@ -2010,10 +2021,10 @@ def main():
         # Find old dungeons
         for d in old_dungeons:
             if args.debug:
-                print 'old dungeon:', d
-            p = (d[0] / 16, d[1] / 16)
-            for x in xrange(int(d[2])):
-                for z in xrange(int(d[3])):
+                print('old dungeon:', d)
+            p = (d[0] // 16, d[1] // 16)
+            for x in range(int(d[2])):
+                for z in range(int(d[3])):
                     if (p[0] + x, p[1] + z) in good_chunks:
                         del(good_chunks[(p[0] + x, p[1] + z)])
                         key = '%s,%s' % (p[0] + x, p[1] + z)
@@ -2024,8 +2035,8 @@ def main():
         # Find old hunts
         for t in old_thunts:
             if args.debug:
-                print 'old treasure hunt:', t
-            p = (t[0] / 16, t[1] / 16)
+                print('old treasure hunt:', t)
+            p = (t[0] // 16, t[1] // 16)
             if (p[0], p[1]) in good_chunks:
                 del(good_chunks[(p[0], p[1])])
                 key = '%s,%s' % (p[0], p[1])
@@ -2044,8 +2055,8 @@ def main():
 
         # Funky little chunk map
         if args.debug and chunk_min and chunk_max:
-            for cz in xrange(chunk_min[1], chunk_max[1] + 1):
-                for cx in xrange(chunk_min[0], chunk_max[0] + 1):
+            for cz in range(chunk_min[1], chunk_max[1] + 1):
+                for cx in range(chunk_min[0], chunk_max[0] + 1):
                     key = '%s,%s' % (cx, cz)
                     if key in chunk_cache:
                         if chunk_cache[key][0] == 'I':
@@ -2067,16 +2078,16 @@ def main():
                         sys.stdout.write(materials.ENDC)
                     else:
                         sys.stdout.write('  ')
-                print
+                print()
 
         # Re-cache the chunks and update mtime
         utils.saveChunkCache(cache_path, chunk_cache)
 
-        order = sorted(chunk_stats.items(), key=lambda x: x[1]['order'])
+        order = sorted(list(chunk_stats.items()), key=lambda x: x[1]['order'])
         for stat in order:
-            print '   %s: %d' % (stat[1]['name'], stat[1]['count'])
-        print ' Cache hit rate: %d/%d (%d%%)' % (cached, notcached + cached,
-                                                 100 * cached / (notcached + cached))
+            print('   %s: %d' % (stat[1]['name'], stat[1]['count']))
+        print(' Cache hit rate: %d/%d (%d%%)' % (cached, notcached + cached,
+                                                 100 * cached // (notcached + cached)))
 
     # Load the dungeon cache for updates later.
     dungeon_cache, mtime = utils.loadDungeonCache(cache_path)
@@ -2097,10 +2108,10 @@ def main():
     ):
         if (args.command == 'addth'):
             if args.number == -1:
-                print '\n***** Placing treasure hunt {0} *****\n'.format(count + 1)
+                print('\n***** Placing treasure hunt {0} *****\n'.format(count + 1))
             else:
-                print '\n***** Placing treasure hunt {0} of {1} *****\n'.format(count + 1,
-                                                                      args.number)
+                print('\n***** Placing treasure hunt {0} of {1} *****\n'.format(count + 1,
+                                                                      args.number))
             thunt = TreasureHunt(args,
                           world,
                           chunk_cache,
@@ -2111,10 +2122,10 @@ def main():
             del(thunt)
         else:
             if args.number == -1:
-                print '\n***** Placing dungeon {0} *****\n'.format(count + 1)
+                print('\n***** Placing dungeon {0} *****\n'.format(count + 1))
             else:
-                print '\n***** Placing dungeon {0} of {1} *****\n'.format(count + 1,
-                                                                      args.number)
+                print('\n***** Placing dungeon {0} of {1} *****\n'.format(count + 1,
+                                                                      args.number))
             dungeon = Dungeon(args,
                           world,
                           chunk_cache,
@@ -2129,29 +2140,29 @@ def main():
 
     if (count == 0):
         if (args.command == 'addth'):
-            print 'No treasure hunts were generated!'
-            print 'You may have asked for too many steps, or your allowed spawn'
-            print 'region is too small.  Try disabling fill_caves, and check'
-            print 'your min_distance and max_distance settings in your config.'
+            print('No treasure hunts were generated!')
+            print('You may have asked for too many steps, or your allowed spawn')
+            print('region is too small.  Try disabling fill_caves, and check')
+            print('your min_distance and max_distance settings in your config.')
         else:
-            print 'No dungeons were generated!'
-            print 'You may have requested too deep or too large a dungeon, or your '
-            print 'allowed spawn region is too small. If using fill_caves, remember '
-            print 'to add 10 chunks in each direction to the size of your dungeon.'
-            print 'Check min_dist, max_dist, and fill_caves settings in your config.'
+            print('No dungeons were generated!')
+            print('You may have requested too deep or too large a dungeon, or your ')
+            print('allowed spawn region is too small. If using fill_caves, remember ')
+            print('to add 10 chunks in each direction to the size of your dungeon.')
+            print('Check min_dist, max_dist, and fill_caves settings in your config.')
         sys.exit(1)
 
     if (args.command == 'addth'):
-        print 'Placed', count, 'treasure hunts!'
+        print('Placed', count, 'treasure hunts!')
     else:
-        print 'Placed', count, 'dungeons!'
+        print('Placed', count, 'dungeons!')
 
 
 if __name__ == "__main__":
     '''
     Command line invocation.
     '''
-    print "MCDungeon", __version__
+    print("MCDungeon", __version__)
 
     import cfg
     import loottable

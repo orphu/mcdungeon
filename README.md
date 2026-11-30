@@ -88,11 +88,16 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
 ##PYTHON REQUIREMENTS##
 
-   * Python 2.7
+   * Python 3.11 or newer (tested with 3.11 and 3.13)
    * numpy
    * pyyaml
    * nbt2yaml
-   * futures (Linux and OSX)
+
+   Install them with:
+
+   ```
+   $ python3 -m pip install -r requirements.txt
+   ```
 
 ##PYTHON EXAMPLES##
 

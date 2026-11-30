@@ -65,16 +65,14 @@ class new:
         item['tag'] = nbt.TAG_Compound()
         # Prevent unusual characters from being used with filter
         item['tag']['author'] = nbt.TAG_String(
-            filter(
-                lambda x: x in self.valid_characters,
-                bookdata.pop(0)))
-        title = filter(lambda x: x in self.valid_characters,bookdata.pop(0))
+            ''.join(x for x in bookdata.pop(0) if x in self.valid_characters))
+        title = ''.join(x for x in bookdata.pop(0) if x in self.valid_characters)
         item['tag']['title'] = nbt.TAG_String(title[:32])
         item['tag']["pages"] = nbt.TAG_List()
         # Slice the pages at 50 and the page text at 256 to match minecraft
         # limits
         for p in bookdata[:50]:
-            page = filter(lambda x: x in self.valid_characters, p)
+            page = ''.join(x for x in p if x in self.valid_characters)
             item['tag']["pages"].append(nbt.TAG_String(encodeJSONtext(page[:256])))
         # Give the book an edition
         ed = topheavy_random(0, 9)
@@ -293,7 +291,7 @@ class new:
     def ConvertEscapeChars(self,input):
         out = input.replace('\\\\','<[BACKSLASH]>')
         out = out.replace('\\n','\n')
-        out = out.replace('\\s',u"\u00A7".encode('utf8'))
+        out = out.replace('\\s',"\u00A7")
         out = out.replace('<[BACKSLASH]>','\\')
         return out
 

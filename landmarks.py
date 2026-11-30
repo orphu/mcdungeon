@@ -85,11 +85,11 @@ class Clearing(object):
             chunk = self.parent.world.getChunk(center.x>>4, center.z>>4)
             mat = materials.materialById(chunk.Blocks[center.x & 15, center.z & 15, center.y])
         except:
-            print 'Cannot identify central material'
+            print('Cannot identify central material')
             mat = materials.Dirt
         # Now make sure we have something solid
         if mat is None or mat is False or not isinstance(mat, materials.Material):
-            print 'Center material is %s' % mat
+            print('Center material is %s' % mat)
             mat = materials.Dirt
         if mat.val == materials.Air.val or mat.val == materials.StillWater.val:
             mat = materials.Dirt
@@ -97,16 +97,16 @@ class Clearing(object):
             sel.pos.y += 1
             center.y -= 1
 
-        p0 = Vec(center.x - diam/2 - self.parent.position.x,
+        p0 = Vec(center.x - diam//2 - self.parent.position.x,
                  self.parent.position.y - center.y,
-                 center.z - diam/2 - self.parent.position.z ) 
+                 center.z - diam//2 - self.parent.position.z ) 
         p1 = p0.trans(diam+1, 0, diam+1)
         # Iterate around the entire disc
         for p in iterate_disc(p0,p1):
             if clear_surface:
                 # At least 10 clear blocks above
                 # this should delete any trees; there should be nothing above anyway
-                for i in xrange(10):
+                for i in range(10):
                     self.parent.setblock(p.up(i),materials.Air)
             # Set the disc to the base material
             self.parent.setblock(p,mat)
@@ -152,9 +152,9 @@ class CircleOfSkulls(Clearing):
         self.addclearing(center,size)
 
         # Create the circle of skulls
-        p0 = Vec(center.x - size/2 + 1 - self.parent.position.x,
+        p0 = Vec(center.x - size//2 + 1 - self.parent.position.x,
                  self.parent.position.y - center.y,
-                 center.z - size/2 + 1 - self.parent.position.z) 
+                 center.z - size//2 + 1 - self.parent.position.z) 
         p1 = p0.trans(size-1, 0, size-1)
         skulls = (
             (0, 100), # Plain Skull
@@ -235,7 +235,7 @@ class SmallCottage(Clearing):
             self.parent.setblock(self.offset+Vec(9,-2,6),materials.GlassPane)
             self.parent.setblock(self.offset+Vec(9,-1,10),materials.WoodenDoor,3)
             self.parent.setblock(self.offset+Vec(9,-2,10),materials.WoodenDoor,11)
-            for x in xrange(6):
+            for x in range(6):
                 self.parent.setblock(self.offset+Vec(6+x,-3,10),materials.SpruceWoodStairs,3)
                 self.parent.setblock(self.offset+Vec(6+x,-4,9),materials.SpruceWoodStairs,3)
                 self.parent.setblock(self.offset+Vec(6+x,-3,6),materials.SpruceWoodStairs,2)
@@ -261,7 +261,7 @@ class SmallCottage(Clearing):
                                    CustomName=shopkeeper_name)
                 self.parent.addentity(tags)
                 if self.parent.args.debug:
-                    print "Added farmer '%s'" % ( shopkeeper_name )
+                    print("Added farmer '%s'" % ( shopkeeper_name ))
         # chimney
         self.parent.setblock(self.offset+Vec(6,-5,8),self.stone)
 
@@ -316,7 +316,7 @@ class SignPost(Clearing):
             if mat is materials.Air:
                 self.parent.setblock(self.offset + Vec(8, 0, 8), self.stone,0)
         except:
-            print 'Cannot identify central material'
+            print('Cannot identify central material')
         self.parent.setblock(self.offset + Vec(8, -1, 8), materials.SignPost, random.randint(0,7))
         self.parent.addsign(self.offset + Vec(8,-1,8), "", 
             self.parent.owner, 
@@ -490,9 +490,9 @@ class FairyRing(Clearing):
         self.addclearing(center,size)
                 
         # Create the circle of shrooms
-        p0 = Vec(center.x - size/2 + 1 - self.parent.position.x,
+        p0 = Vec(center.x - size//2 + 1 - self.parent.position.x,
                  self.parent.position.y - center.y,
-                 center.z - size/2 + 1 - self.parent.position.z) 
+                 center.z - size//2 + 1 - self.parent.position.z) 
         p1 = p0.trans(size-1, 0, size-1)
         _mush = (
             (materials.RedMushroom, 5),
@@ -519,9 +519,9 @@ class FlowerGarden(Clearing):
         self.addclearing(center,size)
 
         # Create the flower garden
-        p0 = Vec(center.x - size/2 + 1 - self.parent.position.x,
+        p0 = Vec(center.x - size//2 + 1 - self.parent.position.x,
                  self.parent.position.y - center.y,
-                 center.z - size/2 + 1 - self.parent.position.z) 
+                 center.z - size//2 + 1 - self.parent.position.z) 
         p1 = p0.trans(size-1, 0, size-1)
         _flowers = (
             (materials.Sunflower, 20),
@@ -562,11 +562,11 @@ class Well(Clearing):
         self.addclearing(center,size)
 		
         # well - remember +ve Y is down
-        for i in xrange(-1,7):
-          for x in xrange(7,10):
-            for z in xrange(7,10):
+        for i in range(-1,7):
+          for x in range(7,10):
+            for z in range(7,10):
               self.parent.setblock(self.offset+Vec(x,i,z),self.stone, soft=False)
-        for i in xrange(0,6):
+        for i in range(0,6):
           self.parent.setblock(self.offset+Vec(8,i,8),materials.StillWater, soft=False)
         # mouth
         self.parent.setblock(self.offset+Vec(8,-1,8),materials.Air)
@@ -591,7 +591,7 @@ class Well(Clearing):
         # roof
         self.parent.setblock(self.offset+Vec(7,-2,8),materials.Fence)
         self.parent.setblock(self.offset+Vec(9,-2,8),materials.Fence)
-        for x in xrange(7,10):
+        for x in range(7,10):
             self.parent.setblock(self.offset+Vec(x,-3,7),materials.SpruceWoodStairs,2)
             self.parent.setblock(self.offset+Vec(x,-3,9),materials.SpruceWoodStairs,3)
             self.parent.setblock(self.offset+Vec(x,-4,8),materials.SpruceWoodSlab)
@@ -668,12 +668,12 @@ class Forge(Clearing):
         if self._ruined is False:
             # if not ruined, add table and roof
             self.parent.setblock(self.offset+Vec(10,-1,10),materials.CraftingTable)
-            for x in xrange(6):
+            for x in range(6):
                 self.parent.setblock(self.offset+Vec(6+x,-4,10),materials.SpruceWoodStairs,3)
                 self.parent.setblock(self.offset+Vec(6+x,-4,6),materials.SpruceWoodStairs,2)
-                for i in xrange(3):
+                for i in range(3):
                     self.parent.setblock(self.offset+Vec(6+x,-5,7+i),materials.SpruceWoodSlab,soft=False)
-            for i in xrange(3):
+            for i in range(3):
                 self.parent.setblock(self.offset+Vec(6,-4,7+i),materials.SpruceWoodPlanks,soft=False)
                 self.parent.setblock(self.offset+Vec(11,-4,7+i),materials.SpruceWoodPlanks,soft=False)
             # add table
@@ -685,7 +685,7 @@ class Forge(Clearing):
             # Add fence
             self.parent.setblock(self.offset+Vec(6,-1,11),materials.Fence)
             self.parent.setblock(self.offset+Vec(11,-1,11),materials.Fence)
-            for i in xrange(6,12):
+            for i in range(6,12):
                 self.parent.setblock(self.offset+Vec(i,-1,12),materials.Fence)
             self.parent.setblock(self.offset+Vec(9,-1,12),materials.FenceGate,0)
 
@@ -713,7 +713,7 @@ class Forge(Clearing):
                                    CustomName=villager_name)
                 self.parent.addentity(tags)
                 if self.parent.args.debug:
-                    print "Added blacksmith '%s'" % ( villager_name )
+                    print("Added blacksmith '%s'" % ( villager_name ))
         else:
             # obsidian in forge
             self.parent.setblock(self.offset+Vec(7,-1,7),materials.Obsidian)
@@ -864,8 +864,8 @@ class Graveyard(Clearing):
         size = 14
         self.addclearing(center,size)
         
-        for x in xrange(5,13,4):
-            for z in xrange(4,14,2):
+        for x in range(5,13,4):
+            for z in range(4,14,2):
                 self.add_grave(Vec(x,0,z))
         for p in iterate_four_walls(self.offset + Vec(3,-1,3), self.offset + Vec(13,-1,14), 0):
             self.parent.setblock(p, materials.Fence)
@@ -913,8 +913,8 @@ class BigTree(Clearing):
             tree_dv = 1
             self._treetype = "spruce "
 
-        for x in xrange(-1,3):
-            for z in xrange(-1,3):
+        for x in range(-1,3):
+            for z in range(-1,3):
                 self.parent.setblock(self.offset+Vec(8+x,0,8+z), materials.Dirt, lock=True)
                 self.parent.setblock(self.offset+Vec(8+x,-1,8+z), materials.Air)
         
@@ -922,14 +922,14 @@ class BigTree(Clearing):
         # This is not very well documented: the 0x8 bit and higher are apparently
         # where the Counter is held, and when this gets 'large enough' and the other
         # conditions are met, (space above and to the side, light level) the tree will grow.
-        for x in xrange(0,2):
-            for z in xrange(0,2):
+        for x in range(0,2):
+            for z in range(0,2):
                 self.parent.setblock(self.offset+Vec(8+x,-1,8+z), materials.Sapling, tree_dv + 8, lock=True, soft=False)
 
         # Need to clear a 4x4 space, 16 spaces above the ground.
-        for i in xrange(2,17):
-            for x in xrange(-1,3):
-                for z in xrange(-1,3):
+        for i in range(2,17):
+            for x in range(-1,3):
+                for z in range(-1,3):
                     self.parent.setblock(self.offset+Vec(8+x,-i,8+z), materials.Air)
 
     def addchest (self, tier=0, name='', locked=None):
@@ -969,7 +969,7 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
 def new (name, parent, pos, biome=None):
     '''Return a new instance of the feature of a given name. Supply the parent
     treasurehunt object.'''
-    if name in _landmarks.keys():
+    if name in list(_landmarks.keys()):
         return _landmarks[name](parent,pos,biome)
     return Clearing(parent,pos,biome)
 
@@ -991,7 +991,7 @@ def pickLandmark(thunt, pos,
         except KeyError:
             landmark_list = weighted_shuffle(cfg.default_landmarks)
         if thunt.args.debug:
-            print "\nLandmark biome ID is %d" % biome
+            print("\nLandmark biome ID is %d" % biome)
     else:
         biome = None
         landmark_list = weighted_shuffle(landmark_list)

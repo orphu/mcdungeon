@@ -84,24 +84,24 @@ class TreasureHunt (Dungeon):
         result = False
         # Find a landmark, if we can.
         # Manual landmark
-        if cfg.offset is not '':
-            print 'Treasure hunt step: {1}'.format(self.steps)
+        if cfg.offset != '':
+            print('Treasure hunt step: {1}'.format(self.steps))
 
             self.position = str2Vec(cfg.offset)
             self.position.x = self.position.x & ~15
             self.position.z = self.position.z & ~15
             # XXX bury the chest below ground
             self.bury()
-            print "Location set to: ", self.position
+            print("Location set to: ", self.position)
         # Search for a location.
         else:
-            print "Searching for a suitable location..."
+            print("Searching for a suitable location...")
             located = self.findlocation()
             if (located is False):
-                print 'Unable to place any more treasure hunts.'
+                print('Unable to place any more treasure hunts.')
             else:
-                print 'Treasure hunt steps: {0}'.format(self.steps)
-                print "Location: ", self.position
+                print('Treasure hunt steps: {0}'.format(self.steps))
+                print("Location: ", self.position)
         # Generate!
         if (located is True):
             # We have a final size, so let's initialize some things.
@@ -112,15 +112,15 @@ class TreasureHunt (Dungeon):
             # Set the seed if requested.
             if (self.args.seed is not None):
                 seed(self.args.seed)
-                print 'Seed:', self.args.seed
+                print('Seed:', self.args.seed)
 
             # Now we know the biome, we can setup a name generator
             self.namegen = namegenerator.namegenerator(None, theme='pirate')
-            print 'Theme:', self.namegen.theme
+            print('Theme:', self.namegen.theme)
             self.owner = self.namegen.genroyalname()
-            print 'Owner:', self.owner
-            print "Location: ", self.position
-            print "Generating landmarks..."
+            print('Owner:', self.owner)
+            print("Location: ", self.position)
+            print("Generating landmarks...")
             self.genlandmarks()
             # Name this place
             if self.owner.endswith("s"):
@@ -133,7 +133,7 @@ class TreasureHunt (Dungeon):
                 owners=owners)
             self.dungeon_name = self.dungeon_name[:32]
             self.dinfo['full_name'] = self.dungeon_name
-            print "Treasure hunt name:", self.dungeon_name
+            print("Treasure hunt name:", self.dungeon_name)
             self.renderlandmarks()
 
             self.placechests()
@@ -171,17 +171,19 @@ class TreasureHunt (Dungeon):
 
             # Saving here allows us to pick up where we left off if we stop.
             if (self.args.write is True):
-                print "Saving..."
+                print("Saving...")
                 self.world.saveInPlace()
                 saveTHuntCache(cache_path, self.thunt_cache)
                 saveChunkCache(cache_path, self.chunk_cache)
                 # make sure commandBlockOutput is false.
                 root_tag = nbt.load(self.world.filename)
-                root_tag['Data']['GameRules'][
-                    'commandBlockOutput'].value = 'false'
+                data_tag = root_tag['Data']
+                if 'GameRules' not in data_tag:
+                    data_tag['GameRules'] = nbt.TAG_Compound()
+                data_tag['GameRules']['commandBlockOutput'] = nbt.TAG_String('false')
                 root_tag.save(self.world.filename)
             else:
-                print "Skipping save! (--write disabled)"
+                print("Skipping save! (--write disabled)")
 
             result = True
 
@@ -194,10 +196,10 @@ class TreasureHunt (Dungeon):
         sorted_p = []
         world = self.world
         if self.args.debug:
-            print 'Filtering possible chunks...'
+            print('Filtering possible chunks...')
         # At this point, we should exclude ExtremeHills biomes XXXX
 		# Also exclude items not in NSEW lines from previous, if set
-        for key, value in self.good_chunks.iteritems():
+        for key, value in self.good_chunks.items():
             d = 2^64
             if previous is not None:
                 if(( key[0] == (previous.x>>4) )
@@ -220,8 +222,8 @@ class TreasureHunt (Dungeon):
 
         if (cfg.maximize_distance and len(self.thunt_cache) > 0):
             if self.args.debug:
-                print 'Marking distances...'
-            for key in positions.keys():
+                print('Marking distances...')
+            for key in list(positions.keys()):
                 d = 2 ^ 64
                 chunk = Vec(key[0], 0, key[1])
                 for thunt in self.thunt_cache:
@@ -243,11 +245,11 @@ class TreasureHunt (Dungeon):
                     d = min(d, (dpos - chunk).mag2d())
                 positions[key] = d
 
-            sorted_p = sorted(positions.iteritems(),
+            sorted_p = sorted(iter(positions.items()),
                               reverse=True,
                               key=operator.itemgetter(1))
         else:
-            sorted_p = positions.items()
+            sorted_p = list(positions.items())
             random.shuffle(sorted_p)
 
         all_chunks = set(positions.keys())
@@ -260,8 +262,8 @@ class TreasureHunt (Dungeon):
         #    offset = 2
         for p, d in sorted_p:
             d_chunks = set()
-            for x in xrange(1 + offset):
-                for z in xrange(1 + offset):
+            for x in range(1 + offset):
+                for z in range(1 + offset):
                     d_chunks.add((p[0] + x, p[1] + z))
             if d_chunks.issubset(all_chunks):
                 # is this chunk valid?  Check for too steep, water, lava
@@ -269,9 +271,9 @@ class TreasureHunt (Dungeon):
                 miny = 256
                 maxy = -256
                 hasliquid = False
-                for x in xrange(16):
-                    for z in xrange(16):
-                        y = chunk.HeightMap[x,z]
+                for x in range(16):
+                    for z in range(16):
+                        y = int(chunk.HeightMap[x,z])
                         #print '  check - x,z = y %d,%d = %d'%(x,z,y)
                         while y>-64 and chunk.Blocks[x,z,y] not in heightmap_solids:
                             mat = chunk.Blocks[x,z,y]
@@ -287,15 +289,15 @@ class TreasureHunt (Dungeon):
                 # avoid anywhere not flat enough
                 if (maxy - miny) > 4:
                     if self.args.debug:
-                        print 'Reject: %d,%d: flatness = %d ' % (p[0],p[1], maxy - miny)
+                        print('Reject: %d,%d: flatness = %d ' % (p[0],p[1], maxy - miny))
                     continue
                 # avoid liquids
                 if hasliquid is True:
                     if self.args.debug:
-                        print 'Reject: %d,%d: has liquids.' % (p[0],p[1])
+                        print('Reject: %d,%d: has liquids.' % (p[0],p[1]))
                     continue
                 if self.args.debug:
-                    print 'Found: ', p
+                    print('Found: ', p)
                 pos = Vec(p[0]<<4, miny, p[1]<<4)
                 if self.args.debug:
                     self.worldmap(world, positions, note = pos)
@@ -305,16 +307,16 @@ class TreasureHunt (Dungeon):
 
     def findlocation (self):
         if self.args.debug:
-            print 'Selecting a start location...'
+            print('Selecting a start location...')
         p = self.findlandmarklocation()
         if p is not None:
             self.position = p
             self.position.y -= 20;
             if self.args.debug:
-                print 'Final: ', self.position
+                print('Final: ', self.position)
             return True
         if self.args.debug:
-            print 'No positions', p
+            print('No positions', p)
         return False
 
     def genlandmarks(self):
@@ -323,7 +325,7 @@ class TreasureHunt (Dungeon):
         count = self.steps
         self.pm.init(count, label='Creating landmarks:')
         pos = None
-        for s in xrange( self.steps ):
+        for s in range( self.steps ):
             self.pm.update_left(count)
             if pos is None:
                 pos = Vec(self.position.x, self.position.y, self.position.z)
@@ -336,7 +338,7 @@ class TreasureHunt (Dungeon):
                 except:
                     self.steps -= count
                     break
-                y = chunk.HeightMap[8,8] - 1
+                y = int(chunk.HeightMap[8,8]) - 1
                 while (y > -64 and
                        chunk.Blocks[8, 8, y] not in heightmap_solids):
                    y = y - 1
@@ -351,11 +353,11 @@ class TreasureHunt (Dungeon):
             count -= 1
 
         self.pm.set_complete()
-        print 'Placed %d landmarks.' % ( self.steps )
+        print('Placed %d landmarks.' % ( self.steps ))
         if self.args.debug:
             for lm in self.landmarks:
-                print '  %d, %d: %s' % ( lm.pos.x, lm.pos.z, lm.describe() )
-            print 'Complete'
+                print('  %d, %d: %s' % ( lm.pos.x, lm.pos.z, lm.describe() ))
+            print('Complete')
 
     def placechests(self, level=0):
         # Place chests, create clue books and keys
@@ -381,7 +383,7 @@ class TreasureHunt (Dungeon):
         # If necessary, we create a key to lock the chests with
         if cfg.th_locked is True:
             keyname = self.keyName()
-            print "Creating key: %s" % ( keyname )
+            print("Creating key: %s" % ( keyname ))
             chestkey = nbt.TAG_Compound()
             chestkey['Count'] = nbt.TAG_Byte(1)
             chestkey['id'] = nbt.TAG_String('minecraft:stick') # ID 280
@@ -403,7 +405,7 @@ class TreasureHunt (Dungeon):
             self.pm.update_left(self.steps - tostep)
             tostep += 1
             if self.args.debug:
-                print 'Processing step %d' % ( tostep )
+                print('Processing step %d' % ( tostep ))
             if self.landmarks[tostep-2].pos.z < self.landmarks[tostep-1].pos.z:
                 direction = 'South'
             elif self.landmarks[tostep-2].pos.z > self.landmarks[tostep-1].pos.z:
@@ -417,25 +419,25 @@ class TreasureHunt (Dungeon):
             landmark_name = self.landmarks[tostep-1].describe()
             p = weighted_choice(_directions).format(D=direction,L=landmark_name)
             if self.args.debug:
-                print "%d: %d, %d, %d\n   %s" % ( tostep-1, self.landmarks[tostep-1].pos.x, 
-                    self.landmarks[tostep-1].pos.y, self.landmarks[tostep-1].pos.z, p )
+                print("%d: %d, %d, %d\n   %s" % ( tostep-1, self.landmarks[tostep-1].pos.x, 
+                    self.landmarks[tostep-1].pos.y, self.landmarks[tostep-1].pos.z, p ))
             pages.append( p )
             if tostep == self.steps:
                 break
             thistier = int(tostep*loottable._maxtier/self.steps)
             if self.args.debug:
-                print "Tier: %d * %d / %d = %d" % ( loottable._maxtier, tostep, self.steps, thistier )
+                print("Tier: %d * %d / %d = %d" % ( loottable._maxtier, tostep, self.steps, thistier ))
             if random.randint(1,100) > cfg.th_intermediate:
                 if random.randint(1,100) < cfg.th_bonus:
                     if self.args.debug:
-                        print "Adding a bonus treasure chest at step %d, tier %d" % ( tostep, thistier)
+                        print("Adding a bonus treasure chest at step %d, tier %d" % ( tostep, thistier))
                     self.landmarks[tostep-1].addcluechest(tier=thistier)
                 continue
 			# save book and restart 
             self.landmarks[tostep-1].addchest(name=self.dungeon_name,tier=thistier,locked=keyname)
             if self.args.debug:
-                print 'Placed an intermediate clue chest at step %d, tier %d' % ( tostep, thistier )
-                print 'Location: %s' % ( self.landmarks[tostep-1].chestlocdesc() )
+                print('Placed an intermediate clue chest at step %d, tier %d' % ( tostep, thistier ))
+                print('Location: %s' % ( self.landmarks[tostep-1].chestlocdesc() ))
             pages.append( 'When ye reach this place, seek ye another clue %s.' 
                 % ( self.landmarks[tostep-1].chestlocdesc() ) )
             if cfg.th_locked is True:
@@ -460,7 +462,7 @@ class TreasureHunt (Dungeon):
             else:
                 self.landmarks[fromstep-1].addchestitem_tag(cluebook)
             if self.args.debug:
-                print 'Placed a clue chest at step %d!' % ( fromstep )
+                print('Placed a clue chest at step %d!' % ( fromstep ))
             fromstep = tostep
             pages = []
             pages.append( self.dungeon_name )
@@ -468,8 +470,8 @@ class TreasureHunt (Dungeon):
         # write treasure
         self.landmarks[tostep-1].addchest(name=self.dungeon_name,tier=loottable._maxtier,locked=keyname)
         if self.args.debug:
-            print 'Placed a treasure chest at step %d, tier %d!' % ( tostep, loottable._maxtier )
-            print 'Location: %s' % ( self.landmarks[tostep-1].chestlocdesc() )
+            print('Placed a treasure chest at step %d, tier %d!' % ( tostep, loottable._maxtier ))
+            print('Location: %s' % ( self.landmarks[tostep-1].chestlocdesc() ))
         pages.append( 'Now that ye have reached thy destination, ye may find the treasure %s.' 
             % ( self.landmarks[tostep-1].chestlocdesc() ) )
         if cfg.th_locked is True:
@@ -494,7 +496,7 @@ class TreasureHunt (Dungeon):
         else:
             self.landmarks[fromstep-1].addchestitem_tag(cluebook)
         if self.args.debug:
-            print 'Placed a clue chest at step %d!' % ( fromstep )
+            print('Placed a clue chest at step %d!' % ( fromstep ))
         self.pm.set_complete()
 
     def placespawners(self, level=0):
@@ -511,7 +513,7 @@ class TreasureHunt (Dungeon):
             entity = weighted_choice(cfg.master_landmark_mobs)
             root_tag = self.getspawnertags(entity, tier=1, loc=loc)
             self.tile_ents[loc] = root_tag
-            print root_tag
+            print(root_tag)
         self.pm.set_complete()
 
     def renderlandmarks(self):

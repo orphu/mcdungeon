@@ -1,9 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from random import randrange
 
 import cave_factory
 
-print '16x16 tile with exits on the East and West ends:'
+print('16x16 tile with exits on the East and West ends:')
 cave = cave_factory.new(16, 16)
 # North
 width = randrange(1, 5)
@@ -19,7 +19,7 @@ cave.print_map()
 
 del(cave)
 
-print '16x16 tile with (room type)'
+print('16x16 tile with (room type)')
 cave = cave_factory.new(16, 16)
 # North
 cave.add_exit((1, 0), (14, 0))
@@ -29,7 +29,7 @@ cave.print_map()
 
 del(cave)
 
-print '32x32 tile with two exits to the East, and one to the South:'
+print('32x32 tile with two exits to the East, and one to the South:')
 cave = cave_factory.new(32, 32)
 # East
 width = randrange(1, 5)

@@ -60,10 +60,10 @@ def LoadItems(filename='items.txt'):
         sys.exit(e)
     fh.close()
     try:
-        with file(filename) as f:
+        with open(filename) as f:
             items_txt = f.read()
     except Exception as e:
-        print "Error reading items file: ", e
+        print("Error reading items file: ", e)
     for line in items_txt.split("\n"):
         try:
             line = line.strip()
@@ -87,8 +87,8 @@ def LoadItems(filename='items.txt'):
             )
             items += 1
         except Exception as e:
-            print "Error reading line:", e
-            print "Line: ", line
+            print("Error reading line:", e)
+            print("Line: ", line)
 
     # Now import items from materials
     for material, obj in inspect.getmembers(materials):
@@ -104,7 +104,7 @@ def LoadItems(filename='items.txt'):
                 ''
             )
             items += 1
-    print 'Loaded', items, 'items.'
+    print('Loaded', items, 'items.')
 
 
 def LoadMagicItems(filename='magic_items.txt'):
@@ -124,10 +124,10 @@ def LoadMagicItems(filename='magic_items.txt'):
         sys.exit(e)
     fh.close()
     try:
-        with file(filename) as f:
+        with open(filename) as f:
             items_txt = f.read()
     except Exception as e:
-        print "Error reading items file: ", e
+        print("Error reading items file: ", e)
     for line in items_txt.split("\n"):
         try:
             line = line.strip()
@@ -166,9 +166,9 @@ def LoadMagicItems(filename='magic_items.txt'):
             # print _items[name]
             items += 1
         except Exception as e:
-            print "Error reading line:", e
-            print "Line: ", line
-    print 'Loaded', items, 'magic items.'
+            print("Error reading line:", e)
+            print("Line: ", line)
+    print('Loaded', items, 'magic items.')
 
 
 def LoadPotions(filename='potions.txt'):
@@ -189,10 +189,10 @@ def LoadPotions(filename='potions.txt'):
         sys.exit(e)
     fh.close()
     try:
-        with file(filename) as f:
+        with open(filename) as f:
             items_txt = f.read()
     except Exception as e:
-        print "Error reading custom potions file: ", e
+        print("Error reading custom potions file: ", e)
     for line in items_txt.split("\n"):
         try:
             line = line.strip()
@@ -204,7 +204,7 @@ def LoadPotions(filename='potions.txt'):
             s = line.split(',')
             name = s.pop(0)
             # Append section sign and r to name to reset style
-            resetprefix = u"\u00A7r".encode('utf8')
+            resetprefix = "\u00A7r"
             customname = name
             name = (name.lower())
             # Look for optional hex color and store in flagparam
@@ -248,9 +248,9 @@ def LoadPotions(filename='potions.txt'):
                                     customname=resetprefix+'Lingering '+customname)
             items += 1
         except Exception as e:
-            print "Error reading line:", e
-            print "Line: ", line
-    print 'Loaded', items, 'custom potions.'
+            print("Error reading line:", e)
+            print("Line: ", line)
+    print('Loaded', items, 'custom potions.')
 
 
 def LoadDyedArmour(filename='dye_colors.txt'):
@@ -270,10 +270,10 @@ def LoadDyedArmour(filename='dye_colors.txt'):
         sys.exit(e)
     fh.close()
     try:
-        with file(filename) as f:
+        with open(filename) as f:
             color_txt = f.read()
     except Exception as e:
-        print "Error reading dyes file: ", e
+        print("Error reading dyes file: ", e)
     # leather armour types
     arms = ['leather helmet',
             'leather chestplate',
@@ -299,9 +299,9 @@ def LoadDyedArmour(filename='dye_colors.txt'):
             # print _items[name]
             items += 1
         except Exception as e:
-            print "Error reading line:", e
-            print "Line: ", line
-    print 'Loaded', items, 'dye colors.'
+            print("Error reading line:", e)
+            print("Line: ", line)
+    print('Loaded', items, 'dye colors.')
 
 
 def LoadYAMLFiles(dirname='items'):
@@ -312,7 +312,7 @@ def LoadYAMLFiles(dirname='items'):
     elif os.path.isdir(dirname):
         item_path = dirname
     else:
-        print 'Could not find the items folder!'
+        print('Could not find the items folder!')
         return
     # Make a list of all the .yaml files in the items directory
     itemlist = []
@@ -329,7 +329,7 @@ def LoadYAMLFiles(dirname='items'):
             item_nbt = tagsfromfile(full_path)
             item_nbt['id']  # Throws an error if not set
         except:
-            print item + " is an invalid item! Skipping."
+            print(item + " is an invalid item! Skipping.")
             continue    # Skip to next item
         # If the Count tag exists, use it as our maxstack
         try:
@@ -339,14 +339,14 @@ def LoadYAMLFiles(dirname='items'):
         _items[name] = ItemInfo(name, '', maxstack=stack, file=full_path)
         # print _items[name]
         items_count += 1
-    print 'Loaded', items_count, 'items from yaml files.'
+    print('Loaded', items_count, 'items from yaml files.')
 
 
 def byName(name):
     try:
         return _items[name]
     except:
-        print 'Unknown item:', name
+        print('Unknown item:', name)
         return None
 
 LoadItems()

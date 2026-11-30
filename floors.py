@@ -169,13 +169,13 @@ class RadialRug(Blank):
 
         # Cut the canvas into quarters and fill one quarter with colors.
         # Then, copy that quarter into the other three quarters.
-        width = utils.floor(((max_x - min_x + 1) + 1) / 2)
-        depth = utils.floor(((max_z - min_z + 1) + 1) / 2)
+        width = utils.floor(((max_x - min_x + 1) + 1) // 2)
+        depth = utils.floor(((max_z - min_z + 1) + 1) // 2)
 
-        points = [[-1 for j in xrange(depth)] for i in xrange(width)]
+        points = [[-1 for j in range(depth)] for i in range(width)]
         points_left = []
-        for i in xrange(width):
-            for j in xrange(depth):
+        for i in range(width):
+            for j in range(depth):
                 points_left.append((i, j))
         bounds = utils.Box(Vec(0, 0, 0), width, 1, depth)
         p = Vec(0, 0, 0)
@@ -213,8 +213,8 @@ class RadialRug(Blank):
                 prev_dir = next_dir
             color_num = (color_num + 1) % len(color_profile)
 
-        for j in xrange(max_z - min_z + 1):
-            for i in xrange(max_x - min_x + 1):
+        for j in range(max_z - min_z + 1):
+            for i in range(max_x - min_x + 1):
                 p = self.parent.loc + Vec(min_x + i, min_y, min_z + j)
                 self.parent.parent.setblock(p, self.mat)
                 if i < width:
@@ -449,7 +449,7 @@ class Bridges(Blank):
         hallcount = 0
         wires = set()
         #wirehooks = set()
-        for h in xrange(4):
+        for h in range(4):
             if (self.parent.halls[h].size > 0):
                 halls[h] = \
                     self.parent.halls[h].offset + 1 + \
@@ -458,7 +458,7 @@ class Bridges(Blank):
         # We won't draw just half a bridge, unless this is a sandpit. (yet)
         if (hallcount < 2 and self.sandpit is False):
             return
-        midpoint = self.parent.parent.room_size / 2
+        midpoint = self.parent.parent.room_size // 2
         y = self.parent.canvasHeight()
         offset = self.parent.loc
         # Look for the X bounds between halls.
@@ -537,7 +537,7 @@ class Bridges(Blank):
             # h0
             # Cool fact: in 12w30c tripwires will trigger sand without hooks.
             if (halls[0] != 0):
-                for x in xrange(1, self.parent.halls[0].size - 1):
+                for x in range(1, self.parent.halls[0].size - 1):
                     p = Vec(self.parent.halls[0].offset + x,
                             y - 1,
                             self.parent.hallLength[0])
@@ -550,7 +550,7 @@ class Bridges(Blank):
                     wires.add(p)
             # h1
             if (halls[1] != 0):
-                for x in xrange(1, self.parent.halls[1].size - 1):
+                for x in range(1, self.parent.halls[1].size - 1):
                     wires.add(
                         Vec(
                             (self.parent.parent.room_size -
@@ -561,7 +561,7 @@ class Bridges(Blank):
                     )
             # h2
             if (halls[2] != 0):
-                for x in xrange(1, self.parent.halls[2].size - 1):
+                for x in range(1, self.parent.halls[2].size - 1):
                     wires.add(
                         Vec(
                             self.parent.halls[2].offset + x,
@@ -572,7 +572,7 @@ class Bridges(Blank):
                     )
             # h3
             if (halls[3] != 0):
-                for x in xrange(1, self.parent.halls[3].size - 1):
+                for x in range(1, self.parent.halls[3].size - 1):
                     wires.add(
                         Vec(
                             self.parent.hallLength[3],
@@ -632,6 +632,6 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
 def new(name, parent):
     '''Return a new instance of the floor of a given name. Supply the parent
     dungeon object.'''
-    if name in _floors.keys():
+    if name in list(_floors.keys()):
         return _floors[name](parent)
     return Blank(parent)

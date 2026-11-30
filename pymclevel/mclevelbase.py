@@ -50,33 +50,33 @@ def win32_appdata():
         import win32com.client
         objShell = win32com.client.Dispatch("WScript.Shell")
         return objShell.SpecialFolders("AppData")
-    except Exception, e:
-        print "Error while getting AppData folder using WScript.Shell.SpecialFolders: {0!r}".format(e)
+    except Exception as e:
+        print("Error while getting AppData folder using WScript.Shell.SpecialFolders: {0!r}".format(e))
         try:
             from win32com.shell import shell, shellcon
             return shell.SHGetPathFromIDListEx(
                 shell.SHGetSpecialFolderLocation(0, shellcon.CSIDL_APPDATA)
             )
-        except Exception, e:
-            print "Error while getting AppData folder using SHGetSpecialFolderLocation: {0!r}".format(e)
+        except Exception as e:
+            print("Error while getting AppData folder using SHGetSpecialFolderLocation: {0!r}".format(e))
 
             return os.environ['APPDATA'].decode(sys.getfilesystemencoding())
 
 if sys.platform == "win32":
     appDataDir = win32_appdata()
-    minecraftDir = os.path.join(appDataDir, u".minecraft")
-    appSupportDir = os.path.join(appDataDir, u"pymclevel")
+    minecraftDir = os.path.join(appDataDir, ".minecraft")
+    appSupportDir = os.path.join(appDataDir, "pymclevel")
 
 elif sys.platform == "darwin":
-    appDataDir = os.path.expanduser(u"~/Library/Application Support")
-    minecraftDir = os.path.join(appDataDir, u"minecraft")
-    appSupportDir = os.path.expanduser(u"~/Library/Application Support/pymclevel/")
+    appDataDir = os.path.expanduser("~/Library/Application Support")
+    minecraftDir = os.path.join(appDataDir, "minecraft")
+    appSupportDir = os.path.expanduser("~/Library/Application Support/pymclevel/")
 
 else:
-    appDataDir = os.path.expanduser(u"~")
-    minecraftDir = os.path.expanduser(u"~/.minecraft")
-    appSupportDir = os.path.expanduser(u"~/.pymclevel")
+    appDataDir = os.path.expanduser("~")
+    minecraftDir = os.path.expanduser("~/.minecraft")
+    appSupportDir = os.path.expanduser("~/.pymclevel")
 
-saveFileDir = os.path.join(minecraftDir, u"saves")
+saveFileDir = os.path.join(minecraftDir, "saves")
 
 

@@ -50,12 +50,12 @@ class Blank(object):
         reps for each template row
         pos = starting position
         '''
-        for l in xrange(len(tmpl[0])):
-            for rl in xrange(reps['l'][l]):
-                for d in xrange(len(tmpl)):
+        for l in range(len(tmpl[0])):
+            for rl in range(reps['l'][l]):
+                for d in range(len(tmpl)):
                     repw = 0
-                    for w in xrange(len(tmpl[d][l])):
-                        for rw in xrange(reps['w'][w]):
+                    for w in range(len(tmpl[d][l])):
+                        for rw in range(reps['w'][w]):
                             q = pos + self.dw * repw \
                                     + Vec(0, -1, 0) * d
                             repw += 1
@@ -410,6 +410,6 @@ for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass):
 def new(name, parent, position, size, length, direction):
     '''Return a new instance of the trap of a given name. Supply the parent
     hall object.'''
-    if name in _hall_traps.keys():
+    if name in list(_hall_traps.keys()):
         return _hall_traps[name](parent, position, size, length, direction)
     return Blank(parent, position, size, length, direction)

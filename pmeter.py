@@ -2,9 +2,8 @@ import sys
 import time
 import threading
 
-tfunc = time.time
-if sys.platform == "win32":
-    tfunc = time.clock
+# time.clock was removed in Python 3.8; perf_counter is monotonic everywhere.
+tfunc = time.perf_counter
 
 
 def format_sec(sec):
@@ -48,6 +47,8 @@ class ETA(object):
 
         delta_time = self.points[-1][0] - self.points[0][0]
         delta_work = self.points[-1][1] - self.points[0][1]
+        if delta_time <= 0:
+            return
         speed = float(delta_work) / float(delta_time)
         if speed == 0.0:
             return
@@ -95,12 +96,12 @@ class ProgressMeter(object):
     def set_complete(self):
         self.needrefresh = 1
         self.update(self.size)
-        print
+        print()
 
     def _rawupdate(self, cursize):
         self.eta_calculator.update(cursize)
 
-        donesteps = (cursize * self.steps) / self.size
+        donesteps = (cursize * self.steps) // self.size
         stepsleft = self.steps - donesteps
         percent = 100.0 * float(cursize) / float(self.size)
         percent_str = '%3.0f%%' % percent

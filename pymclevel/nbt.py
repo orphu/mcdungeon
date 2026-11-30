@@ -18,16 +18,16 @@ http://www.minecraft.net/docs/NBT.txt
 
 Copyright 2010 David Rio Vierra
 """
-import collections
+import collections.abc
 import gzip
 import itertools
 import logging
 import struct
 import zlib
-from cStringIO import StringIO
+from io import BytesIO
 
 import numpy
-from numpy import array, zeros, fromstring
+from numpy import array, zeros, frombuffer
 
 
 log = logging.getLogger(__name__)
@@ -64,9 +64,6 @@ class TAG_Value(object):
     tagID = NotImplemented
     data_type = NotImplemented
 
-    _name = None
-    _value = None
-
     @property
     def value(self):
         return self._value
@@ -83,7 +80,7 @@ class TAG_Value(object):
     @name.setter
     def name(self, newVal):
         """Change the TAG's name. Coerced to a unicode."""
-        self._name = unicode(newVal)
+        self._name = str(newVal)
 
     @classmethod
     def load_from(cls, ctx):
@@ -97,7 +94,7 @@ class TAG_Value(object):
         return "<%s name=\"%s\" value=%r>" % (str(self.__class__.__name__), self.name, self.value)
 
     def write_tag(self, buf):
-        buf.write(chr(self.tagID))
+        buf.write(bytes((self.tagID,)))
 
     def write_name(self, buf):
         if self.name is not None:
@@ -132,7 +129,7 @@ class TAG_Long(TAG_Value):
     __slots__ = ('_name', '_value')
     tagID = TAG_LONG
     fmt = struct.Struct(">q")
-    data_type = long
+    data_type = int
 
 
 class TAG_Float(TAG_Value):
@@ -175,13 +172,13 @@ class TAG_Byte_Array(TAG_Value):
     def load_from(cls, ctx):
         data = ctx.data[ctx.offset:]
         (string_len,) = TAG_Int.fmt.unpack_from(data)
-        value = fromstring(data[4:string_len * cls.dtype.itemsize + 4], cls.dtype)
+        value = frombuffer(data[4:string_len * cls.dtype.itemsize + 4].tobytes(), cls.dtype).copy()
         self = cls(value)
         ctx.offset += string_len * cls.dtype.itemsize + 4
         return self
 
     def write_value(self, buf):
-        value_str = self.value.tostring()
+        value_str = self.value.tobytes()
         buf.write(struct.pack(">I%ds" % (len(value_str),), self.value.size, value_str))
 
 
@@ -208,8 +205,7 @@ class TAG_String(TAG_Value):
     tagID = TAG_STRING
 
     def __init__(self, value="", name=""):
-        if name:
-            self.name = name
+        self.name = name
         self.value = value
 
     _decodeCache = {}
@@ -217,7 +213,7 @@ class TAG_String(TAG_Value):
     __slots__ = ('_name', '_value')
 
     def data_type(self, value):
-        if isinstance(value, unicode):
+        if isinstance(value, str):
             return value
         else:
             decoded = self._decodeCache.get(value)
@@ -243,7 +239,7 @@ def load_string(ctx):
     data = ctx.data[ctx.offset:]
     (string_len,) = string_len_fmt.unpack_from(data)
 
-    value = data[2:string_len + 2].tostring()
+    value = data[2:string_len + 2].tobytes().decode('utf-8')
     ctx.offset += string_len + 2
     return value
 
@@ -255,7 +251,7 @@ def write_string(string, buf):
 #noinspection PyMissingConstructor
 
 
-class TAG_Compound(TAG_Value, collections.MutableMapping):
+class TAG_Compound(TAG_Value, collections.abc.MutableMapping):
     """A heterogenous list of named tags. Names must be unique within
     the TAG_Compound. Add tags to the compound using the subscript
     operator [].    This will automatically name the tags."""
@@ -271,7 +267,7 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
         self.name = name
 
     def __repr__(self):
-        return "<%s name='%s' keys=%r>" % (str(self.__class__.__name__), self.name, self.keys())
+        return "<%s name='%s' keys=%r>" % (str(self.__class__.__name__), self.name, list(self.keys()))
 
     def data_type(self, val):
         for i in val:
@@ -288,7 +284,7 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
     def load_from(cls, ctx):
         self = cls()
         while ctx.offset < len(ctx.data):
-            tag_type = ctx.data[ctx.offset]
+            tag_type = int(ctx.data[ctx.offset])
             ctx.offset += 1
 
             if tag_type == 0:
@@ -312,14 +308,14 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
         if self.name is None:
             self.name = ""
 
-        buf = StringIO()
+        buf = BytesIO()
         self.write_tag(buf)
         self.write_name(buf)
         self.write_value(buf)
         data = buf.getvalue()
 
         if compressed:
-            gzio = StringIO()
+            gzio = BytesIO()
             gz = gzip.GzipFile(fileobj=gzio, mode='wb')
             gz.write(data)
             gz.close()
@@ -328,9 +324,9 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
         if filename_or_buf is None:
             return data
 
-        if isinstance(filename_or_buf, basestring):
-            f = file(filename_or_buf, "wb")
-            f.write(data)
+        if isinstance(filename_or_buf, str):
+            with open(filename_or_buf, "wb") as f:
+                f.write(data)
         else:
             filename_or_buf.write(data)
 
@@ -340,7 +336,7 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
             tag.write_name(buf)
             tag.write_value(buf)
 
-        buf.write("\x00")
+        buf.write(b"\x00")
 
     # --- collection functions ---
 
@@ -353,10 +349,10 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
         raise KeyError("Key {0} not found".format(key))
 
     def __iter__(self):
-        return itertools.imap(lambda x: x.name, self.value)
+        return map(lambda x: x.name, self.value)
 
     def __contains__(self, key):
-        return key in map(lambda x: x.name, self.value)
+        return key in [x.name for x in self.value]
 
     def __len__(self):
         return self.value.__len__()
@@ -366,7 +362,7 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
         and unicodes in a TAG_String."""
         if isinstance(item, (list, tuple)):
             item = TAG_List(item)
-        elif isinstance(item, basestring):
+        elif isinstance(item, str):
             item = TAG_String(item)
 
         item.name = key
@@ -374,7 +370,7 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
 
         # remove any items already named "key".
         if not self.ALLOW_DUPLICATE_KEYS:
-            self._value = filter(lambda x: x.name != key, self._value)
+            self._value = [x for x in self._value if x.name != key]
 
         self._value.append(item)
 
@@ -390,7 +386,7 @@ class TAG_Compound(TAG_Value, collections.MutableMapping):
     def get_all(self, key):
         return [v for v in self._value if v.name == key]
 
-class TAG_List(TAG_Value, collections.MutableSequence):
+class TAG_List(TAG_Value, collections.abc.MutableSequence):
     """A homogenous list of unnamed data of a single TAG_* type.
     Once created, the type can only be changed by emptying the list
     and adding an element of the new type. If created with no arguments,
@@ -409,7 +405,7 @@ class TAG_List(TAG_Value, collections.MutableSequence):
         self.list_type = list_type
         self.value = value or []
 
-    __slots__ = ('_name', '_value')
+    __slots__ = ('_name', '_value', 'list_type')
 
 
     def __repr__(self):
@@ -428,7 +424,7 @@ class TAG_List(TAG_Value, collections.MutableSequence):
     @classmethod
     def load_from(cls, ctx):
         self = cls()
-        self.list_type = ctx.data[ctx.offset]
+        self.list_type = int(ctx.data[ctx.offset])
         ctx.offset += 1
 
         (list_length,) = TAG_Int.fmt.unpack_from(ctx.data, ctx.offset)
@@ -442,7 +438,7 @@ class TAG_List(TAG_Value, collections.MutableSequence):
 
 
     def write_value(self, buf):
-       buf.write(chr(self.list_type))
+       buf.write(bytes((self.list_type,)))
        buf.write(TAG_Int.fmt.pack(len(self.value)))
        for i in self.value:
            i.write_value(buf)
@@ -493,13 +489,13 @@ tag_classes = { c.tagID: c for c in (TAG_Byte, TAG_Short, TAG_Int, TAG_Long, TAG
 
 
 def gunzip(data):
-    return gzip.GzipFile(fileobj=StringIO(data)).read()
+    return gzip.GzipFile(fileobj=BytesIO(data)).read()
 
 
 def try_gunzip(data):
     try:
         data = gunzip(data)
-    except IOError, zlib.error:
+    except (IOError, EOFError, zlib.error):
         pass
     return data
 
@@ -511,7 +507,8 @@ def load(filename="", buf=None):
     containing NBT data.
     """
     if filename:
-        buf = file(filename, "rb")
+        with open(filename, "rb") as f:
+            buf = f.read()
 
     if hasattr(buf, "read"):
         buf = buf.read()
@@ -522,8 +519,8 @@ class load_ctx(object):
     pass
 
 def _load_buffer(buf):
-    if isinstance(buf, str):
-        buf = fromstring(buf, 'uint8')
+    if isinstance(buf, (bytes, bytearray, memoryview)):
+        buf = frombuffer(buf, 'uint8')
     data = buf
 
     if not len(data):
@@ -533,7 +530,7 @@ def _load_buffer(buf):
     if tag_type != 10:
         magic = data[:4]
         raise NBTFormatError('Not an NBT file with a root TAG_Compound '
-                             '(file starts with "%s" (0x%08x)' % (magic.tostring(), magic.view(dtype='uint32')))
+                             '(file starts with "%s" (0x%08x)' % (magic.tobytes(), magic.view(dtype='uint32')[0]))
 
     ctx = load_ctx()
     ctx.offset = 1
@@ -546,15 +543,15 @@ def _load_buffer(buf):
     return tag
 
 
-__all__ = [a.__name__ for a in tag_classes.itervalues()] + ["load", "gunzip"]
+__all__ = [a.__name__ for a in tag_classes.values()] + ["load", "gunzip"]
 
-import nbt_util
+from . import nbt_util
 
 TAG_Value.__str__ = nbt_util.nested_string
 
 try:
     #noinspection PyUnresolvedReferences
-    from _nbt import (load, TAG_Byte, TAG_Short, TAG_Int, TAG_Long, TAG_Float, TAG_Double, TAG_String,
+    from ._nbt import (load, TAG_Byte, TAG_Short, TAG_Int, TAG_Long, TAG_Float, TAG_Double, TAG_String,
     TAG_Byte_Array, TAG_List, TAG_Compound, TAG_Int_Array, TAG_Short_Array, NBTFormatError)
 except ImportError:
     pass

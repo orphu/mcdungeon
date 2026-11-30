@@ -121,10 +121,10 @@ class Dungeon (object):
         result = False
         # Find a location, if we can.
         # Manual location
-        if cfg.offset is not '':
-            print 'Dungeon size: {0} x {1} x {2}'.format(self.xsize,
+        if cfg.offset != '':
+            print('Dungeon size: {0} x {1} x {2}'.format(self.xsize,
                                                          self.zsize,
-                                                         self.levels)
+                                                         self.levels))
 
             self.position = str2Vec(cfg.offset)
             self.position.x = self.position.x & ~15
@@ -132,13 +132,13 @@ class Dungeon (object):
             # Bury it if we need to
             located = self.bury(manual=bool(cfg.bury == False))
             if (located == False):
-                print 'Unable to bury a dungeon of requested depth at', self.position
-                print 'Try fewer levels, or a smaller size, or another location.'
+                print('Unable to bury a dungeon of requested depth at', self.position)
+                print('Try fewer levels, or a smaller size, or another location.')
                 sys.exit(1)
-            print "Location set to: ", self.position
+            print("Location set to: ", self.position)
         # Search for a location.
         else:
-            print "Searching for a suitable location..."
+            print("Searching for a suitable location...")
             while (located is False):
                 located = self.findlocation()
                 if (located is False):
@@ -235,24 +235,24 @@ class Dungeon (object):
                                 adjusted = True
 
                     if (adjusted is False):
-                        print 'Unable to place any more dungeons.'
+                        print('Unable to place any more dungeons.')
                         break
                 else:
-                    print 'Dungeon size: {0} x {1} x {2}'.format(self.xsize,
+                    print('Dungeon size: {0} x {1} x {2}'.format(self.xsize,
                                                                  self.zsize,
-                                                                 self.levels)
-                    print "Location: ", self.position
+                                                                 self.levels))
+                    print("Location: ", self.position)
         # Generate!
         if (located is True):
             # We have a final size, so let's initialize some things.
-            for x in xrange(self.xsize):
-                for y in xrange(self.levels):
-                    for z in xrange(self.zsize):
+            for x in range(self.xsize):
+                for y in range(self.levels):
+                    for z in range(self.zsize):
                         self.maze[Vec(x, y, z)] = MazeCell(Vec(x, y, z))
             self.halls = [[[[None, None, None, None] for z in
-                            xrange(self.zsize)] for y in
-                           xrange(self.levels)] for x in
-                          xrange(self.xsize)]
+                            range(self.zsize)] for y in
+                           range(self.levels)] for x in
+                          range(self.xsize)]
 
             self.heightmap = numpy.zeros((self.xsize * self.room_size,
                                           self.zsize * self.room_size))
@@ -260,13 +260,13 @@ class Dungeon (object):
             # Set the seed if requested.
             if (self.args.seed is not None):
                 seed(self.args.seed)
-                print 'Seed:', self.args.seed
+                print('Seed:', self.args.seed)
 
             # Now we know the biome, we can setup a name generator
             self.namegen = namegenerator.namegenerator(self.biome)
-            print 'Theme:', self.namegen.theme
+            print('Theme:', self.namegen.theme)
             self.owner = self.namegen.genroyalname()
-            print 'Owner:', self.owner
+            print('Owner:', self.owner)
 
             # And generate a unique flag
             self.flagdesign = flaggenerator.generateflag()
@@ -284,16 +284,16 @@ class Dungeon (object):
                 ]
             )
 
-            print "Generating rooms..."
+            print("Generating rooms...")
             self.genrooms()
-            print "Generating halls..."
+            print("Generating halls...")
             self.genhalls()
-            print "Generating floors..."
+            print("Generating floors...")
             self.genfloors()
-            print "Generating features..."
+            print("Generating features...")
             self.genfeatures()
             if self.args.command != 'regenerate':
-                print "Generating ruins..."
+                print("Generating ruins...")
                 self.genruins()
                 self.setentrance()
             else:
@@ -307,25 +307,25 @@ class Dungeon (object):
                 owner=self.owner,
                 owners=owners)
             self.dinfo['full_name'] = self.dungeon_name
-            print "Dungeon name:", self.dungeon_name
-            print "Finding secret rooms..."
+            print("Dungeon name:", self.dungeon_name)
+            print("Finding secret rooms...")
             self.findsecretrooms()
             self.renderruins()
             self.renderrooms()
             self.renderhalls()
             self.renderfloors()
             self.renderfeatures()
-            print "Generating hall traps..."
+            print("Generating hall traps...")
             self.genhalltraps()
             self.renderhalltraps()
             self.processBiomes()
-            print "Placing doors..."
+            print("Placing doors...")
             self.placedoors(cfg.doors)
-            print "Placing torches..."
+            print("Placing torches...")
             self.placetorches()
-            print "Placing chests..."
+            print("Placing chests...")
             self.placechests()
-            print "Placing spawners..."
+            print("Placing spawners...")
             self.placespawners()
 
             # Signature
@@ -341,9 +341,9 @@ class Dungeon (object):
 
             # Generate maps
             if (self.args.write and cfg.maps > 0):
-                print "Generating maps..."
+                print("Generating maps...")
                 self.generatemaps()
-            print "Placing special items..."
+            print("Placing special items...")
             self.placeitems()
 
             # copy results to the world
@@ -364,17 +364,19 @@ class Dungeon (object):
 
             # Saving here allows us to pick up where we left off if we stop.
             if (self.args.write is True):
-                print "Saving..."
+                print("Saving...")
                 self.world.saveInPlace()
                 saveDungeonCache(cache_path, self.dungeon_cache)
                 saveChunkCache(cache_path, self.chunk_cache)
                 # make sure commandBlockOutput is false.
                 root_tag = nbt.load(self.world.filename)
-                root_tag['Data']['GameRules'][
-                    'commandBlockOutput'].value = 'false'
+                data_tag = root_tag['Data']
+                if 'GameRules' not in data_tag:
+                    data_tag['GameRules'] = nbt.TAG_Compound()
+                data_tag['GameRules']['commandBlockOutput'] = nbt.TAG_String('false')
                 root_tag.save(self.world.filename)
             else:
-                print "Skipping save! (--write disabled)"
+                print("Skipping save! (--write disabled)")
 
             if (self.args.html is not None):
                 self.outputhtml()
@@ -387,54 +389,54 @@ class Dungeon (object):
         return result
 
     def printmaze(self, y, cursor=None):
-        for z in xrange(self.zsize):
-            line = u''
-            for x in xrange(self.xsize):
+        for z in range(self.zsize):
+            line = ''
+            for x in range(self.xsize):
                 p = Vec(x, y, z)
                 if p in self.rooms:
                     if self.halls[x][y][z][0] == 1:
-                        line += (u'\u2554\u2569\u2557')
+                        line += ('\u2554\u2569\u2557')
                     else:
-                        line += (u'\u2554\u2550\u2557')
+                        line += ('\u2554\u2550\u2557')
                 else:
-                    line += (u'\u2591\u2591\u2591')
-            print line
-            line = u''
-            for x in xrange(self.xsize):
+                    line += ('\u2591\u2591\u2591')
+            print(line)
+            line = ''
+            for x in range(self.xsize):
                 p = Vec(x, y, z)
                 if p in self.rooms:
                     if self.halls[x][y][z][3] == 1:
-                        line += (u'\u2563')
+                        line += ('\u2563')
                     else:
-                        line += (u'\u2551')
+                        line += ('\u2551')
                     if (cursor == p):
-                        line += (u'X')
+                        line += ('X')
                     elif self.maze[p].state == MazeCell.states.CONNECTED:
-                        line += (u' ')
+                        line += (' ')
                     elif self.maze[p].state == MazeCell.states.USED:
-                        line += (u'U')
+                        line += ('U')
                     else:
-                        line += (u'R')
+                        line += ('R')
                     if self.halls[x][y][z][1] == 1:
-                        line += (u'\u2560')
+                        line += ('\u2560')
                     else:
-                        line += (u'\u2551')
+                        line += ('\u2551')
                 else:
-                    line += (u'\u2591\u2591\u2591')
-            print line
-            line = u''
-            for x in xrange(self.xsize):
+                    line += ('\u2591\u2591\u2591')
+            print(line)
+            line = ''
+            for x in range(self.xsize):
                 p = Vec(x, y, z)
                 if p in self.rooms:
                     if self.halls[x][y][z][2] == 1:
-                        line += (u'\u255a\u2566\u255d')
+                        line += ('\u255a\u2566\u255d')
                     else:
-                        line += (u'\u255a\u2550\u255d')
+                        line += ('\u255a\u2550\u255d')
                 else:
-                    line += (u'\u2591\u2591\u2591')
-            print line
-            line = u''
-        raw_input('continue...')
+                    line += ('\u2591\u2591\u2591')
+            print(line)
+            line = ''
+        input('continue...')
 
     def setblock(
             self,
@@ -502,15 +504,15 @@ class Dungeon (object):
         sorted_p = []
         world = self.world
         if self.args.debug:
-            print 'Filtering for depth...'
-        for key, value in self.good_chunks.iteritems():
+            print('Filtering for depth...')
+        for key, value in self.good_chunks.items():
             if value >= (self.levels + 1) * self.room_height:
                 positions[key] = value
 
         if (cfg.maximize_distance and len(self.dungeon_cache) > 0):
             if self.args.debug:
-                print 'Marking distances...'
-            for key in positions.keys():
+                print('Marking distances...')
+            for key in list(positions.keys()):
                 d = 2 ^ 64
                 chunk = Vec(key[0], 0, key[1])
                 for dungeon in self.dungeon_cache:
@@ -519,15 +521,15 @@ class Dungeon (object):
                     d = min(d, (dpos - chunk).mag2d())
                 positions[key] = d
 
-            sorted_p = sorted(positions.iteritems(),
+            sorted_p = sorted(iter(positions.items()),
                               reverse=True,
                               key=operator.itemgetter(1))
         else:
-            sorted_p = positions.items()
+            sorted_p = list(positions.items())
             random.shuffle(sorted_p)
 
         if self.args.debug:
-            print 'Selecting a location...'
+            print('Selecting a location...')
         all_chunks = set(positions.keys())
         # Offset is fill caves. Expand the size of the dungeon if fill_caves is
         # set. When recording the position, we'll center the dungeon in this
@@ -537,22 +539,22 @@ class Dungeon (object):
             offset = 10
         for p, d in sorted_p:
             d_chunks = set()
-            for x in xrange(self.xsize + offset):
-                for z in xrange(self.zsize + offset):
+            for x in range(self.xsize + offset):
+                for z in range(self.zsize + offset):
                     d_chunks.add((p[0] + x, p[1] + z))
             if d_chunks.issubset(all_chunks):
                 if self.args.debug:
-                    print 'Found: ', p
-                self.position = Vec((p[0] + (offset / 2)) * self.room_size,
+                    print('Found: ', p)
+                self.position = Vec((p[0] + (offset // 2)) * self.room_size,
                                     0,
-                                    (p[1] + (offset / 2)) * self.room_size)
+                                    (p[1] + (offset // 2)) * self.room_size)
                 if self.args.debug:
-                    print 'Final: ', self.position
+                    print('Final: ', self.position)
                 if self.bury():
                     self.worldmap(world, positions)
                     return True
         if self.args.debug:
-            print 'No positions', p
+            print('No positions', p)
         return False
 
     def worldmap(self, world, positions, note=None):
@@ -588,17 +590,17 @@ class Dungeon (object):
         map_max_z = max(map_max_z, spawn_chunk.z)
 
         if map_max_x - map_min_x + 1 >= int(columns):
-            print 'Map too wide for terminal:', map_max_x - map_min_x
+            print('Map too wide for terminal:', map_max_x - map_min_x)
             return
 
-        sx = self.position.x / self.room_size
-        sz = self.position.z / self.room_size
+        sx = self.position.x // self.room_size
+        sz = self.position.z // self.room_size
         if self.args.debug:
-            print 'spos:', Vec(sx, 0, sz)
+            print('spos:', Vec(sx, 0, sz))
         d_box = Box(Vec(sx, 0, sz), self.xsize, world.Height, self.zsize)
 
-        for z in xrange(map_min_z - 1, map_max_z + 2):
-            for x in xrange(map_min_x - 1, map_max_x + 2):
+        for z in range(map_min_z - 1, map_max_z + 2):
+            for x in range(map_min_x - 1, map_max_x + 2):
                 if (Vec(x, 0, z) == spawn_chunk):
                     sys.stdout.write('SS')
                 elif (x == 0 and z == 0):
@@ -609,24 +611,24 @@ class Dungeon (object):
                     sys.stdout.write('@@')
                 elif (d_box.containsPoint(Vec(x, 64, z))):
                     sys.stdout.write('##')
-                elif ((x, z) in positions.keys()):
+                elif ((x, z) in list(positions.keys())):
                     sys.stdout.write('++')
-                elif ((x, z) in self.good_chunks.keys()):
+                elif ((x, z) in list(self.good_chunks.keys())):
                     sys.stdout.write('--')
                 else:
                     sys.stdout.write('``')
-            print
+            print()
 
     def bury(self, manual=False):
         if self.args.debug:
-            print 'Burying dungeon...'
+            print('Burying dungeon...')
         min_depth = (self.levels + 1) * self.room_height
 
         d_chunks = set()
-        p = (self.position.x / self.room_size,
-             self.position.z / self.room_size)
-        for x in xrange(self.xsize):
-            for z in xrange(self.zsize):
+        p = (self.position.x // self.room_size,
+             self.position.z // self.room_size)
+        for x in range(self.xsize):
+            for z in range(self.zsize):
                 d_chunks.add((p[0] + x, p[1] + z))
 
         # Calaculate the biome
@@ -640,7 +642,7 @@ class Dungeon (object):
                 biomes[key] = 1
             self.biome = max(biomes, key=lambda k: biomes[k])
         if self.args.debug:
-            print 'Biome: ', self.biome
+            print('Biome: ', self.biome)
 
         depth = self.world.Height
         for chunk in d_chunks:
@@ -755,7 +757,7 @@ class Dungeon (object):
                     count += 1
             if count >= 3:
                 webs[p] = True
-        for p, q in webs.items():
+        for p, q in list(webs.items()):
             self.setblock(p, materials.Cobweb)
 
     def processBiomes(self):
@@ -840,7 +842,7 @@ class Dungeon (object):
         # See if we have a custom spawner file match and return it if we do.
         if entity.startswith('file_'):
             entity = entity[5:] # Strip 'file_'
-            if entity in cfg.custom_spawners.keys():
+            if entity in list(cfg.custom_spawners.keys()):
                 filepath = cfg.custom_spawners[entity]
                 root_tag = get_tile_entity_tags(
                     eid='mob_spawner',
@@ -892,7 +894,7 @@ class Dungeon (object):
 
     def addspawner(self, loc, entity='', tier=-1):
         if (entity == ''):
-            level = loc.y / self.room_height
+            level = loc.y // self.room_height
             if (cfg.max_mob_tier == 0 or level < 0):
                 tier = 0
             elif tier == -1:
@@ -918,7 +920,7 @@ class Dungeon (object):
         self.tile_ents[loc] = root_tag
 
     def addchest(self, loc, tier=-1, loot=[], name=None, lock=None):
-        level = loc.y / self.room_height
+        level = loc.y // self.room_height
         if (tier < 0):
             if (self.levels > 1):
                 tierf = (float(level) /
@@ -931,7 +933,7 @@ class Dungeon (object):
         elif tier > loottable._maxtier:
             tier = loottable._maxtier
         if self.args.debug:
-            print 'Adding chest: level',level+1,'tier',tier
+            print('Adding chest: level',level+1,'tier',tier)
 
         root_tag = get_tile_entity_tags(
             eid='chest',
@@ -979,9 +981,9 @@ class Dungeon (object):
             count = int(cfg.lookup_chest_traps[name][1])
         # sanity check for count
         if count > 9 * 64:
-            print '\nFATAL: Item count for dispenser trap too large! Max number of items is 9x64 = 576! Check config file.'
-            print 'Item name:', name
-            print 'Count:', count
+            print('\nFATAL: Item count for dispenser trap too large! Max number of items is 9x64 = 576! Check config file.')
+            print('Item name:', name)
+            print('Count:', count)
             sys.exit()
         root_tag = nbt.TAG_Compound()
         root_tag['id'] = nbt.TAG_String('dispenser')
@@ -1036,11 +1038,11 @@ class Dungeon (object):
             self.rooms[coord] = room
             # print 'setroom:', coord
             return room.placed()
-        print 'FATAL: Tried to place a room in a filled location!'
-        print coord
-        for p in self.rooms.keys():
-            print p,
-        print
+        print('FATAL: Tried to place a room in a filled location!')
+        print(coord)
+        for p in list(self.rooms.keys()):
+            print(p, end=' ')
+        print()
         sys.exit()
 
     def genrooms(self):
@@ -1070,7 +1072,7 @@ class Dungeon (object):
                   'S': 0,
                   'W': 1}
         # dkeys holds our valid directions.
-        dkeys = dirs.keys()
+        dkeys = list(dirs.keys())
         # Our maze state flags
         state = MazeCell.states
 
@@ -1089,7 +1091,7 @@ class Dungeon (object):
         # A disjoint set in which to keep our room sets.
         ds = DisjointSet()
         # Generate a maze for each level.
-        for y in xrange(self.levels):
+        for y in range(self.levels):
             # If we are on the last level, allow rooms on this level. Normally
             # we don't allow rooms to extend to the last level to prevent multi
             # level rooms from crossing the treasure chamber.
@@ -1133,7 +1135,7 @@ class Dungeon (object):
                         self.maze[p].depth = maxdepth
                     else:
                         root1 = ds.find(p)
-                        if p.y in roots.keys():
+                        if p.y in list(roots.keys()):
                             ds.union(root1, roots[p.y])
                         else:
                             roots[p.y] = root1
@@ -1165,7 +1167,7 @@ class Dungeon (object):
                         self.maze[p].depth = maxdepth
                     else:
                         root1 = ds.find(p)
-                        if p.y in roots.keys():
+                        if p.y in list(roots.keys()):
                             ds.union(root1, roots[p.y])
                         else:
                             roots[p.y] = root1
@@ -1186,9 +1188,9 @@ class Dungeon (object):
                 # Try to find a location as far away from the level_start as
                 # possible.
                 pos = Vec(0, y, 0)
-                if (level_start.x < self.xsize / 2):
+                if (level_start.x < self.xsize // 2):
                     pos.x = self.xsize - 1
-                if (level_start.z < self.zsize / 2):
+                if (level_start.z < self.zsize // 2):
                     pos.z = self.zsize - 1
                 exit_pos = pos
                 # Pick a treasure capable room
@@ -1250,7 +1252,7 @@ class Dungeon (object):
                                     self.maze[p].depth = maxdepth
                                 else:
                                     root1 = ds.find(p)
-                                    if p.y in roots.keys():
+                                    if p.y in list(roots.keys()):
                                         ds.union(root1, roots[p.y])
                                     else:
                                         roots[p.y] = root1
@@ -1325,7 +1327,7 @@ class Dungeon (object):
                                     self.maze[p].depth = maxdepth
                                 else:
                                     root1 = ds.find(p)
-                                    if p.y in roots.keys():
+                                    if p.y in list(roots.keys()):
                                         ds.union(root1, roots[p.y])
                                     else:
                                         roots[p.y] = root1
@@ -1356,20 +1358,20 @@ class Dungeon (object):
                     # loops config parameter.
                     for p in iterate_plane(Vec(0, y, 0),
                                            Vec(self.xsize - 1, y, self.zsize - 1)):
-                        for d in dirs.keys():
+                        for d in list(dirs.keys()):
                             nx = p.x + dirs[d].x
                             nz = p.z + dirs[d].z
                             if (nx >= 0 and
                                     nz >= 0 and
                                     nx < self.xsize and
                                     nz < self.zsize):
-                                if (self.halls[p.x][y][p.z][sides[d]] is not 1 and
-                                        self.halls[nx][y][nz][osides[d]] is not 1 and
+                                if (self.halls[p.x][y][p.z][sides[d]] != 1 and
+                                        self.halls[nx][y][nz][osides[d]] != 1 and
                                         random.randint(1, 100) <= cfg.loops):
                                     self.halls[p.x][y][p.z][sides[d]] = 1
                                     self.halls[nx][y][nz][osides[d]] = 1
                     if self.args.debug:
-                        print 'Post loops:'
+                        print('Post loops:')
                         self.printmaze(y, cursor=Vec(x, y, z))
                     # Rebuild the depth tree.
                     # The first room on this level has a depth of 1
@@ -1382,7 +1384,7 @@ class Dungeon (object):
                             if (self.maze[Vec(p.x, y, p.z)].depth == maxdepth):
                                 recurse = True
                                 depth = maxdepth
-                                for d in dirs.keys():
+                                for d in list(dirs.keys()):
                                     if (self.halls[p.x][y][p.z][sides[d]] == 1):
                                         depth = min(
                                             self.maze[Vec(p.x, y, p.z) + dirs[d]].depth + 1,
@@ -1409,7 +1411,7 @@ class Dungeon (object):
         dr = 'N'
         for p in iterate_plane(Vec(0, y, 0), Vec(self.xsize - 1, y, self.zsize - 1)):
             if (self.maze[Vec(p.x, y, p.z)].depth > depth):
-                for d, v in dirs.items():
+                for d, v in list(dirs.items()):
                     if (p + v in self.maze and self.maze[p + v].depth == 0):
                         point = p
                         opoint = p + v
@@ -1418,23 +1420,23 @@ class Dungeon (object):
         self.halls[point.x][y][point.z][sides[dr]] = 1
         self.halls[opoint.x][y][opoint.z][osides[dr]] = 1
         if self.args.debug:
-            print 'Post treasure:'
+            print('Post treasure:')
             self.printmaze(y, cursor=Vec(x, y, z))
 
         self.entrance_pos = entrance_pos
         if self.args.debug:
-            print 'Entrance:', entrance_pos
-            print 'Exit:', exit_pos
+            print('Entrance:', entrance_pos)
+            print('Exit:', exit_pos)
 
     def genhalls(self):
         '''Step through all rooms and generate halls where possible'''
-        for y in xrange(self.levels):
-            for x in xrange(self.xsize):
-                for z in xrange(self.zsize):
+        for y in range(self.levels):
+            for x in range(self.xsize):
+                for z in range(self.zsize):
                     pos = Vec(x, y, z)
                     if (pos not in self.rooms):
                         continue
-                    for d in xrange(4):
+                    for d in range(4):
                         if (self.halls[x][y][z][d] == 1 and
                                 self.rooms[pos].hallLength[d] > 0):
                             hall_list = weighted_shuffle(cfg.master_halls)
@@ -1491,13 +1493,13 @@ class Dungeon (object):
         # First, lets create a list of E-W and N-S halls.
         # Record hall position (NW corner), width, ;ength, direction.
         halls = []
-        for y in xrange(0, self.levels):
-            for z in xrange(0, self.zsize):
-                for x in xrange(0, self.xsize):
+        for y in range(0, self.levels):
+            for z in range(0, self.zsize):
+                for x in range(0, self.xsize):
                     p1 = Vec(x, y, z)
                     r1 = self.rooms[p1]
                     # W-E hall
-                    if (r1.halls[d.E]._name is not 'blank'):
+                    if (r1.halls[d.E]._name != 'blank'):
                         r2 = self.rooms[p1 + dv[d.E]]
                         if (
                             r1.features[0]._is_secret is not True and
@@ -1522,7 +1524,7 @@ class Dungeon (object):
                                 'direction': d.E,
                             })
                     # N-S hall
-                    if (r1.halls[d.S]._name is not 'blank'):
+                    if (r1.halls[d.S]._name != 'blank'):
                         r2 = self.rooms[p1 + dv[d.S]]
                         if (
                             r1.features[0]._is_secret is not True and
@@ -1618,10 +1620,10 @@ class Dungeon (object):
             perc = cfg.torches_top
         count = 0
         maxcount = 0
-        for pos, val in self.torches.items():
-            if (pos.up(1).y / self.room_height == level):
+        for pos, val in list(self.torches.items()):
+            if (pos.up(1).y // self.room_height == level):
                 maxcount += 1
-        maxcount = perc * maxcount / 100
+        maxcount = perc * maxcount // 100
         offset = 3 - cfg.torches_position
         dirs = {
             '1': Vec(-1, 0, 0),
@@ -1629,13 +1631,13 @@ class Dungeon (object):
             '3': Vec(0, 0, -1),
             '4': Vec(0, 0, 1)
         }
-        for pos, val in self.torches.items():
+        for pos, val in list(self.torches.items()):
             attach_pos = pos.down(offset) + dirs[str(val)]
             if (count < maxcount and
                     pos in self.blocks and
                     self.blocks[pos.down(offset)].material == materials.Air and
                     self.blocks[attach_pos].material == materials._wall and
-                    pos.up(1).y / self.room_height == level):
+                    pos.up(1).y // self.room_height == level):
                 self.setblock(pos.down(offset), materials.Torch, val)
                 count += 1
         if (level < self.levels - 1):
@@ -1649,8 +1651,8 @@ class Dungeon (object):
         # This holds direction and starting hinge side
         #           N      E      S      W
         doordat = ((1, 1), (2, 1), (3, 0), (0, 0))
-        maxcount = perc * len(self.doors) / 100
-        for pos, door in self.doors.items():
+        maxcount = perc * len(self.doors) // 100
+        for pos, door in list(self.doors.items()):
             if (count < maxcount):
                 x = doordat[door.direction][1]
                 for dpos in door.doors:
@@ -1776,8 +1778,8 @@ class Dungeon (object):
             else:
                 # Hidden spawners, just on the other side of walls.
                 y = room.canvasHeight()
-                for x in xrange(self.room_size):
-                    for z in xrange(self.room_size):
+                for x in range(self.room_size):
+                    for z in range(self.room_size):
                         p = room.loc + Vec(x, y, z)
                         adj = [Vec(1, 0, 0), Vec(0, 0, 1),
                                Vec(-1, 0, 0), Vec(0, 0, -1)]
@@ -1826,7 +1828,7 @@ class Dungeon (object):
         for pos in self.rooms:
             self.pm.update_left(count)
             count -= 4
-            for x in xrange(0, 4):
+            for x in range(0, 4):
                 if (self.rooms[pos].halls[x]):
                     self.rooms[pos].halls[x].render()
         self.pm.set_complete()
@@ -1869,8 +1871,8 @@ class Dungeon (object):
         We "look-through" any air blocks to blocks underneath'''
         floor = self.args.term
         layer = (floor - 1) * self.room_height
-        for z in xrange(self.zsize * self.room_size):
-            for x in xrange(self.xsize * self.room_size):
+        for z in range(self.zsize * self.room_size):
+            for x in range(self.xsize * self.room_size):
                 y = layer
                 while (y < layer + self.room_height - 1 and
                        Vec(x, y, z) in self.blocks and
@@ -1889,7 +1891,7 @@ class Dungeon (object):
                     sys.stdout.write(mat.c)
                 else:
                     sys.stdout.write(materials.NOBLOCK)
-            print
+            print()
 
     def outputhtml(self):
         '''Print all levels of the dungeon block buffer to html.
@@ -1900,7 +1902,7 @@ class Dungeon (object):
         force = self.args.force
         # First search for existing files
         if (force == False):
-            for floor in xrange(self.levels):
+            for floor in range(self.levels):
                 filename = basename + '-' + str(floor + 1) + '.html'
                 if (os.path.isfile(filename)):
                     sys.exit('File %s exists. Use --force to overwrite.' %
@@ -1922,14 +1924,14 @@ class Dungeon (object):
         </script></head><body>'''
         footer = '''</body></html>'''
         # Output each level file.
-        for floor in xrange(self.levels):
+        for floor in range(self.levels):
             layer = floor * self.room_height
             # Build the form.
             form = '''
             <form action="foo">
             <select name="newurl" onchange="menu_goto(this.form)">
             '''
-            for menufloor in xrange(self.levels):
+            for menufloor in range(self.levels):
                 path = basename + '-' + str(menufloor + 1) + '.html'
                 (head, tail) = os.path.split(path)
                 selected = ''
@@ -1940,13 +1942,13 @@ class Dungeon (object):
             form += '</select></form><br>'
             # Write the floor file.
             filename = basename + '-' + str(floor + 1) + '.html'
-            print 'Writing:', filename
+            print('Writing:', filename)
             f = open(filename, 'w')
             f.write(header + form)
             f.write('<table border=0 cellpadding=0 cellspacing=0>')
-            for z in xrange(self.zsize * self.room_size):
+            for z in range(self.zsize * self.room_size):
                 f.write('<tr>')
-                for x in xrange(self.xsize * self.room_size):
+                for x in range(self.xsize * self.room_size):
                     y = layer
                     while (Vec(x, y, z) in self.blocks and
                             (self.blocks[Vec(x, y, z)].hide or
@@ -2029,7 +2031,7 @@ class Dungeon (object):
                 continue
             hallsum = 0
             d = 0
-            for x in xrange(4):
+            for x in range(4):
                 if room.halls[x]._name != 'blank':
                     d = x
                     hallsum += 1
@@ -2050,7 +2052,7 @@ class Dungeon (object):
                 continue
 
             if self.args.debug:
-                print 'Secret room from', room._name, 'to', room2._name
+                print('Secret room from', room._name, 'to', room2._name)
             # Override this room's feature
             room.features = []
             room.features.append(
@@ -2078,26 +2080,26 @@ class Dungeon (object):
 
     def setentrance(self):
         if self.args.debug:
-            print 'Extending entrance to the surface...'
+            print('Extending entrance to the surface...')
         wcoord = Vec(self.entrance.parent.loc.x + self.position.x,
                      self.position.y - self.entrance.parent.loc.y,
                      self.entrance.parent.loc.z + self.position.z)
         if self.args.debug:
-            print '   World coord:', wcoord
+            print('   World coord:', wcoord)
         baseheight = wcoord.y + 2  # plenum + floor
         #newheight = baseheight
         low_height = self.world.Height
         high_height = baseheight
         if self.args.debug:
-            print '   Base height:', baseheight
+            print('   Base height:', baseheight)
         chunk = self.world.getChunk(wcoord.x >> 4, wcoord.z >> 4)
-        for x in xrange(wcoord.x + 4, wcoord.x + 12):
-            for z in xrange(wcoord.z + 4, wcoord.z + 12):
+        for x in range(wcoord.x + 4, wcoord.x + 12):
+            for z in range(wcoord.z + 4, wcoord.z + 12):
                 xInChunk = x & 0xf
                 zInChunk = z & 0xf
                 # Heightmap is a good starting place, but I need to look
                 # down through foliage.
-                y = chunk.HeightMap[zInChunk, xInChunk] - 1
+                y = int(chunk.HeightMap[zInChunk, xInChunk]) - 1
                 while (
                     chunk.Blocks[xInChunk, zInChunk, y] not in materials.heightmap_solids
                 ):
@@ -2108,10 +2110,10 @@ class Dungeon (object):
                 high_height = max(y, high_height)
                 low_height = min(y, low_height)
         if self.args.debug:
-            print "    Low height:", low_height
-            print "   High height:", high_height
+            print("    Low height:", low_height)
+            print("   High height:", high_height)
             if (self.entrance.inwater):
-                print "   Entrance is in water."
+                print("   Entrance is in water.")
         if (low_height - baseheight > 0):
             self.entrance.height += low_height - baseheight
             self.entrance.low_height += low_height - baseheight
@@ -2123,7 +2125,7 @@ class Dungeon (object):
             self.entrance.u = self.world.Height - 3 - high_height
 
     def generatemaps(self):
-        for level in xrange(1, self.levels + 1):
+        for level in range(1, self.levels + 1):
             if randint(1, 100) > cfg.maps:
                 next
             m = self.mapstore.generate_map(self, level)
@@ -2138,7 +2140,7 @@ class Dungeon (object):
 
     def placeitems(self):
         for item in self.placed_items:
-            ents = self.tile_ents.keys()
+            ents = list(self.tile_ents.keys())
             random.shuffle(ents)
             for loc in ents:
                 ent = self.tile_ents[loc]
@@ -2158,9 +2160,9 @@ class Dungeon (object):
             num = (self.zsize + 10) * (self.xsize + 10)
             pm = pmeter.ProgressMeter()
             pm.init(num, label='Filling in caves:')
-            for z in xrange((self.position.z >> 4) - 5,
+            for z in range((self.position.z >> 4) - 5,
                             (self.position.z >> 4) + self.zsize + 5):
-                for x in xrange((self.position.x >> 4) - 5,
+                for x in range((self.position.x >> 4) - 5,
                                 (self.position.x >> 4) + self.xsize + 5):
                     pm.update_left(num)
                     num -= 1
@@ -2178,9 +2180,9 @@ class Dungeon (object):
             num = (self.zsize) * (self.xsize)
             pm = pmeter.ProgressMeter()
             pm.init(num, label='Regenerating resources/chests:')
-            for z in xrange((self.position.z >> 4),
+            for z in range((self.position.z >> 4),
                             (self.position.z >> 4) + self.zsize):
-                for x in xrange(self.position.x >> 4,
+                for x in range(self.position.x >> 4,
                                 (self.position.x >> 4) + self.xsize):
                     pm.update_left(num)
                     num -= 1
@@ -2193,7 +2195,7 @@ class Dungeon (object):
                             tileEntity["id"].value == "minecraft:chest"
                         ):
                             p = Vec(0, 0, 0)
-                            for name, tag in tileEntity.items():
+                            for name, tag in list(tileEntity.items()):
                                 if (name == 'x'):
                                     p.x = int(tag.value) - self.position.x
                                 if (name == 'y'):
@@ -2232,7 +2234,7 @@ class Dungeon (object):
         # Blocks
         pm = pmeter.ProgressMeter()
         pm.init(num_blocks, label='Writing block buffer:')
-        for block in self.blocks.values():
+        for block in list(self.blocks.values()):
             # Progress
             pm.update_left(num_blocks)
             num_blocks -= 1
@@ -2245,7 +2247,7 @@ class Dungeon (object):
             z = block.loc.z + self.position.z
             # Due to bad planning, sometimes we try to draw outside the bounds
             if (y < 0 or y >= world.Height):
-                print 'WARN: Block outside height bounds. y =', y
+                print('WARN: Block outside height bounds. y =', y)
                 continue
             # Figure out the chunk and chunk offset
             chunk_z = z >> 4
@@ -2257,9 +2259,9 @@ class Dungeon (object):
                 chunk = world.getChunk(chunk_x, chunk_z)
             else:
                 if (block.material != materials._sandbar):
-                    print 'Whoops! Block in nonexistent chunk!',
-                    print 'crd: (%d, %d) chk: (%d, %d) mat: %s' % \
-                        (x, z, chunk_x, chunk_z, block.material.name)
+                    print('Whoops! Block in nonexistent chunk!', end=' ')
+                    print('crd: (%d, %d) chk: (%d, %d) mat: %s' % \
+                        (x, z, chunk_x, chunk_z, block.material.name))
                 continue
             # Don't render soft blocks if there is something there already
             if (block.soft is True and
@@ -2317,7 +2319,7 @@ class Dungeon (object):
         pm.set_complete()
 
         # Reset entities in chunks, and set a minimum DV
-        print 'Upgrading chunks...'
+        print('Upgrading chunks...')
         for chunk in changed_chunks:
             # Empty the tile entities from this chunk
             chunk.TileEntities.value[:] = []
@@ -2326,16 +2328,16 @@ class Dungeon (object):
             if 'DataVersion' not in chunk.root_tag:
                 chunk.root_tag['DataVersion'] = nbt.TAG_Int(dv_version)
                 if self.args.debug:
-                    print 'Added DavaVersion tag to', chunk.chunkPosition
+                    print('Added DavaVersion tag to', chunk.chunkPosition)
             if chunk.root_tag['DataVersion'].value < dv_version:
                 chunk.root_tag['DataVersion'].value = dv_version
                 if self.args.debug:
-                    print 'Upgraded', chunk.chunkPosition, 'to', dv_version
+                    print('Upgraded', chunk.chunkPosition, 'to', dv_version)
 
         # Copy over tile entities
-        print 'Creating tile entities...'
+        print('Creating tile entities...')
         num = len(self.tile_ents)
-        for ent in self.tile_ents.values():
+        for ent in list(self.tile_ents.values()):
             spin(num)
             num -= 1
             # Calculate world coords.
@@ -2349,7 +2351,7 @@ class Dungeon (object):
             # Place the ent!
             world.addTileEntity(ent)
         # Copy over entities
-        print 'Creating entities...'
+        print('Creating entities...')
         num = len(self.ents)
         for ent in self.ents:
             spin(num)
@@ -2373,7 +2375,7 @@ class Dungeon (object):
             # Place the ent!
             world.addEntity(ent)
         # Mark changed chunks so pymclevel knows to recompress/relight them.
-        print 'Marking dirty chunks...'
+        print('Marking dirty chunks...')
         num = len(changed_chunks)
         for chunk in changed_chunks:
             spin(num)
@@ -2385,7 +2387,7 @@ class Dungeon (object):
         This is used by TreasureHunt and Dungeon classes where a new name 
         is required.  It includes colours codes to make it unduplicateable
         using an anvil '''
-        _magic = u'\u00a7'
+        _magic = '\u00a7'
         _knamesA = (
             ('big', 1),
             ('small', 1),
@@ -2410,16 +2412,16 @@ class Dungeon (object):
 			'steel': '8',
         }
         _knames = (
-            (u'{M}r{owners} {A} {M}{CC}{C}{M}r key', 5),
-            (u'{M}r{owners} {M}{CC}{C}{M}r key', 1),
-            (u'{M}rThe {A} {M}{CC}{C}{M}r key of {owner}', 2),
+            ('{M}r{owners} {A} {M}{CC}{C}{M}r key', 5),
+            ('{M}r{owners} {M}{CC}{C}{M}r key', 1),
+            ('{M}rThe {A} {M}{CC}{C}{M}r key of {owner}', 2),
         )
         if self.owner.endswith("s"):
             owners = self.owner + "'"
         else:
             owners = self.owner + "'s"
         A = weighted_choice(_knamesA)
-        C = random.choice( _kcolours.keys() ) 
+        C = random.choice( list(_kcolours.keys()) ) 
         CC = _kcolours[ C ]
         name = weighted_choice(_knames).format(A=A,C=C,CC=CC,M=_magic,
             owner=self.owner,owners=owners)

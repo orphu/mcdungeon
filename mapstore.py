@@ -14,7 +14,7 @@
 
 import os
 import sys
-import cPickle
+import pickle
 import shutil
 import hashlib
 
@@ -42,23 +42,24 @@ class new:
                     self.mapstore,
                     'idcounts.dat'))
         except:
-            print 'No idcounts.dat file found. Creating a new one...'
+            print('No idcounts.dat file found. Creating a new one...')
             self.idcounts = nbt.TAG_Compound()
 
         # Load the mcdungeon map ID usage cache
         if (os.path.isfile(os.path.join(self.mapstore, 'mcdungeon_maps'))):
             try:
                 with open(os.path.join(self.mapstore, 'mcdungeon_maps'), 'rb') as FILE:
-                    self.mapcache = cPickle.load(FILE)
+                    # latin1 lets Python 2 era caches load without decode errors
+                    self.mapcache = pickle.load(FILE, encoding='latin1')
             except Exception as e:
-                print e
-                print "Failed to read the mcdungeon maps cache file."
-                print "The file tracking MCDungeon map usage may be corrupt."
-                print "You can try deleting or moving this file to recover:"
-                print os.path.join(self.mapstore, 'mcdungeon_maps')
+                print(e)
+                print("Failed to read the mcdungeon maps cache file.")
+                print("The file tracking MCDungeon map usage may be corrupt.")
+                print("You can try deleting or moving this file to recover:")
+                print(os.path.join(self.mapstore, 'mcdungeon_maps'))
                 sys.exit(1)
         else:
-            print 'Mapstore cache not found. Creating new one...'
+            print('Mapstore cache not found. Creating new one...')
             self.mapcache = {'used': {}, 'available': set([])}
 
         # Generate map hash table
@@ -72,7 +73,7 @@ class new:
                         os.path.join(
                             self.mapstore,
                             file),
-                        'r').read()).digest()
+                        'rb').read()).digest()
                 self.maphash[hash] = int(file[4:-4])
 
         # Store paintings path
@@ -87,9 +88,9 @@ class new:
         '''Flushes the idcounts.dat and mcdungeon_maps cache to disk'''
         try:
             with open(os.path.join(self.mapstore, 'mcdungeon_maps'), 'wb') as FILE:
-                cPickle.dump(self.mapcache, FILE, -1)
+                pickle.dump(self.mapcache, FILE, -1)
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to write mcdungeon_maps.')
 
         # Minecraft expects this one to be uncompressed. Compressed versions
@@ -98,7 +99,7 @@ class new:
             self.idcounts.save(os.path.join(self.mapstore, 'idcounts.dat'),
                                compressed=False)
         except Exception as e:
-            print e
+            print(e)
             sys.exit('Failed to write idcounts.dat.')
 
     def delete_maps(self, loc):
@@ -115,11 +116,11 @@ class new:
             del(self.mapcache['used'][loc])
             self.update_mapstore()
         else:
-            print 'No maps found for dungeon at ', loc
+            print('No maps found for dungeon at ', loc)
 
     def add_painting(self, painting_file):
         src = os.path.join(self.painting_path, painting_file + '.dat')
-        painting_file_hash = hashlib.md5(open(src, 'r').read()).digest()
+        painting_file_hash = hashlib.md5(open(src, 'rb').read()).digest()
         # Look up file in hashtable
         if painting_file_hash in self.maphash:
             mapid = self.maphash[painting_file_hash]
@@ -158,13 +159,11 @@ class new:
         item['tag'] = nbt.TAG_Compound()
         item['tag']['display'] = nbt.TAG_Compound()
         item['tag']['display']['Name'] = nbt.TAG_String(
-            filter(
-                lambda x: x in valid_characters,
-                loredata.pop(0)))
+            ''.join(x for x in loredata.pop(0) if x in valid_characters))
         item['tag']['display']['Lore'] = nbt.TAG_List()
         # Slice at 5 lines of 50 chars each
         for p in loredata[:5]:
-            line = filter(lambda x: x in valid_characters, p)
+            line = ''.join(x for x in p if x in valid_characters)
             item['tag']['display']['Lore'].append(nbt.TAG_String(line[:50]))
         item['tag']['display']['MapColor'] = nbt.TAG_Int(self.paintingcolor)
 
@@ -221,18 +220,18 @@ class new:
         xoffset = 0
         zoffset = 0
         if dungeon.xsize * dungeon.room_size < 128:
-            xoffset = (128 - dungeon.xsize * dungeon.room_size) / 2
+            xoffset = (128 - dungeon.xsize * dungeon.room_size) // 2
         if dungeon.zsize * dungeon.room_size < 128:
-            zoffset = (128 - dungeon.zsize * dungeon.room_size) / 2
+            zoffset = (128 - dungeon.zsize * dungeon.room_size) // 2
 
         # Draw pixels on the map corresponding to blocks just above
         # floor level. Color chests and spawners. Hide things that should be
         # hidden.
-        for x in xrange(128):
-            for z in xrange(128):
-                block = Vec(x * max_dungeon / 128 - xoffset,
+        for x in range(128):
+            for z in range(128):
+                block = Vec(x * max_dungeon // 128 - xoffset,
                             y,
-                            z * max_dungeon / 128 - zoffset)
+                            z * max_dungeon // 128 - zoffset)
                 if block in blocks:
                     mat = blocks[block].material
                     if mat == materials.StonePressurePlate:
@@ -311,8 +310,8 @@ class new:
             sx = 124
         sz = 123
         for d in str(level):
-            for x in xrange(3):
-                for z in xrange(5):
+            for x in range(3):
+                for z in range(5):
                     if digits[int(d)][x + z * 3] == 1:
                         colors[x + sx + (z + sz) * 128] = 16
             sx += 4
@@ -331,6 +330,6 @@ class new:
         name = dungeon.dungeon_name + ' Lv {l}'
         item['tag']['display']['Name'] = nbt.TAG_String(name.format(l=level))
         item['tag']['display']['MapColor'] = nbt.TAG_Int(self.mapcolor)
-        print item['tag']['display']['Name'].value
+        print(item['tag']['display']['Name'].value)
 
         return item
