@@ -28,6 +28,7 @@ import numpy
 import blockprops
 import mcworld
 import mctags
+import tiles
 from mcworld import game
 from mcworld.blocks import BlockState, known_block
 from nbtyamlbridge import tagsfromfile
@@ -1879,7 +1880,7 @@ class Dungeon (object):
                 }
             }
         //-->
-        </script></head><body>'''
+        </script>''' + tiles.STYLE + '''</head><body>'''
         footer = '''</body></html>'''
         # Output each level file.
         for floor in range(self.levels):
@@ -1903,7 +1904,7 @@ class Dungeon (object):
             print('Writing:', filename)
             f = open(filename, 'w')
             f.write(header + form)
-            f.write('<table border=0 cellpadding=0 cellspacing=0>')
+            f.write('<table class="map" border=0 cellpadding=0 cellspacing=0>')
             for z in range(self.zsize * self.room_size):
                 f.write('<tr>')
                 for x in range(self.xsize * self.room_size):
@@ -1916,20 +1917,19 @@ class Dungeon (object):
                              materials._ceiling)):
                         y += 1
                     if (Vec(x, y, z) in self.blocks):
-                        mat = self.blocks[Vec(x, y, z)].material
+                        block = self.blocks[Vec(x, y, z)]
+                        mat = block.material
                         if (mat._meta):
                             mat.update(x, y, z,
                                        self.xsize * self.room_size,
                                        self.levels * self.room_height,
                                        self.zsize * self.room_size)
-                        if self.blocks[Vec(x, y, z)].blank:
-                            f.write('<td><img src=d/0.png>')
+                        if block.blank:
+                            f.write(tiles.blank())
                         else:
-                            # Tiles are named after the block id.
-                            f.write('<td><img src=d/%s.png>' %
-                                    mat.block.split(':', 1)[1])
+                            f.write(tiles.cell(mat, mat.with_props(block.props)))
                     else:
-                        f.write('<td><img src=d/0.png>')
+                        f.write(tiles.blank())
             f.write('</table>')
             f.write(footer)
             f.close()

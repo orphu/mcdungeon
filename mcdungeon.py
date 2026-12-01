@@ -1451,12 +1451,12 @@ def main():
                 regions['regions'][name]['type'] = 'cuboid'
                 regions['regions'][name]['min'] = {
                         'x': (info['position'].x + 0.0),
-                        'y': 0.0,
+                        'y': world.min_y + 0.0,
                         'z': (info['position'].z + 0.0)
                     }
                 regions['regions'][name]['max'] = {
                         'x': (info['position'].x + info['xsize'] * 16.0),
-                        'y': 255.0,
+                        'y': world.max_y + 0.0,
                         'z': (info['position'].z + info['zsize'] * 16.0)
                     }
 

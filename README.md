@@ -57,11 +57,16 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
    * Optional in-game maps of dungeons.
 
-   * Random placement of secret traps and puzzles.
+   * Random placement of secret traps and puzzles. Some traps and the exit
+     portal use command blocks: on a server, set `enable-command-block=true`
+     in `server.properties` for them to work. (They always work in single
+     player.)
 
    * Output floor maps to a terminal with color on ANSI systems.
 
-   * Output entire dungeon maps to HTML.
+   * Output entire dungeon maps to HTML. The pages show tiles from the `d`
+     folder, so keep a copy of it next to them. Blocks without a tile are
+     shown with their terminal map character.
 
 ##TODO##
 
@@ -216,6 +221,9 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      MCDungeon 1.12 built from them. `tests/fixtures/legacy_items_26.3.nbt`
      keeps the game's result, and the tests compare MCDungeon's items with it.
      `tools/legacy_items/` builds and upgrades that world.
+   * `tools/convert_paintings.py` converted the painting maps in `paintings/`
+     from the 1.12 map format, and `tools/rekey_tiles.py` renamed the HTML
+     map tiles in `d/` from 1.12 block ids to block names.
    * The 1.12 halves of these tools need pymclevel and the 1.12 code, which
      are no longer in the repository: run them from commit 21007e6 (blocks)
      or aac1be3 (items).

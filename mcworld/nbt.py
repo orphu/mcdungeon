@@ -18,6 +18,7 @@ wrong guess produces data the game silently rejects or misreads.
 
 import gzip
 import io
+import re
 import struct
 import zlib
 
@@ -26,7 +27,7 @@ import numpy
 __all__ = [
     'Tag', 'Byte', 'Short', 'Int', 'Long', 'Float', 'Double', 'String',
     'ByteArray', 'IntArray', 'LongArray', 'List', 'Compound',
-    'NBTError', 'read', 'write', 'load', 'save', 'loads', 'dumps',
+    'NBTError', 'read', 'write', 'load', 'save', 'loads', 'dumps', 'to_snbt',
 ]
 
 
@@ -444,3 +445,47 @@ def save(root, path, compression='gzip'):
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
+
+
+# --- SNBT (the text form used in commands) ---
+
+_BARE = re.compile(r'^[A-Za-z0-9_\-.+]+$')
+_SUFFIX = {Byte: 'b', Short: 's', Long: 'L', Float: 'f', Double: 'd'}
+_ARRAY_PREFIX = {ByteArray: 'B', IntArray: 'I', LongArray: 'L'}
+
+
+def _snbt_string(s):
+    return '"%s"' % s.replace('\\', '\\\\').replace('"', '\\"')
+
+
+def _snbt_key(k):
+    # Keys that look like numbers are fine bare too, but quote anything the
+    # parser could misread.
+    return k if _BARE.match(k) else _snbt_string(k)
+
+
+def _snbt_float(v):
+    r = repr(float(v))
+    if r in ('inf', '-inf', 'nan'):
+        raise NBTError('SNBT cannot hold %s' % r)
+    return r
+
+
+def to_snbt(tag):
+    """The SNBT text of a tag, as commands (/summon, /fill, /data ...) take
+    it: ``{id:"minecraft:arrow",pickup:2b,Motion:[0.0d,0.2d,1.0d]}``."""
+    t = type(tag)
+    if t in (Byte, Short, Int, Long):
+        return '%d%s' % (int(tag), _SUFFIX.get(t, ''))
+    if t in (Float, Double):
+        return _snbt_float(tag) + _SUFFIX[t]
+    if t is String:
+        return _snbt_string(tag)
+    if t in _ARRAY_PREFIX:
+        return '[%s;%s]' % (_ARRAY_PREFIX[t], ','.join(
+            '%d%s' % (int(v), {ByteArray: 'b', LongArray: 'L'}.get(t, '')) for v in tag))
+    if t is List:
+        return '[%s]' % ','.join(to_snbt(v) for v in tag)
+    if t is Compound:
+        return '{%s}' % ','.join('%s:%s' % (_snbt_key(k), to_snbt(v)) for k, v in tag.items())
+    _type_error(tag, '<snbt>')

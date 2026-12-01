@@ -19,6 +19,10 @@ You may add your own paintings using the following guide:
       line of lore text.
       
     * The dat file contains the map data in Minecraft's format. You can
-      copy dat files directly from a world's data/minecraft/maps folder.
-      MCDungeon copies each painting into the world's map folder once,
-      under the next free map number.
+      copy dat files directly from a world's data/minecraft/maps folder
+      (one per map, named <map number>.dat). MCDungeon copies each
+      painting into the world's map folder once, under the next free map
+      number, as a locked map, so the game never redraws it.
+
+The paintings here were converted from Minecraft 1.12 map files by
+tools/convert_paintings.py.

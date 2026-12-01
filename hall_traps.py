@@ -3,6 +3,7 @@ import random
 import sys
 
 import cfg
+import commands
 import materials
 from utils import (
     Vec,
@@ -138,31 +139,20 @@ class ArrowTrap(Blank):
             '~T': [materials.TNT, None],
         }
 
-        # Commands
-        cmds = {
-            'C1': '/summon {0} ~ ~3 ~1.8 {{Motion:{1},direction:{1},{2}}}'.format(
-                name,
-                '[0.0,0.2,1.0]',
-                data_tag),
-            'C2': '/summon {0} ~ ~3 ~-1.8 {{Motion:{1},direction:{1},{2}}}'.format(
-                name,
-                '[0.0,0.2,-1.0]',
-                data_tag)}
+        # Commands: fire the projectile across the hall from both sides.
+        def fire(side):
+            # side is +1 or -1 along the hall's width
+            if self.direction == dirs.S:
+                at, heading = (1.8 * side, 3, 0), (1.0 * side, 0.2, 0.0)
+            else:
+                at, heading = (0, 3, 1.8 * side), (0.0, 0.2, 1.0 * side)
+            return commands.summon(name, at, commands.motion(*heading), data_tag)
+        cmds = {'C1': fire(1), 'C2': fire(-1)}
 
-        # If looking South, rotate some materials, and adjust the command
-        # blocks.
+        # If looking South, rotate some materials.
         if self.direction == dirs.S:
             mat['*>'][1] = {'facing': 'west'}
             mat['<*'][1] = {'facing': 'east'}
-            cmds = {
-                'C1': '/summon {0} ~1.8 ~3 ~ {{Motion:{1},direction:{1},{2}}}'.format(
-                    name,
-                    '[1.0,0.2,0.0]',
-                    data_tag),
-                'C2': '/summon {0} ~-1.8 ~3 ~ {{Motion:{1},direction:{1},{2}}}'.format(
-                    name,
-                    '[-1.0,0.2,0.0]',
-                    data_tag)}
 
         # Trap template.
         # tmpl[level][dl][dw]
@@ -248,19 +238,28 @@ class LavaTrap(Blank):
             'LA': [materials.Lava, None],
             'ST': [materials.Stone, None],
         }
-        # Commands that open and close the trap.
-        cmds = {'C1': '/fill ~2 ~1 ~-1 ~{} ~1 ~-1 minecraft:stone 0 replace'.format(tlength + 1),
-                'C2': '/fill ~2 ~1 ~1 ~{} ~1 ~1 minecraft:stone 0 replace'.format(tlength + 1),
-                'C3': '/fill ~-2 ~1 ~-1 ~-{} ~1 ~-1 minecraft:stone 0 replace'.format(tlength + 1),
-                'C4': '/fill ~-2 ~1 ~1 ~-{} ~1 ~1 minecraft:stone 0 replace'.format(tlength + 1),
-                'C5': '/fill ~2 ~0 ~0 ~{} ~0 ~0 minecraft:redstone_block 0 replace'.format(tlength + 1),
-                'C6': '/fill ~2 ~0 ~0 ~{} ~0 ~0 minecraft:redstone_block 0 replace'.format(tlength + 1),
-                'C7': '/fill ~-2 ~0 ~0 ~-{} ~0 ~0 minecraft:redstone_block 0 replace'.format(tlength + 1),
-                'C8': '/fill ~-2 ~0 ~0 ~-{} ~0 ~0 minecraft:redstone_block 0 replace'.format(tlength + 1),
-                }
+        # Commands that open and close the trap. Offsets are for a hall
+        # running East; a hall running South swaps x and z.
+        far = tlength + 1
+        if self.direction == dirs.S:
+            def o(x, y, z):
+                return (z, y, x)
+        else:
+            def o(x, y, z):
+                return (x, y, z)
+        stone, redstone = materials.Stone, materials.BlockOfRedstone
+        cmds = {
+            'C1': commands.fill(o(2, 1, -1), o(far, 1, -1), stone),
+            'C2': commands.fill(o(2, 1, 1), o(far, 1, 1), stone),
+            'C3': commands.fill(o(-2, 1, -1), o(-far, 1, -1), stone),
+            'C4': commands.fill(o(-2, 1, 1), o(-far, 1, 1), stone),
+            'C5': commands.fill(o(2, 0, 0), o(far, 0, 0), redstone),
+            'C6': commands.fill(o(2, 0, 0), o(far, 0, 0), redstone),
+            'C7': commands.fill(o(-2, 0, 0), o(-far, 0, 0), redstone),
+            'C8': commands.fill(o(-2, 0, 0), o(-far, 0, 0), redstone),
+        }
 
-        # If looking South, rotate some materials, and adjust the command
-        # blocks.
+        # If looking South, rotate some materials.
         if self.direction == dirs.S:
             mat['-*'][1] = {'facing': 'east', 'lit': 'true'}
             mat['*-'][1] = {'facing': 'west', 'lit': 'true'}
@@ -268,15 +267,6 @@ class LavaTrap(Blank):
             mat['-|'][1] = {'facing': 'east', 'type': 'sticky'}
             mat['<P'][1] = {'facing': 'west', 'extended': 'true'}
             mat['|-'][1] = {'facing': 'west', 'type': 'sticky'}
-            cmds = {'C1': '/fill ~-1 ~1 ~2 ~-1 ~1 ~{} minecraft:stone 0 replace'.format(tlength + 1),
-                    'C2': '/fill ~1 ~1 ~2 ~1 ~1 ~{} minecraft:stone 0 replace'.format(tlength + 1),
-                    'C3': '/fill ~-1 ~1 ~-2 ~-1 ~1 ~-{} minecraft:stone 0 replace'.format(tlength + 1),
-                    'C4': '/fill ~1 ~1 ~-2 ~1 ~1 ~-{} minecraft:stone 0 replace'.format(tlength + 1),
-                    'C5': '/fill ~0 ~0 ~2 ~0 ~0 ~{} minecraft:redstone_block 0 replace'.format(tlength + 1),
-                    'C6': '/fill ~0 ~0 ~2 ~0 ~0 ~{} minecraft:redstone_block 0 replace'.format(tlength + 1),
-                    'C7': '/fill ~0 ~0 ~-2 ~0 ~0 ~-{} minecraft:redstone_block 0 replace'.format(tlength + 1),
-                    'C8': '/fill ~0 ~0 ~-2 ~0 ~0 ~-{} minecraft:redstone_block 0 replace'.format(tlength + 1),
-                    }
 
         # Trap template.
         # tmpl[level][dl][dw]
@@ -340,21 +330,24 @@ class Portcullis(Blank):
         }
 
         # Random gate material.
-        gate = random.choice((
-            (materials.Fence, 'fence'),
-            (materials.NetherBrickFence, 'nether_brick_fence'),
-            (materials.IronBars, 'iron_bars'),
-            (materials.CobblestoneWall, 'cobblestone_wall'),
-        ))
-        mat['oo'][0] = gate[0]
+        gate = random.choice((materials.Fence, materials.NetherBrickFence,
+                              materials.IronBars, materials.CobblestoneWall))
+        mat['oo'][0] = gate
 
+        # Commands that raise and drop the gate. Offsets are for a hall
+        # running East.
+        last = self.size - 1
         cmds = {
-            'C1': '/playsound minecraft:block.piston.contract block @p ~ ~ ~ 10 1',
-            'C2': '/playsound minecraft:block.piston.extend block @p ~ ~ ~ 10 1',
-            'C3': '/fill ~-2 ~2 ~2 ~-2 ~2 ~{} minecraft:{} 0 replace'.format(self.size - 1, gate[1]),
-            'C4': '/fill ~-2 ~0 ~2 ~-2 ~0 ~{} minecraft:{} 0 replace'.format(self.size - 1, gate[1]),
-            'C5': '/fill ~-2 ~1 ~-2 ~-2 ~1 ~-{} minecraft:air 0 replace'.format(self.size - 1),
+            'C1': commands.playsound('minecraft:block.piston.contract', target='@p', volume=10),
+            'C2': commands.playsound('minecraft:block.piston.extend', target='@p', volume=10),
+            'C3': commands.fill((-2, 2, 2), (-2, 2, last), gate.block),
+            'C4': commands.fill((-2, 0, 2), (-2, 0, last), gate.block),
+            'C5': commands.fill((-2, 1, -2), (-2, 1, -last), materials.Air),
         }
+        if self.direction == dirs.S:
+            cmds['C3'] = commands.fill((2, 2, -2), (last, 2, -2), gate.block)
+            cmds['C4'] = commands.fill((2, 0, -2), (last, 0, -2), gate.block)
+            cmds['C5'] = commands.fill((-2, 1, -2), (-last, 1, -2), materials.Air)
 
         tmpl = [[
             ['XX', 'XX', 'RW', 'XX', 'XX', 'XX', 'RW', 'XX', 'XX'],
@@ -392,12 +385,6 @@ class Portcullis(Blank):
             mat[']]'][1] = {'face': 'wall', 'facing': 'east'}
             mat['[['][1] = {'face': 'wall', 'facing': 'west'}
             mat['^^'][1] = {'facing': 'north', 'delay': '4'}
-            cmds[
-                'C3'] = '/fill ~2 ~2 ~-2 ~{} ~2 ~-2 minecraft:{} 0 replace'.format(self.size - 1, gate[1])
-            cmds[
-                'C4'] = '/fill ~2 ~0 ~-2 ~{} ~0 ~-2 minecraft:{} 0 replace'.format(self.size - 1, gate[1])
-            cmds[
-                'C5'] = '/fill ~-2 ~1 ~-2 ~-{} ~1 ~-2 minecraft:air 0 replace'.format(self.size - 1)
 
         self.apply_template(tmpl, cmds, mat, reps, pos)
 

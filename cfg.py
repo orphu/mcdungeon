@@ -73,7 +73,7 @@ master_ruins = [('blank', 1)]
 default_entrances = []
 master_entrances = {}
 master_treasure = [('pitwitharchers', 1)]
-master_projectile_traps = [('Arrow', 'Arrow,20,pickup:2')]
+master_projectile_traps = [('Arrow', 'arrow,20,pickup:2b')]
 lookup_projectile_traps = {}
 master_chest_traps = []
 lookup_chest_traps = {}
@@ -398,11 +398,24 @@ def Load(filename='default.cfg'):
         master_landmark_mobs = master_mobs[0]
 			
     # Process projectile traps config
+    import mctags
+    from mcworld import game
     master_projectile_traps = []
     for d in temp_projectile_traps:
         name = d[0].lower()
-        (ent_name, prob, data) = d[1].split(',', 2)
-        lookup_projectile_traps[name] = (ent_name, prob, data)
+        try:
+            (ent_name, prob, data) = (d[1].split(',', 2) + [''])[:3]
+            prob = int(prob)
+        except ValueError:
+            print('WARNING: Projectile trap %r is not "entity, weight, data tag". '
+                  'Ignoring it.' % d[0])
+            continue
+        ent_name = mctags.entity_id(ent_name.strip())
+        if ent_name not in game.ENTITY_TYPES:
+            print('WARNING: Unknown entity %r for projectile trap %r. Ignoring it.'
+                  % (ent_name, d[0]))
+            continue
+        lookup_projectile_traps[name] = (ent_name, prob, data.strip())
         master_projectile_traps.append((name, prob))
 
     # Process chest_traps config

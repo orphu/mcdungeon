@@ -11,6 +11,7 @@ from conftest import ROOT
 os.chdir(ROOT)
 
 import mapstore  # noqa: E402
+import mctags  # noqa: E402
 import materials  # noqa: E402
 from mcserver import MinecraftServer  # noqa: E402
 from mcworld import nbt, version  # noqa: E402
@@ -123,3 +124,102 @@ def test_game_continues_our_map_ids(tmp_path, world_copy):
     # Our maps are still there, untouched
     ours = nbt.load(os.path.join(maps, '0.dat'))['data']
     assert ours['locked'] == nbt.Byte(1) and ours['xCenter'] == nbt.Int(-12500000)
+
+
+def test_paintings_are_locked_26_3_maps():
+    '''The shipped paintings are 26.3 map files, and every painting
+    MCDungeon places is a locked map, whatever file it came from.'''
+    folder = os.path.join(ROOT, 'paintings')
+    names = sorted(f for f in os.listdir(folder) if f.endswith('.dat'))
+    assert len(names) == 51
+    for name in names:
+        tag = nbt.load(os.path.join(folder, name))
+        assert tag['DataVersion'] == version.DATA_VERSION, name
+        assert tag['data']['dimension'] == 'minecraft:overworld', name
+        assert tag['data']['locked'] == nbt.Byte(1), name
+        assert os.path.isfile(os.path.join(folder, name[:-4] + '.txt')), name
+
+
+def test_painting_from_a_game_map(tmp_path):
+    '''A map copied from a world (unlocked, tracking) becomes a locked
+    painting; a file that is not a map is refused.'''
+    folder = tmp_path / 'paintings'
+    folder.mkdir()
+    import numpy
+    colors = nbt.ByteArray(numpy.array(list(range(0, 248)) * 66 + [0] * 16, 'uint8').view('int8'))
+    nbt.save(nbt.Compound({'DataVersion': nbt.Int(version.DATA_VERSION), 'data': nbt.Compound({
+        'scale': nbt.Byte(1), 'dimension': nbt.String('minecraft:overworld'),
+        'xCenter': nbt.Int(64), 'zCenter': nbt.Int(64), 'unlimitedTracking': nbt.Byte(1),
+        'colors': colors})}), str(folder / 'Copied.dat'))
+    (folder / 'Copied.txt').write_text('My Map\nA line of lore\n')
+    nbt.save(nbt.Compound({'data': nbt.Compound({'colors': nbt.ByteArray([1, 2])})}),
+             str(folder / 'Short.dat'))
+    (folder / 'Short.txt').write_text('Too short\n')
+    store = mapstore.new(str(tmp_path / 'world'), str(folder))
+    item = store.add_painting('Copied')
+    mapid = int(item['components']['minecraft:map_id'])
+    placed = nbt.load(os.path.join(store.mapstore, '%d.dat' % mapid))['data']
+    assert placed['locked'] == nbt.Byte(1) and placed['trackingPosition'] == nbt.Byte(0)
+    assert placed['unlimitedTracking'] == nbt.Byte(0)
+    assert placed['colors'] == colors
+    assert item['components']['minecraft:lore'] == mctags.text_list(['A line of lore'])
+    with pytest.raises(SystemExit):
+        store.add_painting('Short')
+
+
+# Map fields the game reads, and their types (MapItemSavedData)
+GAME_MAP_FIELDS = {'scale': nbt.Byte, 'dimension': nbt.String, 'xCenter': nbt.Int,
+                   'zCenter': nbt.Int, 'colors': nbt.ByteArray, 'locked': nbt.Byte,
+                   'trackingPosition': nbt.Byte, 'unlimitedTracking': nbt.Byte,
+                   'banners': nbt.List, 'frames': nbt.List}
+
+
+@pytest.mark.server
+def test_game_reads_our_maps(tmp_path, world_copy):
+    '''The game loads every painting and a dungeon map without complaint
+    when an item frame shows it, writes its own maps with the same fields,
+    and keeps ours as they are.'''
+    store = _store(world_copy)
+    ids = [int(store.add_painting(n)['components']['minecraft:map_id'])
+           for n in sorted(store_paintings(store))]
+    ids.append(int(store.generate_map(_Dungeon(), 1)['components']['minecraft:map_id']))
+    srv_dir = str(tmp_path / 'server')
+    shutil.copytree(world_copy, os.path.join(srv_dir, 'world'))
+    maps = os.path.join(srv_dir, 'world', 'data', 'minecraft', 'maps')
+    ours = {i: open(os.path.join(maps, '%d.dat' % i), 'rb').read() for i in ids}
+    # A broken map, to show the game really reads the maps it is shown
+    broken = mapstore.map_data(nbt.ByteArray([0] * 16384))
+    broken['data']['colors'] = nbt.String('not colours')
+    nbt.save(broken, os.path.join(maps, '9999.dat'))
+    with MinecraftServer(srv_dir, level_name='world') as srv:
+        srv.command('forceload add 0 0 63 15')
+        srv.command('fill 0 99 0 63 99 1 minecraft:stone', expect=r'filled|Successfully')
+        for n, i in enumerate(ids + [9999]):
+            x, z = n % 64, n // 64
+            # (Pos too: the frame's block must be near it as it loads)
+            srv.command('summon minecraft:item_frame %d 100 %d {Facing:1b,block_pos:[I;%d,100,%d],'
+                        'Pos:[%d.5d,100.0d,%d.5d],Item:{id:"minecraft:filled_map",count:1,'
+                        'components:{"minecraft:map_id":%d}}}'
+                        % (x, z, x, z, x, z, i), expect=r'Summoned')
+        # An explorer map: the game writes a map of its own
+        srv.command('loot spawn 0 100 4 loot minecraft:chests/shipwreck_map')
+        import time
+        time.sleep(2)
+        srv.command('save-all flush', expect=r'Saved the game')
+    benign = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
+    problems = [p for p in srv.problems() if not any(b in p for b in benign)]
+    assert len(problems) == 1 and 'maps/9999' in problems[0], problems
+    game_map = nbt.load(os.path.join(maps, '%d.dat' % (max(ids) + 1)))
+    assert game_map['DataVersion'] == version.DATA_VERSION
+    assert set(game_map['data']) <= set(GAME_MAP_FIELDS)
+    for i in ids:
+        tag = nbt.load(os.path.join(maps, '%d.dat' % i))
+        assert set(tag) == set(game_map)
+        for k, v in tag['data'].items():
+            assert type(v) is GAME_MAP_FIELDS[k], (i, k)
+        with open(os.path.join(maps, '%d.dat' % i), 'rb') as f:
+            assert f.read() == ours[i]
+
+
+def store_paintings(store):
+    return [f[:-4] for f in os.listdir(store.painting_path) if f.endswith('.dat')]

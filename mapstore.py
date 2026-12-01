@@ -19,6 +19,7 @@ import json
 import shutil
 import hashlib
 
+import numpy
 from numpy import uint8, zeros
 
 import mctags
@@ -28,6 +29,8 @@ from utils import Vec
 import materials
 
 CACHE_NAME = 'mcdungeon_maps.json'
+# Map colours are base colour * 4 + shade; 26.3 has 62 base colours.
+MAP_BASE_COLORS = 62
 MAPS_DIR = os.path.join('data', 'minecraft', 'maps')
 
 _VALID_CHARACTERS = set("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -40,6 +43,37 @@ def _map_file(mapid):
 
 def _clean(line):
     return ''.join(x for x in line if x in _VALID_CHARACTERS)
+
+
+def map_data(colors, scale=0, x_center=-12500000, z_center=-12500000):
+    '''A map file's contents: a locked overworld map with these colours,
+    which the game never redraws.'''
+    return Compound({
+        'DataVersion': Int(version.DATA_VERSION),
+        'data': Compound({
+            'scale': Byte(scale),
+            'dimension': String('minecraft:overworld'),
+            'xCenter': Int(x_center),
+            'zCenter': Int(z_center),
+            'colors': nbt.ByteArray(colors),
+            'locked': Byte(1),
+            'trackingPosition': Byte(0),
+            'unlimitedTracking': Byte(0),
+        }),
+    })
+
+
+def painting_map(tag):
+    '''A painting's map, from a map file: its colours as a locked map in
+    the current format. Accepts maps copied from a world's map folder.'''
+    d = tag['data']
+    colors = d['colors']
+    if not isinstance(colors, nbt.ByteArray) or colors.size != 16384:
+        raise ValueError('a map needs 16384 colours')
+    if int((numpy.asarray(colors).view('uint8') >> 2).max()) >= MAP_BASE_COLORS:
+        raise ValueError('colour out of range')
+    return map_data(colors, int(d.get('scale', 0)),
+                    int(d.get('xCenter', 0)), int(d.get('zCenter', 0)))
 
 
 class new:
@@ -135,8 +169,11 @@ class new:
         '''Copy a painting's map into the world (once) and return a map item
         for it, named and described by the painting's .txt file.'''
         src = os.path.join(self.painting_path, painting_file + '.dat')
-        with open(src, 'rb') as f:
-            painting_file_hash = hashlib.md5(f.read()).digest()
+        try:
+            data = nbt.dumps(painting_map(nbt.load(src)))
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            sys.exit('Error: %s is not a map: %s' % (src, e))
+        painting_file_hash = hashlib.md5(data).digest()
         # Look up file in hashtable
         if painting_file_hash in self.maphash:
             mapid = self.maphash[painting_file_hash]
@@ -145,7 +182,8 @@ class new:
             # Copy the map to the data dir
             dest = os.path.join(self.mapstore, _map_file(mapid))
             try:
-                shutil.copy(src, dest)
+                with open(dest, 'wb') as f:
+                    f.write(data)
             except OSError:
                 sys.exit('Error when placing painting in map directory.')
             self.maphash[painting_file_hash] = mapid   # Update hashtable
@@ -178,20 +216,6 @@ class new:
         self.mapcache['used'][dungeon_key].add(mapid)
         filename = os.path.join(self.mapstore, _map_file(mapid))
 
-        # The map is locked, so the game never redraws it. The centre is far
-        # away too, where players are unlikely to go.
-        tags = Compound({
-            'DataVersion': Int(version.DATA_VERSION),
-            'data': Compound({
-                'scale': Byte(0),
-                'dimension': String('minecraft:overworld'),
-                'xCenter': Int(-12500000),
-                'zCenter': Int(-12500000),
-                'locked': Byte(1),
-                'trackingPosition': Byte(0),
-                'unlimitedTracking': Byte(0),
-            }),
-        })
         colors = zeros(16384, uint8)
 
         # Generate the map.
@@ -303,9 +327,9 @@ class new:
                         colors[x + sx + (z + sz) * 128] = 16
             sx += 4
 
-        # Save the map file, cache, and last_id.dat
-        tags['data']['colors'] = nbt.ByteArray(colors.view('int8'))
-        nbt.save(tags, filename)
+        # Save the map file, cache, and last_id.dat. The map is locked, so
+        # the game never redraws it.
+        nbt.save(map_data(colors.view('int8')), filename)
         self.update_mapstore()
 
         # Return a map item

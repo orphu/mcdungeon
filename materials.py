@@ -30,6 +30,14 @@ ENDC = '\033[0m'
 
 NOBLOCK = '%s`%s' % (DGREY, ENDC)
 
+# The terminal colours as HTML colours, for map cells with no tile image.
+HTML_COLORS = {
+    'BLACK': '#000000', 'DGREY': '#555555', 'RED': '#aa0000', 'BRED': '#ff5555',
+    'GREEN': '#00aa00', 'BGREEN': '#55ff55', 'YELLOW': '#aa5500', 'BYELLOW': '#ffff55',
+    'BLUE': '#0000aa', 'BBLUE': '#5555ff', 'PURPLE': '#aa00aa', 'BPURPLE': '#ff55ff',
+    'CYAN': '#00aaaa', 'BCYAN': '#55ffff', 'GREY': '#aaaaaa', 'WHITE': '#ffffff',
+}
+
 # Windows terminal can't handle ANSI color.
 if (platform.system() == 'Windows'):
     NOBLOCK = '`'
@@ -60,7 +68,9 @@ class Material(object):
     heightmap = False
     attach_vines = True
     c = ' '
+    char = ' '
     color = WHITE
+    color_name = 'WHITE'
 
     def __init__(self,
                  name='Air',
@@ -78,12 +88,15 @@ class Material(object):
         self.heightmap = heightmap
         self.attach_vines = attach_vines
         self.c = c
+        self.char = c
         color = color.upper()
-        if color in globals():
+        if color in HTML_COLORS:
             self.color = globals()[color]
         else:
             print('WARNING: Invalid color in materials.cfg "{0}"'.format(color))
+            color = 'WHITE'
             self.color = WHITE
+        self.color_name = color
 
         # Windows terminal can't handle ANSI color.
         if (platform.system() == 'Windows'):
@@ -208,6 +221,8 @@ class MetaMaterial(Material):
         '''Look like ``mat`` for the block being placed.'''
         self.state = mat.state
         self.c = mat.c
+        self.char = mat.char
+        self.color_name = mat.color_name
 
 
 # Config parser with default values.

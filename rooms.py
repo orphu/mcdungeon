@@ -1,6 +1,7 @@
 import sys
 import inspect
 
+import commands
 import materials
 import blockprops
 import halls
@@ -4290,14 +4291,15 @@ def drawExitPortal(pos, dungeon, NS=False):
         z = Vec(1, 0, 0)
         sign_facing = blockprops.EAST
         button_facing = blockprops.EAST
-        portal_pos = '~ ~1 ~-1 ~ ~3 ~-2'
+        # The gateway's corners, from the command block (world offsets)
+        portal_pos = ((0, 1, -1), (0, 3, -2))
     else:
         x = Vec(1, 0, 0)
         y = Vec(0, 1, 0)
         z = Vec(0, 0, 1)
         sign_facing = blockprops.SOUTH
         button_facing = blockprops.SOUTH
-        portal_pos = '~-1 ~1 ~ ~-2 ~3 ~'
+        portal_pos = ((-1, 1, 0), (-2, 3, 0))
     # Portal
     sb = dungeon.setblock
     # Bedrock portal frame.
@@ -4317,10 +4319,12 @@ def drawExitPortal(pos, dungeon, NS=False):
     )
     p = pos + x * 3 + y * 4
     sb(p, materials.CommandBlock)
+    gateway = get_tile_entity_tags('end_gateway', ExactTeleport=1, ExitPos=world_exit)
+    for k in ('id', 'x', 'y', 'z'):
+        gateway.pop(k, None)
     root_tag = get_tile_entity_tags(
         'command_block', Pos=p,
-        Command='/fill '+portal_pos+' minecraft:end_gateway 0 replace {Age:201,ExactTeleport:1,ExitPortal:{X:%d,Y:%d,Z:%d}}' %
-        (world_exit.x, world_exit.y, world_exit.z))
+        Command=commands.fill(portal_pos[0], portal_pos[1], materials.EndGateway, gateway))
 
     dungeon.tile_ents[p] = root_tag
 

@@ -55,6 +55,37 @@ def test_list_finds_the_dungeon(generated):
     assert re.search(r'\|\s+%d %d \|' % (pos[0], pos[2]), out), out[-2000:]
 
 
+def test_region_and_poi_output(generated, tmp_path):
+    """WorldGuard regions cover the dungeon's chunks over the whole world
+    height; the Overviewer POI list names it."""
+    import yaml
+    _, world, _ = generated
+    regions = str(tmp_path / 'regions.yml')
+    code, out = mcdungeon('genregions', world, '--regionfile', regions, '--workers', '1')
+    assert code == 0, out[-2000:]
+    with open(regions) as f:
+        data = yaml.safe_load(f)
+    ours = {k: v for k, v in data['regions'].items() if k.startswith('mcd_')}
+    assert len(ours) == 1
+    region = list(ours.values())[0]
+    assert region['min']['y'] == -64.0 and region['max']['y'] == 319.0
+    x, y, z = data_library(world)
+    assert region['min']['x'] <= x < region['max']['x']
+    assert region['min']['z'] <= z < region['max']['z']
+    assert region['max']['x'] - region['min']['x'] == 4 * 16
+
+    code, out = mcdungeon('genpoi', world, '--workers', '1')
+    assert code == 0, out[-2000:]
+    assert "{'id':'MCDungeon'," in out, out[-2000:]
+    # The marker is where the exit portal leads
+    import utils
+    with World(world, readonly=True) as w:
+        info = utils.decodeDungeonInfo(w.block_entity(x, y, z))
+    px = info['position'].x + info['portal_exit'].x
+    pz = info['position'].z + info['portal_exit'].z
+    assert "'x':%d," % px in out and "'z':%d," % pz in out
+
+
 def edited_chunks(world):
     with World(world, readonly=True) as w:
         return sorted((cx, cz) for cx, cz in w.chunk_positions()
