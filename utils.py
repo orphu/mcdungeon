@@ -17,8 +17,10 @@ import mcworld
 import mctags
 from mcworld import game
 
-# Bumped to 9 for Python 3: older caches hold Python 2 pickles and are rebuilt.
-cache_version = '9'
+# Bumped to 9 for Python 3 (older caches hold Python 2 pickles) and to 10
+# for Minecraft 26.3 (chunks are classified by biome name). Older caches are
+# rebuilt.
+cache_version = '10'
 dv_version = 922
 
 
@@ -691,21 +693,6 @@ def enum(*sequential, **named):
         1'''
     enums = dict(list(zip(sequential, list(range(len(sequential))))), **named)
     return type('Enum', (), enums)
-
-
-def distribute(chunk, ymin, ymax, chance, material):
-    '''Distributes a material through the absolute y range [ymin, ymax) of
-    a chunk.'''
-    lo = max(ymin, chunk.min_y) - chunk.min_y
-    hi = min(ymax, chunk.max_y + 1) - chunk.min_y
-    if hi <= lo:
-        return
-    view = chunk.blocks[lo:hi]
-    sid = mcworld.state_id(material.state)
-    for i in numpy.ndindex(view.shape):
-        if random.uniform(0.0, 100.0) <= chance:
-            view[i] = sid
-    chunk.mark_blocks_dirty()
 
 
 def loadDungeonCache(cache_path):

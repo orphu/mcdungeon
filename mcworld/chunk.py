@@ -293,6 +293,28 @@ class Chunk:
         i = int(self.biomes[(y - self.min_y) >> 2, (z & 15) >> 2, (x & 15) >> 2])
         return None if i == NO_BIOME else biome_name(i)
 
+    def surface_biomes(self):
+        """The biome at each column's surface (its highest block that is not
+        air), as a (16, 16) array of names indexed [z, x]; None where the
+        chunk stores no biome."""
+        try:
+            top = self.heightmap('WORLD_SURFACE') - 1
+        except KeyError:
+            top = numpy.full((16, 16), self.max_y, dtype=numpy.int32)
+        cy = (numpy.clip(top, self.min_y, self.max_y) - self.min_y) >> 2
+        zs, xs = numpy.indices((16, 16)) >> 2
+        ids = self.biomes[cy, zs, xs]
+        names = numpy.empty((16, 16), dtype=object)
+        for i in numpy.unique(ids):
+            names[ids == i] = None if i == NO_BIOME else biome_name(int(i))
+        return names
+
+    def surface_biome(self):
+        """The most common biome at the chunk's surface (None if the chunk
+        stores no biomes)."""
+        counts = collections.Counter(n for n in self.surface_biomes().flat if n is not None)
+        return counts.most_common(1)[0][0] if counts else None
+
     def biome_counts(self):
         """Counter of biome name -> number of 4x4x4 biome cells."""
         ids, counts = numpy.unique(self.biomes, return_counts=True)

@@ -33,8 +33,13 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      configurable. Option to place fewer torches as levels go down. Less 
      light == more danger!
 
-   * A "fill caves" mode that will fill in nearby natural caves in an attempt
-     to concentrate random monster spawns inside the dungeon.
+   * A "fill caves" mode that will fill in nearby natural caves (and the
+     water and lava aquifers leave in them) with stone and deepslate, in an
+     attempt to concentrate random monster spawns inside the dungeon.
+
+   * Entrances, treasure hunt landmarks, dungeon names, vines and snow
+     follow the biome. Configs name biomes and biome tags (`desert`,
+     `#is_badlands`) as Minecraft does.
 
    * Places stairwells between levels, and a random entrance with a
      spiraling staircase. Some entrances have a configurable height so it 
@@ -195,6 +200,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    Other tools:
 
    * `tools/make_fixtures.py` rebuilds the test world in `tests/fixtures/`.
+   * `tools/make_terrain.py` builds a world of real terrain (deserts,
+     jungles, snow, oceans, rivers and the deep caves under them) for the
+     terrain tests. It is too big to commit, so the tests build it on first
+     use and keep it in `~/.cache/mcdungeon-dev/`.
    * `tools/gen_game_data.py` regenerates `mcworld/data/` (tables of blocks,
      items, enchantments and other game registries) from the server jar.
    * `tools/legacy_block_map.py` and `tools/convert_materials.py` record how

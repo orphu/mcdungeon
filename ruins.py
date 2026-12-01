@@ -12,6 +12,7 @@ import items
 import materials
 import perlin
 import mctags
+from mcworld import game
 from utils import (
     findChunkDepths,
     get_entity_mob_tags,
@@ -28,10 +29,11 @@ from utils import (
     weighted_choice,
 )
 
-_desert_biomes = (2, 17, 130)
-_ice_biomes = (140, 12)
-_mesa_biomes = (37, 38, 39, 165, 166, 167)
-_swamp_jungle_biomes = (6, 21, 22, 23, 149, 151)
+# Biomes ruins change their materials for
+_desert_biomes = game.biomes('desert')
+_ice_biomes = game.biomes('snowy_plains, ice_spikes')
+_mesa_biomes = game.biomes('#is_badlands')
+_swamp_jungle_biomes = game.biomes('swamp, mangrove_swamp, #is_jungle')
 
 
 class Blank(object):

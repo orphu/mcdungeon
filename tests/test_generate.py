@@ -2,25 +2,16 @@
 
 import os
 import re
-import subprocess
-import sys
 
 import pytest
 
-from conftest import ROOT
+from conftest import mcdungeon
 from mcserver import MinecraftServer
 from mcworld import BlockState, World
 
 STILL_ENTITIES = ('minecraft:item_frame', 'minecraft:glow_item_frame',
                   'minecraft:painting', 'minecraft:armor_stand')
 BENIGN = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
-
-
-def mcdungeon(*args):
-    proc = subprocess.run([sys.executable, 'mcdungeon.py'] + list(args), cwd=ROOT,
-                          stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                          timeout=600)
-    return proc.returncode, proc.stdout.replace('\r', '\n') + proc.stderr
 
 
 @pytest.fixture(scope='module')

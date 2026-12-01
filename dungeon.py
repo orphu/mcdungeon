@@ -1,3 +1,4 @@
+import collections
 import copy
 import sys
 import os
@@ -11,6 +12,7 @@ import cfg
 import loottable
 import materials
 import rooms
+import terrain
 import halls
 import hall_traps
 import floors
@@ -24,9 +26,9 @@ from utils import *
 from disjoint_set import DisjointSet
 import numpy
 import blockprops
-import legacybiomes
 import mcworld
 import mctags
+from mcworld import game
 from mcworld.blocks import BlockState, known_block
 from nbtyamlbridge import tagsfromfile
 
@@ -34,8 +36,16 @@ from nbtyamlbridge import tagsfromfile
 # Facing of a wall torch for each torch position code (1.12 torch data).
 _TORCH_FACING = {1: 'east', 2: 'west', 3: 'south', 4: 'north'}
 
-# Kinds of air a cave can be filled with.
-_AIR_STATES = [BlockState('minecraft:air'), BlockState('minecraft:cave_air')]
+# Block entities that are chests
+_CHESTS = ('minecraft:chest', 'minecraft:trapped_chest')
+
+# Blocks that put an entrance in water
+_WET = ('minecraft:water', 'minecraft:ice', 'minecraft:packed_ice',
+        'minecraft:blue_ice', 'minecraft:bubble_column')
+
+# Biomes where vines grow down into the dungeon's top level
+VINE_BIOMES = game.biomes('#is_jungle, swamp, mangrove_swamp')
+
 
 # Blocks silverfish can hide in, and their infested versions.
 _INFESTABLE = {
@@ -269,6 +279,7 @@ class Dungeon (object):
 
             # Now we know the biome, we can setup a name generator
             self.namegen = namegenerator.namegenerator(self.biome)
+            print('Biome:', self.biome)
             print('Theme:', self.namegen.theme)
             self.owner = self.namegen.genroyalname()
             print('Owner:', self.owner)
@@ -616,20 +627,10 @@ class Dungeon (object):
             for z in range(self.zsize):
                 d_chunks.add((p[0] + x, p[1] + z))
 
-        # Calaculate the biome
-        biomes = {}
-        for chunk in d_chunks:
-            cdata = self.world.read_chunk(chunk[0], chunk[1])
-            # 1.12 biome ids until configs move to biome names
-            key = int(numpy.argmax(numpy.bincount(
-                legacybiomes.surface_biome_ids(cdata))))
-            if key in biomes:
-                biomes[key] += 1
-            else:
-                biomes[key] = 1
-            self.biome = max(biomes, key=lambda k: biomes[k])
-        if self.args.debug:
-            print('Biome: ', self.biome)
+        # The dungeon's biome is the most common one at the surface
+        biomes = collections.Counter(
+            self.world.read_chunk(*chunk).surface_biome() for chunk in sorted(d_chunks))
+        self.biome = biomes.most_common(1)[0][0]
 
         depth = self.world.max_y + 1
         for chunk in d_chunks:
@@ -750,19 +751,10 @@ class Dungeon (object):
             cx = (p.x + wp.x) // 16
             cz = (p.z + wp.z) // 16
             if (cx, cz) not in chunk_biomes:
-                # 1.12 biome ids until configs move to biome names
-                chunk_biomes[(cx, cz)] = legacybiomes.surface_biome_ids(
-                    self.world.read_chunk(cx, cz))
-            biome = chunk_biomes[(cx, cz)][((p.z + wp.z) % 16) * 16 + (p.x + wp.x) % 16]
+                chunk_biomes[(cx, cz)] = self.world.read_chunk(cx, cz).surface_biomes()
+            biome = chunk_biomes[(cx, cz)][(p.z + wp.z) % 16, (p.x + wp.x) % 16]
             # Vines
-            if biome in (6,     # Swampland
-                         134,   # Swampland M
-                         21,    # Jungle
-                         149,   # Jungle M
-                         22,    # Jungle Hills
-                         23,    # Jungle Edge
-                         151,   # Jungle Edge M
-                         ):
+            if biome in VINE_BIOMES:
                 h = 0
                 try:
                     h = min(self.heightmap[p.x - 1][p.z], h)
@@ -787,16 +779,7 @@ class Dungeon (object):
                     if random.randint(1, 100) < 20:
                         self.vines(q, grow=True)
             # Snow
-            if biome in (10,    # Frozen Ocean
-                         11,    # Frozen River
-                         12,    # Ice Plains
-                         140,   # Ice Plains Spikes
-                         13,    # Ice Mountains
-                         26,    # Cold Beach
-                         30,    # Cold Taiga
-                         158,   # Cold Taiga M
-                         31,    # Cold Taiga Hills
-                         ):
+            if game.is_snowy(biome):
                 h = self.heightmap[p.x][p.z]
                 if (h < 0):
                     self.snow(Vec(p.x, h - 1, p.z), limit=abs(h - 1))
@@ -929,7 +912,7 @@ class Dungeon (object):
         # No chest here!
         if (
             loc not in self.tile_ents or
-            self.tile_ents[loc]['id'] != 'minecraft:chest'
+            self.tile_ents[loc]['id'] not in _CHESTS
         ):
             return False
         root_tag = self.tile_ents[loc]
@@ -2071,10 +2054,10 @@ class Dungeon (object):
                     int(chunk.blocks[y - chunk.min_y, zInChunk, xInChunk])
                     not in materials.heightmap_solids
                 ):
+                    # Water or ice over the ground
+                    if chunk.get_block(xInChunk, y, zInChunk).name in _WET:
+                        self.entrance.inwater = True
                     y -= 1
-                ground = chunk.get_block(xInChunk, y, zInChunk).name
-                if ground in (materials.StillWater.block, materials.Ice.block):
-                    self.entrance.inwater = True
                 high_height = max(y, high_height)
                 low_height = min(y, low_height)
         if self.args.debug:
@@ -2124,7 +2107,6 @@ class Dungeon (object):
         changed_chunks = set()
         written = set()   # world positions this dungeon wrote
         num_blocks = len(self.blocks)
-        floor_sid = mcworld.state_id(materials._floor.state)
         # Fill caves
         if (self.dinfo['fill_caves'] is True):
             num = (self.zsize + 10) * (self.xsize + 10)
@@ -2138,11 +2120,8 @@ class Dungeon (object):
                     num -= 1
                     if ((x, z) in self.good_chunks):
                         chunk = world.get_chunk(x, z)
-                        miny = self.good_chunks[(x, z)]
-                        below = chunk.blocks[:max(miny - chunk.min_y, 0)]
-                        air = numpy.isin(below, [mcworld.state_id(s) for s in _AIR_STATES])
-                        below[air] = floor_sid
-                        chunk.mark_blocks_dirty()
+                        # Below the lowest ground in the chunk
+                        terrain.fill_caves(chunk, self.good_chunks[(x, z)])
                         changed_chunks.add((x, z))
                         del(self.good_chunks[(x, z)])
             pm.set_complete()
@@ -2166,34 +2145,12 @@ class Dungeon (object):
                                     int(tileEntity['z']) - self.position.z)
                             if p.y < 0:
                                 self.addchest(p, 0)
-                    # Fake some ores. First fill with stone up to the dungeon
-                    # and then pick some random ones based on known ore
-                    # distributions to fill in ores.
-                    top = max(self.position.y - chunk.min_y, 0)
-                    chunk.blocks[:top] = mcworld.state_id(materials.Stone.state)
-                    chunk.mark_blocks_dirty()
-                    # Coal. 1% between 5 and 60
-                    distribute(chunk, 5, min(self.position.y, 60),
-                               1, materials.CoalOre)
-                    # Iron. .6% between 5 and 55
-                    distribute(chunk, 5, min(self.position.y, 55),
-                               .6, materials.IronOre)
-                    # Redstone. .8% between 5 and 20
-                    distribute(chunk, 5, min(self.position.y, 20),
-                               .8, materials.RedstoneOre)
-                    # Gold. .1% between 5 and 35
-                    distribute(chunk, 5, min(self.position.y, 35),
-                               .1, materials.GoldOre)
-                    # Lapis. .1% between 5 and 35
-                    distribute(chunk, 5, min(self.position.y, 35),
-                               .1, materials.LapisLazuliOre)
-                    # Diamond. .1% between 5 and 20
-                    distribute(chunk, 5, min(self.position.y, 20),
-                               .1, materials.DiamondOre)
-                    # Bedrock. 60% in the bottom four layers
-                    distribute(chunk, chunk.min_y,
-                               min(self.position.y, chunk.min_y + 4),
-                               60, materials.Bedrock)
+                    # Fake the rock under the dungeon: stone and deepslate
+                    # up to the dungeon, with ores where the game puts
+                    # them and the bedrock floor.
+                    terrain.fill_rock(chunk, self.position.y)
+                    terrain.scatter_ores(chunk, self.position.y)
+                    terrain.bedrock_floor(chunk)
                     changed_chunks.add((x, z))
             pm.set_complete()
         # Blocks
@@ -2310,6 +2267,12 @@ class Dungeon (object):
             ent['x'], ent['y'], ent['z'] = mctags.Int(x), mctags.Int(y), mctags.Int(z)
             # Place the ent!
             if world.has_chunk(x >> 4, z >> 4):
+                # Chests and trapped chests share a format but not a block
+                # entity type; the game drops one that does not match its
+                # block.
+                block = world.get_block(x, y, z).name
+                if str(ent['id']) in _CHESTS and block in _CHESTS:
+                    ent['id'] = mctags.String(block)
                 world.set_block_entity(ent)
         # Copy over entities
         print('Creating entities...')

@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 
 import pytest
@@ -20,6 +21,23 @@ def manifest():
     """What tools/make_fixtures.py placed in the fixture world."""
     with open(FIXTURE + '.json') as f:
         return json.load(f)
+
+
+def mcdungeon(*args):
+    """Run mcdungeon.py; returns (exit code, everything it printed)."""
+    proc = subprocess.run([sys.executable, 'mcdungeon.py'] + list(args), cwd=ROOT,
+                          stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                          timeout=900)
+    return proc.returncode, proc.stdout.replace('\r', '\n') + proc.stderr
+
+
+@pytest.fixture(scope='session')
+def terrain_world():
+    """(path, manifest) of the terrain world tools/make_terrain.py builds
+    with the server (built on first use, then kept in the cache). Tests
+    using it need the server: mark them ``server``."""
+    import make_terrain
+    return make_terrain.CACHE, make_terrain.load()
 
 
 @pytest.fixture

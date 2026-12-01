@@ -551,14 +551,15 @@ def classifyChunk(c):
     if not chunk.is_full:
         return cx, cz, 'I', None, 0
 
-    # Biomes (as 1.12 biome ids until the configs move to biome names)
-    biomes = legacybiomes.surface_biome_ids(chunk)
-    biome_type = int(numpy.argmax(numpy.bincount(biomes)))
+    # Biomes at the surface
+    biomes = chunk.surface_biomes()
+    biome_type = chunk.surface_biome()
 
     # Exclude chunks that are 20% river.
-    for river_biome in cfg.river_biomes:
-        if (biomes == river_biome).sum() > 50:
-            return cx, cz, 'R', river_biome, 0
+    if cfg.river_biomes:
+        rivers = [b for b in biomes.flat if b in cfg.river_biomes]
+        if len(rivers) > 50:
+            return cx, cz, 'R', max(set(rivers), key=rivers.count), 0
 
     # Exclude Oceans
     if biome_type in cfg.ocean_biomes:
@@ -1716,9 +1717,9 @@ def main():
         if (
             args.entrance is not None and
                 (
-                    args.entrance[0] >= args.x or
+                    args.entrance[0] >= cfg.max_x or
                     args.entrance[0] < 0 or
-                    args.entrance[1] >= args.z or
+                    args.entrance[1] >= cfg.max_z or
                     args.entrance[1] < 0
                 )
         ):
@@ -2004,7 +2005,7 @@ def main():
                     if (p[0] + x, p[1] + z) in good_chunks:
                         del(good_chunks[(p[0] + x, p[1] + z)])
                         key = '%s,%s' % (p[0] + x, p[1] + z)
-                        chunk_cache[key] = ['S', -1, 0]
+                        chunk_cache[key] = ['S', None, 0]
                         chunk_stats['S']['count'] += 1
                         chunk_stats['G']['count'] -= 1
 
@@ -2016,7 +2017,7 @@ def main():
             if (p[0], p[1]) in good_chunks:
                 del(good_chunks[(p[0], p[1])])
                 key = '%s,%s' % (p[0], p[1])
-                chunk_cache[key] = ['S', -1, 0]
+                chunk_cache[key] = ['S', None, 0]
                 chunk_stats['S']['count'] += 1
                 chunk_stats['G']['count'] -= 1
             for l in t[4]['landmarks']:
@@ -2025,7 +2026,7 @@ def main():
                 if (cx, cz) in good_chunks:
                     del(good_chunks[(cx, cz)])
                     key = '%s,%s' % (cx, cz)
-                    chunk_cache[key] = ['S', -1, 0]
+                    chunk_cache[key] = ['S', None, 0]
                     chunk_stats['S']['count'] += 1
                     chunk_stats['G']['count'] -= 1
 
@@ -2149,8 +2150,7 @@ if __name__ == "__main__":
     import ruins
     import materials
     import mcworld
-    import legacybiomes
-
+    
 
     logging.basicConfig(level=logging.CRITICAL)
 

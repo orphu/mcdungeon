@@ -55,8 +55,11 @@ maps = '0'
 mapstore = ''
 portal_exit = Vec(0, 0, 0)
 dungeon_name = None
-river_biomes = [7, 11]
-ocean_biomes = [0, 10, 24]
+# Biome names and #tags (see configs/default.cfg)
+DEFAULT_RIVER_BIOMES = '#is_river'
+DEFAULT_OCEAN_BIOMES = '#is_ocean'
+river_biomes = frozenset()
+ocean_biomes = frozenset()
 use_incomplete_chunks = 'False'
 
 master_halls = []
@@ -140,6 +143,33 @@ def _known_mob(name, section):
         hint = ' (did you mean file_%s?)' % name if n in custom_spawners else ''
         print('WARNING: Unknown mob %r in [%s]%s. Ignoring it.' % (name, section, hint))
     return ok
+
+
+def _biome_list(spec, where):
+    '''The biomes named by a comma-separated list of biome names and
+    #tags. Unknown entries are reported and skipped.'''
+    from mcworld import game
+    out = set()
+    for ref in spec.split(','):
+        if not ref.strip():
+            continue
+        try:
+            out |= game.biomes([ref])
+        except game.UnknownName:
+            print('WARNING: Unknown biome %r in %s. Ignoring it.' % (ref.strip(), where))
+    return frozenset(out)
+
+
+def _biome_sections(kind):
+    '''{biome: items} from the [<kind>.<biomes>] sections, where <biomes>
+    is a comma-separated list of biome names and #tags.'''
+    out = {}
+    prefix = kind + '.'
+    for name in parser.sections():
+        if name.startswith(prefix):
+            for biome in _biome_list(name[len(prefix):], '[%s]' % name):
+                out[biome] = parser.items(name)
+    return out
 
 
 def str2bool(string):
@@ -324,13 +354,8 @@ def Load(filename='default.cfg'):
         default_entrances = parser.items('entrances')
     except:
         default_entrances = [('SquareTowerEntrance', 10)]
-    # Try to find any biome specific entrance definitions.
-    entrancematch = re.compile('entrances.([0-9,]+)')
-    for name in parser.sections():
-        match = entrancematch.search(name)
-        if match:
-            for biome in match.group(1).split(','):
-                master_entrances[int(biome)] = parser.items(name)
+    # Biome specific entrance definitions.
+    master_entrances = _biome_sections('entrances')
 
     # Load per-biome landmarks.
     # First, the default
@@ -338,14 +363,9 @@ def Load(filename='default.cfg'):
         default_landmarks = parser.items('landmarks')
     except:
         default_landmarks = [('SignPost', 10)]
-    # Try to find any biome specific landmark definitions.
-    lmmatch = re.compile('landmarks.([0-9,]+)')
-    for name in parser.sections():
-        match = lmmatch.search(name)
-        if match:
-            for biome in match.group(1).split(','):
-                master_landmarks[int(biome)] = parser.items(name)
-				
+    # Biome specific landmark definitions.
+    master_landmarks = _biome_sections('landmarks')
+
     # Load the mob spawner tables
     max_mob_tier = 0
     if parser.has_section('mobs'):
@@ -520,27 +540,11 @@ def Load(filename='default.cfg'):
             else:
                 sys.exit('Unable to find structure material: ' + str(a))
 
-    # Load river biomes
-    try:
-        river_biomes = set([int(x) for x in get(
-            'dungeon',
-            'river_biomes',
-            river_biomes
-        ).split(',')])
-    except:
-        print('WARNING: Unable to parse river_biomes from config.'\
-              ' Using default.')
-
-    # Load ocean biomes
-    try:
-        ocean_biomes = set([int(x) for x in get(
-            'dungeon',
-            'ocean_biomes',
-            ocean_biomes
-        ).split(',')])
-    except:
-        print('WARNING: Unable to parse ocean_biomes from config.'\
-              ' Using default.')
+    # Restricted biomes
+    river_biomes = _biome_list(get('dungeon', 'river_biomes', DEFAULT_RIVER_BIOMES),
+                               'river_biomes')
+    ocean_biomes = _biome_list(get('dungeon', 'ocean_biomes', DEFAULT_OCEAN_BIOMES),
+                               'ocean_biomes')
 
     use_incomplete_chunks = str2bool(get('dungeon', 'use_incomplete_chunks',
                                      use_incomplete_chunks))

@@ -14,7 +14,12 @@ import random
 from utils import *
 import perlin
 import mctags
-import legacybiomes
+from mcworld import game
+
+# Biome groups landmarks adapt to
+DESERT_BIOMES = game.biomes('desert')
+# Where a big dark oak would blend in, so a spruce is planted instead
+WOODED_BIOMES = game.biomes('#is_forest, #is_jungle, #is_hill, swamp, mangrove_swamp')
 
 class Clearing(object):
     _name = 'clearing'
@@ -32,7 +37,7 @@ class Clearing(object):
         self.stonesteps = materials.StoneStairs
         self.stoneslab = materials.StoneSlab
         # If we're in a desert biome, change to sandstone
-        if biome is not None and ( biome == 2 or biome == 130 ):
+        if biome in DESERT_BIOMES:
             self.stone = materials.Sandstone
             self.stonesteps = materials.SandstoneStairs
             self.stoneslab = materials.SandstoneSlab
@@ -810,7 +815,7 @@ class Graveyard(Clearing):
             slab  = self.stoneslab
 
         # What material do we fill the grave with?
-        if self.biome is not None and ( self.biome == 2 or self.biome == 130 ):
+        if self.biome in DESERT_BIOMES:
             dirt = materials.RedSand
         else:
             dirt = materials.Gravel
@@ -914,7 +919,7 @@ class BigTree(Clearing):
         self._treetype = "dark oak "
         # Should select a different tree if necessary to make it NOT
         # match the biome.
-        if ( self.biome in [3,4,6,21,29,157,131,132,149,151] ):
+        if self.biome in WOODED_BIOMES:
             # in jungle, or oak forest
             sapling = materials.SpruceSapling
             self._treetype = "spruce "
@@ -988,17 +993,14 @@ def pickLandmark(thunt, pos,
     if (landmark_list is None):
         # Identify biome of this chunk
         # print 'identify biome for %d, %d' % ( thunt.position.x + pos.x, thunt.position.z + pos.z )
-        cdata = thunt.world.read_chunk(pos.x >> 4, pos.z >> 4)
-        # 1.12 biome ids until configs move to biome names
-        biome = int(numpy.argmax(numpy.bincount(
-            legacybiomes.surface_biome_ids(cdata))))
+        biome = thunt.world.read_chunk(pos.x >> 4, pos.z >> 4).surface_biome()
         # do we have a special landmark list for this biome, or take default list?
         try:
             landmark_list = weighted_shuffle(cfg.master_landmarks[biome])
         except KeyError:
             landmark_list = weighted_shuffle(cfg.default_landmarks)
         if thunt.args.debug:
-            print("\nLandmark biome ID is %d" % biome)
+            print("\nLandmark biome is %s" % biome)
     else:
         biome = None
         landmark_list = weighted_shuffle(landmark_list)

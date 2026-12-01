@@ -82,6 +82,20 @@ def test_biomes():
     assert c.biome_at(0, 64, 0) in counts
 
 
+def test_surface_biomes():
+    from mcworld import game
+    c = load(0, 0)
+    surface = c.surface_biomes()
+    assert surface.shape == (16, 16)
+    hm = c.heightmap('WORLD_SURFACE')
+    for z in range(16):
+        for x in range(16):
+            assert surface[z, x] == c.biome_at(x, int(hm[z, x]) - 1, z)
+            assert surface[z, x] in game.BIOMES
+    common = c.surface_biome()
+    assert list(surface.flat).count(common) == max(list(surface.flat).count(b) for b in set(surface.flat))
+
+
 def test_block_entities():
     c = load(0, 0)
     chest = c.block_entity(8, 200, 2)

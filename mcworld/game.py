@@ -2,8 +2,9 @@
 
 Generated from the server jar by tools/gen_game_data.py into
 mcworld/data/game.json: items, enchantments, potions, effects, entity types,
-villager professions and types, painting variants, banner patterns and
-recipes. Ids are namespaced; ``qualify`` adds 'minecraft:' when missing.
+villager professions and types, painting variants, banner patterns,
+recipes, and biomes with their tags. Ids are namespaced; ``qualify`` adds
+'minecraft:' when missing.
 """
 
 import json
@@ -28,6 +29,8 @@ VILLAGER_TYPES = frozenset(_GAME['villager_types'])
 PAINTING_VARIANTS = _GAME['painting_variants']   # id -> [width, height]
 BANNER_PATTERNS = frozenset(_GAME['banner_patterns'])
 RECIPES = frozenset(_GAME['recipes'])
+BIOMES = _GAME['biomes']            # id -> {temperature, precipitation}
+BIOME_TAGS = {t: frozenset(b) for t, b in _GAME['biome_tags'].items()}
 
 
 def qualify(name):
@@ -65,3 +68,30 @@ def check(name, registry, what):
     if q not in registry:
         raise UnknownName('Unknown %s %r (Minecraft %s)' % (what, name, GAME_VERSION))
     return q
+
+
+def biomes(spec):
+    """The biomes named by ``spec``: a comma-separated string or a list of
+    biome names ('desert') and biome tags ('#is_ocean'). Names may leave out
+    'minecraft:'. Raises UnknownName for anything the game does not have."""
+    if isinstance(spec, str):
+        spec = spec.split(',')
+    out = set()
+    for ref in spec:
+        ref = ref.strip()
+        if not ref:
+            continue
+        if ref.startswith('#'):
+            tag = qualify(ref[1:])
+            if tag not in BIOME_TAGS:
+                raise UnknownName('Unknown biome tag %r (Minecraft %s)' % (ref, GAME_VERSION))
+            out |= BIOME_TAGS[tag]
+        else:
+            out.add(check(ref, BIOMES, 'biome'))
+    return frozenset(out)
+
+
+def is_snowy(biome):
+    """True if snow falls in ``biome`` (at its base temperature)."""
+    b = BIOMES.get(qualify(biome)) if biome else None
+    return bool(b and b['precipitation'] and b['temperature'] < 0.15)

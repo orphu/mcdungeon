@@ -4,10 +4,11 @@ import sys
 
 import ruins
 import namegenerator
+from mcworld import game
 
 print()
 for x in range(50):
-    n = namegenerator.namegenerator(random.randint(0, 39))
+    n = namegenerator.namegenerator(random.choice(sorted(game.BIOMES)))
     o = n.genroyalname()
     if o.endswith("s"):
         os = o + "'"

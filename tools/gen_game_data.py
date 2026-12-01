@@ -8,7 +8,8 @@ Writes:
   enchantments (weight, levels, costs, which items they apply to, exclusive
   sets, table/treasure/curse flags) and the registries MCDungeon checks names
   against: potions, effects, entity types, villager professions and types,
-  painting variants, banner patterns and recipes.
+  painting variants, banner patterns and recipes; and biomes (temperature,
+  precipitation) with the biome tags expanded.
 
 Everything comes from the game itself: the server's data reports and the
 vanilla data pack inside the jar (with item and enchantment tags expanded).
@@ -154,6 +155,18 @@ def painting_sizes(files):
     return dict(sorted(out.items()))
 
 
+def biomes_table(files):
+    '''Biome -> {temperature, precipitation}, and biome tag -> biomes.'''
+    biomes = {}
+    for name in names_in(files, 'worldgen/biome'):
+        b = json.loads(files['worldgen/biome/%s.json' % name.split(':', 1)[1]])
+        biomes[name] = {'temperature': b['temperature'],
+                        'precipitation': bool(b['has_precipitation'])}
+    tags = Tags(files, 'worldgen/biome')
+    expanded = {tag: sorted(tags.expand('#' + tag)) for tag in sorted(tags.raw)}
+    return biomes, expanded
+
+
 def main():
     jar = sys.argv[1] if len(sys.argv) > 1 else server_jar()
     if not jar:
@@ -168,6 +181,7 @@ def main():
         with open(os.path.join(rep, 'registries.json')) as f:
             registries = json.load(f)
     enchantments, mining = enchantments_table(files)
+    biomes, biome_tags = biomes_table(files)
 
     def registry(name):
         return sorted(registries[name]['entries'])
@@ -186,6 +200,8 @@ def main():
         'painting_variants': painting_sizes(files),
         'banner_patterns': names_in(files, 'banner_pattern'),
         'recipes': names_in(files, 'recipe'),
+        'biomes': biomes,
+        'biome_tags': biome_tags,
     })
     os.makedirs(DATA, exist_ok=True)
     for fn, payload in (('blocks.json', dict(stamp, blocks=blocks)), ('game.json', game)):
