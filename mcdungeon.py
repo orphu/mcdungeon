@@ -514,11 +514,12 @@ def loadWorld(world_name):
         print("Failed to open world:", clean_name)
         sys.exit(1)
     if args.quiet is False:
-        print('Loaded world: %s (%d chunks, y %d to %d)' % (
+        print('Loaded world: %s (%d chunks, y %d to %d, Minecraft version: %s)' % (
             clean_name,
             world.chunk_count,
             world.min_y,
-            world.max_y
+            world.max_y,
+            world.level['Data']['Version']['Name']
             ))
     # Create the mcdungeon cache dir if needed.
     cache_path = os.path.join(world_name, cfg.cache_dir)
@@ -526,8 +527,6 @@ def loadWorld(world_name):
         os.makedirs(cache_path)
 
     # Find the mapstore path
-    if args.quiet is False:
-        print('Looking for data directory...')
     if not os.path.exists(os.path.join(cfg.mapstore, 'data')):
         cfg.mapstore = os.path.join(utils.saves_dir(), cfg.mapstore)
         if args.quiet is False:
