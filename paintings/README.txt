@@ -23,6 +23,3 @@ You may add your own paintings using the following guide:
       (one per map, named <map number>.dat). MCDungeon copies each
       painting into the world's map folder once, under the next free map
       number, as a locked map, so the game never redraws it.
-
-The paintings here were converted from Minecraft 1.12 map files by
-tools/convert_paintings.py.

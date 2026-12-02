@@ -211,22 +211,9 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      use and keep it in `~/.cache/mcdungeon-dev/`.
    * `tools/gen_game_data.py` regenerates `mcworld/data/` (tables of blocks,
      items, enchantments and other game registries) from the server jar.
-   * `tools/legacy_block_map.py` and `tools/convert_materials.py` record how
-     `materials.cfg` was converted from Minecraft 1.12 block ids: the 26.3
-     server upgrades a world holding every 1.12 block, and the result gives
-     each material's block state.
-   * `tools/convert_items.py` records the same for items: the data files
-     (`items.txt`, `magic_items.txt`, `potions.txt`, `items/`, `spawners/`,
-     `shops/`) were converted by having the server upgrade everything
-     MCDungeon 1.12 built from them. `tests/fixtures/legacy_items_26.3.nbt`
-     keeps the game's result, and the tests compare MCDungeon's items with it.
-     `tools/legacy_items/` builds and upgrades that world.
-   * `tools/convert_paintings.py` converted the painting maps in `paintings/`
-     from the 1.12 map format, and `tools/rekey_tiles.py` renamed the HTML
-     map tiles in `d/` from 1.12 block ids to block names.
-   * The 1.12 halves of these tools need pymclevel and the 1.12 code, which
-     are no longer in the repository: run them from commit 21007e6 (blocks)
-     or aac1be3 (items).
+   * `tools/gen_wall_data.py` regenerates `mcworld/data/walls.json`, which
+     records how walls fit to the blocks around them, by testing every
+     block next to and above a wall in the server.
 
 ##CREDITS##
 

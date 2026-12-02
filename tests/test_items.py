@@ -3,8 +3,8 @@
 The golden test compares MCDungeon's items with the game's own: a Minecraft
 1.12 world holding every item MCDungeon 1.12 built from items.txt,
 magic_items.txt, potions.txt, dye_colors.txt and items/*.yaml was upgraded
-by the 26.3 server and re-saved by it (tools/convert_items.py describes
-this). tests/fixtures/legacy_items_26.3.nbt holds what the game wrote.
+by the 26.3 server and re-saved by it. tests/fixtures/legacy_items_26.3.nbt
+holds what the game wrote.
 """
 
 import copy

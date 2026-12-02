@@ -2,8 +2,7 @@
 
 The layouts here follow what Minecraft 26.3 itself writes. They were taken
 from the game: MCDungeon's 1.12 output was upgraded by the 26.3 server and
-re-saved (tools/convert_items.py), and anything new was created in-game and
-read back. Names are checked against the game's registries (mcworld.game).
+re-saved, and anything new was created in-game and read back. Names are checked against the game's registries (mcworld.game).
 '''
 
 import random
