@@ -826,9 +826,8 @@ class Dungeon (object):
         # To bypass a technical limitation, replace '!' with ':'
         if '!' in entity:
             entity = entity.replace('!',':',1)
-        else: # Otherwise, we don't have a namespace prefix: a vanilla mob,
-            # possibly under its 1.12 name.
-            entity = mctags.entity_id(entity)
+        else: # Otherwise, we don't have a namespace prefix: a vanilla mob.
+            entity = game.qualify(entity)
 
         spawndata_tag = mctags.Compound({'id': mctags.String(entity)})
 

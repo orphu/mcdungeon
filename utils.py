@@ -1129,7 +1129,7 @@ def get_entity_base_tags(eid='chicken', Pos=Vec(0, 0, 0), Rotation=Vec(0, 0, 0),
     if isinstance(Pos, Vec):
         Pos = (Pos.x, Pos.y, Pos.z)
     T = mctags
-    root = T.entity(T.entity_id(eid), Pos, rotation=(Rotation.y, Rotation.x))
+    root = T.entity(eid, Pos, rotation=(Rotation.y, Rotation.x))
     if CustomName:
         root['CustomName'] = T.text(CustomName)
         if CustomNameVisible:
@@ -1154,7 +1154,7 @@ def get_entity_mob_tags(eid='chicken', Health=None, CanPickUpLoot=0, NoAI=0,
                         PersistenceRequired=0, Profession=None, RabbitType=None,
                         Variant=None, IsBaby=0, **kwargs):
     '''Returns a mob compound. Supports the mob options MCDungeon uses:
-    villager professions (1.12 numbers or names), rabbit types and parrot
+    villager professions (ids such as 'farmer'), rabbit types and parrot
     variants. Equipment is added with mctags.set_equipment.'''
     T = mctags
     root = get_entity_base_tags(eid, **kwargs)
@@ -1172,7 +1172,7 @@ def get_entity_mob_tags(eid='chicken', Health=None, CanPickUpLoot=0, NoAI=0,
     if IsBaby:
         root['IsBaby'] = T.Byte(1)
     if short == 'villager':
-        root['VillagerData'] = T.villager_data(T.profession(Profession if Profession is not None else 0))
+        root['VillagerData'] = T.villager_data(Profession or 'farmer')
     if short == 'rabbit' and RabbitType is not None:
         root['RabbitType'] = T.Int(RabbitType)
     if short == 'parrot':
@@ -1180,10 +1180,10 @@ def get_entity_mob_tags(eid='chicken', Health=None, CanPickUpLoot=0, NoAI=0,
     return root
 
 
-def get_entity_item_tags(eid='xp_orb', Value=1, Count=1, ItemInfo=None, Age=0,
+def get_entity_item_tags(eid='experience_orb', Value=1, Count=1, ItemInfo=None, Age=0,
                          PickupDelay=0, **kwargs):
     '''Returns a dropped item (eid 'item', with ItemInfo from items) or an
-    experience orb (eid 'xp_orb').'''
+    experience orb (eid 'experience_orb').'''
     T = mctags
     root = get_entity_base_tags(eid, **kwargs)
     root['Age'] = T.Short(Age)
@@ -1196,23 +1196,14 @@ def get_entity_item_tags(eid='xp_orb', Value=1, Count=1, ItemInfo=None, Age=0,
     return root
 
 
-# Painting sizes in blocks (width, height), by 1.12 motive.
-_PAINTING_SIZES = {
-    'Wanderer': (1, 2), 'Graham': (1, 2), 'Pool': (2, 1), 'Courbet': (2, 1),
-    'Sunset': (2, 1), 'Sea': (2, 1), 'Creebet': (2, 1), 'Match': (2, 2), 'Bust': (2, 2),
-    'Stage': (2, 2), 'Void': (2, 2), 'SkullAndRoses': (2, 2), 'Wither': (2, 2),
-    'Fighters': (4, 2), 'Skeleton': (4, 3), 'DonkeyKong': (4, 3), 'Pointer': (4, 4),
-    'PigScene': (4, 4), 'Flaming Skull': (4, 4),
-}
-
-
-def get_entity_other_tags(eid='ender_crystal', Facing='S', ItemTags=None,
-                          ItemDropChance=1.0, ItemRotation=0, Motive='Kebab',
+def get_entity_other_tags(eid='end_crystal', Facing='S', ItemTags=None,
+                          ItemDropChance=1.0, ItemRotation=0, Variant='kebab',
                           Pos=Vec(0, 0, 0), DisabledSlots=0, Invisible=0,
                           NoBasePlate=0, ShowArms=0, Small=0, Pose=None, Marker=0,
                           **kwargs):
     '''Returns item frames, paintings, armor stands and end crystals.
-    Facing is one of 'N', 'S', 'E', 'W'. ItemTags is an item compound.'''
+    Facing is one of 'N', 'S', 'E', 'W'. ItemTags is an item compound.
+    Variant is a painting variant id.'''
     T = mctags
     if isinstance(Pos, Vec):
         Pos = (Pos.x, Pos.y, Pos.z)
@@ -1232,8 +1223,9 @@ def get_entity_other_tags(eid='ender_crystal', Facing='S', ItemTags=None,
         # coordinates (y grows downward). The game positions a hanging
         # entity by block_pos, its anchor block in front of the wall; Pos
         # follows from that once the dungeon is placed (hanging_pos).
-        f = FACING_2D_NAMES.get(Facing, Facing)
-        variant = T.painting_variant(Motive) if kind == 'painting' else None
+        f = Facing
+        variant = (game.check(Variant, game.PAINTING_VARIANTS, 'painting variant')
+                   if kind == 'painting' else None)
         width, height = _hanging_size(variant)
         x, y, z = (int(math.floor(v)) for v in Pos)
         out = _FACING_VECTORS[f]
@@ -1251,7 +1243,7 @@ def get_entity_other_tags(eid='ender_crystal', Facing='S', ItemTags=None,
         root['Pos'] = T.List([T.Double(v + 0.5) for v in block])
         if kind == 'painting':
             root['facing'] = T.Byte(T.FACING_2D[f])
-            root['variant'] = T.String(T.painting_variant(Motive))
+            root['variant'] = T.String(variant)
         else:
             root['Facing'] = T.Byte(T.FACING_3D[f])
             root['ItemDropChance'] = T.Float(ItemDropChance)
@@ -1294,9 +1286,6 @@ def hanging_pos(ent):
            for v, o, a in zip(ent['block_pos'], out, along)]
     pos[1] += off_h
     ent['Pos'] = mctags.List([mctags.Double(v) for v in pos])
-
-# 1.12 Facing numbers (2D) to letters, for callers that pass numbers.
-FACING_2D_NAMES = {0: 'S', 1: 'W', 2: 'N', 3: 'E'}
 
 
 def converttoordinal(numb):

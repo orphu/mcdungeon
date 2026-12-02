@@ -348,15 +348,27 @@ def test_sign():
     nbt.write(s)
 
 
-def test_spawner_and_renamed_mobs():
-    assert mctags.entity_id('zombie_pigman') == 'minecraft:zombified_piglin'
-    assert mctags.entity_id('evocation_illager') == 'minecraft:evoker'
-    assert mctags.entity_id('minecraft:zombie') == 'minecraft:zombie'
-    sp = mctags.spawner((0, 0, 0), mctags.Compound({'id': mctags.String(mctags.entity_id('Skeleton'))}))
+def test_spawner():
+    sp = mctags.spawner((0, 0, 0), mctags.Compound({'id': mctags.String('minecraft:skeleton')}))
     assert str(sp['SpawnData']['entity']['id']) == 'minecraft:skeleton'
     nbt.write(sp)
-    for name in mctags.ENTITY_RENAMES.values():
-        assert 'minecraft:' + name in game.ENTITY_TYPES, name
+
+
+def test_entities_need_game_ids():
+    import utils
+    assert str(utils.get_entity_mob_tags('evoker')['id']) == 'minecraft:evoker'
+    for old in ('evocation_illager', 'zombie_pigman', 'xp_orb'):
+        with pytest.raises(game.UnknownName):
+            utils.get_entity_base_tags(old)
+
+
+def test_villager_professions_are_ids():
+    import utils
+    v = utils.get_entity_mob_tags('villager', Profession='cleric')
+    assert str(v['VillagerData']['profession']) == 'minecraft:cleric'
+    assert str(utils.get_entity_mob_tags('villager')['VillagerData']['profession']) == 'minecraft:farmer'
+    with pytest.raises(game.UnknownName):
+        utils.get_entity_mob_tags('villager', Profession='2')
 
 
 def test_banner_codes_are_game_patterns():
@@ -472,7 +484,8 @@ def test_unknown_mobs_are_reported(capsys):
     assert not cfg._known_mob('zombie_pumpkin', 'landmark_mobs')
     assert 'did you mean file_zombie_pumpkin' in capsys.readouterr().out
     assert cfg._known_mob('file_Zombie_Pumpkin', 'landmark_mobs')
-    assert cfg._known_mob('evocation_illager', 'mobs.0')
+    assert cfg._known_mob('evoker', 'mobs.0')
+    assert not cfg._known_mob('evocation_illager', 'mobs.0')
 
 
 # --- commands in item files ---

@@ -1743,14 +1743,14 @@ class RuinedFane(Blank):
         # Random chance of a villager priest running around in here.
         if random.random() < .25:
             self.parent.parent.addentity(
-                get_entity_mob_tags('villager', Pos=loc.n(1), Profession=2)
+                get_entity_mob_tags('villager', Pos=loc.n(1), Profession='cleric')
             )
 
         self.parent.parent.addentity(
-            get_entity_other_tags('Painting',
+            get_entity_other_tags('painting',
                                   Pos=loc.n(3).up(3),
                                   Facing='S',
-                                  Motive='Wither')
+                                  Variant='wither')
         )
 
         # windows

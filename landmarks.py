@@ -265,7 +265,7 @@ class SmallCottage(Clearing):
                 pos = self.offset + Vec(8,-1,8)
                 tags = get_entity_mob_tags('villager',
                                    Pos=pos,
-                                   Profession=0, # farmer always
+                                   Profession='farmer',
                                    CustomName=shopkeeper_name)
                 self.parent.addentity(tags)
                 if self.parent.args.debug:
@@ -720,7 +720,7 @@ class Forge(Clearing):
                 pos = self.offset + Vec(9,-1,9)
                 tags = get_entity_mob_tags('villager',
                                    Pos=pos,
-                                   Profession=3, # blacksmith always
+                                   Profession='armorer',
                                    CustomName=villager_name)
                 self.parent.addentity(tags)
                 if self.parent.args.debug:

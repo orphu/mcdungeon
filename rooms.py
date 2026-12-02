@@ -1440,7 +1440,7 @@ class SpiderLair(Basic):
                 s = random.choice(pit_blocks)
                 pit_blocks.remove(s)
                 self.parent.setblock(s, materials.Spawner)
-                self.parent.addspawner(s, 'Spider')
+                self.parent.addspawner(s, 'spider')
         # Spiders in teh walls! (Normal mode)
         else:
             count = 0
@@ -1581,7 +1581,7 @@ class PitWithArchers(Basic2x2):
                         self.parent.blocks[p].material == materials.OakWoodSlab or
                         self.parent.blocks[p].material == materials.Fence)):
                     self.parent.setblock(p, materials._floor)
-            self.parent.addspawner(x.up(1), 'Skeleton')
+            self.parent.addspawner(x.up(1), 'skeleton')
             self.parent.setblock(x.up(1), materials.Spawner)
 
 
@@ -2001,9 +2001,9 @@ class Arena(Basic2x2):
         else:
             self.parent.addchest(o + Vec(16, sy - 1, 16))
         sb(o + Vec(15, sy - 1, 16), materials.Spawner)
-        self.parent.addspawner(o + Vec(15, sy - 1, 16), 'Blaze')
+        self.parent.addspawner(o + Vec(15, sy - 1, 16), 'blaze')
         sb(o + Vec(16, sy - 1, 15), materials.Spawner)
-        self.parent.addspawner(o + Vec(16, sy - 1, 15), 'Blaze')
+        self.parent.addspawner(o + Vec(16, sy - 1, 15), 'blaze')
 
         # Portal
         drawExitPortal(o + Vec(2, sy - 7, 14), self.parent, NS=True)
@@ -2281,7 +2281,7 @@ class Crypt(Basic):
                   Vec(13, 10, 4), Vec(13, 10, 4 + 6), Vec(13, 10, 4 + 12), Vec(13, 10, 4 + 18)]:
             if random.randint(1, 100) >= 33:
                 continue
-            self.parent.addspawner(o + p, random.choice(['Skeleton',
+            self.parent.addspawner(o + p, random.choice(['skeleton',
                                                          'wither_skeleton']))
             self.parent.setblock(o + p, materials.Spawner)
 
@@ -2555,12 +2555,12 @@ class IllagerLibrary(Basic):
 
         # Spawners
         for p in [Vec(6, 10, 30), Vec(9, 10, 30)]:
-            self.parent.addspawner(o + p, 'vindication_illager')
+            self.parent.addspawner(o + p, 'vindicator')
             self.parent.setblock(o + p, materials.Spawner)
 
         # Evoker
         tags = get_entity_mob_tags(
-            'evocation_illager',
+            'evoker',
             Pos=o+Vec(7, 10, 20),
             PersistenceRequired=1,
             CanPickUpLoot=1
@@ -3895,7 +3895,7 @@ class PitMid(Blank):
             self.parent.setblock(x, materials._wall)
         # Skeleton balconies!
         if balcony:
-            self.parent.addspawner(b3, 'Skeleton')
+            self.parent.addspawner(b3, 'skeleton')
             self.parent.setblock(b3, materials.Spawner)
 
 

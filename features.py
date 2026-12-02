@@ -1885,8 +1885,8 @@ class SecretArmory(SecretRoom):
             )
             mctags.set_equipment(
                 tags,
-                mctags.armor_items(boots_tags, leggings_tags, chest_tags,
-                                   helmet_tags),
+                {'feet': boots_tags, 'legs': leggings_tags, 'chest': chest_tags,
+                 'head': helmet_tags},
                 {'mainhand': 1.0, 'offhand': 1.0,
                  'feet': 0.0, 'legs': 0.0, 'chest': 0.0, 'head': 0.0})
             dungeon.addentity(tags)

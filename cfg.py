@@ -129,9 +129,8 @@ def getPath(section, var, default):
 
 
 def _known_mob(name, section):
-    '''Is a mob table entry a game entity (by its 26.3 or 1.12 name, or a
-    namespaced id written with !) or a custom spawner (file_<name>)?'''
-    import mctags
+    '''Is a mob table entry a game entity (by its id, or a namespaced id
+    written with !) or a custom spawner (file_<name>)?'''
     from mcworld import game
     n = name.lower()
     if n.startswith('file_'):
@@ -139,7 +138,7 @@ def _known_mob(name, section):
     elif '!' in n:
         ok = True
     else:
-        ok = mctags.entity_id(n) in game.ENTITY_TYPES
+        ok = game.qualify(n) in game.ENTITY_TYPES
     if not ok:
         hint = ' (did you mean file_%s?)' % name if n in custom_spawners else ''
         print('WARNING: Unknown mob %r in [%s]%s. Ignoring it.' % (name, section, hint))
@@ -405,7 +404,6 @@ def Load(filename='default.cfg'):
         master_landmark_mobs = master_mobs[0]
 			
     # Process projectile traps config
-    import mctags
     from mcworld import game
     master_projectile_traps = []
     for d in temp_projectile_traps:
@@ -417,7 +415,7 @@ def Load(filename='default.cfg'):
             print('WARNING: Projectile trap %r is not "entity, weight, data tag". '
                   'Ignoring it.' % d[0])
             continue
-        ent_name = mctags.entity_id(ent_name.strip())
+        ent_name = game.qualify(ent_name)
         if ent_name not in game.ENTITY_TYPES:
             print('WARNING: Unknown entity %r for projectile trap %r. Ignoring it.'
                   % (ent_name, d[0]))

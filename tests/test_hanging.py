@@ -27,7 +27,7 @@ def place(kind, wall, facing, variant=None):
     local = Vec(wall[0], DUNGEON_Y - wall[1], wall[2])
     if kind == 'painting':
         e = utils.get_entity_other_tags('painting', Pos=local, Facing=facing,
-                                        Motive=variant.split(':')[1])
+                                        Variant=variant)
     else:
         e = utils.get_entity_other_tags('item_frame', Pos=local, Facing=facing)
     bx, by, bz = (int(v) for v in e['block_pos'])

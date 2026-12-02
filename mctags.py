@@ -1,8 +1,8 @@
 '''Builders for Minecraft 26.3 NBT: items, text, entities, block entities.
 
-The layouts here follow what Minecraft 26.3 itself writes. They were taken
-from the game: MCDungeon's 1.12 output was upgraded by the 26.3 server and
-re-saved, and anything new was created in-game and read back. Names are checked against the game's registries (mcworld.game).
+The layouts here follow what Minecraft 26.3 itself writes, as read back
+from worlds the game saved. Names are checked against the game's registries
+(mcworld.game).
 '''
 
 import random
@@ -34,11 +34,6 @@ BANNER_PATTERNS = {
     'tts': 'triangles_top',
 }
 
-# Equipment slots, in the order of 1.12's HandItems and ArmorItems lists.
-HAND_SLOTS = ('mainhand', 'offhand')
-ARMOR_SLOTS = ('feet', 'legs', 'chest', 'head')
-
-
 def dye_colour(c):
     '''A dye colour name from a name or a 1.12 dye number.'''
     if isinstance(c, str):
@@ -52,8 +47,8 @@ def dye_colour(c):
 
 def text(value):
     '''A text component as stored in 26.3 NBT. Plain strings stay strings;
-    dicts and lists in the JSON text component shape (as used in 1.12) become
-    compounds and lists.'''
+    dicts and lists in the JSON text component shape become compounds and
+    lists.'''
     if isinstance(value, str):
         return String(value)
     if isinstance(value, dict):
@@ -121,8 +116,7 @@ def effect(effect_id, amplifier=0, duration=600, show_particles=True):
     e = Compound({'id': String(game.check(effect_id, game.EFFECTS, 'effect')),
                   'amplifier': Byte(amplifier), 'duration': Int(duration)})
     if not show_particles:
-        # Minecraft 1.12 always showed the effect icon; keep it visible even
-        # when the particles are hidden.
+        # Keep the effect icon visible even when the particles are hidden.
         e['show_particles'] = Byte(0)
         e['show_icon'] = Byte(1)
     return e
@@ -221,62 +215,9 @@ def sign(pos, lines, glowing=False, colour='black'):
     return block_entity('sign', pos, front_text=side, back_text=blank, is_waxed=Byte(0))
 
 
-# --- names MCDungeon used in Minecraft 1.12 ---
-
-# Entity ids renamed since 1.12.
-ENTITY_RENAMES = {
-    'evocation_illager': 'evoker', 'vindication_illager': 'vindicator',
-    'illusion_illager': 'illusioner', 'zombie_pigman': 'zombified_piglin',
-    'xp_orb': 'experience_orb', 'ender_crystal': 'end_crystal', 'villager_golem': 'iron_golem',
-    'snowman': 'snow_golem', 'eye_of_ender_signal': 'eye_of_ender', 'fireworks_rocket': 'firework_rocket',
-    'commandblock_minecart': 'command_block_minecart', 'leashknot': 'leash_knot',
-    'painting': 'painting',
-}
-
-
-def entity_id(name):
-    '''A 26.3 entity id from a 1.12 or 26.3 name ("Painting", "minecraft:xp_orb",
-    "evocation_illager", ...).'''
-    short = name.lower().split(':', 1)[-1]
-    return 'minecraft:' + ENTITY_RENAMES.get(short, short)
-
-
-# Villager professions by 1.12 profession number (with career 1, which is
-# what MCDungeon always used).
-PROFESSIONS_1_12 = ('farmer', 'librarian', 'cleric', 'armorer', 'butcher', 'nitwit')
-
-
-def profession(p):
-    if isinstance(p, int) or (isinstance(p, str) and p.isdigit()):
-        return 'minecraft:' + PROFESSIONS_1_12[int(p)]
-    return game.qualify(p)
-
-
-# 1.12 painting motives whose 26.3 id is not simply the lower-case name.
-_MOTIVES = {'skullandroses': 'skull_and_roses', 'donkeykong': 'donkey_kong',
-            'flaming skull': 'burning_skull', 'flamingskull': 'burning_skull'}
-
-
-def painting_variant(motive):
-    m = motive.lower()
-    v = game.qualify(_MOTIVES.get(m, m.replace(' ', '_')))
-    return game.check(v, game.PAINTING_VARIANTS, 'painting variant')
-
-
-# 1.12 horizontal facing codes: S, W, N, E <-> 0, 1, 2, 3 (2D direction).
+# Facing bytes: a painting's 2D direction, and an item frame's 3D one.
 FACING_2D = {'S': 0, 'W': 1, 'N': 2, 'E': 3}
-# Item frames face any of six directions: down, up, north, south, west, east.
 FACING_3D = {'S': 3, 'W': 4, 'N': 2, 'E': 5}
-
-
-def hand_items(main=None, off=None):
-    '''Equipment entries from the 1.12 HandItems order.'''
-    return {'mainhand': main, 'offhand': off}
-
-
-def armor_items(feet=None, legs=None, chest=None, head=None):
-    '''Equipment entries from the 1.12 ArmorItems order (feet first).'''
-    return {'feet': feet, 'legs': legs, 'chest': chest, 'head': head}
 
 
 def set_equipment(entity_tag, items=None, chances=None):
