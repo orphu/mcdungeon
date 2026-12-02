@@ -130,11 +130,11 @@ class ArrowTrap(Blank):
         # Default is looking East
         mat = {
             'RW': [materials.RedstoneWire, None],
-            '*>': [materials.RedstoneRepeaterOff, {'facing': 'north'}],
-            '<*': [materials.RedstoneRepeaterOff, {'facing': 'south'}],
+            '*>': [materials.Repeater, {'facing': 'north'}],
+            '<*': [materials.Repeater, {'facing': 'south'}],
             'C1': [materials.CommandBlock, None],
             'C2': [materials.CommandBlock, None],
-            '[]': [materials.ChiseledStoneBrick, None],
+            '[]': [materials.ChiseledStoneBricks, None],
             '~P': [materials.StonePressurePlate, None],
             '~T': [materials.TNT, None],
         }
@@ -187,7 +187,7 @@ class ArrowTrap(Blank):
         ):
             if (
                 p in self.parent.blocks and
-                self.parent.blocks[p].material == materials.RedstoneRepeaterOff
+                self.parent.blocks[p].material == materials.Repeater
             ):
                 props = dict(self.parent.blocks[p].props or {})
                 props['delay'] = str(random.choice((2, 3, 4)))
@@ -218,13 +218,13 @@ class LavaTrap(Blank):
             'CC': [materials._ceiling, None],
             'SF': [materials._subfloor, None],
             'RW': [materials.RedstoneWire, None],
-            'RB': [materials.BlockOfRedstone, None],
+            'RB': [materials.RedstoneBlock, None],
             '-*': [materials.RedstoneWallTorch, {'facing': 'south', 'lit': 'true'}],
             '*-': [materials.RedstoneWallTorch, {'facing': 'north', 'lit': 'true'}],
             'P>': [materials.StickyPiston, {'facing': 'south', 'extended': 'true'}],
-            '-|': [materials.PistonExtension, {'facing': 'south', 'type': 'sticky'}],
+            '-|': [materials.PistonHead, {'facing': 'south', 'type': 'sticky'}],
             '<P': [materials.StickyPiston, {'facing': 'north', 'extended': 'true'}],
-            '|-': [materials.PistonExtension, {'facing': 'north', 'type': 'sticky'}],
+            '|-': [materials.PistonHead, {'facing': 'north', 'type': 'sticky'}],
             'C1': [materials.CommandBlock, None],
             'C2': [materials.CommandBlock, None],
             'C3': [materials.CommandBlock, None],
@@ -247,7 +247,7 @@ class LavaTrap(Blank):
         else:
             def o(x, y, z):
                 return (x, y, z)
-        stone, redstone = materials.Stone, materials.BlockOfRedstone
+        stone, redstone = materials.Stone, materials.RedstoneBlock
         cmds = {
             'C1': commands.fill(o(2, 1, -1), o(far, 1, -1), stone),
             'C2': commands.fill(o(2, 1, 1), o(far, 1, 1), stone),
@@ -316,12 +316,12 @@ class Portcullis(Blank):
 
         mat = {
             'RW': [materials.RedstoneWire, None],
-            '^^': [materials.RedstoneRepeaterOff, {'facing': 'west', 'delay': '4'}],
-            ']]': [materials.WoodenButton, {'face': 'wall', 'facing': 'south'}],
-            '[[': [materials.WoodenButton, {'face': 'wall', 'facing': 'north'}],
+            '^^': [materials.Repeater, {'facing': 'west', 'delay': '4'}],
+            ']]': [materials.OakButton, {'face': 'wall', 'facing': 'south'}],
+            '[[': [materials.OakButton, {'face': 'wall', 'facing': 'north'}],
             'C1': [materials.CommandBlock, None],
             'C2': [materials.CommandBlock, None],
-            'oo': [materials.Fence, None],
+            'oo': [materials.OakFence, None],
             'C3': [materials.CommandBlock, None],
             'C4': [materials.CommandBlock, None],
             'C5': [materials.CommandBlock, None],
@@ -330,7 +330,7 @@ class Portcullis(Blank):
         }
 
         # Random gate material.
-        gate = random.choice((materials.Fence, materials.NetherBrickFence,
+        gate = random.choice((materials.OakFence, materials.NetherBrickFence,
                               materials.IronBars, materials.CobblestoneWall))
         mat['oo'][0] = gate
 

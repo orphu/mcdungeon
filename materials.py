@@ -306,7 +306,7 @@ class meta_class_mossycobble(MetaMaterial):
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-            self._use(MossStone)
+            self._use(MossyCobblestone)
         else:
             self._use(Cobblestone)
 
@@ -319,30 +319,30 @@ class meta_class_mossycobblewall(MetaMaterial):
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-            self._use(MossStoneWall)
+            self._use(MossyCobblestoneWall)
         else:
             self._use(CobblestoneWall)
 
 
 class meta_class_mossystonebrick(MetaMaterial):
     name = 'meta_mossystonebrick'
-    state = StoneBrick.state
-    c = StoneBrick.c
+    state = StoneBricks.state
+    c = StoneBricks.c
     pn = perlin.SimplexNoise(256)
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if random.randint(1, 100) < 7:
-            self._use(CrackedStoneBrick)
+            self._use(CrackedStoneBricks)
             return
 
         if random.randint(0, 100) < 2:
-            self._use(ChiseledStoneBrick)
+            self._use(ChiseledStoneBricks)
             return
 
         if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-            self._use(MossyStoneBrick)
+            self._use(MossyStoneBricks)
         else:
-            self._use(StoneBrick)
+            self._use(StoneBricks)
 
 
 class meta_class_decoratedsandstone(MetaMaterial):
@@ -356,7 +356,7 @@ class meta_class_decoratedsandstone(MetaMaterial):
             return
 
         if random.randint(1, 100) < 10:
-            self._use(SmoothSandstone)
+            self._use(CutSandstone)
             return
 
         if y % 5 == 0:
@@ -366,7 +366,7 @@ class meta_class_decoratedsandstone(MetaMaterial):
 
 
 class meta_class_decoratedprismarine(MetaMaterial):
-    name = 'meta_decoratedsandstone'
+    name = 'meta_decoratedprismarine'
     state = Prismarine.state
     c = Prismarine.c
 
@@ -392,7 +392,7 @@ class meta_class_decoratedredsandstone(MetaMaterial):
             return
 
         if random.randint(1, 100) < 10:
-            self._use(SmoothRedSandstone)
+            self._use(CutRedSandstone)
             return
 
         if y % 5 == 0:
@@ -403,8 +403,8 @@ class meta_class_decoratedredsandstone(MetaMaterial):
 
 class meta_class_stonedungeon(MetaMaterial):
     name = 'meta_stonedungeon'
-    state = StoneBrick.state
-    c = StoneBrick.c
+    state = StoneBricks.state
+    c = StoneBricks.c
     pn = perlin.SimplexNoise(256)
 
     def update(self, x, y, z, maxx, maxy, maxz):
@@ -415,19 +415,19 @@ class meta_class_stonedungeon(MetaMaterial):
         if n <= 1.5:
             broken = .1 + (float(y) / float(maxy)) * .5
             if random.randint(1, 100) < broken * 10 + 5:
-                self._use(CrackedStoneBrick)
+                self._use(CrackedStoneBricks)
                 return
 
         # Random circle stone in stone brick zones
         if n <= 1.0:
             if random.randint(0, 100) < 2:
-                self._use(ChiseledStoneBrick)
+                self._use(ChiseledStoneBricks)
                 return
 
         # Deepest areas are mossy cobble
         if (n > 1.5):
             if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-                self._use(MossStone)
+                self._use(MossyCobblestone)
             else:
                 self._use(Cobblestone)
         # Deep areas are cobble
@@ -436,12 +436,12 @@ class meta_class_stonedungeon(MetaMaterial):
         # lower areas as mossy brick
         elif (n > 0.5):
             if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-                self._use(MossyStoneBrick)
+                self._use(MossyStoneBricks)
             else:
-                self._use(StoneBrick)
+                self._use(StoneBricks)
         # High areas are stone brick
         else:
-            self._use(StoneBrick)
+            self._use(StoneBricks)
 
 
 meta_mossycobble = meta_class_mossycobble()

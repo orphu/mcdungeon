@@ -527,24 +527,20 @@ def Load(filename='default.cfg'):
         sys.exit('Chests should be between 0 and 10. Check the cfg file.')
 
     if (spawners < 0.0 or spawners > 10.0):
-        sys.ext('Spawners should be between 0 and 10. Check the cfg file.')
+        sys.exit('Spawners should be between 0 and 10. Check the cfg file.')
 
     if (torches_position < 1 or torches_position > 3):
-        sys.ext('torches_position should be between 1-3. Check the cfg file.')
+        sys.exit('torches_position should be between 1-3. Check the cfg file.')
 
     # Set the wall, ceiling, and floor materials
-    for name, val in list(materials.__dict__.items()):
-        if isinstance(val, materials.Material):
-            if (val.name == wall):
-                materials._wall = copy(val)
-            if (val.name == ceiling):
-                materials._ceiling = copy(val)
-            if (val.name == floor):
-                materials._floor = copy(val)
-            if (val.name == subfloor):
-                materials._subfloor = copy(val)
-            if (val.name == secret_door):
-                materials._secret_door = copy(val)
+    by_name = {val.name: val for val in materials.__dict__.values()
+               if isinstance(val, materials.Material) and val.name}
+    for setting, value in (('wall', wall), ('ceiling', ceiling), ('floor', floor),
+                           ('subfloor', subfloor), ('secret_door', secret_door)):
+        if value not in by_name:
+            sys.exit('Unknown material %r for %s in the [dungeon] section of the config.'
+                     % (value, setting))
+        setattr(materials, '_' + setting, copy(by_name[value]))
 
     # Load structure list
     s = [x.strip() for x in str(get('dungeon', 'structures', '')).split(',')]

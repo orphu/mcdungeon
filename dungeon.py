@@ -115,7 +115,7 @@ class Dungeon (object):
         self.stairwells = []
         self.room_size = 16
         self.room_height = 6
-        self.doormaterial = materials.WoodenDoor
+        self.doormaterial = materials.OakDoor
         self.position = Vec(0, 0, 0)
         self.args = args
         self.dinfo = {}
@@ -289,7 +289,7 @@ class Dungeon (object):
             # Pick a common door material for the dungeon
             self.doormaterial = choice(
                 [
-                    materials.WoodenDoor,
+                    materials.OakDoor,
                     materials.SpruceDoor,
                     materials.BirchDoor,
                     materials.JungleDoor,
@@ -699,7 +699,7 @@ class Dungeon (object):
         # Nothing to attach to
         if not attached:
             return
-        self.setblock(pos, materials.Vines, props, soft=soft)
+        self.setblock(pos, materials.Vine, props, soft=soft)
         if not grow:
             return
         pos = pos.down(1)
@@ -709,7 +709,7 @@ class Dungeon (object):
                 soft = True
             else:
                 soft = False
-            self.setblock(pos, materials.Vines, props, soft=soft)
+            self.setblock(pos, materials.Vine, props, soft=soft)
             pos = pos.down(1)
             b = self.getblock(pos)
 
@@ -2157,8 +2157,7 @@ class Dungeon (object):
         # Blocks
         pm = pmeter.ProgressMeter()
         pm.init(num_blocks, label='Writing block buffer:')
-        sandbar_under = (materials.StillWater.block, materials.Water.block,
-                         materials.Ice.block)
+        sandbar_under = (materials.Water.block, materials.Ice.block)
         for block in list(self.blocks.values()):
             # Progress
             pm.update_left(num_blocks)

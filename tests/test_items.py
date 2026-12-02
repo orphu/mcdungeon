@@ -35,19 +35,19 @@ RANDOM_FLAGS = ('DYED', 'FORTUNE', 'RECIPE', 'WRITTEN', 'PAINT')
 # (1.12 kept these apart only by data value or block state, which the
 # upgrade loses for items). MCDungeon uses the item the name describes.
 ID_CORRECTIONS = {
-    'bed block': ('minecraft:red_bed', 'minecraft:white_bed'),
+    'red bed': ('minecraft:red_bed', 'minecraft:white_bed'),
     # MCDungeon 1.12's items.txt had Book as paper.
     'book': ('minecraft:book', 'minecraft:paper'),
-    'brick block': ('minecraft:bricks', 'minecraft:brick'),
-    'double fern': ('minecraft:large_fern', 'minecraft:tall_grass'),
-    'double tall grass': ('minecraft:tall_grass', 'minecraft:large_fern'),
+    'bricks': ('minecraft:bricks', 'minecraft:brick'),
+    'large fern': ('minecraft:large_fern', 'minecraft:tall_grass'),
+    'tall grass': ('minecraft:tall_grass', 'minecraft:large_fern'),
     'purple shulker box': ('minecraft:purple_shulker_box', 'minecraft:shulker_box'),
 }
 for _wood in ('acacia', 'birch', 'dark oak', 'jungle', 'spruce'):
-    ID_CORRECTIONS['upper %s wood slab' % _wood] = (
+    ID_CORRECTIONS['top %s slab' % _wood] = (
         'minecraft:%s_slab' % _wood.replace(' ', '_'), 'minecraft:oak_slab')
 for _stone in ('brick', 'cobblestone', 'nether brick', 'quartz', 'sandstone', 'stone brick'):
-    ID_CORRECTIONS['upper %s slab' % _stone] = (
+    ID_CORRECTIONS['top %s slab' % _stone] = (
         'minecraft:%s_slab' % _stone.replace(' ', '_'), 'minecraft:smooth_stone_slab')
 
 

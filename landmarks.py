@@ -34,8 +34,8 @@ class Clearing(object):
         self.offset.y = -self.offset.y
         self.biome = biome
         self.stone = materials.meta_stonedungeon
-        self.stonesteps = materials.StoneStairs
-        self.stoneslab = materials.StoneSlab
+        self.stonesteps = materials.CobblestoneStairs
+        self.stoneslab = materials.SmoothStoneSlab
         # If we're in a desert biome, change to sandstone
         if biome in DESERT_BIOMES:
             self.stone = materials.Sandstone
@@ -98,7 +98,7 @@ class Clearing(object):
         if mat is None or mat is False or not isinstance(mat, materials.Material):
             print('Center material is %s' % mat)
             mat = materials.Dirt
-        if materials.is_air(mat) or mat.block == materials.StillWater.block:
+        if materials.is_air(mat) or mat.block == materials.Water.block:
             mat = materials.Dirt
             self.offset.y -= 1
             sel.pos.y += 1
@@ -165,14 +165,14 @@ class CircleOfSkulls(Clearing):
         p1 = p0.trans(size-1, 0, size-1)
         # Skull block materials. The head type and rotation are block state.
         skulls = (
-            (materials.MobHead, 100), # Plain Skull
+            (materials.SkeletonSkull, 100), # Plain Skull
             (materials.WitherSkeletonSkull, 5),  # Wither Skull
             (materials.PlayerHead, 1),  # Steve Head
         )
         counter = 0
         for p in iterate_ellipse(p0, p1):
             if( (p.x + p.z) % 2 == 0 ):
-                self.parent.setblock(p.up(1), materials.Fence)
+                self.parent.setblock(p.up(1), materials.OakFence)
                 # Abort if there is no skull here
                 if (random.randint(0,100) < 33):
                     continue
@@ -232,25 +232,25 @@ class SmallCottage(Clearing):
         self.parent.setblock(self.offset+Vec(5,-2,8),self.stonesteps)
 
         # add bed
-        self.parent.setblock(self.offset+Vec(9 ,-1,7),materials.BedBlock,{'facing': blockprops.EAST, 'part': 'foot'})
-        self.parent.setblock(self.offset+Vec(10,-1,7),materials.BedBlock,{'facing': blockprops.EAST, 'part': 'head'})
+        self.parent.setblock(self.offset+Vec(9 ,-1,7),materials.RedBed,{'facing': blockprops.EAST, 'part': 'foot'})
+        self.parent.setblock(self.offset+Vec(10,-1,7),materials.RedBed,{'facing': blockprops.EAST, 'part': 'head'})
 		
         if self._ruined is False:
             # if not ruined, add roof, door and window
             self.parent.setblock(self.offset+Vec(10,-1,9),materials.CraftingTable)
             self.parent.setblock(self.offset+Vec(7,-2,10),materials.GlassPane)
             self.parent.setblock(self.offset+Vec(9,-2,6),materials.GlassPane)
-            self.parent.setblock(self.offset+Vec(9,-1,10),materials.WoodenDoor,blockprops.door(blockprops.NORTH, upper=False, hinge='right'))
-            self.parent.setblock(self.offset+Vec(9,-2,10),materials.WoodenDoor,blockprops.door(blockprops.NORTH, upper=True, hinge='right'))
+            self.parent.setblock(self.offset+Vec(9,-1,10),materials.OakDoor,blockprops.door(blockprops.NORTH, upper=False, hinge='right'))
+            self.parent.setblock(self.offset+Vec(9,-2,10),materials.OakDoor,blockprops.door(blockprops.NORTH, upper=True, hinge='right'))
             for x in range(6):
-                self.parent.setblock(self.offset+Vec(6+x,-3,10),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
-                self.parent.setblock(self.offset+Vec(6+x,-4,9),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
-                self.parent.setblock(self.offset+Vec(6+x,-3,6),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
-                self.parent.setblock(self.offset+Vec(6+x,-4,7),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
-                self.parent.setblock(self.offset+Vec(6+x,-5,8),materials.SpruceWoodSlab,soft=False)
+                self.parent.setblock(self.offset+Vec(6+x,-3,10),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,9),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-3,6),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,7),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
+                self.parent.setblock(self.offset+Vec(6+x,-5,8),materials.SpruceSlab,soft=False)
             # add table
-            self.parent.setblock(self.offset+Vec(8,-1,8),materials.Fence)
-            self.parent.setblock(self.offset+Vec(8,-2,8),materials.WoodenPressurePlate)
+            self.parent.setblock(self.offset+Vec(8,-1,8),materials.OakFence)
+            self.parent.setblock(self.offset+Vec(8,-2,8),materials.OakPressurePlate)
 
             if self._abandoned is True:
                 # if abandoned, add cobwebs (parent function) voxels relative
@@ -324,7 +324,7 @@ class SignPost(Clearing):
                 self.parent.setblock(self.offset + Vec(8, 0, 8), self.stone)
         except:
             print('Cannot identify central material')
-        self.parent.setblock(self.offset + Vec(8, -1, 8), materials.SignPost, {'rotation': str(random.randint(0,7))})
+        self.parent.setblock(self.offset + Vec(8, -1, 8), materials.OakSign, {'rotation': str(random.randint(0,7))})
         self.parent.addsign(self.offset + Vec(8,-1,8), "", 
             self.parent.owner, 
             '- was here -', 
@@ -453,7 +453,7 @@ class Memorial(Clearing):
         # Place the item frame.
         self.parent.addentity(framed_painting)
 
-        self.parent.setblock(self.offset + Vec(8,-2,9), materials.WallSign, {'facing': blockprops.SOUTH})
+        self.parent.setblock(self.offset + Vec(8,-2,9), materials.OakWallSign, {'facing': blockprops.SOUTH})
         self.parent.addsign(self.offset + Vec(8,-2,9), 
             'In memory of', 
             picof, 
@@ -577,7 +577,7 @@ class Well(Clearing):
             for z in range(7,10):
               self.parent.setblock(self.offset+Vec(x,i,z),self.stone, soft=False)
         for i in range(0,6):
-          self.parent.setblock(self.offset+Vec(8,i,8),materials.StillWater, soft=False)
+          self.parent.setblock(self.offset+Vec(8,i,8),materials.Water, soft=False)
         # mouth
         self.parent.setblock(self.offset+Vec(8,-1,8),materials.Air)
         # secret room
@@ -588,8 +588,8 @@ class Well(Clearing):
         self.parent.setblock(self.offset + Vec(5,4,8), materials.Torch)
                 
         # secret door
-        self.parent.setblock(self.offset+Vec(7,3,8),materials.WallSign,{'facing': blockprops.NORTH})
-        self.parent.setblock(self.offset+Vec(7,4,8),materials.WallSign,{'facing': blockprops.NORTH})
+        self.parent.setblock(self.offset+Vec(7,3,8),materials.OakWallSign,{'facing': blockprops.NORTH})
+        self.parent.setblock(self.offset+Vec(7,4,8),materials.OakWallSign,{'facing': blockprops.NORTH})
         self.parent.addsign(self.offset+Vec(7,3,8), "", 
             self.parent.owner, 
             "- was here -", 
@@ -599,14 +599,14 @@ class Well(Clearing):
             "Treasure", 
             "Room")
         # roof
-        self.parent.setblock(self.offset+Vec(7,-2,8),materials.Fence)
-        self.parent.setblock(self.offset+Vec(9,-2,8),materials.Fence)
+        self.parent.setblock(self.offset+Vec(7,-2,8),materials.OakFence)
+        self.parent.setblock(self.offset+Vec(9,-2,8),materials.OakFence)
         for x in range(7,10):
-            self.parent.setblock(self.offset+Vec(x,-3,7),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
-            self.parent.setblock(self.offset+Vec(x,-3,9),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
-            self.parent.setblock(self.offset+Vec(x,-4,8),materials.SpruceWoodSlab)
-        self.parent.setblock(self.offset+Vec(7,-3,8),materials.SpruceWoodPlanks)
-        self.parent.setblock(self.offset+Vec(9,-3,8),materials.SpruceWoodPlanks)
+            self.parent.setblock(self.offset+Vec(x,-3,7),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
+            self.parent.setblock(self.offset+Vec(x,-3,9),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
+            self.parent.setblock(self.offset+Vec(x,-4,8),materials.SpruceSlab)
+        self.parent.setblock(self.offset+Vec(7,-3,8),materials.SprucePlanks)
+        self.parent.setblock(self.offset+Vec(9,-3,8),materials.SprucePlanks)
         
         _descs = ( 
             'a well',
@@ -679,25 +679,25 @@ class Forge(Clearing):
             # if not ruined, add table and roof
             self.parent.setblock(self.offset+Vec(10,-1,10),materials.CraftingTable)
             for x in range(6):
-                self.parent.setblock(self.offset+Vec(6+x,-4,10),materials.SpruceWoodStairs,blockprops.stairs(blockprops.NORTH))
-                self.parent.setblock(self.offset+Vec(6+x,-4,6),materials.SpruceWoodStairs,blockprops.stairs(blockprops.SOUTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,10),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,6),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
                 for i in range(3):
-                    self.parent.setblock(self.offset+Vec(6+x,-5,7+i),materials.SpruceWoodSlab,soft=False)
+                    self.parent.setblock(self.offset+Vec(6+x,-5,7+i),materials.SpruceSlab,soft=False)
             for i in range(3):
-                self.parent.setblock(self.offset+Vec(6,-4,7+i),materials.SpruceWoodPlanks,soft=False)
-                self.parent.setblock(self.offset+Vec(11,-4,7+i),materials.SpruceWoodPlanks,soft=False)
+                self.parent.setblock(self.offset+Vec(6,-4,7+i),materials.SprucePlanks,soft=False)
+                self.parent.setblock(self.offset+Vec(11,-4,7+i),materials.SprucePlanks,soft=False)
             # add table
-            self.parent.setblock(self.offset+Vec(7,-1,10),materials.Fence)
-            self.parent.setblock(self.offset+Vec(7,-2,10),materials.WoodenPressurePlate)
+            self.parent.setblock(self.offset+Vec(7,-1,10),materials.OakFence)
+            self.parent.setblock(self.offset+Vec(7,-2,10),materials.OakPressurePlate)
             # add door
-            self.parent.setblock(self.offset+Vec(11,-1,8),materials.WoodenDoor,blockprops.door(blockprops.WEST, upper=False, hinge='left'))
-            self.parent.setblock(self.offset+Vec(11,-2,8),materials.WoodenDoor,blockprops.door(blockprops.WEST, upper=True, hinge='left'))
+            self.parent.setblock(self.offset+Vec(11,-1,8),materials.OakDoor,blockprops.door(blockprops.WEST, upper=False, hinge='left'))
+            self.parent.setblock(self.offset+Vec(11,-2,8),materials.OakDoor,blockprops.door(blockprops.WEST, upper=True, hinge='left'))
             # Add fence
-            self.parent.setblock(self.offset+Vec(6,-1,11),materials.Fence)
-            self.parent.setblock(self.offset+Vec(11,-1,11),materials.Fence)
+            self.parent.setblock(self.offset+Vec(6,-1,11),materials.OakFence)
+            self.parent.setblock(self.offset+Vec(11,-1,11),materials.OakFence)
             for i in range(6,12):
-                self.parent.setblock(self.offset+Vec(i,-1,12),materials.Fence)
-            self.parent.setblock(self.offset+Vec(9,-1,12),materials.FenceGate)
+                self.parent.setblock(self.offset+Vec(i,-1,12),materials.OakFence)
+            self.parent.setblock(self.offset+Vec(9,-1,12),materials.OakFenceGate)
 
             if self._abandoned is True:
                 # if abandoned, add cobwebs (parent function) voxels relative
@@ -705,13 +705,13 @@ class Forge(Clearing):
                 # obsidian in forge
                 self.parent.setblock(self.offset+Vec(7,-1,7),materials.Obsidian)
                 # anvil
-                self.parent.setblock(self.offset+Vec(9,-1,7),materials.AnvilSlightlyDmg,{'facing': blockprops.WEST})
+                self.parent.setblock(self.offset+Vec(9,-1,7),materials.ChippedAnvil,{'facing': blockprops.WEST})
             else:
                 # if not abandoned, add torches inside
                 self.parent.setblock(self.offset + Vec(10,-3,10), materials.WallTorch, {'facing': blockprops.WEST})
                 self.parent.setblock(self.offset + Vec(7,-3,10), materials.WallTorch, {'facing': blockprops.EAST})
                 # lava in forge
-                self.parent.setblock(self.offset+Vec(7,-1,7),materials.StillLava)
+                self.parent.setblock(self.offset+Vec(7,-1,7),materials.Lava)
                 # anvil
                 self.parent.setblock(self.offset+Vec(9,-1,7),materials.Anvil,{'facing': blockprops.WEST})
                 # add villager
@@ -728,7 +728,7 @@ class Forge(Clearing):
             # obsidian in forge
             self.parent.setblock(self.offset+Vec(7,-1,7),materials.Obsidian)
             # anvil
-            self.parent.setblock(self.offset+Vec(9,-1,7),materials.AnvilVeryDmg,{'facing': blockprops.WEST})
+            self.parent.setblock(self.offset+Vec(9,-1,7),materials.DamagedAnvil,{'facing': blockprops.WEST})
 
     def describe (self):
         return "a blacksmith's forge"
@@ -797,7 +797,7 @@ class Graveyard(Clearing):
             steps = materials.RedSandstoneStairs
             slab  = materials.RedSandstoneSlab
         elif mtype==1:
-            stone = materials.ChiseledQuartz
+            stone = materials.ChiseledQuartzBlock
             steps = materials.QuartzStairs
             slab  = materials.QuartzSlab  
         elif mtype==2:
@@ -805,9 +805,9 @@ class Graveyard(Clearing):
             steps = self.stonesteps
             slab  = self.stoneslab
         elif mtype==3:
-            stone = materials.OakWoodPlanks
-            steps = materials.OakWoodStairs
-            slab  = materials.OakWoodSlab
+            stone = materials.OakPlanks
+            steps = materials.OakStairs
+            slab  = materials.OakSlab
         else:
             stone = self.stone
             steps = self.stonesteps
@@ -828,7 +828,7 @@ class Graveyard(Clearing):
             self.parent.setblock(self.offset + pos + Vec(0,-2,1), stone)
         elif gtype==2:
             self.parent.setblock(self.offset + pos + Vec(0,-1,1), stone)
-            self.parent.setblock(self.offset + pos + Vec(0,-2,1), materials.Fence)                  
+            self.parent.setblock(self.offset + pos + Vec(0,-2,1), materials.OakFence)                  
         elif gtype==3:
             self.parent.setblock(self.offset + pos + Vec(0,-1,1), stone)
             self.parent.setblock(self.offset + pos + Vec(0,-2,1), slab)
@@ -847,8 +847,8 @@ class Graveyard(Clearing):
             self.parent.setblock(self.offset + pos + Vec(1,0,1), dirt, soft=False)
             self.parent.setblock(self.offset + pos + Vec(2,0,1), dirt, soft=False)
             # coffin
-            self.parent.setblock(self.offset + pos + Vec(1,1,1), materials.OakWoodPlanks, soft=False)
-            self.parent.setblock(self.offset + pos + Vec(2,1,1), materials.OakWoodPlanks, soft=False)
+            self.parent.setblock(self.offset + pos + Vec(1,1,1), materials.OakPlanks, soft=False)
+            self.parent.setblock(self.offset + pos + Vec(2,1,1), materials.OakPlanks, soft=False)
             # flower on grave
             if random.randint(0,100) < 50:
                 flowers = ("poppy", "blue orchid", "allium", "azure bluet",
@@ -861,7 +861,7 @@ class Graveyard(Clearing):
         # marker: same graves are unmarked
         if random.randint(0,100)>5:
             self._graves.append( [ grave_name, pos + Vec(0,1,1) ] )
-            self.parent.setblock(self.offset + pos + Vec(1,-1,1), materials.WallSign, {'facing': blockprops.EAST})
+            self.parent.setblock(self.offset + pos + Vec(1,-1,1), materials.OakWallSign, {'facing': blockprops.EAST})
             self.parent.addsign(self.offset + pos + Vec(1,-1,1), 
 			    'Here lies', 
 			    grave_name, 
@@ -878,8 +878,8 @@ class Graveyard(Clearing):
             for z in range(4,14,2):
                 self.add_grave(Vec(x,0,z))
         for p in iterate_four_walls(self.offset + Vec(3,-1,3), self.offset + Vec(13,-1,14), 0):
-            self.parent.setblock(p, materials.Fence)
-        self.parent.setblock(self.offset+Vec(13,-1,9), materials.FenceGate,{'facing': blockprops.EAST})
+            self.parent.setblock(p, materials.OakFence)
+        self.parent.setblock(self.offset+Vec(13,-1,9), materials.OakFenceGate,{'facing': blockprops.EAST})
 
     def describe (self):
         return "a graveyard"

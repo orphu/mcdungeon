@@ -18,37 +18,59 @@ def test_every_material_is_a_valid_26_3_state():
 
 
 @pytest.mark.parametrize('name,state', [
-    # Converted from 1.12 by the game's own upgrade
-    ('StoneBrick', 'minecraft:stone_bricks'),
-    ('MossyStoneBrick', 'minecraft:mossy_stone_bricks'),
-    ('StoneSlab', 'minecraft:smooth_stone_slab[type=bottom,waterlogged=false]'),
-    ('StoneStairs', 'minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]'),
-    ('UpperStoneBrickSlab', 'minecraft:stone_brick_slab[type=top,waterlogged=false]'),
-    ('TallGrass', 'minecraft:short_grass'),
-    ('SmoothSandstone', 'minecraft:cut_sandstone'),
-    ('WallSign', 'minecraft:oak_wall_sign[facing=north,waterlogged=false]'),
-    # Overrides where the upgrade had no tile entity or neighbours to go on
+    ('StoneBricks', 'minecraft:stone_bricks'),
+    ('MossyStoneBricks', 'minecraft:mossy_stone_bricks'),
+    ('SmoothStoneSlab', 'minecraft:smooth_stone_slab[type=bottom,waterlogged=false]'),
+    ('StoneSlab', 'minecraft:stone_slab[type=bottom,waterlogged=false]'),
+    ('CobblestoneStairs', 'minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]'),
+    ('TopStoneBrickSlab', 'minecraft:stone_brick_slab[type=top,waterlogged=false]'),
+    ('ShortGrass', 'minecraft:short_grass'),
+    ('CutSandstone', 'minecraft:cut_sandstone'),
+    ('SmoothSandstone', 'minecraft:smooth_sandstone'),
+    ('OakWallSign', 'minecraft:oak_wall_sign[facing=north,waterlogged=false]'),
     ('Torch', 'minecraft:torch'),
-    ('RedstoneTorchOn', 'minecraft:redstone_torch[lit=true]'),
+    ('RedstoneTorch', 'minecraft:redstone_torch[lit=true]'),
+    ('UnlitRedstoneTorch', 'minecraft:redstone_torch[lit=false]'),
     ('FlowerPot', 'minecraft:flower_pot'),
-    ('MobHead', 'minecraft:skeleton_skull[powered=false,rotation=0]'),
+    ('SkeletonSkull', 'minecraft:skeleton_skull[powered=false,rotation=0]'),
     ('PurpleShulkerBox', 'minecraft:purple_shulker_box[facing=up]'),
-    ('AnvilVeryDmg', 'minecraft:damaged_anvil[facing=north]'),
-    ('DoubleFern', 'minecraft:large_fern[half=lower]'),
-    # Blocks added since 1.12
+    ('DamagedAnvil', 'minecraft:damaged_anvil[facing=north]'),
+    ('LargeFern', 'minecraft:large_fern[half=lower]'),
     ('WallTorch', 'minecraft:wall_torch[facing=north]'),
     ('DeepslateBricks', 'minecraft:deepslate_bricks'),
-    ('PlainStoneSlab', 'minecraft:stone_slab[type=bottom,waterlogged=false]'),
     ('PottedPoppy', 'minecraft:potted_poppy'),
 ])
 def test_material_states(name, state):
     assert getattr(materials, name).state == BlockState.parse(state)
 
 
+# Words in front of a block's name that tell its extra materials apart,
+# from the state they have: Top Oak Slab, Lit Furnace...
+QUALIFIERS = {'top': ('type', 'top'), 'double': ('type', 'double'), 'lit': ('lit', 'true'),
+              'unlit': ('lit', 'false'), 'powered': ('powered', 'true'),
+              'inverted': ('inverted', 'true')}
+
+
+def test_materials_are_named_after_their_blocks():
+    p = configparser.ConfigParser(strict=False, interpolation=None)
+    p.read(os.path.join(ROOT, 'materials.cfg'))
+    wrong = []
+    for sec in p.sections():
+        state = BlockState.parse(p.get(sec, 'state'))
+        words = sec.lower().split()
+        while words[0] in QUALIFIERS and '_'.join(words) != state.name.split(':')[1]:
+            k, v = QUALIFIERS[words.pop(0)]
+            if state[k] != v:
+                wrong.append((sec, str(state)))
+        if '_'.join(words) != state.name.split(':')[1]:
+            wrong.append((sec, str(state)))
+    assert wrong == []
+
+
 def test_lookups():
-    assert materials.materialByName('Stone Brick') is materials.StoneBrick
+    assert materials.materialByName('Stone Bricks') is materials.StoneBricks
     assert materials.materialByName('no such material') is None
-    assert materials.materialByState(BlockState('stone_bricks')) is materials.StoneBrick
+    assert materials.materialByState(BlockState('stone_bricks')) is materials.StoneBricks
     # Any state of a block finds a material for that block.
     wall_torch = BlockState('wall_torch', {'facing': 'south'})
     assert materials.materialByState(wall_torch).block == 'minecraft:wall_torch'
@@ -56,7 +78,7 @@ def test_lookups():
 
 
 def test_items():
-    assert materials.StoneBrick.item == 'minecraft:stone_bricks'
+    assert materials.StoneBricks.item == 'minecraft:stone_bricks'
     assert materials.WallTorch.item == 'minecraft:torch'
     assert materials.RedstoneWire.item == 'minecraft:redstone'
     assert materials.Water.item is None
@@ -87,21 +109,21 @@ def test_with_props():
     assert s['facing'] == 'west' and s['half'] == 'top'
     assert materials.StoneBrickStairs.with_props(None) is materials.StoneBrickStairs.state
     with pytest.raises(ValueError):
-        materials.StoneBrick.with_props({'facing': 'west'})
+        materials.StoneBricks.with_props({'facing': 'west'})
 
 
 def test_coloured():
-    assert materials.coloured(materials.Wool, 'red').block == 'minecraft:red_wool'
-    assert materials.coloured(materials.Wool, 'light_blue').block == 'minecraft:light_blue_wool'
-    assert materials.coloured(materials.WhiteStainedClay, 'black').block == 'minecraft:black_terracotta'
-    banner = materials.coloured(materials.WallBanner, 'cyan')
+    assert materials.coloured(materials.WhiteWool, 'red').block == 'minecraft:red_wool'
+    assert materials.coloured(materials.WhiteWool, 'light_blue').block == 'minecraft:light_blue_wool'
+    assert materials.coloured(materials.WhiteTerracotta, 'black').block == 'minecraft:black_terracotta'
+    banner = materials.coloured(materials.WhiteWallBanner, 'cyan')
     assert banner.block == 'minecraft:cyan_wall_banner'
-    assert materials.coloured(materials.coloured(materials.Wool, 'light_gray'), 'gray').block == \
+    assert materials.coloured(materials.coloured(materials.WhiteWool, 'light_gray'), 'gray').block == \
         'minecraft:gray_wool'
     with pytest.raises(ValueError):
         materials.coloured(materials.Stone, 'red')
     with pytest.raises(ValueError):
-        materials.coloured(materials.Wool, 14)
+        materials.coloured(materials.WhiteWool, 14)
 
 
 def test_meta_materials_produce_valid_states():

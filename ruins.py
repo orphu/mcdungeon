@@ -359,7 +359,7 @@ class StepPyramid(Blank):
     def render(self):
         # Biome materials
         if self.parent.parent.biome in _desert_biomes:
-            mat_ext = materials.SmoothSandstone
+            mat_ext = materials.CutSandstone
             mat_block = materials.meta_decoratedsandstone
             mat_ruins = materials.meta_decoratedsandstone
             mat_stair = materials.SandstoneStairs
@@ -373,7 +373,7 @@ class StepPyramid(Blank):
             mat_slab = materials.QuartzSlab
             mat_floor = materials.PackedIce
         elif self.parent.parent.biome in _mesa_biomes:
-            mat_ext = materials.SmoothRedSandstone
+            mat_ext = materials.CutRedSandstone
             mat_block = materials.meta_decoratedredsandstone
             mat_ruins = materials.meta_decoratedredsandstone
             mat_stair = materials.RedSandstoneStairs
@@ -383,7 +383,7 @@ class StepPyramid(Blank):
             mat_ext = materials.meta_mossycobble
             mat_block = materials.meta_mossycobble
             mat_ruins = materials.meta_mossystonebrick
-            mat_stair = materials.StoneStairs
+            mat_stair = materials.CobblestoneStairs
             mat_slab = materials.StoneBrickSlab
             mat_floor = materials.Stone
         else:
@@ -391,7 +391,7 @@ class StepPyramid(Blank):
             mat_block = materials.meta_mossystonebrick
             mat_ruins = materials.meta_mossystonebrick
             mat_stair = materials.StoneBrickStairs
-            mat_slab = materials.StoneSlab
+            mat_slab = materials.SmoothStoneSlab
             mat_floor = materials.Stone
 
         c1 = self.loc
@@ -474,10 +474,10 @@ class StepPyramid(Blank):
                 ):
             self.parent.parent.setblock(p, materials._wall)
         for p in iterate_four_walls(start, start.trans(5, 0, 5), 0):
-            self.parent.parent.setblock(p, materials.StoneSlab)
-        mat = materials.OakWoodSlab
+            self.parent.parent.setblock(p, materials.SmoothStoneSlab)
+        mat = materials.OakSlab
         if random.randint(1, 100) <= 50:
-            mat = materials.StoneSlab
+            mat = materials.SmoothStoneSlab
         for p in iterate_spiral(Vec(start.x + 1, 7, start.z + 1),
                                 Vec(start.x + 5, 7, start.z + 5),
                                 (abs(c1.y) + 3) * 2):
@@ -729,13 +729,13 @@ class StepPyramid(Blank):
                                                 materials.ChiseledSandstone)
                 for y in range(2):
                     self.parent.parent.setblock(c1.trans(20, -26 - y, 20),
-                                                materials.Fence)
+                                                materials.OakFence)
                     self.parent.parent.setblock(c1.trans(43, -26 - y, 20),
-                                                materials.Fence)
+                                                materials.OakFence)
                     self.parent.parent.setblock(c3.trans(-20, -26 - y, -20),
-                                                materials.Fence)
+                                                materials.OakFence)
                     self.parent.parent.setblock(c3.trans(-43, -26 - y, -20),
-                                                materials.Fence)
+                                                materials.OakFence)
         # swamps and jungles are myan-like
         elif self.parent.parent.biome in _swamp_jungle_biomes:
             # Supports
@@ -772,7 +772,7 @@ class StepPyramid(Blank):
             # Roof
             for p in iterate_cube(c1.trans(29, -32, 29),
                                   c3.trans(-29, -32, -29)):
-                self.parent.parent.setblock(p, materials.ChiseledStoneBrick)
+                self.parent.parent.setblock(p, materials.ChiseledStoneBricks)
             for p in iterate_cube(c1.trans(29, -28, 29),
                                   c3.trans(-29, -28, -29)):
                 self.parent.parent.setblock(p, mat_floor)
@@ -851,12 +851,12 @@ class RoundTowerEntrance(Blank):
                 self._stair = materials.QuartzStairs
             # Mesas
             elif self.parent.parent.biome in _mesa_biomes:
-                self._mat = materials.HardenedClay
-                self._stair = materials.OakWoodStairs
+                self._mat = materials.Terracotta
+                self._stair = materials.OakStairs
             # Swamps and such
             elif self.parent.parent.biome in _swamp_jungle_biomes:
                 self._mat = materials.meta_mossycobble
-                self._stair = materials.StoneStairs
+                self._stair = materials.CobblestoneStairs
 
         # The room floor Y location
         room_floor = self.parent.loc.y + self.parent.parent.room_height - 3
@@ -959,21 +959,21 @@ class RoundTowerEntrance(Blank):
         # Internal columns
         for p in iterate_cube(Vec(b1.x + 1, elev, b1.z + 1),
                               Vec(b1.x + 1, clev, b1.z + 1)):
-            self.parent.parent.setblock(p, materials.StoneDoubleSlab)
+            self.parent.parent.setblock(p, materials.DoubleSmoothStoneSlab)
         for p in iterate_cube(Vec(b2.x - 1, elev, b2.z + 1),
                               Vec(b2.x - 1, clev, b2.z + 1)):
-            self.parent.parent.setblock(p, materials.StoneDoubleSlab)
+            self.parent.parent.setblock(p, materials.DoubleSmoothStoneSlab)
         for p in iterate_cube(Vec(b3.x - 1, elev, b3.z - 1),
                               Vec(b3.x - 1, clev, b3.z - 1)):
-            self.parent.parent.setblock(p, materials.StoneDoubleSlab)
+            self.parent.parent.setblock(p, materials.DoubleSmoothStoneSlab)
         for p in iterate_cube(Vec(b4.x + 1, elev, b4.z - 1),
                               Vec(b4.x + 1, clev, b4.z - 1)):
-            self.parent.parent.setblock(p, materials.StoneDoubleSlab)
+            self.parent.parent.setblock(p, materials.DoubleSmoothStoneSlab)
         # (re)draw the staircase
         self.parent.parent.entrance.height = abs(room_floor - elev - 1)
-        mat = materials.OakWoodSlab
+        mat = materials.OakSlab
         if random.randint(1, 100) <= 50:
-            mat = materials.StoneSlab
+            mat = materials.SmoothStoneSlab
         for p in iterate_spiral(Vec(start.x, room_floor + 4, start.z),
                                 Vec(start.x + 4, room_floor + 4, start.z + 4),
                                 (room_floor - blev) * 2):
@@ -1061,7 +1061,7 @@ class SquareTowerEntrance(Blank):
             # Desert
             if self.parent.parent.biome in _desert_biomes:
                 self._mat = materials.meta_decoratedsandstone
-                self._support = materials.OakWoodStairs
+                self._support = materials.OakStairs
                 self._stair = materials.SandstoneStairs
             # Ice Spikes
             elif self.parent.parent.biome in _ice_biomes:
@@ -1070,14 +1070,14 @@ class SquareTowerEntrance(Blank):
                 self._stair = materials.QuartzStairs
             # Mesas
             elif self.parent.parent.biome in _mesa_biomes:
-                self._mat = materials.HardenedClay
-                self._support = materials.OakWoodStairs
-                self._stair = materials.OakWoodStairs
+                self._mat = materials.Terracotta
+                self._support = materials.OakStairs
+                self._stair = materials.OakStairs
             # Swamps and such
             elif self.parent.parent.biome in _swamp_jungle_biomes:
                 self._mat = materials.meta_mossycobble
-                self._support = materials.StoneStairs
-                self._stair = materials.StoneStairs
+                self._support = materials.CobblestoneStairs
+                self._stair = materials.CobblestoneStairs
 
         # The room floor Y location
         room_floor = self.parent.loc.y + self.parent.parent.room_height - 3
@@ -1186,9 +1186,9 @@ class SquareTowerEntrance(Blank):
             self.parent.parent.setblock(p, materials.Air)
         # (re)draw the staircase
         self.parent.parent.entrance.height = abs(room_floor - elev - 1)
-        mat = materials.OakWoodSlab
+        mat = materials.OakSlab
         if random.randint(1, 100) <= 50:
-            mat = materials.StoneSlab
+            mat = materials.SmoothStoneSlab
         for p in iterate_spiral(Vec(start.x, room_floor + 4, start.z),
                                 Vec(start.x + 4, room_floor + 4, start.z + 4),
                                 (room_floor - blev) * 2):
@@ -1294,7 +1294,7 @@ class SquareTowerEntranceCobble(SquareTowerEntrance):
     _name = 'squaretowerentrancecobble'
     _ruin = False
     _mat = materials.meta_mossycobble
-    _stair = materials.StoneStairs
+    _stair = materials.CobblestoneStairs
     _biome = False
 
 
@@ -1302,7 +1302,7 @@ class RuinedSquareTowerEntranceCobble(SquareTowerEntrance):
     _name = 'ruinedsquaretowerentrancecobble'
     _ruin = True
     _mat = materials.meta_mossycobble
-    _stair = materials.StoneStairs
+    _stair = materials.CobblestoneStairs
     _biome = False
 
 
@@ -1316,7 +1316,7 @@ class RoundTowerEntranceCobble(RoundTowerEntrance):
     _name = 'roundtowerentrancecobble'
     _ruin = False
     _mat = materials.meta_mossycobble
-    _stair = materials.StoneStairs
+    _stair = materials.CobblestoneStairs
     _biome = False
 
 
@@ -1324,7 +1324,7 @@ class RuinedRoundTowerEntranceCobble(RoundTowerEntrance):
     _name = 'ruinedroundtowerentrancecobble'
     _ruin = True
     _mat = materials.meta_mossycobble
-    _stair = materials.StoneStairs
+    _stair = materials.CobblestoneStairs
     _biome = False
 
 
@@ -1369,14 +1369,14 @@ class RuinedFane(Blank):
 
     def render(self):
 
-        wall = materials.StoneBrick
+        wall = materials.StoneBricks
         buttress = materials.Cobblestone
-        buttressStair = materials.StoneStairs
+        buttressStair = materials.CobblestoneStairs
         soil = materials.Dirt
-        topsoil = materials.Grass
+        topsoil = materials.GrassBlock
         floor = materials.Stone
-        singleSlab = materials.StoneSlab
-        doubleSlab = materials.StoneDoubleSlab
+        singleSlab = materials.SmoothStoneSlab
+        doubleSlab = materials.DoubleSmoothStoneSlab
         stair = materials.StoneBrickStairs
 
         N = stairs(NORTH)  # North ascending stair
@@ -1386,7 +1386,7 @@ class RuinedFane(Blank):
 
         # Desert
         if self.parent.parent.biome in _desert_biomes:
-            wall = materials.SmoothSandstone
+            wall = materials.CutSandstone
             buttress = materials.Sandstone
             buttressStair = materials.SandstoneStairs
             soil = materials.Sand
@@ -1394,7 +1394,7 @@ class RuinedFane(Blank):
             floor = materials.Stone
             singleSlab = materials.SandstoneSlab
             doubleSlab = materials.ChiseledSandstone
-            stair = materials.OakWoodStairs
+            stair = materials.OakStairs
         # Ice Spikes
         elif self.parent.parent.biome in _ice_biomes:
             wall = materials.PackedIce
@@ -1404,19 +1404,19 @@ class RuinedFane(Blank):
             topsoil = materials.SnowBlock
             floor = materials.SnowBlock
             singleSlab = materials.QuartzSlab
-            doubleSlab = materials.ChiseledQuartz
+            doubleSlab = materials.ChiseledQuartzBlock
             stair = materials.QuartzStairs
         # Mesas
         elif self.parent.parent.biome in _mesa_biomes:
-            wall = materials.HardenedClay
-            buttress = materials.HardenedClay
-            buttressStair = materials.OakWoodStairs
+            wall = materials.Terracotta
+            buttress = materials.Terracotta
+            buttressStair = materials.OakStairs
             soil = materials.RedSand
             topsoil = materials.RedSand
-            floor = materials.BrownStainedClay
-            singleSlab = materials.OrangeStainedClay
-            doubleSlab = materials.OrangeStainedClay
-            stair = materials.OakWoodStairs
+            floor = materials.BrownTerracotta
+            singleSlab = materials.OrangeTerracotta
+            doubleSlab = materials.OrangeTerracotta
+            stair = materials.OakStairs
 
         # the fane is 2 chunks by 3 chunks
         # do we need to move it west or north?
@@ -1790,7 +1790,7 @@ class RuinedFane(Blank):
         estart = self.parent.loc.up(self.parent.parent.room_height - 3)
         for p in iterate_cube(estart.trans(6, 0, 6), estart.trans(9, -6, 9)):
             self.parent.parent.setblock(p, materials.Air)
-        mat = materials.StoneSlab
+        mat = materials.SmoothStoneSlab
         for p in iterate_spiral(
                 Vec(estart.x + 6, estart.y, estart.z + 6),
                 Vec(estart.x + 6 + 4, estart.y, estart.z + 6 + 4),
@@ -1808,10 +1808,10 @@ class RuinedFane(Blank):
 class Barrow(Blank):
     _name = 'barrow'
     _earth = materials.Dirt
-    _grass = materials.Grass
+    _grass = materials.GrassBlock
     _floor = materials.meta_mossycobble
-    _stones = materials.ChiseledStoneBrick
-    _tallgrass = materials.TallGrass
+    _stones = materials.ChiseledStoneBricks
+    _tallgrass = materials.ShortGrass
 
     _dnamesB = (
         ('{A}Cairn', 1),
@@ -1838,27 +1838,27 @@ class Barrow(Blank):
         # Desert
         if self.parent.parent.biome in _desert_biomes:
             self._earth = materials.Sandstone
-            self._grass = materials.SmoothSandstone
+            self._grass = materials.CutSandstone
             self._stones = materials.ChiseledSandstone
             self._tallgrass = materials.Air
         # Mesas
         elif self.parent.parent.biome in _mesa_biomes:
             self._earth = materials.RedSand
-            self._grass = materials.HardenedClay
-            self._stones = materials.BrownStainedClay
+            self._grass = materials.Terracotta
+            self._stones = materials.BrownTerracotta
             self._tallgrass = materials.Air
         # Ice spikes
         elif self.parent.parent.biome in _ice_biomes:
             self._earth = materials.SnowBlock
             self._grass = materials.SnowBlock
-            self._stones = materials.ChiseledQuartz
+            self._stones = materials.ChiseledQuartzBlock
             self._tallgrass = materials.PackedIce
         # Swamps, rivers, and jungles
         elif self.parent.parent.biome in _swamp_jungle_biomes:
             self._earth = materials.Dirt
-            self._grass = materials.Grass
-            self._stones = materials.ChiseledStoneBrick
-            self._tallgrass = materials.TallGrass
+            self._grass = materials.GrassBlock
+            self._stones = materials.ChiseledStoneBricks
+            self._tallgrass = materials.ShortGrass
 
         # The Dolmen will be 2x2 chunks.
         # Figure out if we have to move West or North to fit.
@@ -1978,7 +1978,7 @@ class Barrow(Blank):
         def addnameplate(p, name):
             if (
                 p in blocks and
-                blocks[p].material == materials.WallSign
+                blocks[p].material == materials.OakWallSign
             ):
                 self.parent.parent.addsign(p,
                                            '',
@@ -1987,10 +1987,10 @@ class Barrow(Blank):
                                            '')
 
         # Random wood slab types
-        woodslabs = (materials.OakWoodSlab,
-                     materials.SpruceWoodSlab,
-                     materials.BirchWoodSlab,
-                     materials.JungleWoodSlab)
+        woodslabs = (materials.OakSlab,
+                     materials.SpruceSlab,
+                     materials.BirchSlab,
+                     materials.JungleSlab)
         matsE = {
             'W': (woodslabs[random.randint(2, 3)], None),
             '-': (materials.StoneBrickSlab, blockprops.slab('top')),
@@ -2191,37 +2191,37 @@ class Barrow(Blank):
                     p = c1 + Vec(16, -4, 16) + Vec(x, y, 0)
                     name = self.parent.parent.namegen.genname()
                     ssb(p.n(1), materials.StoneBrickStairs, stairs(NORTH))
-                    ssb(p.n(2), materials.WallSign, {'facing': NORTH})
+                    ssb(p.n(2), materials.OakWallSign, {'facing': NORTH})
                     addnameplate(p.n(2), name)
                     ssb(p.s(1), materials.StoneBrickStairs, stairs(SOUTH))
-                    ssb(p.s(2), materials.WallSign, {'facing': SOUTH})
+                    ssb(p.s(2), materials.OakWallSign, {'facing': SOUTH})
                     addnameplate(p.s(2), name)
 
                     p = c1 + Vec(16, -4, 16) + Vec(-x, y, 0)
                     name = self.parent.parent.namegen.genname()
                     ssb(p.n(1), materials.StoneBrickStairs, stairs(NORTH))
-                    ssb(p.n(2), materials.WallSign, {'facing': NORTH})
+                    ssb(p.n(2), materials.OakWallSign, {'facing': NORTH})
                     addnameplate(p.n(2), name)
                     ssb(p.s(1), materials.StoneBrickStairs, stairs(SOUTH))
-                    ssb(p.s(2), materials.WallSign, {'facing': SOUTH})
+                    ssb(p.s(2), materials.OakWallSign, {'facing': SOUTH})
                     addnameplate(p.s(2), name)
 
                     p = c1 + Vec(16, -4, 16) + Vec(0, y, x)
                     name = self.parent.parent.namegen.genname()
                     ssb(p.e(1), materials.StoneBrickStairs, stairs(EAST))
-                    ssb(p.e(2), materials.WallSign, {'facing': EAST})
+                    ssb(p.e(2), materials.OakWallSign, {'facing': EAST})
                     addnameplate(p.e(2), name)
                     ssb(p.w(1), materials.StoneBrickStairs, stairs(WEST))
-                    ssb(p.w(2), materials.WallSign, {'facing': WEST})
+                    ssb(p.w(2), materials.OakWallSign, {'facing': WEST})
                     addnameplate(p.w(2), name)
 
                     p = c1 + Vec(16, -4, 16) + Vec(0, y, -x)
                     name = self.parent.parent.namegen.genname()
                     ssb(p.e(1), materials.StoneBrickStairs, stairs(EAST))
-                    ssb(p.e(2), materials.WallSign, {'facing': EAST})
+                    ssb(p.e(2), materials.OakWallSign, {'facing': EAST})
                     addnameplate(p.e(2), name)
                     ssb(p.w(1), materials.StoneBrickStairs, stairs(WEST))
-                    ssb(p.w(2), materials.WallSign, {'facing': WEST})
+                    ssb(p.w(2), materials.OakWallSign, {'facing': WEST})
                     addnameplate(p.w(2), name)
 
                 # Corpses
@@ -2348,14 +2348,14 @@ class Oasis(Blank):
         for p in pond.iterate_walls():
             q = c1 + Vec(p[0], 0, p[1])
             reeds.append(q)
-            sb(q, materials.Grass)
+            sb(q, materials.GrassBlock)
         # Second pass is where palms may grow.
         pond.reduce_map()
         palms = []
         for p in pond.iterate_walls():
             q = c1 + Vec(p[0], 0, p[1])
             palms.append(q)
-            sb(q, materials.Grass)
+            sb(q, materials.GrassBlock)
         pond.reduce_map()
 
         # Now progressively clear out space above.
@@ -2377,8 +2377,8 @@ class Oasis(Blank):
                 sb(p.up(2), materials.SugarCane)
                 sb(p.up(3), materials.SugarCane)
             elif random.randint(1, 100) <= 50:
-                sb(p.up(1), (materials.DeadTallGrass,
-                             materials.TallGrass,
+                sb(p.up(1), (materials.DeadBush,
+                             materials.ShortGrass,
                              materials.Fern)[random.randint(0, 2)])
 
         # Palms
@@ -2404,24 +2404,24 @@ class Oasis(Blank):
                     sb(p.up(h).w(2), materials.JungleLeaves)
                 # Trunk
                 for q in iterate_cube(p.up(1), p.up(h)):
-                    sb(q, materials.Jungle)
+                    sb(q, materials.JungleLog)
                 # 50% chance of a parrot in this tree (random color)
                 if random.randint(1, 100) <= 50:
                     parrot = get_entity_mob_tags(eid='parrot', Pos=p.up(h+1))
                     self.parent.parent.addentity(parrot)
             # No tree or reed has a 60% chance of being grass/fern/shrub
             elif random.randint(1, 100) <= 60:
-                sb(p.up(1), (materials.DeadTallGrass,
-                             materials.TallGrass,
+                sb(p.up(1), (materials.DeadBush,
+                             materials.ShortGrass,
                              materials.Fern)[random.randint(0, 2)])
 
         # Draw a little cistern around the stairwell.
         mats = [
-            materials.HardenedClay,
-            materials.WhiteStainedClay,
-            materials.OrangeStainedClay,
-            materials.YellowStainedClay,
-            materials.LightGrayStainedClay,
+            materials.Terracotta,
+            materials.WhiteTerracotta,
+            materials.OrangeTerracotta,
+            materials.YellowTerracotta,
+            materials.LightGrayTerracotta,
         ]
         random.shuffle(mats)
         st = c1 + Vec((self.pos.x - self.spos.x) * 16 + 5,
@@ -2477,7 +2477,7 @@ class CircularTower(Blank):
             mat = materials.meta_decoratedsandstone
         # Mesas
         elif self.parent.parent.biome in _mesa_biomes:
-            mat = materials.HardenedClay
+            mat = materials.Terracotta
         # Ice Spikes
         elif self.parent.parent.biome in _ice_biomes:
             mat = materials.PackedIce
@@ -2532,16 +2532,16 @@ class Arches(Blank):
             slab2 = materials.QuartzSlab
         # Mesas
         elif self.parent.parent.biome in _mesa_biomes:
-            mat = materials.HardenedClay
-            stair = materials.OakWoodStairs
-            slab1 = materials.HardenedClay
-            slab2 = materials.HardenedClay
+            mat = materials.Terracotta
+            stair = materials.OakStairs
+            slab1 = materials.Terracotta
+            slab2 = materials.Terracotta
         # Swamps and jungles are cobblestone
         elif self.parent.parent.biome in _desert_biomes:
             mat = materials.meta_mossycobble
-            stair = materials.StoneStairs
+            stair = materials.CobblestoneStairs
             slab1 = materials.CobblestoneSlab
-            slab2 = materials.StoneSlab
+            slab2 = materials.SmoothStoneSlab
         else:
             mat = materials.meta_mossystonebrick
             stair = materials.StoneBrickStairs
@@ -2625,12 +2625,12 @@ class HouseFrame(Blank):
             stair = materials.QuartzStairs
         # Mesas
         elif self.parent.parent.biome in _mesa_biomes:
-            mat = materials.HardenedClay
-            stair = materials.OakWoodStairs
+            mat = materials.Terracotta
+            stair = materials.OakStairs
         # Use cobblestone for jungle and swamp
         elif self.parent.parent.biome in _swamp_jungle_biomes:
             mat = materials.meta_mossycobble
-            stair = materials.StoneStairs
+            stair = materials.CobblestoneStairs
         # Otherwise use stone brick
         else:
             mat = materials.meta_mossystonebrick
@@ -2729,14 +2729,14 @@ class MazeEntrance(Blank):
     _name = 'mazeentrance'
     _biome = True
     _mats = {
-        'stone': ((materials.MossyStoneBrick, 7),
-                  (materials.CrackedStoneBrick, 2),
-                  (materials.ChiseledStoneBrick, 1)),
+        'stone': ((materials.MossyStoneBricks, 7),
+                  (materials.CrackedStoneBricks, 2),
+                  (materials.ChiseledStoneBricks, 1)),
         'desert': ((materials.Sandstone, 5),
-                   (materials.SmoothSandstone, 3),
+                   (materials.CutSandstone, 3),
                    (materials.ChiseledSandstone, 2)),
         'ice': ((materials.PackedIce, 8), (materials.Ice, 2)),
-        'mesa': ((materials.HardenedClay, 1), (materials.HardenedClay, 1))
+        'mesa': ((materials.Terracotta, 1), (materials.Terracotta, 1))
     }
     _size = 1
 

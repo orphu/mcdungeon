@@ -19,8 +19,8 @@ def test_helpers_make_valid_states():
             materials.StoneBrickStairs.with_props(bp.stairs(f, upside_down))
         for upper in (False, True):
             for hinge in ('left', 'right'):
-                materials.WoodenDoor.with_props(bp.door(f, upper, hinge))
-            materials.Trapdoor.with_props(bp.trapdoor(f, upper))
+                materials.OakDoor.with_props(bp.door(f, upper, hinge))
+            materials.OakTrapdoor.with_props(bp.trapdoor(f, upper))
         materials.OakWood.with_props({'axis': bp.axis_for(f)})
     for half in ('bottom', 'top', 'double'):
         materials.StoneBrickSlab.with_props(bp.slab(half))
@@ -44,9 +44,9 @@ def test_rotate_props():
 def test_rotated_props_stay_valid(turns):
     cases = [
         (materials.StoneBrickStairs, bp.stairs('north', True)),
-        (materials.SignPost, {'rotation': '5'}),
-        (materials.Fence, {'north': 'true', 'west': 'true'}),
-        (materials.Rails, {'shape': 'ascending_south'}),
+        (materials.OakSign, {'rotation': '5'}),
+        (materials.OakFence, {'north': 'true', 'west': 'true'}),
+        (materials.Rail, {'shape': 'ascending_south'}),
         (materials.OakWood, {'axis': 'x'}),
     ]
     for mat, props in cases:

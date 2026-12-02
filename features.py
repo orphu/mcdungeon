@@ -91,7 +91,7 @@ class Entrance(Blank):
         for p in iterate_cube(wstart.trans(5, 0, 1), wstart.trans(5, -3, 4)):
             self.parent.parent.setblock(p, materials.Air)
         # Draw the staircase
-        mat = materials.StoneSlab
+        mat = materials.SmoothStoneSlab
         for p in iterate_spiral(Vec(0, 0, 0),
                                 Vec(4, 0, 4),
                                 self.height * 2 + 2):
@@ -127,8 +127,8 @@ class Stairwell(Blank):
             for x in iterate_cube(start.trans(0, 0, 1), start.trans(5, -5, 4)):
                 self.parent.parent.setblock(x, materials.Air)
             mat = random.choice([
-                (materials.StoneStairs, materials.meta_mossycobble),
-                (materials.OakWoodStairs, materials.Wood),
+                (materials.CobblestoneStairs, materials.meta_mossycobble),
+                (materials.OakStairs, materials.OakLog),
                 (materials.StoneBrickStairs, materials.meta_stonedungeon)
             ])
             # Draw the steps
@@ -160,7 +160,7 @@ class TripleStairs(Stairwell):
         decos = ((materials.WaterCauldron, {'level': '2'}),
                  (materials.Torch, None),
                  (materials.FlowerPot, None),
-                 (materials.StoneDoubleSlab, None),
+                 (materials.DoubleSmoothStoneSlab, None),
                  (materials.Air, None))
 
         deco = random.choice(decos)
@@ -175,7 +175,7 @@ class TripleStairs(Stairwell):
         # using the following materials...
         mats = [
             (materials.Air, None),  # 0
-            (materials.StoneBrick, None),  # 1
+            (materials.StoneBricks, None),  # 1
             (materials.StoneBrickStairs, bp.stairs(bp.SOUTH, True)),  # 2 upside down ascending south
             (materials.StoneBrickStairs, bp.stairs(bp.EAST)),  # 3 ascending east
             (materials.StoneBrickStairs, bp.stairs(bp.WEST)),  # 4 ascending west
@@ -259,7 +259,7 @@ class TowerWithLadder(Stairwell):
 
         mats = [
             (materials.Air, None),  # 0
-            (materials.StoneBrick, None),  # 1
+            (materials.StoneBricks, None),  # 1
             (materials.Ladder, {'facing': bp.SOUTH}),  # 2 facing south
             (materials.Ladder, {'facing': bp.NORTH}),  # 3 facing north
             (materials.StoneBrickStairs, bp.stairs(bp.SOUTH, True)),  # 4 upside down ascending south
@@ -316,10 +316,10 @@ class Scaffolding(Stairwell):
 
         mats = [
             (materials.Air, None),  # 0
-            (materials.Fence, None),  # 1
-            (materials.OakWoodSlab, None),  # 2
-            (materials.OakWoodStairs, bp.stairs(bp.EAST)),  # 3 Acending East
-            (materials.OakWoodStairs, bp.stairs(bp.NORTH))  # 4 Ascending North
+            (materials.OakFence, None),  # 1
+            (materials.OakSlab, None),  # 2
+            (materials.OakStairs, bp.stairs(bp.EAST)),  # 3 Acending East
+            (materials.OakStairs, bp.stairs(bp.NORTH))  # 4 Ascending North
         ]
 
         template = [
@@ -436,24 +436,24 @@ class Columns(Blank):
 
     mats = (
         materials.Stone,
-        materials.Wood,
-        materials.Spruce,
-        materials.Jungle,
-        materials.Acacia,
-        materials.DarkOak,
+        materials.OakLog,
+        materials.SpruceLog,
+        materials.JungleLog,
+        materials.AcaciaLog,
+        materials.DarkOakLog,
         materials.ChiseledSandstone,
-        materials.SmoothSandstone,
+        materials.CutSandstone,
         materials.ChiseledRedSandstone,
-        materials.SmoothRedSandstone,
-        materials.StoneDoubleSlab,
+        materials.CutRedSandstone,
+        materials.DoubleSmoothStoneSlab,
         materials.Obsidian,
-        materials.StoneBrick,
+        materials.StoneBricks,
         materials.meta_mossycobblewall,
         materials.meta_mossystonebrick,
         materials.meta_stonedungeon,
         materials.IronBars,
-        materials.Fence,
-        materials.NetherBrick,
+        materials.OakFence,
+        materials.NetherBricks,
         materials.NetherBrickFence,
         materials.Glowstone,
         materials.Prismarine,
@@ -504,8 +504,7 @@ class Arcane(Blank):
                     dun.blocks[p.down(1)].material != materials.SoulSand and
                     dun.blocks[p.down(1)].material != materials.Water and
                     dun.blocks[p.down(1)].material != materials.Lava and
-                    dun.blocks[p.down(1)].material != materials.CobblestoneSlab and
-                    dun.blocks[p.down(1)].material != materials.StillWater):
+                    dun.blocks[p.down(1)].material != materials.CobblestoneSlab):
                 dun.setblock(p, mat)
         mode = random.choice(['one', 'boxes', 'conc'])
 
@@ -568,8 +567,7 @@ class Mushrooms(Blank):
                     dun.blocks[p].material == materials.Air and
                     dun.blocks[p.down(1)].material != materials.Farmland and
                     dun.blocks[p.down(1)].material != materials.SoulSand and
-                    dun.blocks[p.down(1)].material != materials.Water and
-                    dun.blocks[p.down(1)].material != materials.StillWater):
+                    dun.blocks[p.down(1)].material != materials.Water):
                 if mat == '':
                     mat = random.choice([materials.RedMushroom,
                                          materials.BrownMushroom,
@@ -619,18 +617,18 @@ class MessHall(Blank):
                         self.parent.canvasHeight() - 1,
                         z * self.parent.parent.room_size)
                     for q in iterate_cube(p + Vec(5, 0, 7), p + Vec(10, 0, 8)):
-                        sb(q, materials.Fence)
-                        sb(q.up(1), materials.WoodenPressurePlate)
+                        sb(q, materials.OakFence)
+                        sb(q.up(1), materials.OakPressurePlate)
                     # Seating
                     q = p + Vec(5, 0, 6)
                     o = random.randint(0, 1)
                     while o <= 5:
-                        sb(q.e(o), materials.OakWoodStairs, bp.stairs(bp.NORTH))
+                        sb(q.e(o), materials.OakStairs, bp.stairs(bp.NORTH))
                         o += random.randint(2, 3)
                     q = p + Vec(5, 0, 9)
                     o = random.randint(0, 1)
                     while o <= 5:
-                        sb(q.e(o), materials.OakWoodStairs, bp.stairs(bp.SOUTH))
+                        sb(q.e(o), materials.OakStairs, bp.stairs(bp.SOUTH))
                         o += random.randint(2, 3)
 
         # If the room is 1x1, stop here.
@@ -666,9 +664,9 @@ class Dais(Blank):
                                   materials.meta_mossystonebrick,
                                   materials.meta_stonedungeon,
                                   materials.Stone,
-                                  materials.StoneBrick])
+                                  materials.StoneBricks])
         steps = random.choice([materials.CobblestoneSlab,
-                               materials.StoneSlab,
+                               materials.SmoothStoneSlab,
                                materials.StoneBrickSlab])
         pfunc = iterate_cube
         sfunc = iterate_four_walls
@@ -684,13 +682,13 @@ class Dais(Blank):
         if torches:
             for p in (Vec(p0.x + 1, p0.y - 1, p0.z + 1), Vec(p1.x - 1, p0.y - 1, p1.z - 1),
                       Vec(p0.x + 1, p0.y - 1, p1.z - 1), Vec(p1.x - 1, p0.y - 1, p0.z + 1)):
-                self.parent.parent.setblock(p, materials.Fence)
-                self.parent.parent.setblock(p.up(1), materials.Fence)
+                self.parent.parent.setblock(p, materials.OakFence)
+                self.parent.parent.setblock(p.up(1), materials.OakFence)
                 self.parent.parent.setblock(p.up(2), materials.Torch)
         for p in pfunc(p0, p1):
             self.parent.parent.setblock(p.up(1), platform)
         for p in sfunc(p0, p1, 0):
-            if self.parent.parent.blocks[p.up(2)].material != materials.Fence:
+            if self.parent.parent.blocks[p.up(2)].material != materials.OakFence:
                 self.parent.parent.setblock(p.up(1), steps)
 
 
@@ -843,8 +841,8 @@ class SecretRoom(Blank):
             [materials.RedstoneWallTorch, rtorch(bp.WEST)],     # 7
             [materials._ceiling, None],             # 8
             [materials.StickyPiston, piston(bp.WEST)],          # 9 - pusher piston
-            [materials.RedstoneRepeaterOff, repeater(bp.EAST, 1)],  # 10 - piston repeater
-            [materials.RedstoneRepeaterOff, repeater(bp.EAST, 2)],  # 11 - toggle repeater
+            [materials.Repeater, repeater(bp.EAST, 1)],  # 10 - piston repeater
+            [materials.Repeater, repeater(bp.EAST, 2)],  # 11 - toggle repeater
             [materials.Glowstone, None],            # 12
             [materials._secret_door, None],         # 13
             [materials._floor, None],               # 14
@@ -1032,18 +1030,18 @@ class SecretStudy(SecretRoom):
         # Lighting
         for p in (Vec(2, -1, 2), Vec(2, -1, 7),
                   Vec(7, -1, 2), Vec(7, -1, 7)):
-            sb(self.c1 + p, materials.Fence)
+            sb(self.c1 + p, materials.OakFence)
             sb(self.c1 + p.up(1), materials.Torch)
 
         # Desk
         mats = [
             (materials.Air, None),          # 0
-            (materials.OakWoodStairs, bp.stairs(bp.NORTH, True)),  # 1
+            (materials.OakStairs, bp.stairs(bp.NORTH, True)),  # 1
             (materials.Chest, None),        # 2
             (materials.CraftingTable, None),  # 3
-            (materials.WallSign, None),     # 4
-            (materials.OakWoodStairs, None),  # 5
-            (materials.OakWoodStairs, bp.stairs(bp.SOUTH, True)),  # 6
+            (materials.OakWallSign, None),     # 4
+            (materials.OakStairs, None),  # 5
+            (materials.OakStairs, bp.stairs(bp.SOUTH, True)),  # 6
         ]
         template = [
             [3, 1, 6, 2],
@@ -1118,19 +1116,19 @@ class SecretAlchemyLab(SecretRoom):
         # Lighting
         for p in (Vec(2, -1, 2), Vec(2, -1, 7),
                   Vec(7, -1, 2), Vec(7, -1, 7)):
-            sb(self.c1 + p, materials.Fence)
+            sb(self.c1 + p, materials.OakFence)
             sb(self.c1 + p.up(1), materials.Torch)
 
         # Desk
         mats = [
             (materials.Air, None),          # 0
-            (materials.OakWoodStairs, bp.stairs(bp.NORTH, True)),  # 1
+            (materials.OakStairs, bp.stairs(bp.NORTH, True)),  # 1
             (materials.Chest, None),        # 2
             (materials.CraftingTable, None),  # 3
-            (materials.WallSign, None),     # 4
-            (materials.OakWoodStairs, None),  # 5
-            (materials.OakWoodStairs, bp.stairs(bp.SOUTH, True)),  # 6
-            (materials.OakWoodSlab, bp.slab('top'))    # 7
+            (materials.OakWallSign, None),     # 4
+            (materials.OakStairs, None),  # 5
+            (materials.OakStairs, bp.stairs(bp.SOUTH, True)),  # 6
+            (materials.OakSlab, bp.slab('top'))    # 7
         ]
         template = [
             [1, 7, 6, 2],
@@ -1149,7 +1147,7 @@ class SecretAlchemyLab(SecretRoom):
         sb(self.c1.trans(4, -2, 5), materials.Torch)
 
         # Wither skulls are rare
-        skull = weighted_choice(((materials.MobHead, 30),
+        skull = weighted_choice(((materials.SkeletonSkull, 30),
                                  (materials.WitherSkeletonSkull, 1)))
         SkullRot = random.randint(0, 15)
         sb(self.c1.trans(4, -2, 3), skull, {'rotation': str(SkullRot)})
@@ -1299,7 +1297,7 @@ class SecretSepulchure(SecretRoom):
             (materials.SandstoneSlab, None),
             (materials.StoneBrickStairs, bp.stairs(st_d[1])),
             (materials.Chest, {'facing': chest}),
-            (materials.StoneBrick, None),
+            (materials.StoneBricks, None),
             (materials.StoneBrickSlab, None),
         )
         template = ((
@@ -1331,7 +1329,7 @@ class SecretSepulchure(SecretRoom):
         mats = (
             (materials.Air, None),
             (materials.Torch, None),
-            (materials.SmoothSandstone, None),
+            (materials.CutSandstone, None),
             (materials.SandstoneStairs, bp.stairs(st_d[2])),
             (materials.SandstoneStairs, bp.stairs(st_d[3])),
             (materials.SandstoneStairs, bp.stairs(st_d[2], True)),
@@ -1426,32 +1424,32 @@ class SecretShop(SecretRoom):
         # professions.
         scheme = _SHOP_SCHEMES.get(s.profession.split(':', 1)[-1])
         if scheme == 'farmer':
-            upperslab = materials.UpperOakWoodSlab
-            pillers = materials.Wood
-            floor = materials.BirchWoodPlanks
+            upperslab = materials.TopOakSlab
+            pillers = materials.OakLog
+            floor = materials.BirchPlanks
             banner_cols = ['white', 'red']
         elif scheme == 'librarian':
-            upperslab = materials.UpperDarkOakWoodSlab
-            pillers = materials.DarkOak
-            floor = materials.JungleWoodPlanks
+            upperslab = materials.TopDarkOakSlab
+            pillers = materials.DarkOakLog
+            floor = materials.JunglePlanks
             banner_cols = ['white', 'blue']
         elif scheme == 'priest':
-            upperslab = materials.UpperAcaciaWoodSlab
-            pillers = materials.AcaciaWoodPlanks
-            floor = materials.NetherBrick
+            upperslab = materials.TopAcaciaSlab
+            pillers = materials.AcaciaPlanks
+            floor = materials.NetherBricks
             banner_cols = ['black', 'orange']
         elif scheme == 'blacksmith':
-            upperslab = materials.UpperStoneSlab
-            pillers = materials.ChiseledStoneBrick
+            upperslab = materials.TopSmoothStoneSlab
+            pillers = materials.ChiseledStoneBricks
             floor = materials.PolishedGranite
             banner_cols = ['white', 'green']
         elif scheme == 'butcher':
-            upperslab = materials.UpperQuartzSlab
-            pillers = materials.PillarQuartzBlock
+            upperslab = materials.TopQuartzSlab
+            pillers = materials.QuartzPillar
             floor = materials.PolishedDiorite
             banner_cols = ['white', 'black']
         else:                     # Nitwit, mason and any others
-            upperslab = materials.UpperSandstoneSlab
+            upperslab = materials.TopSandstoneSlab
             pillers = materials.ChiseledSandstone
             floor = materials.Clay
             banner_cols = ['yellow', 'orange']
@@ -1479,7 +1477,7 @@ class SecretShop(SecretRoom):
                       [bl.up(3)+(rt*5)+(fw*6),orient['R']],
                       [bl.up(3)+(rt*1)+(fw*6),orient['R']]]
         for b in banner_pos:
-            sb(b[0], materials.WallBanner, {'facing': b[1]})
+            sb(b[0], materials.WhiteWallBanner, {'facing': b[1]})
             dungeon.addbanner(b[0], banner_cols[0],
                               [(banner_cols[1], 'small_stripes'),
                                (banner_cols[0], 'triangles_bottom')])
@@ -1487,7 +1485,7 @@ class SecretShop(SecretRoom):
         banner_pos = [[bl.up(3)+(rt*8)+(fw*1),orient['D']],
                       [bl.up(3)+(rt*1)+(fw*8),orient['L']]]
         for b in banner_pos:
-            sb(b[0], materials.WallBanner, {'facing': b[1]})
+            sb(b[0], materials.WhiteWallBanner, {'facing': b[1]})
             dungeon.adddungeonbanner(b[0])
 
         # Desks
@@ -1539,9 +1537,9 @@ class SecretShop(SecretRoom):
         redstonepos = ([1,0],[7,0],[0,7],[9,8],[5,5])
         lamppos =     ([1,1],[7,1],[1,7],[8,8],[6,5],[5,6])
         for p in redstonepos:
-            sb(bl.up(4)+(rt*p[0])+(fw*p[1]), materials.RedstoneTorchOn)
+            sb(bl.up(4)+(rt*p[0])+(fw*p[1]), materials.RedstoneTorch)
         for p in lamppos:
-            sb(bl.up(4)+(rt*p[0])+(fw*p[1]), materials.RedstoneLampOn)
+            sb(bl.up(4)+(rt*p[0])+(fw*p[1]), materials.LitRedstoneLamp)
 
         shopname = s.name.replace("{{name's}}", shopkeeper_name+name_post)
         shopname = shopname.replace("{{name}}", shopkeeper_name)
@@ -1556,10 +1554,10 @@ class SecretShop(SecretRoom):
             signtext = ['',signtext[0],signtext[1],signtext[2]]
 
         spos = bl.up(3)+(rt*6)+(fw*3)
-        sb(spos, materials.WallSign, {'facing': orient['U']})
+        sb(spos, materials.OakWallSign, {'facing': orient['U']})
         dungeon.addsign(spos,signtext[0],signtext[1],signtext[2],signtext[3])
         spos = bl.up(3)+(rt*3)+(fw*6)
-        sb(spos, materials.WallSign, {'facing': orient['R']})
+        sb(spos, materials.OakWallSign, {'facing': orient['R']})
         dungeon.addsign(spos,signtext[0],signtext[1],signtext[2],signtext[3])
 
         # Create the shopkeeper
@@ -1658,7 +1656,7 @@ class SecretArmory(SecretRoom):
         # Thing in the middle
         for p in iterate_cube(Vec(4, -1, 4), Vec(5, -1, 5)):
             sb(self.c1 + p, materials.meta_mossycobblewall)
-            sb(self.c1 + p.up(3), materials.ChiseledQuartz, hide=True)
+            sb(self.c1 + p.up(3), materials.ChiseledQuartzBlock, hide=True)
 
         # Armory alcoves. We want to leave out the ones on the wall with the
         # hallway. Each entry here stores:
@@ -1766,7 +1764,7 @@ class SecretArmory(SecretRoom):
             # Owner's name
             name = dungeon.namegen.genname()
             # The plaque
-            sb(self.c1 + p[0], materials.WallSign, {'facing': p[1]})
+            sb(self.c1 + p[0], materials.OakWallSign, {'facing': p[1]})
             sb(self.c1 + p[0].up(1), materials.Air)
             if name.endswith("s"):
                 dungeon.addsign(self.c1 + p[0],
@@ -1953,7 +1951,7 @@ class SecretEnchantingLibrary(SecretRoom):
         for q in iterate_cube(self.c1.up(4), self.c3.up(4)):
             sb(q, materials.StoneBrickSlab, bp.slab('top'), hide=True)
         for q in iterate_cube(self.c1, self.c3):
-            sb(q, materials.ChiseledStoneBrick)
+            sb(q, materials.ChiseledStoneBricks)
         for q in iterate_four_walls(self.c1, self.c3, self.parent.parent.room_height - 2):
             sb(q, materials.meta_mossystonebrick)
 
@@ -1968,7 +1966,7 @@ class SecretEnchantingLibrary(SecretRoom):
         hue = random.randint(0, 5)
         stripes = (('orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink'),
                    ('cyan', 'purple', 'blue', 'brown', 'green', 'red'))
-        mats[3] = materials.coloured(materials.Wool, stripes[random.randint(0, 1)][hue])
+        mats[3] = materials.coloured(materials.WhiteWool, stripes[random.randint(0, 1)][hue])
 
         template = (
             (1, 3, 3, 1, 3, 1, 3, 3, 1),
@@ -1998,8 +1996,8 @@ class SecretEnchantingLibrary(SecretRoom):
         for p in (Vec(1, -4, 1), Vec(1, -4, 9),
                   Vec(9, -4, 1), Vec(9, -4, 9),
                   Vec(5, -4, 5)):
-            sb(self.c1 + p, materials.RedstoneLampOn, hide=True)
-            sb(self.c1 + p.up(1), materials.BlockOfRedstone, hide=True)
+            sb(self.c1 + p, materials.LitRedstoneLamp, hide=True)
+            sb(self.c1 + p.up(1), materials.RedstoneBlock, hide=True)
 
         # The book cases
         levs = int(self.c1.y // dungeon.room_height) + 1
@@ -2013,7 +2011,7 @@ class SecretEnchantingLibrary(SecretRoom):
         mat = materials.Bookshelf
         while len(spots) > 0:
             if levs < 1:
-                mat = materials.OakWoodPlanks
+                mat = materials.OakPlanks
             levs -= 1
             s = spots.pop()
             p = (bl + rt * s.x + fw * s.z).up(s.y)
@@ -2023,7 +2021,7 @@ class SecretEnchantingLibrary(SecretRoom):
 
         # Enchanting table
         p = self.c1 + Vec(5, -1, 5)
-        sb(p, materials.EnchantmentTable)
+        sb(p, materials.EnchantingTable)
         dungeon.tile_ents[p] = get_tile_entity_tags('enchanting_table', Pos=p)
 
         # Loot chests
@@ -2067,16 +2065,16 @@ class Forge(Blank):
         mats = [
             (materials.Air, None),             # 0
             (materials.Furnace, None),         # 1
-            (materials.StoneDoubleSlab, None),      # 2
+            (materials.DoubleSmoothStoneSlab, None),      # 2
             (materials.Water, None),           # 3
-            (materials.BrickBlock, None),      # 4
-            (materials.StoneSlab, None),       # 5
+            (materials.Bricks, None),      # 4
+            (materials.SmoothStoneSlab, None),       # 5
             (materials.Lava, None),            # 6
             (materials.Chest, None),           # 7
             (materials.CraftingTable, None),   # 8
             (materials.Anvil, None),           # 9
-            (materials.AnvilSlightlyDmg, {'facing': bp.SOUTH}),  # 10
-            (materials.AnvilVeryDmg, {'facing': bp.SOUTH}),    # 11
+            (materials.ChippedAnvil, {'facing': bp.SOUTH}),  # 10
+            (materials.DamagedAnvil, {'facing': bp.SOUTH}),    # 11
             (materials.Cauldron, None),        # 12
             (materials.WaterCauldron, {'level': '1'}),  # 13
             (materials.WaterCauldron, {'level': '2'}),  # 14
@@ -2131,25 +2129,25 @@ class Forge(Blank):
                 if mats[template[x][z]][0] == materials.Chest:
                     dungeon.addchest(p, loot=supplyloot)
 
-        sb(o.trans(0, 0, 3), materials.StoneStairs, bp.stairs(bp.EAST))
-        sb(o.trans(0, 0, 4), materials.StoneStairs, bp.stairs(bp.EAST))
-        sb(o.trans(3, 0, 3), materials.StoneStairs, bp.stairs(bp.WEST))
-        sb(o.trans(3, 0, 4), materials.StoneStairs, bp.stairs(bp.WEST))
-        sb(o.trans(1, 0, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
-        sb(o.trans(2, 0, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
+        sb(o.trans(0, 0, 3), materials.CobblestoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(0, 0, 4), materials.CobblestoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(3, 0, 3), materials.CobblestoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(3, 0, 4), materials.CobblestoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(1, 0, 5), materials.CobblestoneStairs, bp.stairs(bp.NORTH))
+        sb(o.trans(2, 0, 5), materials.CobblestoneStairs, bp.stairs(bp.NORTH))
 
         # Tall rooms won't have a flume
         if self.parent.canvasHeight() > 4:
             return
 
-        sb(o.trans(0, -2, 3), materials.StoneStairs, bp.stairs(bp.EAST))
-        sb(o.trans(0, -2, 4), materials.StoneStairs, bp.stairs(bp.EAST))
-        sb(o.trans(3, -2, 3), materials.StoneStairs, bp.stairs(bp.WEST))
-        sb(o.trans(3, -2, 4), materials.StoneStairs, bp.stairs(bp.WEST))
-        sb(o.trans(1, -2, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
-        sb(o.trans(2, -2, 5), materials.StoneStairs, bp.stairs(bp.NORTH))
-        sb(o.trans(1, -2, 2), materials.StoneStairs, bp.stairs(bp.SOUTH))
-        sb(o.trans(2, -2, 2), materials.StoneStairs, bp.stairs(bp.SOUTH))
+        sb(o.trans(0, -2, 3), materials.CobblestoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(0, -2, 4), materials.CobblestoneStairs, bp.stairs(bp.EAST))
+        sb(o.trans(3, -2, 3), materials.CobblestoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(3, -2, 4), materials.CobblestoneStairs, bp.stairs(bp.WEST))
+        sb(o.trans(1, -2, 5), materials.CobblestoneStairs, bp.stairs(bp.NORTH))
+        sb(o.trans(2, -2, 5), materials.CobblestoneStairs, bp.stairs(bp.NORTH))
+        sb(o.trans(1, -2, 2), materials.CobblestoneStairs, bp.stairs(bp.SOUTH))
+        sb(o.trans(2, -2, 2), materials.CobblestoneStairs, bp.stairs(bp.SOUTH))
 
 
 class Pool(Blank):
@@ -2159,7 +2157,7 @@ class Pool(Blank):
         if (self.parent.canvasWidth() < 8 or self.parent.canvasLength() < 8):
             return
         mat = random.choice((
-            materials.StoneSlab,
+            materials.SmoothStoneSlab,
             materials.CobblestoneSlab,
             materials.SandstoneSlab,
             materials.StoneBrickSlab
@@ -2196,7 +2194,7 @@ class CircleOfSkulls(Blank):
         p1 = p0.trans(size - 1, 0, size - 1)
 
         skulls = (
-            (materials.MobHead, 50),
+            (materials.SkeletonSkull, 50),
             (materials.ZombieHead, 10),
             (materials.PlayerHead, 5),
             (materials.CreeperHead, 1),
@@ -2220,14 +2218,13 @@ class CircleOfSkulls(Blank):
         def ensurefloor(p):
             if (dun.blocks[p].material == materials.Air or
                 dun.blocks[p].material == materials.Water or
-                dun.blocks[p].material ==  materials.Lava or
-                dun.blocks[p].material == materials.StillWater):
+                dun.blocks[p].material == materials.Lava):
                     dun.setblock(p, materials._floor)
 
         for p in iterate_ellipse(p0, p1):
             if((p.x + p.z) % 2 == 0):
                 ensurefloor(p)
-                dun.setblock(p.up(1), materials.Fence)
+                dun.setblock(p.up(1), materials.OakFence)
                 # Abort if there is no skull here
                 if (random.randint(0, 100) < 33):
                     continue
@@ -2391,7 +2388,7 @@ class Farm(Blank):
 
         crops = [
             (materials.Fern, None),
-            (materials.TallGrass, None),
+            (materials.ShortGrass, None),
             (materials.DeadBush, None),
             (materials.RedMushroom, None),
             (materials.BrownMushroom, None),
@@ -2414,7 +2411,7 @@ class Farm(Blank):
             # torches if it needs it to survive
             needsLight = 0
             if(crop[0] == materials.Fern or crop[0] == materials.DeadBush
-                    or crop[0] == materials.TallGrass):
+                    or crop[0] == materials.ShortGrass):
                 needsLight = 1
 
             for x in range(6):
@@ -2426,7 +2423,7 @@ class Farm(Blank):
                     sb(p.down(1), soil[0], soil[1])
 
                     if(x == 0 or x == 5 or z == 0 or z == 5):
-                        sb(p, materials.Fence)
+                        sb(p, materials.OakFence)
 
             if(needsLight == 1):
                 sb(loc.trans(0, -1, 5), materials.Torch)
@@ -2435,8 +2432,8 @@ class Farm(Blank):
                 sb(loc.trans(0, -1, 0), materials.Torch)
 
             # Add some gates
-            sb(loc.trans(2, 0, 0), materials.FenceGate)
-            sb(loc.trans(2, 0, 5), materials.FenceGate)
+            sb(loc.trans(2, 0, 0), materials.OakFenceGate)
+            sb(loc.trans(2, 0, 5), materials.OakFenceGate)
 
 
 class WildGrowth(Farm):
@@ -2461,9 +2458,9 @@ class WildGrowth(Farm):
         ((materials.Peony, _PLANT_LOWER, _PLANT_UPPER), 4),
         ((materials.Fern, None), 40),
         ((materials.DeadBush, None), 40),
-        ((materials.TallGrass, None), 40),
-        ((materials.DoubleFern, _PLANT_LOWER, _PLANT_UPPER), 40),
-        ((materials.DoubleTallGrass, _PLANT_LOWER, _PLANT_UPPER), 40)
+        ((materials.ShortGrass, None), 40),
+        ((materials.LargeFern, _PLANT_LOWER, _PLANT_UPPER), 40),
+        ((materials.TallGrass, _PLANT_LOWER, _PLANT_UPPER), 40)
         # (materials.Sunflower, _PLANT_LOWER, _PLANT_UPPER), #Doesn't look right underground
     ]
 
@@ -2481,7 +2478,7 @@ class WildGrowth(Farm):
                             sb(p.up(1), flower[0], flower[2])
                         # Place dirt/grass only under flowers
                         if(random.randint(0, 100) < self.grassPercentage):
-                            sb(p.down(1), materials.Grass)
+                            sb(p.down(1), materials.GrassBlock)
                         else:
                             sb(p.down(1), materials.CoarseDirt)    # No grass dirt
         # Grow some vines
@@ -2544,9 +2541,9 @@ class WildGarden(WildGrowth):
         ((materials.RoseBush, _PLANT_LOWER, _PLANT_UPPER), 4),
         ((materials.Peony, _PLANT_LOWER, _PLANT_UPPER), 4),
         ((materials.Fern, None), 2),
-        ((materials.TallGrass, None), 2),
-        ((materials.DoubleFern, _PLANT_LOWER, _PLANT_UPPER), 2),
-        ((materials.DoubleTallGrass, _PLANT_LOWER, _PLANT_UPPER), 2)
+        ((materials.ShortGrass, None), 2),
+        ((materials.LargeFern, _PLANT_LOWER, _PLANT_UPPER), 2),
+        ((materials.TallGrass, _PLANT_LOWER, _PLANT_UPPER), 2)
         # (materials.Sunflower, _PLANT_LOWER, _PLANT_UPPER), #Doesn't look right underground
     ]
 
@@ -2555,8 +2552,8 @@ class Chapel(Blank):
     _name = 'chapel'
 
     decos = ((materials.WaterCauldron, {'level': '2'}),
-             (materials.BlockOfRedstone, None),
-             (materials.Banner, {'rotation': '4'}),
+             (materials.RedstoneBlock, None),
+             (materials.WhiteBanner, {'rotation': '4'}),
              (materials.Chest, {'facing': bp.EAST}))
 
     def render(self):
@@ -2568,7 +2565,7 @@ class Chapel(Blank):
         carpetColor = random.choice(['white', 'orange', 'light_blue', 'gray', 'light_gray',
                                      'cyan', 'purple', 'blue', 'brown', 'green', 'red',
                                      'black'])
-        wool = materials.coloured(materials.Wool, carpetColor)
+        wool = materials.coloured(materials.WhiteWool, carpetColor)
         carpet = materials.coloured(materials.WhiteCarpet, carpetColor)
 
         sb = self.parent.parent.setblock
@@ -2632,7 +2629,7 @@ class Chapel(Blank):
                     sb(p, carpet)
                 elif(x % 2 == 0):
                     sb(p,
-                       materials.OakWoodStairs, bp.stairs(bp.WEST))
+                       materials.OakStairs, bp.stairs(bp.WEST))
 
         # carpet continues in front of pews
         for x in range(self.parent.canvasWidth() // 2 - E_margin,
@@ -2667,7 +2664,7 @@ class Chapel(Blank):
                mats[template[z]][0],
                mats[template[z]][1])
             # Special case for banners
-            if (mats[template[z]][0] == materials.Banner):
+            if (mats[template[z]][0] == materials.WhiteBanner):
                 self.parent.parent.adddungeonbanner(p)
             # Special case for chests
             elif (mats[template[z]][0] == materials.Chest):
@@ -2693,7 +2690,7 @@ class ConstructionArea(Blank):
                     p = self.parent.loc.trans(x, y, z) + Vec(0, 1, 0)
                     if (gb(p) == materials._wall and
                             pn.noise3(p.x / 4.0, (p.y + 1337) / 4.0, p.z / 4.0) < 0):
-                        sb(p, materials.Fence)
+                        sb(p, materials.OakFence)
                     elif (gb(p) == materials.Torch):
                         sb(p, materials.Air)
 
@@ -2767,12 +2764,12 @@ class ConstructionArea(Blank):
                                 (items.byName('stone shovel'), .3, 1),
                                 (items.byName('iron shovel'), .1, 1),
                                 (items.byName('diamond shovel'), .02, 1),
-                                (items.byName('oak wood planks'), .5, 10),
-                                (items.byName('oak wood slab'), .5, 10),
-                                (items.byName('fence'), .5, 10),
+                                (items.byName('oak planks'), .5, 10),
+                                (items.byName('oak slab'), .5, 10),
+                                (items.byName('oak fence'), .5, 10),
                                 (items.byName('clock'), .1, 1),
                                 (items.byName('compass'), .1, 1),
-                                (items.byName('stone brick'), 1, 10)]
+                                (items.byName('stone bricks'), 1, 10)]
                 # Generate loot and place chest
                 supplyloot = []
                 for s in supply_items:
@@ -2788,7 +2785,7 @@ class ConstructionArea(Blank):
         if random.random() < .1:
             p = random.choice(list(canvas))
             canvas.remove(p)
-            sb(p + loc, materials.AnvilVeryDmg, {'facing': bp.SOUTH})
+            sb(p + loc, materials.DamagedAnvil, {'facing': bp.SOUTH})
             sb(p.down(1) + loc, materials._floor)
 
         # Some random lumber
@@ -2810,18 +2807,18 @@ class ConstructionArea(Blank):
             canvas.remove(p)
             canvas.remove(p + d)
             canvas.remove(p + d * 2)
-            sb(p + loc, materials.Wood, props)
+            sb(p + loc, materials.OakLog, props)
             sb(p.down(1) + loc, materials._floor)
-            sb(p + d + loc, materials.Wood, props)
+            sb(p + d + loc, materials.OakLog, props)
             sb(p.down(1) + d + loc, materials._floor)
-            sb(p + d * 2 + loc, materials.Wood, props)
+            sb(p + d * 2 + loc, materials.OakLog, props)
             sb(p.down(1) + d * 2 + loc, materials._floor)
             # maybe stack them
             if (random.random() < .5):
                 p += Vec(0, -1, 0)
-                sb(p + loc, materials.Wood, props)
-                sb(p + d + loc, materials.Wood, props)
-                sb(p + d * 2 + loc, materials.Wood, props)
+                sb(p + loc, materials.OakLog, props)
+                sb(p + d + loc, materials.OakLog, props)
+                sb(p + d * 2 + loc, materials.OakLog, props)
 
         # Scaffolding
         num = int(area // 128) + 1
@@ -2854,20 +2851,20 @@ class ConstructionArea(Blank):
             sb(p + d[1] + loc, materials._floor)
             sb(p + d[2] + loc, materials._floor)
             p += Vec(0, -1, 0)
-            sb(p + loc, materials.Fence)
-            sb(p + d[0] + loc, materials.Fence)
-            sb(p + d[1] + loc, materials.Fence)
-            sb(p + d[2] + loc, materials.Fence)
+            sb(p + loc, materials.OakFence)
+            sb(p + d[0] + loc, materials.OakFence)
+            sb(p + d[1] + loc, materials.OakFence)
+            sb(p + d[2] + loc, materials.OakFence)
             p += Vec(0, -1, 0)
-            sb(p + loc, materials.Fence)
-            sb(p + d[0] + loc, materials.Fence)
-            sb(p + d[1] + loc, materials.Fence)
-            sb(p + d[2] + loc, materials.Fence)
+            sb(p + loc, materials.OakFence)
+            sb(p + d[0] + loc, materials.OakFence)
+            sb(p + d[1] + loc, materials.OakFence)
+            sb(p + d[2] + loc, materials.OakFence)
             p += Vec(0, -1, 0)
-            sb(p + loc, materials.OakWoodSlab)
-            sb(p + d[0] + loc, materials.OakWoodSlab)
-            sb(p + d[1] + loc, materials.OakWoodSlab)
-            sb(p + d[2] + loc, materials.OakWoodSlab)
+            sb(p + loc, materials.OakSlab)
+            sb(p + d[0] + loc, materials.OakSlab)
+            sb(p + d[1] + loc, materials.OakSlab)
+            sb(p + d[2] + loc, materials.OakSlab)
 
 
 # Catalog the features we know about.

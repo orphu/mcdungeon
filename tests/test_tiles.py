@@ -35,7 +35,7 @@ def test_tiles_are_named_after_real_block_states():
 
 
 def test_best_tile_for_a_state():
-    stairs = materials.OakWoodStairs
+    stairs = materials.OakStairs
     assert tiles.tile(stairs.with_props({'facing': 'east'}), TILES) == 'oak_stairs.png'
     assert (tiles.tile(stairs.with_props({'facing': 'north', 'half': 'top'}), TILES)
             == 'oak_stairs[facing=north,half=top].png')
@@ -53,7 +53,7 @@ def test_cells():
     assert cell == '<td><img src="d/stone.png" alt="" title="stone"></td>'
     # Brackets in tile names are escaped in the page
     assert 'src="d/oak_stairs%5Bfacing%3Dnorth%2Chalf%3Dtop%5D.png"' in tiles.cell(
-        materials.OakWoodStairs, materials.OakWoodStairs.with_props(
+        materials.OakStairs, materials.OakStairs.with_props(
             {'facing': 'north', 'half': 'top'}))
     # No tile: the map character in the material's colour
     mat = materials.DeepslateBricks

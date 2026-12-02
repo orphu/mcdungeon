@@ -51,3 +51,18 @@ def test_shops_load_from_the_folder_listed():
     code, out = _run('import shop; shop.Load("shops"); print(len(shop._shops))')
     assert code == 0, out
     assert int(out.split()[-1]) > 0
+
+
+def test_unknown_material_says_which_setting(tmp_path):
+    with open(ROOT + '/configs/default.cfg') as f:
+        text = f.read().replace('\nfloor: stone\n', '\nfloor: Oak Wood Planks\n')
+    path = tmp_path / 'old.cfg'
+    path.write_text(text)
+    code, out = _run('import cfg; cfg.Load(%r)' % str(path))
+    assert code == 1
+    assert 'Traceback' not in out
+    assert "Unknown material 'oak wood planks' for floor" in out
+    # The material's current name works
+    path.write_text(text.replace('\nfloor: Oak Wood Planks\n', '\nfloor: Oak Planks\n'))
+    code, out = _run('import cfg; cfg.Load(%r)' % str(path))
+    assert code == 0, out

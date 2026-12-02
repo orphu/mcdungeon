@@ -105,21 +105,21 @@ class WoodTile(Blank):
             ):
                 if ((x.x + x.z) & 1 == 1):
                     self.parent.parent.setblock(x + self.parent.loc,
-                                                materials.Wood)
+                                                materials.OakLog)
                 else:
                     self.parent.parent.setblock(x + self.parent.loc,
-                                                materials.OakWoodPlanks)
+                                                materials.OakPlanks)
 
 
 class MixedWoodTile(Blank):
     _name = 'mixedwoodtile'
     woodtypes = (
-        materials.OakWoodPlanks,
-        materials.SpruceWoodPlanks,
-        materials.BirchWoodPlanks,
-        materials.JungleWoodPlanks,
-        materials.AcaciaWoodPlanks,
-        materials.DarkOakWoodPlanks
+        materials.OakPlanks,
+        materials.SprucePlanks,
+        materials.BirchPlanks,
+        materials.JunglePlanks,
+        materials.AcaciaPlanks,
+        materials.DarkOakPlanks
     )
 
     def render(self):
@@ -137,7 +137,7 @@ class MixedWoodTile(Blank):
 class RadialRug(Blank):
     _name = 'radialrug'
     ruin = False
-    mat = materials.Wool
+    mat = materials.WhiteWool
     colors = (
         ('gray', 'light_gray'),
         ('red', 'white'),
@@ -237,12 +237,12 @@ class BrokenRadialRug(RadialRug):
 
 class RadialClay(RadialRug):
     _name = 'radialclay'
-    mat = materials.WhiteStainedClay
+    mat = materials.WhiteTerracotta
 
 
 class BrokenRadialClay(RadialRug):
     _name = 'brokenradialclay'
-    mat = materials.WhiteStainedClay
+    mat = materials.WhiteTerracotta
     ruin = True
 
 
@@ -261,7 +261,7 @@ class CheckerRug(Blank):
         ('brown', 'green'),
         ('black', 'green'),
     )
-    mat = materials.Wool
+    mat = materials.WhiteWool
 
     def render(self):
         if (utils.sum_points_inside_flat_poly(*self.parent.canvas) <= 4):
@@ -286,13 +286,13 @@ class BrokenCheckerRug(CheckerRug):
 
 class CheckerClay(CheckerRug):
     _name = 'checkerclay'
-    mat = materials.WhiteStainedClay
+    mat = materials.WhiteTerracotta
 
 
 class BrokenCheckerClay(CheckerRug):
     _name = 'brokencheckerclay'
     ruin = True
-    mat = materials.WhiteStainedClay
+    mat = materials.WhiteTerracotta
 
 
 class DoubleSlab(Blank):
@@ -304,7 +304,7 @@ class DoubleSlab(Blank):
             return
         for x in utils.iterate_points_inside_flat_poly(*self.parent.canvas):
             self.parent.parent.setblock(x + self.parent.loc,
-                                        materials.StoneDoubleSlab)
+                                        materials.DoubleSmoothStoneSlab)
         # Runined
         if (self.ruin):
             self.ruinrender()
@@ -434,12 +434,12 @@ class Bridges(Blank):
     _name = 'bridges'
     sandpit = False
     slabtypes = (
-        materials.OakWoodSlab,
-        materials.SpruceWoodSlab,
-        materials.BirchWoodSlab,
-        materials.JungleWoodSlab,
-        materials.AcaciaWoodSlab,
-        materials.DarkOakWoodSlab
+        materials.OakSlab,
+        materials.SpruceSlab,
+        materials.BirchSlab,
+        materials.JungleSlab,
+        materials.AcaciaSlab,
+        materials.DarkOakSlab
     )
 
     def render(self):
