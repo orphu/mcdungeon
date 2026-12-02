@@ -1057,20 +1057,21 @@ def decodeTHuntInfo(lib):
 
 # --- block entity and entity helpers ---
 #
-# These keep the names and keyword arguments MCDungeon used with Minecraft
-# 1.12, and produce Minecraft 26.3 layouts. Positions are dungeon
-# coordinates until the dungeon is written to the world.
+# Positions are dungeon coordinates until the dungeon is written to the
+# world.
 
 def get_tile_entity_tags(eid='chest', Pos=Vec(0, 0, 0), CustomName=None, Lock=None,
-                         Base=None, Patterns=(), Command='', TrackOutput=1, auto=0,
+                         Patterns=(), Command='', TrackOutput=1, auto=0,
                          powered=0, conditionMet=1, ExactTeleport=0, ExitPos=Vec(0, 0, 0),
-                         SkullType=None, ExtraType=None, Rot=None, Text1='', Text2='',
+                         Profile=None, Text1='', Text2='',
                          Text3='', Text4='', SpawnCount=4, SpawnRange=4, Delay=0,
                          MinSpawnDelay=200, MaxSpawnDelay=800, MaxNearbyEntities=6,
                          RequiredPlayerRange=16, SpawnData=None, **unused):
     '''Returns a block entity compound for MCDungeon's block entities: chests
     and other containers, banners, command blocks, end gateways, skulls,
-    signs and mob spawners. ``SpawnData`` is the entity to spawn.'''
+    signs and mob spawners. ``SpawnData`` is the entity to spawn; a skull's
+    ``Profile`` is the player whose head it is; a banner's ``Patterns`` are
+    [(dye colour, pattern id), ...] (its base colour is its block).'''
     eid = eid.lower()
     if isinstance(Pos, Vec):
         Pos = (Pos.x, Pos.y, Pos.z)
@@ -1085,8 +1086,8 @@ def get_tile_entity_tags(eid='chest', Pos=Vec(0, 0, 0), CustomName=None, Lock=No
         return T.sign(Pos, [Text1, Text2, Text3, Text4])
     if eid == 'skull':
         root = T.block_entity('skull', Pos)
-        if ExtraType:
-            root['profile'] = T.Compound({'name': T.String(ExtraType)})
+        if Profile:
+            root['profile'] = T.Compound({'name': T.String(Profile)})
         return root
     root = T.block_entity(eid, Pos)
     if CustomName is not None:
@@ -1098,14 +1099,7 @@ def get_tile_entity_tags(eid='chest', Pos=Vec(0, 0, 0), CustomName=None, Lock=No
                'dispenser', 'brewing_stand', 'shulker_box'):
         root['Items'] = T.List(subtype=T.Compound)
     if eid == 'banner':
-        # Supply a list of (colour, pattern) tuples with 1.12 dye numbers and
-        # pattern codes, e.g. red vertical stripes and a yellow skull:
-        # Patterns = ((1, 'ss'), (11, 'sku'))
         root['patterns'] = T.banner_patterns(Patterns)
-        if Base is not None:
-            # The base colour is the banner block's colour. This hint is
-            # turned into the block when the dungeon is written.
-            root['Base'] = T.Int(Base)
     if eid == 'command_block':
         root['Command'] = T.String(Command)
         root['TrackOutput'] = T.Byte(TrackOutput)
@@ -1125,7 +1119,7 @@ def get_entity_base_tags(eid='chicken', Pos=Vec(0, 0, 0), Rotation=Vec(0, 0, 0),
                          CustomNameVisible=0, Silent=0, Passengers=(), Glowing=0,
                          Tags=(), **unused):
     '''Returns an entity compound with the tags common to all entities.
-    Rotation is Vec(pitch, yaw, 0), as in 1.12.'''
+    Rotation is Vec(pitch, yaw, 0).'''
     if isinstance(Pos, Vec):
         Pos = (Pos.x, Pos.y, Pos.z)
     T = mctags

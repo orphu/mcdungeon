@@ -23,7 +23,7 @@ class new:
 
     def __init__(self, mapstore):
         self.mapstore = mapstore
-        self.flag = {'Base': 15, 'Patterns': []}
+        self.flag = {'base': 'white', 'patterns': []}
 
         # Make a list of all the txt files in the books directory
         if os.path.isdir(os.path.join(sys.path[0], cfg.dir_books)):
@@ -158,8 +158,8 @@ class new:
                 comps['dyed_color'] = Int(int(i.flagparam))
         # Flag: Paint banner or shield with dungeon flag design
         elif i.flag == 'DUNGEON_FLAG':
-            base = mctags.dye_colour(self.flag['Base'])
-            comps['banner_patterns'] = mctags.banner_patterns(self.flag['Patterns'])
+            base = mctags.dye_colour(self.flag['base'])
+            comps['banner_patterns'] = mctags.banner_patterns(self.flag['patterns'])
             if item_id.endswith('_banner'):
                 # A banner's base colour is the banner itself.
                 item_id = 'minecraft:%s_banner' % base

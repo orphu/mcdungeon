@@ -52,7 +52,8 @@ for _stone in ('brick', 'cobblestone', 'nether brick', 'quartz', 'sandstone', 's
 @pytest.fixture(scope='module')
 def inv():
     i = inventory.new(None)
-    i.SetDungeonFlag({'Base': 1, 'Patterns': [(11, 'sku'), (15, 'bo'), (4, 'ts')]})
+    i.SetDungeonFlag({'base': 'red', 'patterns': [('yellow', 'skull'), ('white', 'border'),
+                                                  ('blue', 'stripe_top')]})
     return i
 
 
@@ -371,12 +372,23 @@ def test_villager_professions_are_ids():
         utils.get_entity_mob_tags('villager', Profession='2')
 
 
-def test_banner_codes_are_game_patterns():
-    for code, pattern in mctags.BANNER_PATTERNS.items():
-        assert 'minecraft:' + pattern in game.BANNER_PATTERNS, code
-    p = mctags.banner_patterns([(1, 'bts'), ('white', 'minecraft:skull')])
+def test_banner_patterns():
+    p = mctags.banner_patterns([('red', 'triangles_bottom'), ('white', 'minecraft:skull')])
     assert [str(x['pattern']) for x in p] == ['minecraft:triangles_bottom', 'minecraft:skull']
     assert [str(x['color']) for x in p] == ['red', 'white']
+    with pytest.raises(game.UnknownName):
+        mctags.banner_patterns([('red', 'bts')])
+    with pytest.raises(ValueError):
+        mctags.banner_patterns([(1, 'skull')])
+
+
+def test_flags_use_colour_names_and_pattern_ids():
+    import flaggenerator
+    random.seed(3)
+    for _ in range(200):
+        f = flaggenerator.generateflag()
+        assert f['base'] in mctags.DYE_COLOURS
+        mctags.banner_patterns(f['patterns'])
 
 
 def test_written_book():

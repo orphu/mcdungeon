@@ -6,6 +6,7 @@ import random
 import re
 import sys
 
+import mctags
 import perlin
 from mcworld.blocks import AIR, BlockState
 from mcworld.blocks import state as mcstate
@@ -171,20 +172,15 @@ class BlockNameSet(object):
         return len(self.names)
 
 
-# Dye colours in the order of Minecraft 1.12's colour numbers (wool, carpet,
-# stained glass and terracotta data values), which MCDungeon's colour
-# schemes still use.
-COLOURS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink',
-           'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red',
-           'black')
+# The sixteen dye colours.
+COLOURS = mctags.DYE_COLOURS
 
 
 def coloured(mat, colour):
     '''The material like ``mat`` (a dyed block such as wool, carpet,
-    stained glass or terracotta) in another colour. ``colour`` is a colour
-    name or a 1.12 colour number.'''
-    if not isinstance(colour, str):
-        colour = COLOURS[int(colour)]
+    stained glass, terracotta or a banner) in another colour, by colour
+    name ('red', 'light_blue', ...).'''
+    mctags.dye_colour(colour)
     ns, base = mat.block.split(':', 1)
     for c in sorted(COLOURS, key=len, reverse=True):
         if base.startswith(c + '_'):
@@ -290,8 +286,8 @@ for material in parser.sections():
 print('Loaded', num_materials, 'materials.')
 
 # Blocks that count as natural ground in heightmap calculations, and blocks
-# vines can attach to. Like the 1.12 sets they are keyed by block, so every
-# state of a listed block counts.
+# vines can attach to. They are keyed by block, so every state of a listed
+# block counts.
 heightmap_solids = BlockNameSet()
 vine_solids = BlockNameSet()
 for obj in _by_name.values():

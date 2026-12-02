@@ -34,9 +34,6 @@ from mcworld.blocks import BlockState, known_block
 from snbtfiles import tagsfromfile
 
 
-# Facing of a wall torch for each torch position code (1.12 torch data).
-_TORCH_FACING = {1: 'east', 2: 'west', 3: 'south', 4: 'north'}
-
 # Block entities that are chests
 _CHESTS = ('minecraft:chest', 'minecraft:trapped_chest')
 
@@ -955,9 +952,15 @@ class Dungeon (object):
             slot += 1
         self.tile_ents[loc] = root_tag
 
+    def addbanner(self, loc, base, patterns):
+        '''Colour the banner block already at loc ``base`` (a dye colour
+        name) and give it ``patterns``: [(colour, pattern id), ...].'''
+        block = self.blocks[loc]
+        block.material = materials.coloured(block.material, base)
+        self.addtileentity(get_tile_entity_tags(eid='banner', Pos=loc, Patterns=patterns))
+
     def adddungeonbanner(self, loc):
-        root_tag = get_tile_entity_tags(eid="banner",Pos=loc,**self.flagdesign)
-        self.addtileentity(root_tag)
+        self.addbanner(loc, self.flagdesign['base'], self.flagdesign['patterns'])
 
     def addendgateway(self, loc, exitloc):
         root_tag = get_tile_entity_tags(eid="end_gateway",Pos=loc,ExitPos=exitloc,ExactTeleport=1)
@@ -1580,23 +1583,23 @@ class Dungeon (object):
                 maxcount += 1
         maxcount = perc * maxcount // 100
         offset = 3 - cfg.torches_position
-        dirs = {
-            '1': Vec(-1, 0, 0),
-            '2': Vec(1, 0, 0),
-            '3': Vec(0, 0, -1),
-            '4': Vec(0, 0, 1)
+        # Torch positions record the torch's facing: it hangs on the wall
+        # behind it.
+        behind = {
+            'east': Vec(-1, 0, 0),
+            'west': Vec(1, 0, 0),
+            'south': Vec(0, 0, -1),
+            'north': Vec(0, 0, 1)
         }
-        for pos, val in list(self.torches.items()):
-            attach_pos = pos.down(offset) + dirs[str(val)]
+        for pos, facing in list(self.torches.items()):
+            attach_pos = pos.down(offset) + behind[facing]
             if (count < maxcount and
                     pos in self.blocks and
                     self.blocks[pos.down(offset)].material == materials.Air and
                     self.blocks[attach_pos].material == materials._wall and
                     pos.up(1).y // self.room_height == level):
-                # Torch positions record which wall the torch hangs on using
-                # 1.12 torch data: 1-4 = facing east, west, south, north.
                 self.setblock(pos.down(offset), materials.WallTorch,
-                              {'facing': _TORCH_FACING[val]})
+                              {'facing': facing})
                 count += 1
         if (level < self.levels - 1):
             self.placetorches(level + 1)
@@ -1604,8 +1607,7 @@ class Dungeon (object):
     def placedoors(self, perc):
         '''Place a proportion of the doors where possible'''
         count = 0
-        # in MC space, 0=W, 1=N, 2=E, 3=S
-        # doors are populated N->S and W->E
+        # Doors are populated N->S and W->E
         # This holds the door's facing and starting hinge side for each
         # door direction.
         #           N                  E                 S                 W
@@ -2213,17 +2215,6 @@ class Dungeon (object):
                     state.name in _INFESTABLE and
                     random.randint(1, 100) <= cfg.silverfish):
                 state = BlockState(_INFESTABLE[state.name], dict(state.properties))
-
-            # Banners take their base colour from the block now.
-            pos = Vec(block.loc.x, block.loc.y, block.loc.z)
-            if state.name in ('minecraft:white_banner',
-                              'minecraft:white_wall_banner') and pos in self.tile_ents:
-                te = self.tile_ents[pos]
-                if 'Base' in te:
-                    colour = mctags.dye_colour(int(te['Base']))
-                    state = BlockState(state.name.replace('white', colour, 1),
-                                       dict(state.properties))
-                    del te['Base']
 
             # Write the block.
             sid = mcworld.state_id(state)

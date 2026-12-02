@@ -1986,7 +1986,7 @@ class Barrow(Blank):
                                            '',
                                            '')
 
-        # Random wood slab types (1.12 wooden slab data 0-3)
+        # Random wood slab types
         woodslabs = (materials.OakWoodSlab,
                      materials.SpruceWoodSlab,
                      materials.BirchWoodSlab,

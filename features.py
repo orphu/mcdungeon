@@ -22,36 +22,9 @@ _SHOP_SCHEMES = {
 }
 
 
-def _skull_material(skull_type):
-    '''Floor-standing head block for a 1.12 SkullType number.'''
-    return {0: materials.MobHead,               # Skeleton
-            1: materials.WitherSkeletonSkull,
-            2: materials.ZombieHead,
-            3: materials.PlayerHead,
-            4: materials.CreeperHead,
-            5: materials.DragonHead}[skull_type]
-
-
 # Lower and upper halves of two block tall plants.
 _PLANT_LOWER = {'half': 'lower'}
 _PLANT_UPPER = {'half': 'upper'}
-
-
-# Wool and carpet blocks indexed by their 1.12 colour data value.
-_WOOL_BY_COLOUR = (
-    materials.Wool, materials.OrangeWool, materials.MagentaWool,
-    materials.LightBlueWool, materials.YellowWool, materials.LightGreenWool,
-    materials.PinkWool, materials.GrayWool, materials.LightGrayWool,
-    materials.CyanWool, materials.PurpleWool, materials.BlueWool,
-    materials.BrownWool, materials.DarkGreenWool, materials.RedWool,
-    materials.BlackWool)
-_CARPET_BY_COLOUR = (
-    materials.WhiteCarpet, materials.OrangeCarpet, materials.MagentaCarpet,
-    materials.LightBlueCarpet, materials.YellowCarpet,
-    materials.LightGreenCarpet, materials.PinkCarpet, materials.GrayCarpet,
-    materials.LightGrayCarpet, materials.CyanCarpet, materials.PurpleCarpet,
-    materials.BlueCarpet, materials.BrownCarpet, materials.DarkGreenCarpet,
-    materials.RedCarpet, materials.BlackCarpet)
 
 
 class Blank(object):
@@ -1165,10 +1138,10 @@ class SecretAlchemyLab(SecretRoom):
         sb(self.c1.trans(4, -2, 5), materials.Torch)
 
         # Wither skulls are rare
-        SkullType = weighted_choice(((0, 30), (1, 1)))
+        skull = weighted_choice(((materials.MobHead, 30),
+                                 (materials.WitherSkeletonSkull, 1)))
         SkullRot = random.randint(0, 15)
-        sb(self.c1.trans(4, -2, 3), _skull_material(SkullType),
-           {'rotation': str(SkullRot)})
+        sb(self.c1.trans(4, -2, 3), skull, {'rotation': str(SkullRot)})
         p = self.c1.trans(4, -2, 3)
         self.parent.parent.tile_ents[p] = get_tile_entity_tags('skull', Pos=p)
         #
@@ -1438,39 +1411,39 @@ class SecretShop(SecretRoom):
             orient = {'L': bp.EAST, 'R': bp.WEST, 'U': bp.SOUTH, 'D': bp.NORTH}
             frame_or = 'W'
 
-        # Materials by profession, grouped as in Minecraft 1.12, which had
-        # six professions with several careers each.
+        # Materials by profession: each scheme serves a group of related
+        # professions.
         scheme = _SHOP_SCHEMES.get(s.profession.split(':', 1)[-1])
         if scheme == 'farmer':
             upperslab = materials.UpperOakWoodSlab
             pillers = materials.Wood
             floor = materials.BirchWoodPlanks
-            banner_cols = [15,1]
+            banner_cols = ['white', 'red']
         elif scheme == 'librarian':
             upperslab = materials.UpperDarkOakWoodSlab
             pillers = materials.DarkOak
             floor = materials.JungleWoodPlanks
-            banner_cols = [15,4]
+            banner_cols = ['white', 'blue']
         elif scheme == 'priest':
             upperslab = materials.UpperAcaciaWoodSlab
             pillers = materials.AcaciaWoodPlanks
             floor = materials.NetherBrick
-            banner_cols = [0,14]
+            banner_cols = ['black', 'orange']
         elif scheme == 'blacksmith':
             upperslab = materials.UpperStoneSlab
             pillers = materials.ChiseledStoneBrick
             floor = materials.PolishedGranite
-            banner_cols = [15,2]
+            banner_cols = ['white', 'green']
         elif scheme == 'butcher':
             upperslab = materials.UpperQuartzSlab
             pillers = materials.PillarQuartzBlock
             floor = materials.PolishedDiorite
-            banner_cols = [15,0]
+            banner_cols = ['white', 'black']
         else:                     # Nitwit, mason and any others
             upperslab = materials.UpperSandstoneSlab
             pillers = materials.ChiseledSandstone
             floor = materials.Clay
-            banner_cols = [11,14]
+            banner_cols = ['yellow', 'orange']
             # Special case: Replace the walls, just for this type
             for q in iterate_four_walls(self.c1, self.c3, self.parent.parent.room_height - 2):
                 sb(q, materials.meta_decoratedsandstone)
@@ -1496,12 +1469,9 @@ class SecretShop(SecretRoom):
                       [bl.up(3)+(rt*1)+(fw*6),orient['R']]]
         for b in banner_pos:
             sb(b[0], materials.WallBanner, {'facing': b[1]})
-            dungeon.addtileentity(get_tile_entity_tags(
-                                    eid='banner',
-                                    Pos=b[0],
-                                    Base=banner_cols[0],
-                                    Patterns=[[banner_cols[1], 'ss'],
-                                              [banner_cols[0], 'bts']]))
+            dungeon.addbanner(b[0], banner_cols[0],
+                              [(banner_cols[1], 'small_stripes'),
+                               (banner_cols[0], 'triangles_bottom')])
         # Dungeon's Banners
         banner_pos = [[bl.up(3)+(rt*8)+(fw*1),orient['D']],
                       [bl.up(3)+(rt*1)+(fw*8),orient['L']]]
@@ -1947,8 +1917,7 @@ class SecretEnchantingLibrary(SecretRoom):
             bl = Vec(self.c1.x, self.c1.y, self.c3.z)
             rt = Vec(0, 0, -1)
             fw = Vec(1, 0, 0)
-            # 1.12 had (4, 1, 3) here; 1 is not a chest facing. Follow the
-            # rotation the other three hall directions use.
+            # The same rotation as the other three hall directions.
             chests = (bp.NORTH, bp.EAST, bp.SOUTH)
         # Hall on South side
         if self.direction == 2:
@@ -1985,8 +1954,10 @@ class SecretEnchantingLibrary(SecretRoom):
             materials.OrangeWool,
         ]
         # Random stripe color (skip white, grays, and black)
-        mats[3] = _WOOL_BY_COLOUR[random.randint(1, 6) +
-                                  random.randint(0, 1) * 8]
+        hue = random.randint(0, 5)
+        stripes = (('orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink'),
+                   ('cyan', 'purple', 'blue', 'brown', 'green', 'red'))
+        mats[3] = materials.coloured(materials.Wool, stripes[random.randint(0, 1)][hue])
 
         template = (
             (1, 3, 3, 1, 3, 1, 3, 3, 1),
@@ -2214,11 +2185,11 @@ class CircleOfSkulls(Blank):
         p1 = p0.trans(size - 1, 0, size - 1)
 
         skulls = (
-            (0, 50), # Skeleton
-            (2, 10), # Zombie
-            (3, 5),  # Custom
-            (4, 1),  # Creeper
-            (1, 1),  # Wither Skeleton
+            (materials.MobHead, 50),
+            (materials.ZombieHead, 10),
+            (materials.PlayerHead, 5),
+            (materials.CreeperHead, 1),
+            (materials.WitherSkeletonSkull, 1),
         )
         custom_skulls = [
             None, # Steve
@@ -2249,18 +2220,17 @@ class CircleOfSkulls(Blank):
                 # Abort if there is no skull here
                 if (random.randint(0, 100) < 33):
                     continue
-                SkullType = weighted_choice(skulls)
-                if SkullType == 3:
+                skull = weighted_choice(skulls)
+                if skull is materials.PlayerHead:
                     SkullOwner = random.choice(custom_skulls)
                 else:
                     SkullOwner = None
                 SkullRot = random.randint(0, 15)
-                dun.setblock(p.up(2), _skull_material(SkullType),
-                             {'rotation': str(SkullRot)})
+                dun.setblock(p.up(2), skull, {'rotation': str(SkullRot)})
                 # The head and its rotation are the block; only a player
                 # head needs a block entity field (its profile).
                 root_tag = get_tile_entity_tags(eid="skull",
-                                                ExtraType=SkullOwner,
+                                                Profile=SkullOwner,
                                                 Pos=p.up(2))
                 dun.tile_ents[p.up(2)] = root_tag
 
@@ -2481,9 +2451,6 @@ class WildGrowth(Farm):
         ((materials.Fern, None), 40),
         ((materials.DeadBush, None), 40),
         ((materials.TallGrass, None), 40),
-        # In 1.12 these two entries were (DoubleTallGrass, 3) and
-        # (DoubleFern, 2), whose data values actually placed a large fern
-        # and tall grass respectively.
         ((materials.DoubleFern, _PLANT_LOWER, _PLANT_UPPER), 40),
         ((materials.DoubleTallGrass, _PLANT_LOWER, _PLANT_UPPER), 40)
         # (materials.Sunflower, _PLANT_LOWER, _PLANT_UPPER), #Doesn't look right underground
@@ -2567,9 +2534,6 @@ class WildGarden(WildGrowth):
         ((materials.Peony, _PLANT_LOWER, _PLANT_UPPER), 4),
         ((materials.Fern, None), 2),
         ((materials.TallGrass, None), 2),
-        # In 1.12 these two entries were (DoubleTallGrass, 3) and
-        # (DoubleFern, 2), whose data values actually placed a large fern
-        # and tall grass respectively.
         ((materials.DoubleFern, _PLANT_LOWER, _PLANT_UPPER), 2),
         ((materials.DoubleTallGrass, _PLANT_LOWER, _PLANT_UPPER), 2)
         # (materials.Sunflower, _PLANT_LOWER, _PLANT_UPPER), #Doesn't look right underground
@@ -2588,10 +2552,13 @@ class Chapel(Blank):
         if (self.parent.canvasWidth() < 8 or self.parent.canvasLength() < 8):
             return
 
-        # Choose a carpet color (a 1.12 colour number indexing
-        # _WOOL_BY_COLOUR / _CARPET_BY_COLOUR)
+        # Choose a carpet color
         # (Exclude some of the gaudier colours, e.g. pinks)
-        carpetColor = random.choice([0, 1, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+        carpetColor = random.choice(['white', 'orange', 'light_blue', 'gray', 'light_gray',
+                                     'cyan', 'purple', 'blue', 'brown', 'green', 'red',
+                                     'black'])
+        wool = materials.coloured(materials.Wool, carpetColor)
+        carpet = materials.coloured(materials.WhiteCarpet, carpetColor)
 
         sb = self.parent.parent.setblock
 
@@ -2650,8 +2617,8 @@ class Chapel(Blank):
                             self.parent.canvasLength() // 2 - S_margin, 1):
                 p = o.trans(x, 0, z)
                 if(z == carpet_pos or z == carpet_pos + 1):
-                    sb(p.down(1), _WOOL_BY_COLOUR[carpetColor])
-                    sb(p, _CARPET_BY_COLOUR[carpetColor])
+                    sb(p.down(1), wool)
+                    sb(p, carpet)
                 elif(x % 2 == 0):
                     sb(p,
                        materials.OakWoodStairs, bp.stairs(bp.WEST))
@@ -2661,8 +2628,8 @@ class Chapel(Blank):
                         self.parent.canvasWidth() // 2 - E_margin + 3, 1):
             for z in range(carpet_pos, carpet_pos + 2, 1):
                 p = o.trans(x, 0, z)
-                sb(p.down(1), _WOOL_BY_COLOUR[carpetColor])
-                sb(p, _CARPET_BY_COLOUR[carpetColor])
+                sb(p.down(1), wool)
+                sb(p, carpet)
 
         #altar and deco
         deco = random.choice(self.decos)

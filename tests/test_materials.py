@@ -91,13 +91,17 @@ def test_with_props():
 
 
 def test_coloured():
-    assert materials.coloured(materials.Wool, 14).block == 'minecraft:red_wool'
+    assert materials.coloured(materials.Wool, 'red').block == 'minecraft:red_wool'
     assert materials.coloured(materials.Wool, 'light_blue').block == 'minecraft:light_blue_wool'
-    assert materials.coloured(materials.WhiteStainedClay, 15).block == 'minecraft:black_terracotta'
+    assert materials.coloured(materials.WhiteStainedClay, 'black').block == 'minecraft:black_terracotta'
+    banner = materials.coloured(materials.WallBanner, 'cyan')
+    assert banner.block == 'minecraft:cyan_wall_banner'
     assert materials.coloured(materials.coloured(materials.Wool, 'light_gray'), 'gray').block == \
         'minecraft:gray_wool'
     with pytest.raises(ValueError):
-        materials.coloured(materials.Stone, 1)
+        materials.coloured(materials.Stone, 'red')
+    with pytest.raises(ValueError):
+        materials.coloured(materials.Wool, 14)
 
 
 def test_meta_materials_produce_valid_states():

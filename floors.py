@@ -139,19 +139,19 @@ class RadialRug(Blank):
     ruin = False
     mat = materials.Wool
     colors = (
-        (7, 8),       # dark grey / light grey
-        (14, 0),      # red / white
-        (11, 9),      # dark blue / cyan
-        (1, 14),      # red / orange
-        (7, 15),      # dark grey / black
-        (11, 10),     # dark blue  / purple
-        (12, 13),     # brown  / dark green
-        (15, 13),     # black  / dark green
-        (7, 8, 11),   # dark grey / light grey / dark blue
-        (14, 0, 15),  # red / white / black
-        (11, 14, 0),  # dark blue / orange / white
-        (1, 4, 0),    # red / yellow / white
-        (10, 4, 0),   # purple / yellow / white
+        ('gray', 'light_gray'),
+        ('red', 'white'),
+        ('blue', 'cyan'),
+        ('orange', 'red'),
+        ('gray', 'black'),
+        ('blue', 'purple'),
+        ('brown', 'green'),
+        ('black', 'green'),
+        ('gray', 'light_gray', 'blue'),
+        ('red', 'white', 'black'),
+        ('blue', 'red', 'white'),
+        ('orange', 'yellow', 'white'),
+        ('purple', 'yellow', 'white'),
     )
     _walk_weight = 5
 
@@ -250,16 +250,16 @@ class CheckerRug(Blank):
     _name = 'checkerrug'
     ruin = False
     colors = (
-        (7, 8),    # dark grey / light grey
-        (9, 3),    # cyan / light blue
-        # (14, 10), # red / purple
-        (11, 9),   # dark blue / cyan
-        (1, 14),   # red / orange
-        (7, 15),   # dark grey / black
-        # (3, 4),   # light blue  / yellow
-        (11, 10),  # dark blue  / purple
-        (12, 13),  # brown  / dark green
-        (15, 13),  # black  / dark green
+        ('gray', 'light_gray'),
+        ('cyan', 'light_blue'),
+        # ('red', 'purple'),
+        ('blue', 'cyan'),
+        ('orange', 'red'),
+        ('gray', 'black'),
+        # ('light_blue', 'yellow'),
+        ('blue', 'purple'),
+        ('brown', 'green'),
+        ('black', 'green'),
     )
     mat = materials.Wool
 
@@ -315,6 +315,9 @@ class BrokenDoubleSlab(DoubleSlab):
     ruin = True
 
 
+_FACINGS = {'N': 'north', 'E': 'east', 'S': 'south', 'W': 'west'}
+
+
 class Mosaic(Blank):
     _name = 'mosaic'
     ruin = False
@@ -331,27 +334,28 @@ class Mosaic(Blank):
         materials.RedGlazedTerracotta,
         materials.BlackGlazedTerracotta
     )
+    # Glazed terracotta facings: North, East, South, West
     patterns = (
-        [[0,2]],
+        [['S', 'N']],
 
-        [[0,3],
-         [1,2]],
+        [['S', 'E'],
+         ['W', 'N']],
 
-        [[0,2],
-         [1,3]],
+        [['S', 'N'],
+         ['W', 'E']],
 
-        [[1,3],
-         [2,0]],
+        [['W', 'E'],
+         ['N', 'S']],
 
-        [[2,0,3,1],
-         [0,0,3,3],
-         [1,1,2,2],
-         [3,1,2,0]],
+        [['N', 'S', 'E', 'W'],
+         ['S', 'S', 'E', 'E'],
+         ['W', 'W', 'N', 'N'],
+         ['E', 'W', 'N', 'S']],
 
-        [[2,0,3,1],
-         [0,2,1,3],
-         [1,3,0,2],
-         [3,1,2,0]]
+        [['N', 'S', 'E', 'W'],
+         ['S', 'N', 'W', 'E'],
+         ['W', 'E', 'S', 'N'],
+         ['E', 'W', 'N', 'S']]
     )
 
     def render(self):
@@ -363,8 +367,7 @@ class Mosaic(Blank):
             for x in utils.iterate_points_inside_flat_poly(
                 *self.parent.canvas
             ):
-                # Patterns hold 1.12 rotations: 0-3 = south, west, north, east.
-                facing = ('south', 'west', 'north', 'east')[pattern[x.x%hmax][x.z%wmax]]
+                facing = _FACINGS[pattern[x.x % hmax][x.z % wmax]]
                 self.parent.parent.setblock(x + self.parent.loc, block, {'facing': facing})
             # Ruined
             if (self.ruin):

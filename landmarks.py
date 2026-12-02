@@ -181,8 +181,7 @@ class CircleOfSkulls(Clearing):
                 # Floor-mounted skull; type and rotation are block state
                 self.parent.setblock(p.up(2), skull_mat, {'rotation': str(rot)})
                 # Only player heads carry data in their block entity. This
-                # one has no profile, so it shows the default skin as the
-                # 1.12 unowned head did.
+                # one has no profile, so it shows the default skin.
                 if skull_mat is materials.PlayerHead:
                     self.parent.tile_ents[p.up(2)] = get_tile_entity_tags(
                         'skull', Pos=p.up(2))

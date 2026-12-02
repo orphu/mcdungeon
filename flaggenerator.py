@@ -1,74 +1,67 @@
+"""Random banner designs for dungeon flags: a base colour and two or three
+layers of (colour, banner pattern id), avoiding colours and patterns that
+clash."""
+
 import random
 
-BLACK = 0
-RED = 1
-GREEN = 2
-BROWN = 3
-BLUE = 4
-PURPLE = 5
-CYAN = 6
-LGRAY = 7
-GRAY = 8
-PINK = 9
-LIME = 10
-YELLOW = 11
-LBLUE = 12
-MAGENTA = 13
-ORANGE = 14
-WHITE = 15
+clash = (['pink','blue'],
+         ['pink','cyan'],
+         ['pink','light_blue'],
+         ['pink','green'],
+         ['pink','lime'],
+         ['pink','orange'],
+         ['pink','brown'],
+         ['magenta','cyan'],
+         ['magenta','light_blue'],
+         ['magenta','green'],
+         ['magenta','lime'],
+         ['magenta','orange'],
+         ['cyan','green'],
+         ['cyan','lime'],
+         ['cyan','orange'],
+         ['cyan','purple'],
+         ['brown','red'],
+         ['yellow','purple'],
+         ['purple','green'],
+         ['purple','lime'],
+         ['purple','red'],
+         ['light_blue','lime'],
+         ['brown','gray'],
+         ['brown','light_gray'])
 
-clash = ([PINK,BLUE],
-         [PINK,CYAN],
-         [PINK,LBLUE],
-         [PINK,GREEN],
-         [PINK,LIME],
-         [PINK,ORANGE],
-         [PINK,BROWN],
-         [MAGENTA,CYAN],
-         [MAGENTA,LBLUE],
-         [MAGENTA,GREEN],
-         [MAGENTA,LIME],
-         [MAGENTA,ORANGE],
-         [CYAN,GREEN],
-         [CYAN,LIME],
-         [CYAN,ORANGE],
-         [CYAN,PURPLE],
-         [BROWN,RED],
-         [YELLOW,PURPLE],
-         [PURPLE,GREEN],
-         [PURPLE,LIME],
-         [PURPLE,RED],
-         [LBLUE,LIME],
-         [BROWN,GRAY],
-         [BROWN,LGRAY])
-
-pattern_clash = (['hh','hhb'],
-                 ['vh','vhr'],
-                 ['ld','rd'],
-                 ['rud','lud'],
-                 ['flo','cre'],
-                 ['flo','sku'],
-                 ['flo','moj'],
-                 ['cre','sku'],
-                 ['cre','moj'],
-                 ['sku','moj'],
-                 ['sc','cs'],
-                 ['sc','ms'],
-                 ['cr','dls'],
-                 ['cr','drs'],
-                 ['ls','tl'],
-                 ['ls','bl'],
-                 ['rs','tr'],
-                 ['rs','br'])
+pattern_clash = (['half_horizontal','half_horizontal_bottom'],
+                 ['half_vertical','half_vertical_right'],
+                 ['diagonal_left','diagonal_up_right'],
+                 ['diagonal_right','diagonal_up_left'],
+                 ['flower','creeper'],
+                 ['flower','skull'],
+                 ['flower','mojang'],
+                 ['creeper','skull'],
+                 ['creeper','mojang'],
+                 ['skull','mojang'],
+                 ['straight_cross','stripe_center'],
+                 ['straight_cross','stripe_middle'],
+                 ['cross','stripe_downleft'],
+                 ['cross','stripe_downright'],
+                 ['stripe_left','square_top_left'],
+                 ['stripe_left','square_bottom_left'],
+                 ['stripe_right','square_top_right'],
+                 ['stripe_right','square_bottom_right'])
 
 def generateflag():
-    colors = [BLACK,RED,GREEN,BROWN,BLUE,PURPLE,CYAN,LGRAY,
-              GRAY,PINK,LIME,YELLOW,LBLUE,MAGENTA,ORANGE,WHITE]
+    colors = ['black','red','green','brown','blue','purple','cyan','light_gray',
+              'gray','pink','lime','yellow','light_blue','magenta','orange','white']
               
-    patterns = ['hh','hhb','vh','vhr','ts','bs','ls','rs','ld','rud','lud',
-                'rd','cr','dls','drs','sc','cs','ms','tl','bl','tr','br',
-                'tt','bt','mr','mc','bts','tts','ss','bo','cbo','flo',
-                'cre','sku','moj','bri'] #,'gra','gru' (removed)
+    # (gradient and gradient_up are left out)
+    patterns = ['half_horizontal', 'half_horizontal_bottom', 'half_vertical',
+                'half_vertical_right', 'stripe_top', 'stripe_bottom', 'stripe_left',
+                'stripe_right', 'diagonal_left', 'diagonal_right', 'diagonal_up_left',
+                'diagonal_up_right', 'cross', 'stripe_downleft', 'stripe_downright',
+                'straight_cross', 'stripe_center', 'stripe_middle', 'square_top_left',
+                'square_bottom_left', 'square_top_right', 'square_bottom_right',
+                'triangle_top', 'triangle_bottom', 'rhombus', 'circle', 'triangles_bottom',
+                'triangles_top', 'small_stripes', 'border', 'curly_border', 'flower',
+                'creeper', 'skull', 'mojang', 'bricks']
 
     def saferemove(list,item):
         if item in list:
@@ -96,7 +89,7 @@ def generateflag():
     removeclash(patt1,patterns,pattern_clash)
     removeclash(col1,colors,clash,False)
     # Special case, remove bricks pattern. (Looks bad as upper layers)
-    saferemove(patterns,'bri')
+    saferemove(patterns,'bricks')
     
     # Select second pattern and colour
     patt2 = random.choice(patterns)
@@ -114,13 +107,6 @@ def generateflag():
     else:
         patterns = ([col1,patt1],[col2,patt2])
     
-    flag = {'Base':basecol,
-            'Patterns':patterns}
+    flag = {'base': basecol,
+            'patterns': patterns}
     return flag
-
-#for _ in range(0,50):
-#    f = generateflag()
-#    out = '/give @p minecraft:banner 1 %d {BlockEntityTag:{Base:%d,Patterns:[' %(f['Base'],f['Base'])
-#    for p in f['Patterns']:
-#        out = out + '{Pattern:%s,Color:%d},' %(p[1],p[0])
-#    print out[:-1]+']}}'

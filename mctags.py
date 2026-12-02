@@ -13,34 +13,16 @@ Byte, Short, Int, Long = nbt.Byte, nbt.Short, nbt.Int, nbt.Long
 Float, Double, String = nbt.Float, nbt.Double, nbt.String
 Compound, List, IntArray = nbt.Compound, nbt.List, nbt.IntArray
 
-# Dye colours in the order of Minecraft 1.12's dye (banner) colour numbers,
-# which MCDungeon's flag designs and colour schemes still use.
-DYE_COLOURS = ('black', 'red', 'green', 'brown', 'blue', 'purple', 'cyan', 'light_gray',
-               'gray', 'pink', 'lime', 'yellow', 'light_blue', 'magenta', 'orange', 'white')
+# The sixteen dye colours (wool, carpet, banners, terracotta...).
+DYE_COLOURS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray',
+               'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')
 
-# 1.12 banner pattern codes -> 26.3 pattern ids (from the game's upgrade).
-BANNER_PATTERNS = {
-    'b': 'base', 'bl': 'square_bottom_left', 'br': 'square_bottom_right',
-    'tl': 'square_top_left', 'tr': 'square_top_right', 'bs': 'stripe_bottom',
-    'ts': 'stripe_top', 'ls': 'stripe_left', 'rs': 'stripe_right', 'cs': 'stripe_center',
-    'ms': 'stripe_middle', 'drs': 'stripe_downright', 'dls': 'stripe_downleft',
-    'ss': 'small_stripes', 'cr': 'cross', 'sc': 'straight_cross', 'ld': 'diagonal_left',
-    'rd': 'diagonal_up_right', 'lud': 'diagonal_up_left', 'rud': 'diagonal_right',
-    'mc': 'circle', 'mr': 'rhombus', 'vh': 'half_vertical', 'hh': 'half_horizontal',
-    'vhr': 'half_vertical_right', 'hhb': 'half_horizontal_bottom', 'bo': 'border',
-    'cbo': 'curly_border', 'gra': 'gradient', 'gru': 'gradient_up', 'bri': 'bricks',
-    'sku': 'skull', 'cre': 'creeper', 'flo': 'flower', 'moj': 'mojang',
-    'bt': 'triangle_bottom', 'tt': 'triangle_top', 'bts': 'triangles_bottom',
-    'tts': 'triangles_top',
-}
 
 def dye_colour(c):
-    '''A dye colour name from a name or a 1.12 dye number.'''
-    if isinstance(c, str):
-        if c not in DYE_COLOURS:
-            raise ValueError('Unknown dye colour %r' % c)
-        return c
-    return DYE_COLOURS[int(c) % 16]
+    '''Check a dye colour name.'''
+    if c not in DYE_COLOURS:
+        raise ValueError('Unknown dye colour %r' % (c,))
+    return c
 
 
 # --- text components ---
@@ -123,12 +105,11 @@ def effect(effect_id, amplifier=0, duration=600, show_particles=True):
 
 
 def banner_patterns(patterns):
-    '''[(colour, pattern), ...] with 1.12 dye numbers or colour names and
-    1.12 pattern codes or pattern ids -> a banner_patterns list.'''
+    '''[(colour, pattern), ...] with dye colour names and banner pattern ids
+    ('red', 'small_stripes') -> a banner_patterns list.'''
     out = List(subtype=Compound)
     for colour, pattern in patterns:
-        pid = BANNER_PATTERNS.get(pattern, pattern)
-        out.append(Compound({'pattern': String(game.check(pid, game.BANNER_PATTERNS, 'banner pattern')),
+        out.append(Compound({'pattern': String(game.check(pattern, game.BANNER_PATTERNS, 'banner pattern')),
                              'color': String(dye_colour(colour))}))
     return out
 

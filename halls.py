@@ -69,33 +69,25 @@ def drawHall(hall):
         start = start.e(hall.offset)
         stepw = Vec(1, 0, 0)
         stepl = Vec(0, 0, 1)
-        dd1 = 5
-        dd2 = 4
-        torch_dat = 3
+        torch_facing = 'south'
     elif(hall.direction == 1):
         start += Vec(hall.parent.parent.room_size - 1, 0, 0)
         start = start.s(hall.offset)
         stepw = Vec(0, 0, 1)
         stepl = Vec(-1, 0, 0)
-        dd1 = 3
-        dd2 = 2
-        torch_dat = 2
+        torch_facing = 'west'
     elif(hall.direction == 2):
         start += Vec(0, 0, hall.parent.parent.room_size - 1)
         start = start.e(hall.offset)
         stepw = Vec(1, 0, 0)
         stepl = Vec(0, 0, -1)
-        dd1 = 5
-        dd2 = 4
-        torch_dat = 4
+        torch_facing = 'north'
     else:
         start += Vec(0, 0, 0)
         start = start.s(hall.offset)
         stepw = Vec(0, 0, 1)
         stepl = Vec(1, 0, 0)
-        dd1 = 3
-        dd2 = 2
-        torch_dat = 1
+        torch_facing = 'east'
     for j in range(length):
         pen = start + stepl * j
         # First wall
@@ -117,9 +109,9 @@ def drawHall(hall):
 
     # Possible torches.
     pen = start + stepl * length
-    hall.parent.parent.torches[pen.down(1)] = torch_dat
+    hall.parent.parent.torches[pen.down(1)] = torch_facing
     hall.parent.parent.torches[
-        pen.down(1) + (stepw * (hall.size - 1))] = torch_dat
+        pen.down(1) + (stepw * (hall.size - 1))] = torch_facing
 
     # Possible doors
     # Only halls of width 1 and 2 can have doors (single and double doors)
