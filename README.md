@@ -1,6 +1,14 @@
-# Please note: This project is not under active development. See the issue queue for more information.
+> [!IMPORTANT]
+> This is an *experimental* version of MCDungeon. It addresses a lot of tech
+> debt to make it work with Minecraft 26.3+. This project is not under
+> active development. See the issue queue for more information.
 
-#MCDungeon#
+> [!WARNING]
+> *AI was used in this effort.* If you have qualms about that, I suggest you
+> do not use this branch. This is an experiment. It's existence is not an
+> indicator of any current or future work on this project. 
+
+# MCDungeon
 
 MCDungeon will create a procedurally generated dungeon in a preexisting
 Minecraft map. It is not yet feature complete, but can already generate
@@ -10,7 +18,7 @@ Website: http://mcdungeon.bubblemod.org
 
 Documentation: http://mcdungeon-docs.bubblemod.org
 
-##CURRENT FEATURES:##
+## CURRENT FEATURES:
 
    * Automatically finds a good location on a map based on range, size, and
      depth parameters. Can detect player structures and try not to overwrite
@@ -68,14 +76,14 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      folder, so keep a copy of it next to them. Blocks without a tile are
      shown with their terminal map character.
 
-##TODO##
+## TODO
 
    * More room, hall, floor, feature, and ruin types.
    * More traps!
    * Harder hard mode!
    * More stuff as Minecraft evolves!
 
-##QUICK START##
+## QUICK START
 
    The stand-alone versions for Windows and OS X, include a 
    "launcher" script that will run in interactive mode. For advanced
@@ -96,7 +104,7 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    $ ./mcdungeon <subcommand> --help
    ```
 
-##PYTHON REQUIREMENTS##
+## PYTHON REQUIREMENTS
 
    * Python 3.11 or newer (tested with 3.11 and 3.13)
    * numpy
@@ -108,7 +116,7 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    $ python3 -m pip install -r requirements.txt
    ```
 
-##PYTHON EXAMPLES##
+## PYTHON EXAMPLES
 
    These also work for the stand-alone version. Just replace 
    "python mcdungeon.py" with "mcdungeon"
@@ -137,7 +145,7 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    Generate five random dungeons between the sizes of 4x4x5 and 6x6x8
    and save them to the world.
 
-##EXAMPLE CONFIGURATIONS##
+## EXAMPLE CONFIGURATIONS
 
    Several example configs are included. These can be copied and/or modifed
    to suit your own tastes.
@@ -177,7 +185,7 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      fills in all the surrounding underground caves so that monsters
      spawn inside the dungeon much more frequently. No exit portals.
 
-##DEVELOPMENT##
+## DEVELOPMENT
 
    MCDungeon is being moved to Minecraft 26.3+. The new world layer lives in
    the `mcworld` package; it reads and writes 26.3 worlds only. (for now)
@@ -214,7 +222,7 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      records how walls fit to the blocks around them, by testing every
      block next to and above a wall in the server.
 
-##CREDITS##
+## CREDITS
 
 Thanks to the following for their code, interest, inspiration, and great
 ideas!  (in no particular order)
