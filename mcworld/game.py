@@ -1,9 +1,9 @@
 """Game registries for the target Minecraft version.
 
 Generated from the server jar by tools/gen_game_data.py into
-mcworld/data/game.json: items, enchantments, potions, effects, entity types,
-villager professions and types, painting variants, banner patterns,
-recipes, and biomes with their tags. Ids are namespaced; ``qualify`` adds
+mcworld/data/game.json: items (with their English names), enchantments,
+potions, effects, entity types, villager professions and types, painting
+variants, banner patterns, recipes, and biomes with their tags. Ids are namespaced; ``qualify`` adds
 'minecraft:' when missing.
 """
 
@@ -37,6 +37,11 @@ def qualify(name):
     """'stone' -> 'minecraft:stone'; namespaced names are unchanged."""
     name = name.strip().lower()
     return name if ':' in name else 'minecraft:' + name
+
+
+def item_name(item_id):
+    """The item's English name in the game, e.g. 'Golden Sword'."""
+    return ITEMS[qualify(item_id)].get('name')
 
 
 def is_item(item_id):

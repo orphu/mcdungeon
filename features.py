@@ -22,6 +22,17 @@ _SHOP_SCHEMES = {
 }
 
 
+def _armour_slot(item_name):
+    '''The armour slot ('head', 'chest', 'legs', 'feet') the named item is
+    worn in, from its item id, or None.'''
+    item_id = items.byName(item_name).id
+    for suffix, slot in (('_helmet', 'head'), ('_chestplate', 'chest'),
+                         ('_leggings', 'legs'), ('_boots', 'feet')):
+        if item_id.endswith(suffix):
+            return slot
+    return None
+
+
 # Lower and upper halves of two block tall plants.
 _PLANT_LOWER = {'half': 'lower'}
 _PLANT_UPPER = {'half': 'upper'}
@@ -1160,7 +1171,7 @@ class SecretAlchemyLab(SecretRoom):
                          (items.byName('fermented spider eye'), 0.3, 5),
                          (items.byName('magma cream'), 0.1, 2),
                          (items.byName('sugar'), 0.2, 5),
-                         (items.byName('glistering melon'), 0.2, 2),
+                         (items.byName('glistering melon slice'), 0.2, 2),
                          (items.byName('spider eye'), 0.2, 5),
                          (items.byName('ghast tear'), 0.2, 2),
                          (items.byName('blaze powder'), 0.2, 1),
@@ -1265,7 +1276,7 @@ class SecretSepulchure(SecretRoom):
                     (items.byName('skeleton skull'), 10),
                     (items.byName('wither skeleton skull'), 1),
                     (items.byName('zombie head'), 1),
-                    (items.byName('head'), 1),
+                    (items.byName('player head'), 1),
                     (items.byName('creeper head'), 1)]
 
         i = weighted_choice(lootc)
@@ -1672,9 +1683,9 @@ class SecretArmory(SecretRoom):
 
         # Now, add a random item to each frame.
         gear = (
-            ("random leather helmet", 32),
-            ("random leather chestplate", 32),
-            ("random leather leggings", 32),
+            ("random leather cap", 32),
+            ("random leather tunic", 32),
+            ("random leather pants", 32),
             ("random leather boots", 32),
             ("chainmail helmet", 16),
             ("chainmail chestplate", 16),
@@ -1685,11 +1696,11 @@ class SecretArmory(SecretRoom):
             ("iron leggings", 8),
             ("iron boots", 8),
             ("iron horse armor", 8),
-            ("gold helmet", 4),
-            ("gold chestplate", 4),
-            ("gold leggings", 4),
-            ("gold boots", 4),
-            ("gold horse armor", 4),
+            ("golden helmet", 4),
+            ("golden chestplate", 4),
+            ("golden leggings", 4),
+            ("golden boots", 4),
+            ("golden horse armor", 4),
             ("diamond helmet", 2),
             ("diamond chestplate", 2),
             ("diamond leggings", 2),
@@ -1699,8 +1710,8 @@ class SecretArmory(SecretRoom):
             ("dungeon shield", 32),
             ("iron sword", 16),
             ("iron axe", 16),
-            ("gold sword", 8),
-            ("gold axe", 8),
+            ("golden sword", 8),
+            ("golden axe", 8),
             ("diamond sword", 4),
             ("diamond axe", 4),
             ("fishing rod", 16),
@@ -1733,13 +1744,13 @@ class SecretArmory(SecretRoom):
             elif 'fishing rod' in item:
                 item_name = random.choice(
                     ('fishing rod', 'fishing pole', 'rod'))
-            elif 'chestplate' in item:
+            elif _armour_slot(item) == 'chest':
                 item_name = random.choice(('chestplate', 'tunic', 'vest',
                                            'mail', 'plate'))
-            elif 'helmet' in item:
+            elif _armour_slot(item) == 'head':
                 item_name = random.choice(
                     ('helmet', 'hat', 'helm', 'headgear'))
-            elif 'boots' in item:
+            elif _armour_slot(item) == 'feet':
                 item_name = random.choice(('boots', 'shoes'))
             elif "name tag" in item:
                 item_name = random.choice(('name tag', 'tag', 'dog tags'))
@@ -1822,25 +1833,25 @@ class SecretArmory(SecretRoom):
             # helmet
             while True:
                 helmet = weighted_choice(gear)
-                if 'helmet' in helmet:
+                if _armour_slot(helmet) == 'head':
                     break
             helmet_tags = mctags.item(items.byName(helmet).id)
             # chest
             while True:
                 chest = weighted_choice(gear)
-                if 'chestplate' in chest:
+                if _armour_slot(chest) == 'chest':
                     break
             chest_tags = mctags.item(items.byName(chest).id)
             # leggings
             while True:
                 leggings = weighted_choice(gear)
-                if 'leggings' in leggings:
+                if _armour_slot(leggings) == 'legs':
                     break
             leggings_tags = mctags.item(items.byName(leggings).id)
             # boots
             while True:
                 boots = weighted_choice(gear)
-                if 'boots' in boots:
+                if _armour_slot(boots) == 'feet':
                     break
             boots_tags = mctags.item(items.byName(boots).id)
 

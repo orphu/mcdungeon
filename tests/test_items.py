@@ -36,6 +36,8 @@ RANDOM_FLAGS = ('DYED', 'FORTUNE', 'RECIPE', 'WRITTEN', 'PAINT')
 # upgrade loses for items). MCDungeon uses the item the name describes.
 ID_CORRECTIONS = {
     'bed block': ('minecraft:red_bed', 'minecraft:white_bed'),
+    # MCDungeon 1.12's items.txt had Book as paper.
+    'book': ('minecraft:book', 'minecraft:paper'),
     'brick block': ('minecraft:bricks', 'minecraft:brick'),
     'double fern': ('minecraft:large_fern', 'minecraft:tall_grass'),
     'double tall grass': ('minecraft:tall_grass', 'minecraft:large_fern'),
@@ -166,14 +168,79 @@ def test_items_match_the_game(inv, golden):
     assert mismatched == []
 
 
+# items.txt entries that are not simply the game's item: MCDungeon's own
+# variants, and items the game names by what they hold.
+NOT_GAME_NAMES = (
+    {'map%d' % n for n in range(5)} |
+    {'water bottle', 'splash water bottle', 'lingering water bottle'} |
+    {'music disc ' + d for d in ('13', 'cat', 'blocks', 'chirp', 'far', 'mall', 'mellohi',
+                                 'stal', 'strad', 'ward', '11', 'wait')} |
+    {'random leather cap', 'random leather tunic', 'random leather pants',
+     'random leather boots', 'fortune cookie', 'custom painting', 'dungeon banner',
+     'dungeon shield'})
+
+
+def test_items_have_their_game_names():
+    with open(os.path.join(ROOT, 'items.txt')) as f:
+        entries = [line.split(',')[:2] for line in f
+                   if line.strip() and not line.startswith('#')]
+    assert len(entries) > 250
+    wrong = [(name, game.item_name(iid)) for name, iid in entries
+             if name.lower() not in NOT_GAME_NAMES and name != game.item_name(iid)]
+    assert wrong == []
+    assert items.byName('book').id == 'minecraft:book'
+
+
+def _named_items():
+    '''(where, item name) for every loot item the shipped configs, shops,
+    magic items and code name.'''
+    import configparser
+    import glob
+    import re
+    for path in sorted(glob.glob(os.path.join(ROOT, 'configs', '*.cfg'))):
+        parser = configparser.RawConfigParser(strict=False)
+        parser.read(path)
+        for section in parser.sections():
+            if section.startswith('tier') or section == 'chest_traps':
+                for key in parser.options(section):
+                    for name in key.split(','):
+                        yield path, name.strip()
+    for path in sorted(glob.glob(os.path.join(ROOT, 'shops', '*.cfg'))):
+        parser = configparser.RawConfigParser(strict=False)
+        parser.read(path)
+        for section in parser.sections():
+            for key in ('free_sample', 'input', 'input2', 'output'):
+                if parser.has_option(section, key):
+                    for name in parser.get(section, key).split(',')[0].split('/'):
+                        yield path, name.strip()
+    with open(os.path.join(ROOT, 'magic_items.txt')) as f:
+        for line in f:
+            if line.strip() and not line.startswith('#'):
+                yield 'magic_items.txt', line.split(':')[1].split(',')[0]
+    for path in sorted(glob.glob(os.path.join(ROOT, '*.py'))):
+        with open(path) as f:
+            text = f.read()
+        for name in re.findall(r"""(?:byName|buildFrameItemTag)\((['"])((?:\\.|(?!\1).)*)\1""",
+                               text):
+            yield path, name[1].replace("\\'", "'")
+
+
+def test_every_named_item_exists():
+    named = list(_named_items())
+    assert len(named) > 1000
+    missing = sorted({(os.path.basename(w), n) for w, n in named
+                      if n and items.byName(n.lower()) is None})
+    assert missing == []
+
+
 def test_random_items_have_the_right_shape(inv):
     random.seed(1)
-    for it in [items.byName('blue leather helmet'), items.byName('fortune cookie')]:
+    for it in [items.byName('blue leather cap'), items.byName('fortune cookie')]:
         tag = inv.buildItemTag(loottable.Loot.of(it))
         nbt.write(tag)
     cookie = inv.buildItemTag(loottable.Loot.of(items.byName('fortune cookie')))
     assert 'minecraft:lore' in cookie['components']
-    dyed = inv.buildItemTag(loottable.Loot.of(items.byName('blue leather helmet')))
+    dyed = inv.buildItemTag(loottable.Loot.of(items.byName('blue leather cap')))
     assert isinstance(dyed['components']['minecraft:dyed_color'], nbt.Int)
     book = inv.buildItemTag(loottable.Loot.of(items.byName('written book')))
     assert str(book['id']) in ('minecraft:written_book', 'minecraft:writable_book')

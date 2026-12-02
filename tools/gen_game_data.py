@@ -4,7 +4,7 @@ Writes:
 
 * mcworld/data/blocks.json -- every block with its state properties,
   allowed values and default state.
-* mcworld/data/game.json -- items (stack size, enchantability),
+* mcworld/data/game.json -- items (English name, stack size, enchantability),
   enchantments (weight, levels, costs, which items they apply to, exclusive
   sets, table/treasure/curse flags) and the registries MCDungeon checks names
   against: potions, effects, entity types, villager professions and types,
@@ -101,13 +101,25 @@ def blocks_table(rep):
     return blocks
 
 
-def items_table(rep):
+def english(jar):
+    """The game's en_us translations."""
+    with zipfile.ZipFile(jar) as outer:
+        inner_name = next(n for n in outer.namelist()
+                          if n.startswith('META-INF/versions/') and n.endswith('.jar'))
+        inner = zipfile.ZipFile(io.BytesIO(outer.read(inner_name)))
+    return json.loads(inner.read('assets/minecraft/lang/en_us.json'))
+
+
+def items_table(rep, lang):
     d = os.path.join(rep, 'minecraft', 'components', 'item')
     items = {}
     for fn in sorted(os.listdir(d)):
         with open(os.path.join(d, fn)) as f:
             comps = json.load(f)['components']
         entry = {'stack': comps.get('minecraft:max_stack_size', 64)}
+        name = comps.get('minecraft:item_name')
+        if isinstance(name, dict) and 'translate' in name:
+            entry['name'] = lang[name['translate']]
         if 'minecraft:enchantable' in comps:
             entry['enchantable'] = comps['minecraft:enchantable']['value']
         if 'minecraft:max_damage' in comps:
@@ -177,7 +189,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         rep = run_reports(jar, tmp)
         blocks = blocks_table(rep)
-        items = items_table(rep)
+        items = items_table(rep, english(jar))
         with open(os.path.join(rep, 'registries.json')) as f:
             registries = json.load(f)
     enchantments, mining = enchantments_table(files)

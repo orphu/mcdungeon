@@ -2226,7 +2226,7 @@ class Crypt(Basic):
                     (items.byName('skeleton skull'), 10),
                     (items.byName('wither skeleton skull'), 1),
                     (items.byName('zombie head'), 1),
-                    (items.byName('head'), 1),
+                    (items.byName('player head'), 1),
                     (items.byName('creeper head'), 1)]
 
         # Small sarcophagi

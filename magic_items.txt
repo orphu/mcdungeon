@@ -31,7 +31,7 @@
 # Examples:
 
 # A golden sword with every legal enchantment and gold lore text:
-Masamune:Gold Sword,sharpness-5,smite-5,bane_of_arthropods-5,knockback-2,fire_aspect-2,looting-3:\s6Cosmic Blade Masamune.:Sharp.
+Masamune:Golden Sword,sharpness-5,smite-5,bane_of_arthropods-5,knockback-2,fire_aspect-2,looting-3:\s6Cosmic Blade Masamune.:Sharp.
 #
 # A feather of feather fall five:
 # Does not actually work, but funny anyway.
@@ -42,14 +42,14 @@ Smitten:Diamond Sword,smite-10
 
 # A really efficient fish
 # This actually works!
-Marlin Saber:Raw Fish,efficiency-5:A mola of efficiency.
+Marlin Saber:Raw Cod,efficiency-5:A mola of efficiency.
 
 # Red Armour
-Flame Armour:Red Leather Chestplate,fire_protection-4
+Flame Armour:Red Leather Tunic,fire_protection-4
 
 # Legendary weapons
 Ulfberht:Iron Sword,unbreaking-1,sharpness-2:+VLFBERHT+
-Durendal:Gold Sword,sharpness-5:Legendary sword of Roland.
+Durendal:Golden Sword,sharpness-5:Legendary sword of Roland.
 Caladbolg:Iron Sword,sharpness-2,knockback-1:The sword of Fergus mac Roich.
 Dyrnwyn:Iron Sword,fire_aspect-3:White-Hilt
 Excalibur:Diamond Sword,sharpness-1,knockback-1,smite-1:Sword of Arthur,:King of the Britons.
@@ -65,32 +65,32 @@ Axe of Perun:Iron Axe,sharpness-4:An axe formerly wielded:by the Slavic god of:t
 # Legendary Armours
 # The Hephaestus collection
 Talaria:White Leather Boots,feather_falling-5:Crafted by the God Hephaestus:Winged sandals crafted for Hermes
-Aegis Breastplate:Gold Chestplate,protection-5:Crafted by the God Hephaestus:A hundred tassels of pure:gold hang fluttering from it.
+Aegis Breastplate:Golden Chestplate,protection-5:Crafted by the God Hephaestus:A hundred tassels of pure:gold hang fluttering from it.
 Eros' Bow:Bow,punch-2,infinity-1:Crafted by the God Hephaestus:Be careful not to prick yourself:with the bow of the god Eros.
 Achilles' Shield:Shield,mending-1,unbreaking-2:Crafted by the God Hephaestus:Used by Achilles in his fight:with Hector
 Forgotten Leggings:Diamond Leggings,protection-4:Crafted by the God Hephaestus:Not quite as nice as Achilles':shield, but still pretty nice.
 # Hazmat Suit
-Hazmat Helmet:White Leather Helmet,fire_protection-4,unbreaking-3:An item from another world.
-Hazmat Suit:White Leather Chestplate,fire_protection-4,unbreaking-3:An item from another world.:\sePart of a complete suit.
-Hazmat Trousers:White Leather Leggings,fire_protection-4,unbreaking-3:An item from another world.:\sePart of a complete suit.
+Hazmat Helmet:White Leather Cap,fire_protection-4,unbreaking-3:An item from another world.
+Hazmat Suit:White Leather Tunic,fire_protection-4,unbreaking-3:An item from another world.:\sePart of a complete suit.
+Hazmat Trousers:White Leather Pants,fire_protection-4,unbreaking-3:An item from another world.:\sePart of a complete suit.
 Hazmat Boots:White Leather Boots,fire_protection-4,unbreaking-3:An item from another world.:\sePart of a complete suit.
 # Obsidian Suit
-Obsidian Helmet:Black Leather Helmet,blast_protection-4,unbreaking-3:Crafted from wafer thin obsidian.:\sePart of a complete suit.
-Obsidian Chestplate:Black Leather Chestplate,blast_protection-4,unbreaking-3:Crafted from wafer thin obsidian.:\sePart of a complete suit.
-Obsidian Leggings:Black Leather Leggings,blast_protection-4,unbreaking-3:Crafted from wafer thin obsidian.:\sePart of a complete suit.
+Obsidian Helmet:Black Leather Cap,blast_protection-4,unbreaking-3:Crafted from wafer thin obsidian.:\sePart of a complete suit.
+Obsidian Chestplate:Black Leather Tunic,blast_protection-4,unbreaking-3:Crafted from wafer thin obsidian.:\sePart of a complete suit.
+Obsidian Leggings:Black Leather Pants,blast_protection-4,unbreaking-3:Crafted from wafer thin obsidian.:\sePart of a complete suit.
 Obsidian Boots:Black Leather Boots,blast_protection-4,unbreaking-3:Crafted from wafer thin obsidian.:\sePart of a complete suit.
 # Magnetic Suit
-Magnetic Helm:Yellow Leather Helmet,projectile_protection-4,unbreaking-3:Has a magnetic field that repels arrows.:\sePart of a complete suit.
-Magnetic Chestplate:Yellow Leather Chestplate,projectile_protection-4,unbreaking-3:Has a magnetic field that repels arrows.:\sePart of a complete suit.
-Magnetic Leggings:Yellow Leather Leggings,projectile_protection-4,unbreaking-3:Has a magnetic field that repels arrows.:\sePart of a complete suit.
+Magnetic Helm:Yellow Leather Cap,projectile_protection-4,unbreaking-3:Has a magnetic field that repels arrows.:\sePart of a complete suit.
+Magnetic Chestplate:Yellow Leather Tunic,projectile_protection-4,unbreaking-3:Has a magnetic field that repels arrows.:\sePart of a complete suit.
+Magnetic Leggings:Yellow Leather Pants,projectile_protection-4,unbreaking-3:Has a magnetic field that repels arrows.:\sePart of a complete suit.
 Magnetic Shoes:Yellow Leather Boots,projectile_protection-4,unbreaking-3:Has a magnetic field that repels arrows.:\sePart of a complete suit.
 # Cactus Suit
-Cactus Helmet:Green Leather Helmet,thorns-3,unbreaking-3:Crafted from a cactus.:\sePart of a complete suit.
-Cactus Chestplate:Green Leather Chestplate,thorns-3,unbreaking-3:Crafted from a cactus.:\sePart of a complete suit.
-Cactus Leggings:Green Leather Leggings,thorns-3,unbreaking-3:Crafted from a cactus.:\sePart of a complete suit.
+Cactus Helmet:Green Leather Cap,thorns-3,unbreaking-3:Crafted from a cactus.:\sePart of a complete suit.
+Cactus Chestplate:Green Leather Tunic,thorns-3,unbreaking-3:Crafted from a cactus.:\sePart of a complete suit.
+Cactus Leggings:Green Leather Pants,thorns-3,unbreaking-3:Crafted from a cactus.:\sePart of a complete suit.
 Cactus Boots:Green Leather Boots,thorns-3,unbreaking-3:Crafted from a cactus.:\sePart of a complete suit.
 # Diving Helmet
-Diving Helmet:Orange Leather Helmet,respiration-3,aqua_affinity-1:An item from another world.
+Diving Helmet:Orange Leather Cap,respiration-3,aqua_affinity-1:An item from another world.
 Diving Boots:Black Leather Boots,depth_strider-3:An item from another world.
 
 # Enchanted Books

@@ -8,7 +8,7 @@
 # <name>:<hex color>
 #
 # Dyed armour should be referenced as "<name> Leather <type>" in the loot
-# tables. e.g. "Red Leather Chestplate".
+# tables. e.g. "Red Leather Tunic".
 #
 # You can also use 'Random' as a color in loot tables to get a randomised
 # dye color. e.g. "Random Leather Boots".

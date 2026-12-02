@@ -192,9 +192,9 @@ def LoadPotions(filename='potions.txt'):
 def LoadDyedArmour(filename='dye_colors.txt'):
     '''<colour name>:<hex colour>'''
     # leather armour types
-    arms = ['leather helmet',
-            'leather chestplate',
-            'leather leggings',
+    arms = ['leather cap',
+            'leather tunic',
+            'leather pants',
             'leather boots']
     items = 0
     for line in _lines(filename):

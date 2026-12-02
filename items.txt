@@ -41,10 +41,10 @@ Diamond Axe,minecraft:diamond_axe,1
 Stick,minecraft:stick,64
 Bowl,minecraft:bowl,64
 Mushroom Stew,minecraft:mushroom_stew,1
-Gold Sword,minecraft:golden_sword,1
-Gold Shovel,minecraft:golden_shovel,1
-Gold Pickaxe,minecraft:golden_pickaxe,1
-Gold Axe,minecraft:golden_axe,1
+Golden Sword,minecraft:golden_sword,1
+Golden Shovel,minecraft:golden_shovel,1
+Golden Pickaxe,minecraft:golden_pickaxe,1
+Golden Axe,minecraft:golden_axe,1
 String,minecraft:string,64
 Feather,minecraft:feather,64
 Gunpowder,minecraft:gunpowder,64
@@ -52,13 +52,13 @@ Wooden Hoe,minecraft:wooden_hoe,1
 Stone Hoe,minecraft:stone_hoe,1
 Iron Hoe,minecraft:iron_hoe,1
 Diamond Hoe,minecraft:diamond_hoe,1
-Gold Hoe,minecraft:golden_hoe,1
-Seeds,minecraft:wheat_seeds,64
+Golden Hoe,minecraft:golden_hoe,1
+Wheat Seeds,minecraft:wheat_seeds,64
 Wheat,minecraft:wheat,64
 Bread,minecraft:bread,64
-Leather Helmet,minecraft:leather_helmet,1
-Leather Chestplate,minecraft:leather_chestplate,1
-Leather Leggings,minecraft:leather_leggings,1
+Leather Cap,minecraft:leather_helmet,1
+Leather Tunic,minecraft:leather_chestplate,1
+Leather Pants,minecraft:leather_leggings,1
 Leather Boots,minecraft:leather_boots,1
 Chainmail Helmet,minecraft:chainmail_helmet,1
 Chainmail Chestplate,minecraft:chainmail_chestplate,1
@@ -72,18 +72,18 @@ Diamond Helmet,minecraft:diamond_helmet,1
 Diamond Chestplate,minecraft:diamond_chestplate,1
 Diamond Leggings,minecraft:diamond_leggings,1
 Diamond Boots,minecraft:diamond_boots,1
-Gold Helmet,minecraft:golden_helmet,1
-Gold Chestplate,minecraft:golden_chestplate,1
-Gold Leggings,minecraft:golden_leggings,1
-Gold Boots,minecraft:golden_boots,1
+Golden Helmet,minecraft:golden_helmet,1
+Golden Chestplate,minecraft:golden_chestplate,1
+Golden Leggings,minecraft:golden_leggings,1
+Golden Boots,minecraft:golden_boots,1
 Flint,minecraft:flint,64
 Raw Porkchop,minecraft:porkchop,64
 Cooked Porkchop,minecraft:cooked_porkchop,64
 Painting,minecraft:painting,64
 Golden Apple,minecraft:golden_apple,64
 Enchanted Golden Apple,minecraft:enchanted_golden_apple,64
-Sign,minecraft:oak_sign,16
-Wooden Door,minecraft:oak_door,64
+Oak Sign,minecraft:oak_sign,16
+Oak Door,minecraft:oak_door,64
 Bucket,minecraft:bucket,16
 Water Bucket,minecraft:water_bucket,1
 Lava Bucket,minecraft:lava_bucket,1
@@ -100,28 +100,28 @@ Jungle Boat,minecraft:jungle_boat,1
 Dark Oak Boat,minecraft:dark_oak_boat,1
 Leather,minecraft:leather,64
 Milk Bucket,minecraft:milk_bucket,1
-Clay Brick,minecraft:brick,64
-Clay Balls,minecraft:clay_ball,64
+Brick,minecraft:brick,64
+Clay Ball,minecraft:clay_ball,64
 Sugar Cane,minecraft:sugar_cane,64
 Paper,minecraft:paper,64
-Book,minecraft:paper,64
-Slime Ball,minecraft:slime_ball,64
-Storage Minecart,minecraft:chest_minecart,1
-Powered Minecart,minecraft:furnace_minecart,1
+Book,minecraft:book,64
+Slimeball,minecraft:slime_ball,64
+Minecart with Chest,minecraft:chest_minecart,1
+Minecart with Furnace,minecraft:furnace_minecart,1
 Egg,minecraft:egg,16
 Compass,minecraft:compass,64
 Fishing Rod,minecraft:fishing_rod,1
 Clock,minecraft:clock,64
 Glowstone Dust,minecraft:glowstone_dust,64
-Raw Fish,minecraft:cod,64
+Raw Cod,minecraft:cod,64
 Raw Salmon,minecraft:salmon,64
-Clownfish,minecraft:tropical_fish,64
+Tropical Fish,minecraft:tropical_fish,64
 Pufferfish,minecraft:pufferfish,64
-Cooked Fish,minecraft:cooked_cod,64
+Cooked Cod,minecraft:cooked_cod,64
 Cooked Salmon,minecraft:cooked_salmon,64
 Ink Sac,minecraft:ink_sac,64
-Rose Red,minecraft:red_dye,64
-Cactus Green,minecraft:green_dye,64
+Red Dye,minecraft:red_dye,64
+Green Dye,minecraft:green_dye,64
 Cocoa Beans,minecraft:cocoa_beans,64
 Lapis Lazuli,minecraft:lapis_lazuli,64
 Purple Dye,minecraft:purple_dye,64
@@ -130,7 +130,7 @@ Light Gray Dye,minecraft:light_gray_dye,64
 Gray Dye,minecraft:gray_dye,64
 Pink Dye,minecraft:pink_dye,64
 Lime Dye,minecraft:lime_dye,64
-Dandelion Yellow,minecraft:yellow_dye,64
+Yellow Dye,minecraft:yellow_dye,64
 Light Blue Dye,minecraft:light_blue_dye,64
 Magenta Dye,minecraft:magenta_dye,64
 Orange Dye,minecraft:orange_dye,64
@@ -138,7 +138,7 @@ Bone Meal,minecraft:bone_meal,64
 Bone,minecraft:bone,64
 Sugar,minecraft:sugar,64
 Cake,minecraft:cake,1
-Bed,minecraft:white_bed,1
+White Bed,minecraft:white_bed,1
 Redstone Repeater,minecraft:repeater,64
 Cookie,minecraft:cookie,64
 Map,minecraft:filled_map,64,MAP_ID:0
@@ -148,7 +148,7 @@ Map2,minecraft:filled_map,64,MAP_ID:2
 Map3,minecraft:filled_map,64,MAP_ID:3
 Map4,minecraft:filled_map,64,MAP_ID:4
 Shears,minecraft:shears,1
-Melon (Slice),minecraft:melon_slice,64
+Melon Slice,minecraft:melon_slice,64
 Pumpkin Seeds,minecraft:pumpkin_seeds,64
 Melon Seeds,minecraft:melon_seeds,64
 Raw Beef,minecraft:beef,64
@@ -170,50 +170,50 @@ Magma Cream,minecraft:magma_cream,64
 Brewing Stand,minecraft:brewing_stand,64
 Cauldron,minecraft:cauldron,64
 Eye of Ender,minecraft:ender_eye,64
-Glistering Melon,minecraft:glistering_melon_slice,64
-Spawn Bat,minecraft:bat_spawn_egg,64
-Spawn Blaze,minecraft:blaze_spawn_egg,64
-Spawn Cave Spider,minecraft:cave_spider_spawn_egg,64
-Spawn Chicken,minecraft:chicken_spawn_egg,64
-Spawn Cow,minecraft:cow_spawn_egg,64
-Spawn Creeper,minecraft:creeper_spawn_egg,64
-Spawn Donkey,minecraft:donkey_spawn_egg,64
-Spawn Elder Guardian,minecraft:elder_guardian_spawn_egg,64
-Spawn Enderman,minecraft:enderman_spawn_egg,64
-Spawn Endermite,minecraft:endermite_spawn_egg,64
-Spawn Evoker,minecraft:evoker_spawn_egg,64
-Spawn Ghast,minecraft:ghast_spawn_egg,64
-Spawn Guardian,minecraft:guardian_spawn_egg,64
-Spawn Horse,minecraft:horse_spawn_egg,64
-Spawn Husk,minecraft:husk_spawn_egg,64
-Spawn Llama,minecraft:llama_spawn_egg,64
-Spawn Magma Cube,minecraft:magma_cube_spawn_egg,64
-Spawn Mooshroom,minecraft:mooshroom_spawn_egg,64
-Spawn Mule,minecraft:mule_spawn_egg,64
-Spawn Ocelot,minecraft:ocelot_spawn_egg,64
-Spawn Parrot,minecraft:parrot_spawn_egg,64
-Spawn Pig Zombie,minecraft:zombified_piglin_spawn_egg,64
-Spawn Pig,minecraft:pig_spawn_egg,64
-Spawn Polar Bear,minecraft:polar_bear_spawn_egg,64
-Spawn Rabbit,minecraft:rabbit_spawn_egg,64
-Spawn Sheep,minecraft:sheep_spawn_egg,64
-Spawn Shulker,minecraft:shulker_spawn_egg,64
-Spawn Silverfish,minecraft:silverfish_spawn_egg,64
-Spawn Skeleton Horse,minecraft:skeleton_horse_spawn_egg,64
-Spawn Skeleton,minecraft:skeleton_spawn_egg,64
-Spawn Slime,minecraft:slime_spawn_egg,64
-Spawn Spider,minecraft:spider_spawn_egg,64
-Spawn Squid,minecraft:squid_spawn_egg,64
-Spawn Stray,minecraft:stray_spawn_egg,64
-Spawn Vex,minecraft:vex_spawn_egg,64
-Spawn Villager,minecraft:villager_spawn_egg,64
-Spawn Vindicator,minecraft:vindicator_spawn_egg,64
-Spawn Witch,minecraft:witch_spawn_egg,64
-Spawn Wither Skeleton,minecraft:wither_skeleton_spawn_egg,64
-Spawn Wolf,minecraft:wolf_spawn_egg,64
-Spawn Zombie Horse,minecraft:zombie_horse_spawn_egg,64
-Spawn Zombie Villager,minecraft:zombie_villager_spawn_egg,64
-Spawn Zombie,minecraft:zombie_spawn_egg,64
+Glistering Melon Slice,minecraft:glistering_melon_slice,64
+Bat Spawn Egg,minecraft:bat_spawn_egg,64
+Blaze Spawn Egg,minecraft:blaze_spawn_egg,64
+Cave Spider Spawn Egg,minecraft:cave_spider_spawn_egg,64
+Chicken Spawn Egg,minecraft:chicken_spawn_egg,64
+Cow Spawn Egg,minecraft:cow_spawn_egg,64
+Creeper Spawn Egg,minecraft:creeper_spawn_egg,64
+Donkey Spawn Egg,minecraft:donkey_spawn_egg,64
+Elder Guardian Spawn Egg,minecraft:elder_guardian_spawn_egg,64
+Enderman Spawn Egg,minecraft:enderman_spawn_egg,64
+Endermite Spawn Egg,minecraft:endermite_spawn_egg,64
+Evoker Spawn Egg,minecraft:evoker_spawn_egg,64
+Ghast Spawn Egg,minecraft:ghast_spawn_egg,64
+Guardian Spawn Egg,minecraft:guardian_spawn_egg,64
+Horse Spawn Egg,minecraft:horse_spawn_egg,64
+Husk Spawn Egg,minecraft:husk_spawn_egg,64
+Llama Spawn Egg,minecraft:llama_spawn_egg,64
+Magma Cube Spawn Egg,minecraft:magma_cube_spawn_egg,64
+Mooshroom Spawn Egg,minecraft:mooshroom_spawn_egg,64
+Mule Spawn Egg,minecraft:mule_spawn_egg,64
+Ocelot Spawn Egg,minecraft:ocelot_spawn_egg,64
+Parrot Spawn Egg,minecraft:parrot_spawn_egg,64
+Zombified Piglin Spawn Egg,minecraft:zombified_piglin_spawn_egg,64
+Pig Spawn Egg,minecraft:pig_spawn_egg,64
+Polar Bear Spawn Egg,minecraft:polar_bear_spawn_egg,64
+Rabbit Spawn Egg,minecraft:rabbit_spawn_egg,64
+Sheep Spawn Egg,minecraft:sheep_spawn_egg,64
+Shulker Spawn Egg,minecraft:shulker_spawn_egg,64
+Silverfish Spawn Egg,minecraft:silverfish_spawn_egg,64
+Skeleton Horse Spawn Egg,minecraft:skeleton_horse_spawn_egg,64
+Skeleton Spawn Egg,minecraft:skeleton_spawn_egg,64
+Slime Spawn Egg,minecraft:slime_spawn_egg,64
+Spider Spawn Egg,minecraft:spider_spawn_egg,64
+Squid Spawn Egg,minecraft:squid_spawn_egg,64
+Stray Spawn Egg,minecraft:stray_spawn_egg,64
+Vex Spawn Egg,minecraft:vex_spawn_egg,64
+Villager Spawn Egg,minecraft:villager_spawn_egg,64
+Vindicator Spawn Egg,minecraft:vindicator_spawn_egg,64
+Witch Spawn Egg,minecraft:witch_spawn_egg,64
+Wither Skeleton Spawn Egg,minecraft:wither_skeleton_spawn_egg,64
+Wolf Spawn Egg,minecraft:wolf_spawn_egg,64
+Zombie Horse Spawn Egg,minecraft:zombie_horse_spawn_egg,64
+Zombie Villager Spawn Egg,minecraft:zombie_villager_spawn_egg,64
+Zombie Spawn Egg,minecraft:zombie_spawn_egg,64
 Bottle o' Enchanting,minecraft:experience_bottle,64
 Fire Charge,minecraft:fire_charge,64
 Book and Quill,minecraft:writable_book,1
@@ -229,7 +229,7 @@ Golden Carrot,minecraft:golden_carrot,64
 Skeleton Skull,minecraft:skeleton_skull,64
 Wither Skeleton Skull,minecraft:wither_skeleton_skull,64
 Zombie Head,minecraft:zombie_head,64
-Head,minecraft:player_head,64
+Player Head,minecraft:player_head,64
 Creeper Head,minecraft:creeper_head,64
 Dragon Head,minecraft:dragon_head,64
 Carrot on a Stick,minecraft:carrot_on_a_stick,1
@@ -251,14 +251,14 @@ Rabbit's Foot,minecraft:rabbit_foot,64
 Rabbit Hide,minecraft:rabbit_hide,64
 Armor Stand,minecraft:armor_stand,16
 Iron Horse Armor,minecraft:iron_horse_armor,1
-Gold Horse Armor,minecraft:golden_horse_armor,1
+Golden Horse Armor,minecraft:golden_horse_armor,1
 Diamond Horse Armor,minecraft:diamond_horse_armor,1
 Lead,minecraft:lead,64
 Name Tag,minecraft:name_tag,64
 Minecart with Command Block,minecraft:command_block_minecart,1
 Raw Mutton,minecraft:mutton,64
 Cooked Mutton,minecraft:cooked_mutton,64
-Banner,minecraft:black_banner,16
+Black Banner,minecraft:black_banner,16
 Spruce Door,minecraft:spruce_door,64
 Birch Door,minecraft:birch_door,64
 Jungle Door,minecraft:jungle_door,64
@@ -298,18 +298,18 @@ Music Disc wait,minecraft:music_disc_wait,1
 
 # Blocks whose material name is used for the placed block
 #
-Chest Item,minecraft:chest,64
-Ender Chest Item,minecraft:ender_chest,64
-Trapped Chest Item,minecraft:trapped_chest,64
+Chest,minecraft:chest,64
+Ender Chest,minecraft:ender_chest,64
+Trapped Chest,minecraft:trapped_chest,64
 
 # Items with special flags, these can be used to generate some neat loot.
 # Do not modify unless you really know what you are doing.
 #########################################################################
 
 # Various leather armours dyed a random colour
-Random Leather Helmet,minecraft:leather_helmet,1,DYED
-Random Leather Chestplate,minecraft:leather_chestplate,1,DYED
-Random Leather Leggings,minecraft:leather_leggings,1,DYED
+Random Leather Cap,minecraft:leather_helmet,1,DYED
+Random Leather Tunic,minecraft:leather_chestplate,1,DYED
+Random Leather Pants,minecraft:leather_leggings,1,DYED
 Random Leather Boots,minecraft:leather_boots,1,DYED
 
 # A cookie with random fortune text. (See fortunes.txt)

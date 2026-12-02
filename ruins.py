@@ -2080,14 +2080,14 @@ class Barrow(Blank):
             if random.random() < .85:
                 head = items.byName(
                     random.choice((
-                        "leather helmet",
+                        "leather cap",
                         "skeleton skull",
                     ))
                 )
             if random.random() < .85:
-                chest = items.byName("leather chestplate")
+                chest = items.byName("leather tunic")
             if random.random() < .85:
-                legs = items.byName("leather leggings")
+                legs = items.byName("leather pants")
 
             # The first armor stand covers the head, chest and arms.
             pose = mctags.Compound()
