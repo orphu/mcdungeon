@@ -16,6 +16,9 @@ v1.26.3 -
 
   * Added tools to ease updates for future Minecraft versions.
 
+  * Converted all YAML files to SNBT. (removes nbt2yaml)
+    (This will break any custom files. But they can be converted pretty easy)
+
 v0.18.0 - 08/15/2017
 
   !! NOTE: This version requires Minecraft 1.12 release or higher!
