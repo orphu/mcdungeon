@@ -1,4 +1,22 @@
-v0.18.0 -
+v1.26.3 -
+
+  !! NOTE: This version requires Minecraft 26.3!
+  No other versions are currently supported! 
+
+  * Arise from the dead.
+
+  * Change the version scheme for fun, and to track MC version.
+
+  * Updated to Python 3. (3.11+ required)
+
+  * Replaced pymclevel with built-in mcworld module.
+
+  * Migrated all blocks, biomes, items, entities, commands ... and everything
+    else... from blockid+value to Minecraft block states and tags.
+
+  * Added tools to ease updates for future Minecraft versions.
+
+v0.18.0 - 08/15/2017
 
   !! NOTE: This version requires Minecraft 1.12 release or higher!
 

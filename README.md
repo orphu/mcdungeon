@@ -1,4 +1,4 @@
-# Please note: This project is not under active development and the last supported version is Minecraft 1.12. See the issue queue for more information.
+# Please note: This project is not under active development. See the issue queue for more information.
 
 #MCDungeon#
 
@@ -180,8 +180,8 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
 ##DEVELOPMENT##
 
-   MCDungeon is being moved to Minecraft 26.3. The new world layer lives in
-   the `mcworld` package; it reads and writes 26.3 worlds only.
+   MCDungeon is being moved to Minecraft 26.3+. The new world layer lives in
+   the `mcworld` package; it reads and writes 26.3 worlds only. (for now)
 
    Install the development requirements and run the tests:
 
