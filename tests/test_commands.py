@@ -4,6 +4,7 @@ Minecraft 26.3 syntax, and what they do when the game runs them."""
 import configparser
 import json
 import os
+import re
 import shutil
 
 import pytest
@@ -195,6 +196,21 @@ def _end_gateways(world):
     return out
 
 
+def _fill_already_done(world, pos, cmd):
+    '''True if every block in ``world`` in the area a command block's fill
+    command covers is already the block it fills with.'''
+    m = re.match(r'fill ((?:~-?\d* ?){6})(minecraft:[a-z_]+)', cmd)
+    assert m, cmd
+    offsets = [int(c[1:] or 0) for c in m.group(1).split()]
+    lo = [pos[i] + min(offsets[i], offsets[i + 3]) for i in range(3)]
+    hi = [pos[i] + max(offsets[i], offsets[i + 3]) for i in range(3)]
+    with World(world, readonly=True) as w:
+        return all(w.get_block(x, y, z).name == m.group(2)
+                   for x in range(lo[0], hi[0] + 1)
+                   for y in range(lo[1], hi[1] + 1)
+                   for z in range(lo[2], hi[2] + 1))
+
+
 def _output_key(be):
     '''The translation key of a command block's last output (the output
     is "[time] " followed by the message).'''
@@ -257,7 +273,7 @@ def triggered(tmp_path_factory):
 
 @pytest.mark.server
 def test_trap_commands_run(triggered):
-    _, saved, before, problems, _ = triggered
+    written, saved, before, problems, _ = triggered
     assert problems == []
     after = _command_blocks(saved)
     assert set(after) == set(before)
@@ -270,6 +286,12 @@ def test_trap_commands_run(triggered):
             # No player to hear it
             assert key in ('commands.playsound.success.single',
                            'argument.entity.notfound.player'), (pos, cmd, key)
+        elif key == 'commands.fill.failed':
+            # A fill that changes nothing: fine if its area already held
+            # the block, like closing a gate that is already closed. (All
+            # the command blocks run at once, so the open command may have
+            # emptied it since; look at the dungeon as it was written.)
+            assert _fill_already_done(written, pos, cmd), (pos, cmd)
         else:
             assert int(be['SuccessCount']) > 0, (pos, cmd, be.get('LastOutput'))
     assert {'fill', 'summon', 'playsound'} <= set(kinds)
