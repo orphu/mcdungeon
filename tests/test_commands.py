@@ -110,7 +110,7 @@ def test_trap_commands_use_modern_syntax():
         assert not cmd.startswith('/'), cmd
         words = cmd.split()
         if words[0] == 'fill':
-            # fill x y z x y z block replace -- no 1.12 data value
+            # fill x y z x y z <block state> replace
             assert len(words) == 9 and words[-1] == 'replace', cmd
             block = BlockState.parse(words[7].split('{')[0])
             assert block.name in _BLOCKS, cmd

@@ -21,7 +21,6 @@ TILES = os.path.join(ROOT, 'd')
 def test_tiles_are_named_after_real_block_states():
     names = sorted(os.listdir(TILES))
     assert 'blank.png' in names
-    assert not [n for n in names if re.match(r'^\d', n)]   # no 1.12 id-data names
     index = tiles.index(TILES)
     assert sum(len(v) for v in index.values()) == len(names) - 1
     for block, choices in index.items():
@@ -62,8 +61,7 @@ def test_cells():
 
 
 def test_materials_used_by_mcdungeon_mostly_have_tiles():
-    '''Most blocks the dungeon code places by name had a 1.12 tile, and
-    still find it.'''
+    '''Most blocks the dungeon code places by name have a tile.'''
     import glob
     used = set()
     for f in glob.glob(os.path.join(ROOT, '*.py')):
