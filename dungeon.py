@@ -31,7 +31,7 @@ import mctags
 import tiles
 from mcworld import fitting, game
 from mcworld.blocks import BlockState, known_block
-from nbtyamlbridge import tagsfromfile
+from snbtfiles import tagsfromfile
 
 
 # Facing of a wall torch for each torch position code (1.12 torch data).

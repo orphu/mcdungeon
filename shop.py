@@ -81,25 +81,15 @@ class TradeInfo(object):
             self.input2)
 
 def LoadShop(filename):
+    '''Load the shop in the .cfg file at path ``filename``.'''
     global _shops
-
-    temp = os.path.join(sys.path[0], 'shops', filename)
-    try:
-        fh = open(temp)
-        fh.close
-        filename = temp
-    except:
-        filename = os.path.join('shops', filename)
-
     parser = configparser.ConfigParser(strict=False)
-
-    #print 'Reading config from', filename, '...'
     try:
-        parser.read_file(open(filename))
-    except Exception as e:
-        print("Failed to read config file!")
-        sys.exit(e.message)
-    
+        with open(filename, encoding='utf-8') as fh:
+            parser.read_file(fh)
+    except (OSError, UnicodeDecodeError, configparser.Error) as e:
+        sys.exit('Could not read shop file %s: %s' % (filename, e))
+
     name = parser.get('shop', 'name')
     profession = parser.get('shop', 'profession')
     free_sample = parser.get('shop', 'free_sample')
@@ -137,7 +127,7 @@ def Load(dir_shops):
             if str(file.lower()).endswith(".cfg"):
                 shoplist.append(file)
     for shop in shoplist:
-        LoadShop(shop)
+        LoadShop(os.path.join(shop_path, shop))
     print('Loaded', len(shoplist), 'shops.')
 
 # A Random shop with random trades

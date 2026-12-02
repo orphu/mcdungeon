@@ -1,6 +1,0 @@
-? ''
-: - components:
-    - minecraft:custom_name: "\xA7rPig Head"
-    - minecraft:profile:
-      - name: MHF_Pig
-  - id: minecraft:player_head

@@ -1,6 +1,0 @@
-? ''
-: - components:
-    - minecraft:custom_name: "\xA7rOcelot Head"
-    - minecraft:profile:
-      - name: MHF_Ocelot
-  - id: minecraft:player_head

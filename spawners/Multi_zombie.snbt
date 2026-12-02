@@ -1,0 +1,18 @@
+{
+  Delay: -1s,
+  SpawnPotentials: [
+    {data: {entity: {id: "minecraft:zombie"}}, weight: 4},
+    {
+      data: {
+        entity: {
+          id: "minecraft:zombie",
+          active_effects: [
+            {id: "minecraft:speed", duration: 10000000, amplifier: 2b},
+            {id: "minecraft:strength", duration: 10000000, amplifier: 1b}
+          ]
+        }
+      },
+      weight: 1
+    }
+  ]
+}

@@ -1,19 +1,32 @@
-This folder contains the data for customised items. YAML files in this
-folder can be referenced in loot tables as file_[filename without extension]
-For example, head_notch.yaml would be referenced as file_head_notch.
-See default.cfg for more details.
+This folder contains the data for customised items. The .snbt files in
+this folder can be referenced in loot tables as
+file_[filename without extension]. For example, head_notch.snbt would be
+referenced as file_head_notch. See default.cfg for more details.
 
-Each custom item is a YAML file containing the NBT of a Minecraft 26.3
-item stack. You may add your own files by editing the defaults with a text
-editor, taking care to match nbt2yaml's format.
-https://pypi.org/project/nbt2yaml/
+Each custom item is an SNBT file holding the NBT of a Minecraft 26.3 item
+stack. You may add your own files with a text editor.
+
+SNBT is the text form of NBT that Minecraft's commands use (as in
+/give and /summon). Compound tags are written {key: value, ...} and lists
+[a, b, ...]. Numbers take a suffix for their type: 1b (byte), 2s (short),
+3 (int), 4L (long), 1.5f (float), 2.5 or 2.5d (double). Text goes in
+quotes, and keys need quotes when they hold a colon ("minecraft:lore").
+Spaces and line breaks are ignored outside quotes.
 
 Items can be very simple, or potentially a very complex tree of values.
 The most simple example is a single string tag, called id, holding the
 item id:
 
-    ? ''
-    : - id: minecraft:diamond
+    {id: "minecraft:diamond"}
+
+A head, with its owner:
+
+    {
+      id: "minecraft:player_head",
+      components: {
+        "minecraft:profile": {name: "jeb_"}
+      }
+    }
 
 Everything else about the item goes in a "components" compound, keyed by
 data component (minecraft:custom_name, minecraft:enchantments,

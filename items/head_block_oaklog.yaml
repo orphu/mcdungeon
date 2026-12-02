@@ -1,6 +1,0 @@
-? ''
-: - components:
-    - minecraft:custom_name: "\xA7rOak Log Block Head"
-    - minecraft:profile:
-      - name: MHF_OakLog
-  - id: minecraft:player_head

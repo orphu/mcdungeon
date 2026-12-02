@@ -1,0 +1,31 @@
+{
+  SpawnData: {
+    entity: {
+      id: "minecraft:skeleton",
+      drop_chances: {
+        head: 0.0f,
+        mainhand: 0.0f,
+        feet: 0.0f,
+        chest: 0.0f,
+        legs: 0.0f,
+        offhand: 0.0f
+      },
+      CustomName: {text: "Skeleton Infantry"},
+      Health: 20.0f,
+      ArmorItems: [
+        {},
+        {},
+        {id: "minecraft:leather_chestplate", Count: 1b, tag: {Damage: 0}},
+        {}
+      ],
+      equipment: {
+        mainhand: {id: "minecraft:stone_sword", count: 1},
+        chest: {id: "minecraft:leather_chestplate", count: 1}
+      },
+      HandItems: [
+        {id: "minecraft:stone_sword", Count: 1b, tag: {Damage: 0}},
+        {}
+      ]
+    }
+  }
+}

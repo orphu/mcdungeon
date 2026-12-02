@@ -101,7 +101,6 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    * Python 3.11 or newer (tested with 3.11 and 3.13)
    * numpy
    * pyyaml
-   * nbt2yaml
 
    Install them with:
 

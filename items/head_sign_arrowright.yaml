@@ -1,6 +1,0 @@
-? ''
-: - components:
-    - minecraft:custom_name: "\xA7rArrow Right Sign"
-    - minecraft:profile:
-      - name: MHF_ArrowRight
-  - id: minecraft:player_head

@@ -7,6 +7,7 @@ import sys
 import items
 import materials
 import shop
+import snbtfiles
 from utils import Vec
 cache_dir = 'mcdungeon_cache'
 
@@ -207,8 +208,9 @@ def LoadSpawners(path='spawners'):
         else:
             spawners_path = path
         for file in os.listdir(spawners_path):
-            if file.endswith(".yaml"):
-                custom_spawners[file[:-5].lower()] = os.path.join(
+            stem, ext = os.path.splitext(file)
+            if ext == snbtfiles.EXTENSION:
+                custom_spawners[stem.lower()] = os.path.join(
                     spawners_path,
                     file
                 )
@@ -242,20 +244,25 @@ def Load(filename='default.cfg'):
         master_landmarks, default_landmarks, master_landmark_mobs, \
         th_locked, th_bonus, th_intermediate, th_spawners
 
-    temp = os.path.join(sys.path[0], 'configs', filename)
-    try:
-        fh = open(temp)
-        fh.close
-        filename = temp
-    except:
-        filename = os.path.join('configs', filename)
+    # A name in the configs folder (next to mcdungeon.py, or under the
+    # current directory), or a path to a config file.
+    tried = []
+    for path in (os.path.join(sys.path[0], 'configs', filename),
+                 os.path.join('configs', filename), filename):
+        if path not in tried:
+            tried.append(path)
+    found = next((p for p in tried if os.path.isfile(p)), None)
+    if found is None:
+        sys.exit('Config file "%s" not found. Looked for:\n    %s'
+                 % (filename, '\n    '.join(tried)))
+    filename = found
 
     print('Reading config from', filename, '...')
     try:
-        parser.read_file(open(filename))
-    except Exception as e:
-        print("Failed to read config file!")
-        sys.exit(e.message)
+        with open(filename, encoding='utf-8') as fh:
+            parser.read_file(fh)
+    except (OSError, UnicodeDecodeError, configparser.Error) as e:
+        sys.exit('Could not read config file %s: %s' % (filename, e))
 
     # Load the various extra file locations
     file_extra_items = getPath('locations',
@@ -305,7 +312,7 @@ def Load(filename='default.cfg'):
     if file_extra_items != '':
         items.LoadItems(file_extra_items)
     if dir_extra_items != '':
-        items.LoadYAMLFiles(dir_extra_items)
+        items.LoadItemFiles(dir_extra_items)
     items.LoadDyedArmour(file_dyes)
     items.LoadPotions(file_potions)
     items.LoadMagicItems(file_magic_items)

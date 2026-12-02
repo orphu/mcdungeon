@@ -1,0 +1,18 @@
+{
+  SpawnData: {
+    entity: {
+      id: "minecraft:zombie",
+      drop_chances: {
+        head: 0.0f,
+        mainhand: 0.0f,
+        feet: 0.0f,
+        chest: 0.0f,
+        legs: 0.0f,
+        offhand: 0.0f
+      },
+      ArmorItems: [{}, {}, {}, {id: "minecraft:carved_pumpkin", Count: 1b}],
+      equipment: {head: {id: "minecraft:carved_pumpkin", count: 1}},
+      HandItems: [{}, {}]
+    }
+  }
+}

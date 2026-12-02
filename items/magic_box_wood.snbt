@@ -1,0 +1,35 @@
+{
+  id: "minecraft:brown_shulker_box",
+  components: {
+    "minecraft:container": [
+      {item: {id: "minecraft:oak_fence", count: 64}, slot: 0},
+      {item: {id: "minecraft:spruce_fence", count: 64}, slot: 1},
+      {item: {id: "minecraft:birch_fence", count: 64}, slot: 2},
+      {item: {id: "minecraft:jungle_fence", count: 64}, slot: 3},
+      {item: {id: "minecraft:acacia_fence", count: 64}, slot: 4},
+      {item: {id: "minecraft:dark_oak_fence", count: 64}, slot: 5},
+      {item: {id: "minecraft:oak_stairs", count: 64}, slot: 6},
+      {item: {id: "minecraft:spruce_stairs", count: 64}, slot: 7},
+      {item: {id: "minecraft:birch_stairs", count: 64}, slot: 8},
+      {item: {id: "minecraft:oak_planks", count: 64}, slot: 9},
+      {item: {id: "minecraft:spruce_planks", count: 64}, slot: 10},
+      {item: {id: "minecraft:birch_planks", count: 64}, slot: 11},
+      {item: {id: "minecraft:jungle_planks", count: 64}, slot: 12},
+      {item: {id: "minecraft:acacia_planks", count: 64}, slot: 13},
+      {item: {id: "minecraft:dark_oak_planks", count: 64}, slot: 14},
+      {item: {id: "minecraft:dark_oak_stairs", count: 64}, slot: 15},
+      {item: {id: "minecraft:acacia_stairs", count: 64}, slot: 16},
+      {item: {id: "minecraft:jungle_stairs", count: 64}, slot: 17},
+      {item: {id: "minecraft:oak_planks", count: 64}, slot: 18},
+      {item: {id: "minecraft:spruce_planks", count: 64}, slot: 19},
+      {item: {id: "minecraft:birch_planks", count: 64}, slot: 20},
+      {item: {id: "minecraft:jungle_planks", count: 64}, slot: 21},
+      {item: {id: "minecraft:acacia_planks", count: 64}, slot: 22},
+      {item: {id: "minecraft:dark_oak_planks", count: 64}, slot: 23},
+      {item: {id: "minecraft:oak_trapdoor", count: 16}, slot: 24},
+      {item: {id: "minecraft:oak_door", count: 16}, slot: 25},
+      {item: {id: "minecraft:crafting_table", count: 4}, slot: 26}
+    ],
+    "minecraft:custom_name": "§r§6Magic Woodcraft Box"
+  }
+}

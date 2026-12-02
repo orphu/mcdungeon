@@ -1,0 +1,41 @@
+{
+  Delay: -1s,
+  SpawnPotentials: [
+    {
+      data: {
+        entity: {
+          id: "minecraft:skeleton",
+          ArmorItems: [{}, {}, {}, {}],
+          equipment: {mainhand: {id: "minecraft:bow", count: 1}},
+          HandItems: [{id: "minecraft:bow", Count: 1b, tag: {Damage: 0}}, {}]
+        }
+      },
+      weight: 4
+    },
+    {
+      data: {
+        entity: {
+          id: "minecraft:wither_skeleton",
+          ArmorItems: [{}, {}, {}, {}],
+          equipment: {mainhand: {id: "minecraft:stone_sword", count: 1}},
+          HandItems: [
+            {id: "minecraft:stone_sword", Count: 1b, tag: {Damage: 0}},
+            {}
+          ]
+        }
+      },
+      weight: 1
+    },
+    {
+      data: {
+        entity: {
+          id: "minecraft:stray",
+          ArmorItems: [{}, {}, {}, {}],
+          equipment: {mainhand: {id: "minecraft:bow", count: 1}},
+          HandItems: [{id: "minecraft:bow", Count: 1b, tag: {Damage: 0}}, {}]
+        }
+      },
+      weight: 2
+    }
+  ]
+}

@@ -1,5 +1,0 @@
-? ''
-: - components:
-    - minecraft:profile:
-      - name: jeb_
-  - id: minecraft:player_head

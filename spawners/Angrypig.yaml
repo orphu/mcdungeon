@@ -1,5 +1,0 @@
-? ''
-: - SpawnData:
-    - entity:
-      - Anger: !short "400"
-      - id: minecraft:zombified_piglin

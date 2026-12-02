@@ -1,0 +1,39 @@
+{
+  id: "minecraft:red_shulker_box",
+  components: {
+    "minecraft:container": [
+      {item: {id: "minecraft:redstone", count: 64}, slot: 0},
+      {item: {id: "minecraft:redstone", count: 64}, slot: 1},
+      {item: {id: "minecraft:redstone", count: 64}, slot: 2},
+      {item: {id: "minecraft:redstone", count: 64}, slot: 3},
+      {item: {id: "minecraft:repeater", count: 32}, slot: 4},
+      {item: {id: "minecraft:comparator", count: 32}, slot: 5},
+      {item: {id: "minecraft:redstone_torch", count: 64}, slot: 6},
+      {item: {id: "minecraft:oak_pressure_plate", count: 32}, slot: 7},
+      {item: {id: "minecraft:stone_pressure_plate", count: 32}, slot: 8},
+      {item: {id: "minecraft:piston", count: 16}, slot: 9},
+      {item: {id: "minecraft:sticky_piston", count: 16}, slot: 10},
+      {item: {id: "minecraft:note_block", count: 32}, slot: 11},
+      {item: {id: "minecraft:dispenser", count: 16}, slot: 12},
+      {item: {id: "minecraft:dropper", count: 16}, slot: 13},
+      {item: {id: "minecraft:redstone_lamp", count: 16}, slot: 14},
+      {item: {id: "minecraft:tnt", count: 2}, slot: 15},
+      {
+        item: {id: "minecraft:light_weighted_pressure_plate", count: 4},
+        slot: 16
+      },
+      {
+        item: {id: "minecraft:heavy_weighted_pressure_plate", count: 4},
+        slot: 17
+      },
+      {item: {id: "minecraft:daylight_detector", count: 8}, slot: 18},
+      {item: {id: "minecraft:lever", count: 32}, slot: 19},
+      {item: {id: "minecraft:tripwire_hook", count: 32}, slot: 20},
+      {item: {id: "minecraft:stone_button", count: 32}, slot: 21},
+      {item: {id: "minecraft:oak_button", count: 32}, slot: 22},
+      {item: {id: "minecraft:hopper", count: 8}, slot: 23},
+      {item: {id: "minecraft:crafting_table", count: 2}, slot: 26}
+    ],
+    "minecraft:custom_name": "§r§6Magic Redstone Box"
+  }
+}

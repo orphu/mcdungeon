@@ -1,6 +1,0 @@
-? ''
-: - SpawnCount: !short "3"
-  - SpawnData:
-    - entity:
-      - powered: !byte "1"
-      - id: minecraft:creeper

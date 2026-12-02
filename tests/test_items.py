@@ -2,7 +2,7 @@
 
 The golden test compares MCDungeon's items with the game's own: a Minecraft
 1.12 world holding every item MCDungeon 1.12 built from items.txt,
-magic_items.txt, potions.txt, dye_colors.txt and items/*.yaml was upgraded
+magic_items.txt, potions.txt, dye_colors.txt and the files in items/ was upgraded
 by the 26.3 server and re-saved by it. tests/fixtures/legacy_items_26.3.nbt
 holds what the game wrote.
 """
@@ -23,7 +23,7 @@ import items  # noqa: E402
 import loottable  # noqa: E402
 import inventory  # noqa: E402
 import mctags  # noqa: E402
-import nbtyamlbridge  # noqa: E402
+import snbtfiles  # noqa: E402
 from mcworld import game, nbt  # noqa: E402
 
 GOLDEN = os.path.join(ROOT, 'tests', 'fixtures', 'legacy_items_26.3.nbt')
@@ -120,6 +120,28 @@ def _ours(inv, it, count):
     return got
 
 
+# Items whose book commands were rewritten for 26.3 after the upgrade (the
+# game upgrades a book's text but not the commands in it). They are compared
+# without those commands; test_item_file_commands_run checks the commands.
+REWRITTEN_COMMANDS = {'file_spellbook_fireball'}
+
+
+def _without_commands(tag):
+    tag = copy.deepcopy(tag)
+
+    def blank(t):
+        if isinstance(t, dict):
+            if 'click_event' in t and 'command' in t['click_event']:
+                t['click_event']['command'] = nbt.String('')
+            for v in t.values():
+                blank(v)
+        elif isinstance(t, list):
+            for v in t:
+                blank(v)
+    blank(tag)
+    return tag
+
+
 def test_items_match_the_game(inv, golden):
     checked = 0
     mismatched = []
@@ -133,6 +155,9 @@ def test_items_match_the_game(inv, golden):
             continue
         a = _ours(inv, it, int(want['count']))
         b = _game_side(name, want)
+        if name in REWRITTEN_COMMANDS:
+            assert list(_click_commands(a)) != list(_click_commands(b)), name
+            a, b = _without_commands(a), _without_commands(b)
         if a != b:
             mismatched.append((name, a, b))
         checked += 1
@@ -163,42 +188,68 @@ def test_every_item_id_is_known():
         assert it.id in game.ITEMS, (name, it.id)
 
 
-def test_yaml_files_are_valid_26_3():
-    for d in ('items', 'spawners'):
+DATA_DIRS = ('items', 'spawners', os.path.join('example_configs', 'sample_themed', 'items'),
+             os.path.join('example_configs', 'sample_themed', 'spawners'))
+
+
+def _data_files():
+    for d in DATA_DIRS:
         for fn in sorted(os.listdir(os.path.join(ROOT, d))):
-            if not fn.endswith('.yaml'):
-                continue
-            tag = nbtyamlbridge.tagsfromfile(os.path.join(ROOT, d, fn))
-            nbt.write(tag)
-            if d == 'items':
-                assert str(tag['id']) in game.ITEMS, fn
-                assert 'tag' not in tag and 'Damage' not in tag, fn
-            else:
-                assert 'SpawnData' in tag or 'SpawnPotentials' in tag, fn
-                ents = []
-                if 'SpawnData' in tag:
-                    ents.append(tag['SpawnData']['entity'])
-                ents += [p['data']['entity'] for p in tag.get('SpawnPotentials', [])]
-                for ent in ents:
-                    assert str(ent['id']) in game.ENTITY_TYPES, fn
+            if fn != 'README.txt':
+                yield d, fn
+
+
+def test_data_files_are_snbt():
+    files = list(_data_files())
+    assert len(files) > 80
+    assert all(fn.endswith('.snbt') for _, fn in files), files
+
+
+def test_snbt_files_are_valid_26_3():
+    for d, fn in _data_files():
+        tag = snbtfiles.tagsfromfile(os.path.join(ROOT, d, fn))
+        nbt.write(tag)
+        if d.endswith('items'):
+            assert str(tag['id']) in game.ITEMS, fn
+            assert 'tag' not in tag and 'Damage' not in tag, fn
+        else:
+            assert 'SpawnData' in tag or 'SpawnPotentials' in tag, fn
+            ents = []
+            if 'SpawnData' in tag:
+                ents.append(tag['SpawnData']['entity'])
+            ents += [p['data']['entity'] for p in tag.get('SpawnPotentials', [])]
+            for ent in ents:
+                assert str(ent['id']) in game.ENTITY_TYPES, fn
 
 
 def test_tagsfromfile_returns_a_fresh_copy():
-    path = os.path.join(ROOT, 'items', 'head_notch.yaml')
-    a = nbtyamlbridge.tagsfromfile(path)
+    path = os.path.join(ROOT, 'items', 'head_notch.snbt')
+    a = snbtfiles.tagsfromfile(path)
     a['count'] = nbt.Int(9)
-    b = nbtyamlbridge.tagsfromfile(path)
+    b = snbtfiles.tagsfromfile(path)
     assert 'count' not in b
 
 
-def test_yaml_round_trip(tmp_path):
-    for fn in sorted(os.listdir(os.path.join(ROOT, 'items')))[:20]:
-        if not fn.endswith('.yaml'):
-            continue
-        tag = nbtyamlbridge.loadfile(os.path.join(ROOT, 'items', fn))
+def test_snbt_files_are_laid_out_as_mcdungeon_writes_them(tmp_path):
+    '''Each file is what save_snbt writes for its tags, so files stay
+    consistent and a rewrite changes nothing.'''
+    for d, fn in _data_files():
+        path = os.path.join(ROOT, d, fn)
         out = str(tmp_path / fn)
-        nbtyamlbridge.savefile(out, tag)
-        assert nbtyamlbridge.loadfile(out) == tag
+        nbt.save_snbt(nbt.load_snbt(path), out)
+        with open(path) as a, open(out) as b:
+            assert a.read() == b.read(), path
+
+
+def test_tagsfromfile_names_the_file_on_errors(tmp_path):
+    bad = tmp_path / 'bad.snbt'
+    bad.write_text('{id: "minecraft:diamond",\n components: {]}')
+    with pytest.raises(nbt.NBTError, match=r'bad.snbt: SNBT line 2, column 15'):
+        snbtfiles.tagsfromfile(str(bad))
+    notcompound = tmp_path / 'list.snbt'
+    notcompound.write_text('[1, 2]')
+    with pytest.raises(nbt.NBTError, match='expected a compound'):
+        snbtfiles.tagsfromfile(str(notcompound))
 
 
 # --- the data files' formats ---
@@ -399,8 +450,9 @@ def test_configs_name_only_known_mobs(capsys):
     saved = dict(cfg.custom_spawners)
     try:
         for fn in os.listdir(themed):
-            if fn.endswith('.yaml'):
-                cfg.custom_spawners.setdefault(fn[:-5].lower(), os.path.join(themed, fn))
+            stem, ext = os.path.splitext(fn)
+            if ext == snbtfiles.EXTENSION:
+                cfg.custom_spawners.setdefault(stem.lower(), os.path.join(themed, fn))
         checked = 0
         for path in paths:
             p = configparser.ConfigParser(strict=False)
@@ -421,3 +473,47 @@ def test_unknown_mobs_are_reported(capsys):
     assert 'did you mean file_zombie_pumpkin' in capsys.readouterr().out
     assert cfg._known_mob('file_Zombie_Pumpkin', 'landmark_mobs')
     assert cfg._known_mob('evocation_illager', 'mobs.0')
+
+
+# --- commands in item files ---
+
+def _click_commands(tag):
+    if isinstance(tag, dict):
+        if 'click_event' in tag and str(tag['click_event'].get('action')) == 'run_command':
+            yield str(tag['click_event']['command'])
+        for v in tag.values():
+            yield from _click_commands(v)
+    elif isinstance(tag, list):
+        for v in tag:
+            yield from _click_commands(v)
+
+
+@pytest.mark.server
+def test_item_file_commands_run(tmp_path):
+    '''Every command a book's text runs when clicked is a valid 26.3
+    command, and the spellbook's fireballs keep their power and motion.'''
+    import shutil
+    from conftest import FIXTURE
+    from mcserver import MinecraftServer, ServerError
+    cmds = []
+    for d, fn in _data_files():
+        cmds += [(fn, c) for c in _click_commands(snbtfiles.tagsfromfile(os.path.join(ROOT, d, fn)))]
+    assert len(cmds) >= 5
+    shutil.copytree(FIXTURE, str(tmp_path / 'world'))
+    with MinecraftServer(str(tmp_path), level_name='world') as srv:
+        # The check catches a broken command: the 1.12 spellbook's.
+        with pytest.raises(ServerError):
+            srv.command('summon Fireball ~0 ~2 ~-1 {ExplosionPower:5,direction:[0.0,0.0,-4.0]}',
+                        expect=r'Summoned new')
+        for fn, cmd in cmds:
+            # Run from the console there is no player for @p.
+            srv.command(cmd.lstrip('/'), expect=r'Summoned new|No player was found')
+            if 'minecraft:fireball' in cmd:
+                sel = '@e[type=minecraft:fireball,limit=1,sort=nearest]'
+                power = srv.command('data get entity %s ExplosionPower' % sel,
+                                    expect=r'entity data: (\S+)').group(1)
+                motion = srv.command('data get entity %s Motion' % sel,
+                                     expect=r'entity data: (\[.*\])').group(1)
+                srv.command('kill @e[type=minecraft:fireball]', expect=r'Killed|No entity')
+                assert power == '5b', (fn, cmd)
+                assert motion != '[0.0d, 0.0d, 0.0d]', (fn, cmd, motion)

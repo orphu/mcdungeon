@@ -1,0 +1,22 @@
+{
+  SpawnData: {
+    entity: {
+      id: "minecraft:skeleton",
+      drop_chances: {
+        head: 0.0f,
+        mainhand: 0.0f,
+        feet: 0.0f,
+        chest: 0.0f,
+        legs: 0.0f,
+        offhand: 0.0f
+      },
+      CustomName: {text: "Jack O'Lantern"},
+      ArmorItems: [{}, {}, {}, {id: "minecraft:carved_pumpkin", Count: 1b}],
+      equipment: {
+        head: {id: "minecraft:carved_pumpkin", count: 1},
+        mainhand: {id: "minecraft:bow", count: 1}
+      },
+      HandItems: [{id: "minecraft:bow", Count: 1b, tag: {Damage: 0}}, {}]
+    }
+  }
+}

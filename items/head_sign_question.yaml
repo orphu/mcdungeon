@@ -1,6 +1,0 @@
-? ''
-: - components:
-    - minecraft:custom_name: "\xA7rQuestion Sign"
-    - minecraft:profile:
-      - name: MHF_Question
-  - id: minecraft:player_head

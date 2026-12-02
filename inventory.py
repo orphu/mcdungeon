@@ -10,7 +10,7 @@ import items
 import mctags
 from mctags import Byte, Compound, Int, List, String
 from utils import topheavy_random, converttoordinal, random_line_from_file
-from nbtyamlbridge import tagsfromfile
+from snbtfiles import tagsfromfile
 
 # Components that HIDE_EFFECTS / HIDE_ALL hide from the tooltip, when present.
 _HIDEABLE = ('minecraft:enchantments', 'minecraft:stored_enchantments',
@@ -97,7 +97,7 @@ class new:
 
     # Takes loot object, outputs NBT compound
     def buildItemTag(self, i):
-        # A YAML file holds the complete item; just set the slot and count.
+        # An item file holds the complete item; just set the slot and count.
         if i.file != '':
             item_tag = tagsfromfile(i.file)
             item_tag['count'] = Int(i.count)

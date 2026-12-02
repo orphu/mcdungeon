@@ -4,7 +4,8 @@ import sys
 
 import materials
 from mcworld import game
-from nbtyamlbridge import tagsfromfile
+import snbtfiles
+from snbtfiles import tagsfromfile
 
 _items = {}
 
@@ -18,7 +19,7 @@ class ItemInfo (object):
                custom effects [(effect id, amplifier, duration), ...]
     flag       special handling: DYED, ENCH_BOOK, FORTUNE, PAINT, RECIPE,
                WRITTEN, DUNGEON_FLAG, HIDE_EFFECTS, HIDE_PARTICLES, HIDE_ALL
-    file       YAML file holding the complete item
+    file       SNBT file holding the complete item
     '''
 
     def __init__(self, name, id, maxstack=64, ench=(), p_effect='',
@@ -210,8 +211,8 @@ def LoadDyedArmour(filename='dye_colors.txt'):
     print('Loaded', items, 'dye colors.')
 
 
-def LoadYAMLFiles(dirname='items'):
-    '''Every .yaml file in dirname, as file_<name>.'''
+def LoadItemFiles(dirname='items'):
+    '''Every .snbt file in dirname, as file_<name>.'''
     # Test which path to use. If the path can't be found
     # just don't load any items.
     if os.path.isdir(os.path.join(sys.path[0], dirname)):
@@ -223,10 +224,11 @@ def LoadYAMLFiles(dirname='items'):
         return
     items_count = 0
     for item in sorted(os.listdir(item_path)):
-        if not item.endswith('.yaml'):
+        stem, ext = os.path.splitext(item)
+        if ext != snbtfiles.EXTENSION:
             continue
-        # SomeItem.yaml would be referenced in loot as file_some_item
-        name = 'file_' + item[:-5].lower()
+        # SomeItem.snbt would be referenced in loot as file_someitem
+        name = 'file_' + stem.lower()
         full_path = os.path.join(item_path, item)
         # Load the file and do some basic validation
         try:
@@ -238,7 +240,7 @@ def LoadYAMLFiles(dirname='items'):
         _items[name] = ItemInfo(name, item_id, maxstack=game.max_stack(item_id),
                                 file=full_path)
         items_count += 1
-    print('Loaded', items_count, 'items from yaml files.')
+    print('Loaded', items_count, 'items from item files.')
 
 
 def byName(name):
@@ -249,4 +251,4 @@ def byName(name):
         return None
 
 LoadItems()
-LoadYAMLFiles()
+LoadItemFiles()

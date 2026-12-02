@@ -1,0 +1,44 @@
+{
+  id: "minecraft:light_gray_shulker_box",
+  components: {
+    "minecraft:container": [
+      {item: {id: "minecraft:stone", count: 64}, slot: 0},
+      {item: {id: "minecraft:granite", count: 64}, slot: 1},
+      {item: {id: "minecraft:polished_granite", count: 64}, slot: 2},
+      {item: {id: "minecraft:diorite", count: 64}, slot: 3},
+      {item: {id: "minecraft:polished_diorite", count: 64}, slot: 4},
+      {item: {id: "minecraft:andesite", count: 64}, slot: 5},
+      {item: {id: "minecraft:polished_andesite", count: 64}, slot: 6},
+      {item: {id: "minecraft:cobblestone", count: 64}, slot: 7},
+      {item: {id: "minecraft:infested_stone_bricks", count: 64}, slot: 8},
+      {item: {id: "minecraft:stone", count: 64}, slot: 9},
+      {item: {id: "minecraft:granite", count: 64}, slot: 10},
+      {item: {id: "minecraft:polished_granite", count: 64}, slot: 11},
+      {item: {id: "minecraft:diorite", count: 64}, slot: 12},
+      {item: {id: "minecraft:polished_diorite", count: 64}, slot: 13},
+      {item: {id: "minecraft:andesite", count: 64}, slot: 14},
+      {item: {id: "minecraft:polished_andesite", count: 64}, slot: 15},
+      {item: {id: "minecraft:cobblestone", count: 64}, slot: 16},
+      {item: {id: "minecraft:infested_stone_bricks", count: 64}, slot: 17},
+      {item: {id: "minecraft:stone_brick_stairs", count: 64}, slot: 18},
+      {item: {id: "minecraft:stone_brick_stairs", count: 64}, slot: 19},
+      {item: {id: "minecraft:cobblestone_stairs", count: 64}, slot: 20},
+      {item: {id: "minecraft:cobblestone_stairs", count: 64}, slot: 21},
+      {
+        item: {id: "minecraft:infested_chiseled_stone_bricks", count: 32},
+        slot: 22
+      },
+      {
+        item: {id: "minecraft:infested_mossy_stone_bricks", count: 32},
+        slot: 23
+      },
+      {
+        item: {id: "minecraft:infested_cracked_stone_bricks", count: 32},
+        slot: 24
+      },
+      {item: {id: "minecraft:cobblestone_wall", count: 64}, slot: 25},
+      {item: {id: "minecraft:crafting_table", count: 4}, slot: 26}
+    ],
+    "minecraft:custom_name": "§r§6Magic Stonecraft Box"
+  }
+}

@@ -4,7 +4,7 @@
 # this list.
 #
 # If you want to create a specfic knowlege book or one with multiple recipes
-# use a YAML item instead. (See README.txt in items.)
+# use an item file instead. (See README.txt in items.)
 #
 minecraft:acacia_boat
 minecraft:acacia_button

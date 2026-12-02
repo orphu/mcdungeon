@@ -1,8 +1,0 @@
-? ''
-: - components:
-    - minecraft:lore: !list_string
-      - A magically sharp sword
-    - minecraft:enchantments:
-      - minecraft:sharpness: 4
-    - minecraft:custom_name: "\xA7rSword of Sharpness"
-  - id: minecraft:diamond_sword

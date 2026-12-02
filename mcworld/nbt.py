@@ -28,6 +28,7 @@ __all__ = [
     'Tag', 'Byte', 'Short', 'Int', 'Long', 'Float', 'Double', 'String',
     'ByteArray', 'IntArray', 'LongArray', 'List', 'Compound',
     'NBTError', 'read', 'write', 'load', 'save', 'loads', 'dumps', 'to_snbt',
+    'from_snbt', 'load_snbt', 'save_snbt',
 ]
 
 
@@ -471,9 +472,19 @@ def _snbt_float(v):
     return r
 
 
-def to_snbt(tag):
+def to_snbt(tag, indent=None, width=78):
     """The SNBT text of a tag, as commands (/summon, /fill, /data ...) take
-    it: ``{id:"minecraft:arrow",pickup:2b,Motion:[0.0d,0.2d,1.0d]}``."""
+    it: ``{id:"minecraft:arrow",pickup:2b,Motion:[0.0d,0.2d,1.0d]}``.
+
+    With ``indent`` (a number of spaces), the text is laid out for people
+    to read and edit: compounds and lists that don't fit on one line of
+    ``width`` characters get one entry per line."""
+    if indent is not None:
+        return _pretty(tag, 0, indent, width)
+    return _compact(tag)
+
+
+def _compact(tag, sep=',', colon=':'):
     t = type(tag)
     if t in (Byte, Short, Int, Long):
         return '%d%s' % (int(tag), _SUFFIX.get(t, ''))
@@ -482,10 +493,222 @@ def to_snbt(tag):
     if t is String:
         return _snbt_string(tag)
     if t in _ARRAY_PREFIX:
-        return '[%s;%s]' % (_ARRAY_PREFIX[t], ','.join(
+        return '[%s;%s%s]' % (_ARRAY_PREFIX[t], sep[1:], sep.join(
             '%d%s' % (int(v), {ByteArray: 'b', LongArray: 'L'}.get(t, '')) for v in tag))
     if t is List:
-        return '[%s]' % ','.join(to_snbt(v) for v in tag)
+        return '[%s]' % sep.join(_compact(v, sep, colon) for v in tag)
     if t is Compound:
-        return '{%s}' % ','.join('%s:%s' % (_snbt_key(k), to_snbt(v)) for k, v in tag.items())
+        return '{%s}' % sep.join('%s%s%s' % (_snbt_key(k), colon, _compact(v, sep, colon))
+                                 for k, v in tag.items())
     _type_error(tag, '<snbt>')
+
+
+def _pretty(tag, level, indent, width, lead=0):
+    '''``lead`` is how much of the line comes before the tag (its key).'''
+    flat = _compact(tag, ', ', ': ')
+    if type(tag) not in (List, Compound) or not len(tag) or \
+            level * indent + lead + len(flat) <= width:
+        return flat
+    pad = ' ' * (indent * (level + 1))
+    if type(tag) is List:
+        lines = [pad + _pretty(v, level + 1, indent, width) for v in tag]
+        open_, close = '[', ']'
+    else:
+        lines = []
+        for k, v in tag.items():
+            key = '%s: ' % _snbt_key(k)
+            lines.append(pad + key + _pretty(v, level + 1, indent, width, len(key)))
+        open_, close = '{', '}'
+    return '%s\n%s\n%s%s' % (open_, ',\n'.join(lines), ' ' * (indent * level), close)
+
+
+# Reading SNBT. The grammar is the game's: compounds {key: value, ...},
+# lists [a, b], typed arrays [B; ...] [I; ...] [L; ...], quoted strings
+# ("..." or '...'), and bare words, which are numbers when they look like
+# one (1b 2s 3 4L 5.0f 6.0 7d, true and false as bytes) and strings when not.
+
+_INT_RE = re.compile(r'[-+]?[0-9]+([bBsSlLiI]?)\Z')
+_FLOAT_RE = re.compile(r'[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?([fFdD]?)\Z')
+_INT_TYPES = {'': Int, 'i': Int, 'b': Byte, 's': Short, 'l': Long}
+_INT_RANGES = {Byte: 8, Short: 16, Int: 32, Long: 64}
+_BARE_CHAR = re.compile(r'[A-Za-z0-9_\-.+]+')
+_ESCAPES = {'\\': '\\', '"': '"', "'": "'", 'n': '\n', 't': '\t', 'r': '\r',
+            'b': '\b', 'f': '\f', 's': ' '}
+_ARRAY_TYPES = {'B': ByteArray, 'I': IntArray, 'L': LongArray}
+
+
+class _SnbtReader:
+    def __init__(self, text):
+        self.text = text
+        self.i = 0
+
+    def error(self, msg):
+        line = self.text.count('\n', 0, self.i) + 1
+        col = self.i - (self.text.rfind('\n', 0, self.i) + 1) + 1
+        raise NBTError('SNBT line %d, column %d: %s' % (line, col, msg))
+
+    def ws(self):
+        while self.i < len(self.text) and self.text[self.i].isspace():
+            self.i += 1
+
+    def peek(self):
+        self.ws()
+        return self.text[self.i] if self.i < len(self.text) else ''
+
+    def expect(self, c):
+        if self.peek() != c:
+            self.error('expected %r, found %r' % (c, self.peek() or 'end of text'))
+        self.i += 1
+
+    def value(self):
+        c = self.peek()
+        if c == '{':
+            return self.compound()
+        if c == '[':
+            return self.list()
+        if c in ('"', "'"):
+            return String(self.quoted())
+        word = self.bare()
+        if not word:
+            self.error('expected a value, found %r' % (c or 'end of text'))
+        return _bare_value(word, self)
+
+    def bare(self):
+        self.ws()
+        m = _BARE_CHAR.match(self.text, self.i)
+        if not m:
+            return ''
+        self.i = m.end()
+        return m.group()
+
+    def quoted(self):
+        q = self.text[self.i]
+        self.i += 1
+        out = []
+        while True:
+            if self.i >= len(self.text):
+                self.error('unterminated string')
+            c = self.text[self.i]
+            self.i += 1
+            if c == q:
+                return ''.join(out)
+            if c != '\\':
+                out.append(c)
+                continue
+            e = self.text[self.i:self.i + 1]
+            self.i += 1
+            if e in _ESCAPES:
+                out.append(_ESCAPES[e])
+            elif e in ('x', 'u', 'U'):
+                n = {'x': 2, 'u': 4, 'U': 8}[e]
+                digits = self.text[self.i:self.i + n]
+                if len(digits) != n or not all(d in '0123456789abcdefABCDEF' for d in digits):
+                    self.error('bad \\%s escape' % e)
+                out.append(chr(int(digits, 16)))
+                self.i += n
+            else:
+                self.error('unknown escape \\%s' % e)
+
+    def key(self):
+        if self.peek() in ('"', "'"):
+            return self.quoted()
+        word = self.bare()
+        if not word:
+            self.error('expected a key, found %r' % (self.peek() or 'end of text'))
+        return word
+
+    def compound(self):
+        self.expect('{')
+        out = Compound()
+        while self.peek() != '}':
+            k = self.key()
+            if k in out:
+                self.error('key %r given twice' % k)
+            self.expect(':')
+            out[k] = self.value()
+            if self.peek() != ',':
+                break
+            self.i += 1
+        self.expect('}')
+        return out
+
+    def list(self):
+        self.expect('[')
+        # A typed array: [B; ...], [I; ...] or [L; ...]
+        m = re.compile(r'\s*([BIL])\s*;').match(self.text, self.i)
+        if m:
+            self.i = m.end()
+            return self.array(_ARRAY_TYPES[m.group(1)])
+        items = []
+        while self.peek() != ']':
+            items.append(self.value())
+            if self.peek() != ',':
+                break
+            self.i += 1
+        self.expect(']')
+        if len({type(v) for v in items}) > 1:
+            self.error('list mixes %s' % ' and '.join(sorted({type(v).__name__ for v in items})))
+        return List(items, subtype=type(items[0]) if items else None)
+
+    def array(self, cls):
+        want = {ByteArray: Byte, IntArray: Int, LongArray: Long}[cls]
+        values = []
+        while self.peek() != ']':
+            v = self.value()
+            # Elements are the array's type, or plain ints that fit it.
+            if type(v) not in (want, Int):
+                self.error('%s holds %s values, not %s' % (cls.__name__, want.__name__,
+                                                          type(v).__name__))
+            bits = _INT_RANGES[want]
+            if not -(1 << (bits - 1)) <= int(v) < 1 << (bits - 1):
+                self.error('%d is out of range for %s' % (int(v), cls.__name__))
+            values.append(int(v))
+            if self.peek() != ',':
+                break
+            self.i += 1
+        self.expect(']')
+        return cls(values)
+
+
+def _bare_value(word, reader):
+    low = word.lower()
+    if low in ('true', 'false'):
+        return Byte(low == 'true')
+    m = _INT_RE.match(word)
+    if m:
+        cls = _INT_TYPES[m.group(1).lower()]
+        v = int(word[:len(word) - len(m.group(1))])
+        bits = _INT_RANGES[cls]
+        if not -(1 << (bits - 1)) <= v < 1 << (bits - 1):
+            reader.error('%s is out of range for %s' % (word, cls.__name__))
+        return cls(v)
+    m = _FLOAT_RE.match(word)
+    if m and (m.group(1) or '.' in word or 'e' in low):
+        cls = Float if m.group(1).lower() == 'f' else Double
+        return cls(float(word[:len(word) - len(m.group(1))]))
+    return String(word)
+
+
+def from_snbt(text):
+    """The tag an SNBT text holds (the inverse of to_snbt)."""
+    reader = _SnbtReader(text)
+    tag = reader.value()
+    if reader.peek():
+        reader.error('unexpected %r after the value' % reader.peek())
+    return tag
+
+
+def load_snbt(path):
+    """The tag in an SNBT text file."""
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    try:
+        return from_snbt(text)
+    except NBTError as e:
+        raise NBTError('%s: %s' % (path, e)) from None
+
+
+def save_snbt(tag, path, indent=2):
+    """Write a tag to a text file as SNBT, laid out for editing."""
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(to_snbt(tag, indent=indent) + '\n')

@@ -1,0 +1,82 @@
+{
+  SpawnCount: 3s,
+  SpawnData: {
+    entity: {
+      id: "minecraft:zombie",
+      drop_chances: {
+        head: 0.0f,
+        mainhand: 0.0f,
+        feet: 0.0f,
+        chest: 0.0f,
+        legs: 0.0f,
+        offhand: 0.0f
+      },
+      active_effects: [
+        {id: "minecraft:speed", duration: 10000000, amplifier: 1b}
+      ],
+      Health: 16.0f,
+      ArmorItems: [
+        {
+          id: "minecraft:leather_boots",
+          Count: 1b,
+          tag: {display: {color: 0}, Damage: 0}
+        },
+        {
+          id: "minecraft:iron_leggings",
+          Count: 1b,
+          tag: {
+            Enchantments: [{id: "minecraft:fire_protection", lvl: 2s}],
+            Damage: 0
+          }
+        },
+        {
+          id: "minecraft:diamond_chestplate",
+          Count: 1b,
+          tag: {
+            Enchantments: [{id: "minecraft:projectile_protection", lvl: 2s}],
+            Damage: 0
+          }
+        },
+        {id: "minecraft:player_head", Count: 1b}
+      ],
+      equipment: {
+        head: {id: "minecraft:player_head", count: 1},
+        mainhand: {
+          id: "minecraft:diamond_sword",
+          components: {"minecraft:enchantments": {"minecraft:sharpness": 3}},
+          count: 1
+        },
+        feet: {
+          id: "minecraft:leather_boots",
+          components: {"minecraft:dyed_color": 0},
+          count: 1
+        },
+        chest: {
+          id: "minecraft:diamond_chestplate",
+          components: {
+            "minecraft:enchantments": {"minecraft:projectile_protection": 2}
+          },
+          count: 1
+        },
+        legs: {
+          id: "minecraft:iron_leggings",
+          components: {
+            "minecraft:enchantments": {"minecraft:fire_protection": 2}
+          },
+          count: 1
+        }
+      },
+      HandItems: [
+        {
+          id: "minecraft:diamond_sword",
+          tag: {
+            Enchantments: [{id: "minecraft:sharpness", lvl: 3s}],
+            Damage: 0
+          },
+          Count: 1b
+        },
+        {}
+      ]
+    }
+  }
+}

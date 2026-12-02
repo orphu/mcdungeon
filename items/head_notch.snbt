@@ -1,0 +1,4 @@
+{
+  id: "minecraft:player_head",
+  components: {"minecraft:profile": {name: "Notch"}}
+}
