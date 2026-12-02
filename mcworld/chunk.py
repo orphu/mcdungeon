@@ -12,6 +12,7 @@ NBT is written back exactly as the game wrote it.
 """
 
 import collections
+import functools
 
 import numpy
 
@@ -20,6 +21,27 @@ from .blocks import BlockState, state, state_id
 from .version import DATA_VERSION
 
 FULL = 'minecraft:full'
+
+# Block state properties the game works out from a block's neighbours:
+# fence, pane, bar, wall and wire sides, stair shapes, gates set into walls.
+_NEIGHBOUR_PROPERTIES = frozenset(('north', 'east', 'south', 'west', 'up', 'down',
+                                   'shape', 'in_wall', 'snowy'))
+# Blocks whose state or behaviour depends on their neighbours without such
+# a property: chests pair up, fluids flow.
+_NEIGHBOUR_BLOCKS = frozenset(('minecraft:chest', 'minecraft:trapped_chest',
+                               'minecraft:water', 'minecraft:lava'))
+
+
+@functools.lru_cache(maxsize=None)
+def needs_post_processing(sid):
+    """True if the block with state id ``sid`` looks or behaves according
+    to its neighbours, so the game should recompute it once loaded (see
+    Chunk.post_process)."""
+    s = state(int(sid))
+    props = dict(s.properties)
+    return (s.name in _NEIGHBOUR_BLOCKS or props.get('waterlogged') == 'true'
+            or not _NEIGHBOUR_PROPERTIES.isdisjoint(props))
+
 
 # Heightmaps the game keeps in saved, fully generated chunks.
 HEIGHTMAP_TYPES = ('MOTION_BLOCKING', 'MOTION_BLOCKING_NO_LEAVES', 'OCEAN_FLOOR', 'WORLD_SURFACE')
@@ -127,6 +149,8 @@ class Chunk:
         # replaced (e.g. by a bulk array edit) can be dropped on save.
         self._be_blocks = None
         self._be_dirty = False
+        # Positions (x, y, z), x and z local, to add to PostProcessing.
+        self._post_process = set()
         self.blocks_dirty = False
         self.dirty = False
 
@@ -220,6 +244,15 @@ class Chunk:
         self.dirty = True
         if not keep_block_entity:
             self.remove_block_entity(self.cx * 16 + (x & 15), y, self.cz * 16 + (z & 15))
+
+    def post_process(self, x, y, z):
+        """Ask the game to recompute the block at local x, z (0-15) and
+        absolute y from its neighbours when the chunk is next loaded, via
+        the chunk's PostProcessing lists. World generation uses these for
+        blocks placed before their neighbours existed."""
+        self._check_y(y)
+        self._post_process.add((x & 15, y, z & 15))
+        self.dirty = True
 
     def mark_blocks_dirty(self):
         """Call after editing ``blocks`` directly."""
@@ -392,8 +425,30 @@ class Chunk:
             root['block_entities'] = nbt.List(list(self._block_entities.values()),
                                               subtype=nbt.Compound)
             self._be_dirty = False
+        if self._post_process:
+            self._encode_post_processing()
         root['DataVersion'] = nbt.Int(DATA_VERSION)
         return root
+
+    def _encode_post_processing(self):
+        """Add the marked positions to PostProcessing: one list per section,
+        bottom first, of shorts packing x | y << 4 | z << 8 within the
+        section. The game fits each section's list in order, so each list
+        runs from the top of the section down: a wall's sides depend on the
+        block above it, which is then fitted first."""
+        old = self.root.get('PostProcessing', nbt.List(subtype=nbt.List))
+        lists = []
+        for i in range(self.section_count):
+            seen = set(int(v) for v in old[i]) if i < len(old) else set()
+            lists.append(seen)
+        for x, y, z in self._post_process:
+            i = (y - self.min_y) >> 4
+            lists[i].add(x | (y & 15) << 4 | z << 8)
+        self.root['PostProcessing'] = nbt.List(
+            [nbt.List([nbt.Short(v) for v in sorted(vals, key=lambda v: (-(v >> 4 & 15), v))],
+                      subtype=nbt.Short) if vals
+             else nbt.List() for vals in lists], subtype=nbt.List)
+        self._post_process = set()
 
     def _encode_blocks(self):
         sections = self.root.setdefault('sections', nbt.List(subtype=nbt.Compound))

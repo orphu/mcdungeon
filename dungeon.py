@@ -29,7 +29,7 @@ import blockprops
 import mcworld
 import mctags
 import tiles
-from mcworld import game
+from mcworld import fitting, game
 from mcworld.blocks import BlockState, known_block
 from nbtyamlbridge import tagsfromfile
 
@@ -2227,8 +2227,13 @@ class Dungeon (object):
                     del te['Base']
 
             # Write the block.
-            chunk.blocks[yi, zInChunk, xInChunk] = mcworld.state_id(state)
+            sid = mcworld.state_id(state)
+            chunk.blocks[yi, zInChunk, xInChunk] = sid
             written.add((x, y, z))
+            # Fences, panes, walls, chests, fluids and the like: have the
+            # game fit them to their neighbours when it loads the chunk.
+            if mcworld.needs_post_processing(sid):
+                chunk.post_process(xInChunk, y, zInChunk)
             # Add this to the list we want to save later.
             changed_chunks.add((chunk_x, chunk_z))
             # Make sure we don't overwrite this chunk in the future.
@@ -2236,6 +2241,16 @@ class Dungeon (object):
                     mat != materials._sandbar):
                 del(self.good_chunks[(chunk_x, chunk_z)])
         pm.set_complete()
+
+        # The game won't pair chests or fit walls under walls when it loads
+        # the chunks; do those here.
+        to_fit = []
+        for p in written:
+            s = world.get_block(*p)
+            if s.name in fitting.CHESTS or fitting.is_wall(s):
+                to_fit.append(p)
+        for (x, y, z), state in fitting.fit(to_fit, world.get_block).items():
+            world.set_block(x, y, z, state, keep_block_entity=True)
 
         print('Updating chunks...')
         for cx, cz in changed_chunks:
