@@ -47,6 +47,37 @@ def test_dungeon_written(generated):
         assert w.get_chunk(pos[0] >> 4, pos[2] >> 4).root['isLightOn'] == 0
 
 
+def test_block_entities_fit_their_blocks(generated):
+    """Every block entity MCDungeon wrote is the kind its block has (the
+    game refuses any other)."""
+    from mcworld.blocks import block_entity_type
+    _, world, _ = generated
+    checked = 0
+    with World(world, readonly=True) as w:
+        for cx, cz in edited_chunks(world):
+            for be in w.read_chunk(cx, cz).block_entities():
+                pos = (int(be['x']), int(be['y']), int(be['z']))
+                block = w.get_block(*pos).name
+                assert block_entity_type(block) == str(be['id']), (pos, block, str(be['id']))
+                checked += 1
+    assert checked > 10
+
+
+def test_block_entity_fits():
+    from dungeon import block_entity_fits
+    assert block_entity_fits('minecraft:chest', 'minecraft:chest') == 'minecraft:chest'
+    assert block_entity_fits('minecraft:chest', 'minecraft:trapped_chest') == \
+        'minecraft:trapped_chest'
+    assert block_entity_fits('minecraft:sign', 'minecraft:oak_wall_hanging_sign') == \
+        'minecraft:hanging_sign'
+    assert block_entity_fits('minecraft:mob_spawner', 'minecraft:spawner') == \
+        'minecraft:mob_spawner'
+    # Built over
+    assert block_entity_fits('minecraft:command_block', 'minecraft:chiseled_stone_bricks') is None
+    assert block_entity_fits('minecraft:skull', 'minecraft:air') is None
+    assert block_entity_fits('minecraft:mob_spawner', 'minecraft:chest') is None
+
+
 def test_list_finds_the_dungeon(generated):
     _, world, _ = generated
     code, out = mcdungeon('list', world, '--workers', '1')

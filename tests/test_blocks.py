@@ -64,3 +64,18 @@ def test_table_matches_target_version():
     from mcworld import version
     assert blocks.TABLE_DATA_VERSION == version.DATA_VERSION
     assert blocks.known_block('minecraft:copper_bulb')     # a post-1.12 block
+
+
+def test_block_entity_types_come_from_the_game():
+    import json
+    import os
+    with open(os.path.join(os.path.dirname(blocks.__file__), 'data', 'block_entities.json')) as f:
+        data = json.load(f)
+    assert data['data_version'] == blocks.TABLE_DATA_VERSION
+    assert all(blocks.known_block(b) for b in data['block_entities'])
+    assert blocks.block_entity_type('chest') == 'minecraft:chest'
+    assert blocks.block_entity_type('minecraft:spawner') == 'minecraft:mob_spawner'
+    assert blocks.block_entity_type('creeper_wall_head') == 'minecraft:skull'
+    assert blocks.block_entity_type('red_wall_banner') == 'minecraft:banner'
+    assert blocks.block_entity_type('chiseled_stone_bricks') is None
+    assert blocks.block_entity_type('red_bed') is None       # no longer has one

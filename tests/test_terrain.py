@@ -339,6 +339,24 @@ def add_dungeon(terrain_world, tmp_path, spot, levels, *args):
     return world, out
 
 
+def misplaced_block_entities(world):
+    """Block entities in the edited chunks that are not the kind their
+    block has: [(pos, block, block entity id)]."""
+    from mcworld.blocks import block_entity_type
+    out = []
+    with World(world, readonly=True) as w:
+        for cx, cz in w.chunk_positions():
+            c = w.read_chunk(cx, cz)
+            if int(c.root.get('isLightOn', 1)) != 0:
+                continue
+            for be in c.block_entities():
+                pos = (int(be['x']), int(be['y']), int(be['z']))
+                block = w.get_block(*pos).name
+                if block_entity_type(block) != str(be['id']):
+                    out.append((pos, block, str(be['id'])))
+    return out
+
+
 def server_problems(world, work):
     '''Load every chunk MCDungeon edited in the server and save them again;
     returns the server's complaints.'''
@@ -484,7 +502,25 @@ def test_regenerate_rebuilds_the_rock(terrain_world, deep, tmp_path):
     assert max(at['minecraft:deepslate_diamond_ore']) < 16
     assert at['minecraft:deepslate_redstone_ore'] and at['minecraft:deepslate_iron_ore']
     assert not at.get('minecraft:diamond_ore') and not at.get('minecraft:stone')
+    assert misplaced_block_entities(regen) == []
     assert server_problems(regen, str(tmp_path)) == []
+
+
+@pytest.mark.server
+def test_regenerated_block_entities_fit_their_blocks(terrain_world, deep, tmp_path):
+    """Each regeneration builds a new random layout over the old dungeon, in
+    which features overlap differently; every block entity written must
+    still be the kind its block has."""
+    _, world, _, _ = deep
+    cx, cz = SPOTS['plains']
+    for i in range(4):
+        regen = str(tmp_path / ('regen%d' % i))
+        shutil.copytree(world, regen)
+        code, out = mcdungeon('regenerate', regen, '-d', str(cx * 16), str(cz * 16),
+                              '--workers', '1')
+        assert code == 0, out[-3000:]
+        assert misplaced_block_entities(regen) == []
+        shutil.rmtree(regen)
 
 
 @pytest.mark.server

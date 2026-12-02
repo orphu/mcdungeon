@@ -221,6 +221,9 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    * `tools/gen_wall_data.py` regenerates `mcworld/data/walls.json`, which
      records how walls fit to the blocks around them, by testing every
      block next to and above a wall in the server.
+   * `tools/gen_block_entity_data.py` regenerates
+     `mcworld/data/block_entities.json`, which records the block entity
+     type of each block, by placing every block in the server.
 
 ## CREDITS
 

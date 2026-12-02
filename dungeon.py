@@ -30,12 +30,28 @@ import mcworld
 import mctags
 import tiles
 from mcworld import fitting, game
-from mcworld.blocks import BlockState, known_block
+from mcworld.blocks import BlockState, block_entity_type, known_block
 from snbtfiles import tagsfromfile
 
 
 # Block entities that are chests
 _CHESTS = ('minecraft:chest', 'minecraft:trapped_chest')
+
+# Block entity types that share a format, so one can stand in for another.
+_SAME_FORMAT = (frozenset(_CHESTS), frozenset(('minecraft:sign', 'minecraft:hanging_sign')))
+
+
+def block_entity_fits(be_id, block):
+    '''The block entity type to write for a block entity made as ``be_id``
+    where the world now has ``block``: the block's own type when it is
+    ``be_id`` or shares its format (a chest that became a trapped chest),
+    otherwise None.'''
+    want = block_entity_type(block)
+    if want is None:
+        return None
+    if want == be_id or any(be_id in f and want in f for f in _SAME_FORMAT):
+        return want
+    return None
 
 # Blocks that put an entrance in water
 _WET = ('minecraft:water', 'minecraft:ice', 'minecraft:packed_ice',
@@ -2258,6 +2274,7 @@ class Dungeon (object):
         # Copy over tile entities
         print('Creating tile entities...')
         num = len(self.tile_ents)
+        dropped = 0
         for ent in list(self.tile_ents.values()):
             spin(num)
             num -= 1
@@ -2265,19 +2282,24 @@ class Dungeon (object):
             x = int(ent['x']) + self.position.x
             y = self.position.y - int(ent['y'])
             z = int(ent['z']) + self.position.z
-            # A banner whose block was not drawn keeps its colour hint.
-            ent.pop('Base', None)
             # Move this tile ent to the world coords.
             ent['x'], ent['y'], ent['z'] = mctags.Int(x), mctags.Int(y), mctags.Int(z)
             # Place the ent!
             if world.has_chunk(x >> 4, z >> 4):
-                # Chests and trapped chests share a format but not a block
-                # entity type; the game drops one that does not match its
-                # block.
                 block = world.get_block(x, y, z).name
-                if str(ent['id']) in _CHESTS and block in _CHESTS:
-                    ent['id'] = mctags.String(block)
+                be_id = block_entity_fits(str(ent['id']), block)
+                if be_id is None:
+                    # Something later in the build replaced the block this
+                    # was made for; the game would refuse it.
+                    dropped += 1
+                    if self.args.debug:
+                        print('Dropped a %s block entity at %d %d %d: the block there is %s.'
+                              % (ent['id'], x, y, z, block))
+                    continue
+                ent['id'] = mctags.String(be_id)
                 world.set_block_entity(ent)
+        if dropped:
+            print('Dropped %d block entities whose blocks were built over.' % dropped)
         # Copy over entities
         print('Creating entities...')
         num = len(self.ents)

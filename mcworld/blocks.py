@@ -28,6 +28,20 @@ TABLE_DATA_VERSION = _TABLE['data_version']
 _BLOCKS = _TABLE['blocks']
 
 
+with open(os.path.join(os.path.dirname(_DATA), 'block_entities.json')) as _f:
+    _BE = json.load(_f)
+assert _BE['data_version'] == TABLE_DATA_VERSION, \
+    'mcworld/data/block_entities.json is for another game version'
+_BLOCK_ENTITIES = _BE['block_entities']
+
+
+def block_entity_type(name):
+    """The block entity type the game gives a block ('minecraft:chest'),
+    or None if the block has none. Measured in the game by
+    tools/gen_block_entity_data.py."""
+    return _BLOCK_ENTITIES.get(_qualify(name))
+
+
 def known_block(name):
     """True if ``name`` is a block in the current game version."""
     return _qualify(name) in _BLOCKS
