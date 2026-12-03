@@ -564,7 +564,7 @@ class Dungeon (object):
                     self.worldmap(world, positions)
                     return True
         if self.args.debug:
-            print('No positions', p)
+            print('No positions')
         return False
 
     def worldmap(self, world, positions, note=None):
