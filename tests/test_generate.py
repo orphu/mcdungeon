@@ -7,7 +7,7 @@ import pytest
 
 from conftest import mcdungeon
 from mcserver import MinecraftServer
-from mcworld import BlockState, World
+from mcworld import GAME_VERSION, BlockState, World
 
 STILL_ENTITIES = ('minecraft:item_frame', 'minecraft:glow_item_frame',
                   'minecraft:painting', 'minecraft:armor_stand')
@@ -84,6 +84,16 @@ def test_list_finds_the_dungeon(generated):
     assert code == 0, out[-2000:]
     pos = data_library(world)
     assert re.search(r'\|\s+%d %d \|' % (pos[0], pos[2]), out), out[-2000:]
+    # It lists the version that made the dungeon.
+    assert re.search(r'\| +%s-\d+ \|' % re.escape(GAME_VERSION), out), out[-2000:]
+
+
+def test_version_is_minecraft_version_and_release():
+    """<Minecraft version>-<release>, the Minecraft part being the version
+    mcworld targets."""
+    code, out = mcdungeon('--version')
+    assert code == 0, out
+    assert re.search(r'^mcdungeon\.py %s-[1-9]\d*$' % re.escape(GAME_VERSION), out, re.M), out
 
 
 def test_region_and_poi_output(generated, tmp_path):

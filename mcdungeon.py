@@ -23,9 +23,14 @@ def _fork_context():
     globals, so request "fork" explicitly. Windows never multiprocesses.'''
     return multiprocessing.get_context('fork')
 
-# Version info
-__version__ = '1.26.3'
-__version_info__ = tuple([num for num in __version__.split('.')])
+from mcworld.version import GAME_VERSION
+
+# Version info: <Minecraft version>-<release>, e.g. 26.3-1. The Minecraft
+# part is the version mcworld targets. RELEASE counts MCDungeon releases for
+# that Minecraft version: bump it for each release, and reset it to 1 when
+# moving to a new Minecraft version.
+RELEASE = 1
+__version__ = '%s-%d' % (GAME_VERSION, RELEASE)
 _vstring = '%%(prog)s %s' % (__version__)
 
 # Globals
@@ -722,12 +727,9 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
 
     for tileEntity in list(dungeonCache.values()):
         info = utils.decodeDungeonInfo(tileEntity)
-        try:
-            (major, minor, patch) = info['version'].split('.')
-        except KeyError:
+        if 'version' not in info:
             print('Strange Dungeon Info cache found?')
             continue
-        version = float(major + '.' + minor)
 
         xsize = info['xsize']
         zsize = info['zsize']
@@ -747,8 +749,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
                          levels,
                          info["position"].x,
                          info["position"].y,
-                         info["position"].z,
-                         version))
+                         info["position"].z))
         if  genpoi is True:
             # If we have a 'new' format, with a defined portal_exit,
             # then we use that.  Otherwise, identify the top of the
@@ -804,11 +805,8 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
 
     for tileEntity in list(tHuntCache.values()):
         info = utils.decodeTHuntInfo(tileEntity)
-        try:
-            (major, minor, patch) = info['version'].split('.')
-        except KeyError:
+        if 'version' not in info:
             continue
-        version = float(major + '.' + minor)
 
         try:
             minrange = info['min_distance']
@@ -829,8 +827,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
                          steps,
                          info["position"].x,
                          info["position"].y,
-                         info["position"].z,
-                         version))
+                         info["position"].z))
         if genpoi is True :
             fn = info.get('full_name', 'Treasure Hunt')
             fn = fn.replace("'","\\'")

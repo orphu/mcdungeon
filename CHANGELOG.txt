@@ -1,11 +1,12 @@
-v1.26.3 -
+v26.3-1 -
 
   !! NOTE: This version requires Minecraft 26.3!
   No other versions are currently supported! 
 
   * Arise from the dead.
 
-  * Change the version scheme for fun, and to track MC version.
+  * New version scheme: <Minecraft version>-<release>. 26.3-1 is the first
+    MCDungeon release for Minecraft 26.3; 26.3-2 would be the next.
 
   * Updated to Python 3. (3.11+ required)
 
