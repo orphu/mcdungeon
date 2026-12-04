@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 sys.path[:0] = [HERE, ROOT]
 
+import pmeter  # noqa: E402
 from mcserver import MinecraftServer, server_jar  # noqa: E402
 
 from mcworld import World  # noqa: E402
@@ -49,12 +50,15 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         props = {'level-type': 'minecraft:flat', 'generate-structures': 'false',
                  'spawn-protection': '0'}
+        print('Starting the Minecraft server...')
         with MinecraftServer(tmp, seed='walls', jar=jar, properties=props) as srv:
             srv.command('forceload add -16 -16 %d %d' % (size + 16, depth + 16), timeout=300)
             for z0 in range(0, depth, 16):
                 srv.command('fill 0 %d %d %d %d %d minecraft:stone' % (
                     Y - 1, z0, size, Y - 1, min(z0 + 15, depth)), expect=r'Successfully|No blocks')
-            for name, x, z in spots(names):
+            pm = pmeter.ProgressMeter()
+            pm.init(len(names), label='Placing blocks:')
+            for i, (name, x, z) in enumerate(spots(names)):
                 # Connection: the block east of a lone wall.
                 srv.command('setblock %d %d %d %s' % (x, Y, z, WALL), expect=r'Changed|Could not')
                 srv.command('setblock %d %d %d %s' % (x + 1, Y, z, name),
@@ -68,6 +72,8 @@ def main():
                             expect=r'Changed|Could not')
                 srv.command('setblock %d %d %d %s' % (x, Y + 1, z2, name),
                             expect=r'Changed|Could not')
+                pm.update(i + 1)
+            pm.set_complete()
             srv.command('save-all flush', expect=r'Saved the game', timeout=300)
             world_dir = srv.world_dir
             connects, covers, posts = [], [], []

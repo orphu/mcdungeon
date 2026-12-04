@@ -18,8 +18,9 @@ import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(HERE, '..')]
 from gen_game_data import names_in, run_reports, vanilla_data  # noqa: E402
+import pmeter  # noqa: E402
 
 OUT = os.path.join(HERE, '..', 'mcworld', 'data', 'since.json')
 
@@ -95,13 +96,16 @@ def main():
     ap.add_argument('jars', nargs='+')
     args = ap.parse_args()
     jars = sorted(args.jars, key=lambda j: version_of(j)[1])
-    versions, names = [], []
-    for jar in jars:
-        name, dv = version_of(jar)
-        print('Reading %s (data version %d)...' % (name, dv))
+    names = [list(version_of(jar)) for jar in jars]
+    print('Reading %s' % ', '.join('%s (data version %d)' % tuple(n) for n in names))
+    versions = []
+    pm = pmeter.ProgressMeter()
+    pm.init(len(jars), label='Reading servers:')
+    for i, (jar, (_, dv)) in enumerate(zip(jars, names)):
         blocks, ids = contents(jar)
         versions.append((dv, blocks, ids))
-        names.append([name, dv])
+        pm.update(i + 1)
+    pm.set_complete()
     data = {'versions': names}
     data.update(since(versions))
     with open(args.out, 'w') as f:
