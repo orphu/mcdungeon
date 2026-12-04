@@ -8,12 +8,14 @@ is controlled through its console (stdin/stdout). It is used to:
   wrote (``execute if block``, ``data get``).
 
 The server jar is located through the MCDUNGEON_SERVER_JAR environment
-variable, defaulting to the location tools/fetch_server.py downloads to.
+variable, defaulting to the recommended version's server (see
+mcworld.version) where tools/fetch_server.py downloads it.
 Tests of worlds newer than the recommended version use a second server,
 NEWER_VERSION, located through MCDUNGEON_NEWER_SERVER_JAR
 (tools/fetch_server.py NEWER_VERSION downloads it).
 """
 
+import json
 import os
 import queue
 import re
@@ -22,18 +24,35 @@ import socket
 import subprocess
 import threading
 import time
+import zipfile
 
-DEFAULT_JAR = os.path.expanduser('~/.cache/mcdungeon-dev/server-26.3/server.jar')
+from mcworld.version import RECOMMENDED_GAME_VERSION
+
+CACHE = os.path.expanduser('~/.cache/mcdungeon-dev')
+
+
+def cached_jar(version):
+    """Where tools/fetch_server.py keeps a version's server jar."""
+    return os.path.join(CACHE, 'server-%s' % version, 'server.jar')
+
+
+DEFAULT_JAR = cached_jar(RECOMMENDED_GAME_VERSION)
 
 #: A version newer than the recommended one (see mcworld.version).
 NEWER_VERSION = '26.4-pre-3'
-NEWER_JAR = os.path.expanduser('~/.cache/mcdungeon-dev/server-%s/server.jar' % NEWER_VERSION)
+NEWER_JAR = cached_jar(NEWER_VERSION)
 
 
 def server_jar():
     """Path to the server jar, or None if it is not available."""
     jar = os.environ.get('MCDUNGEON_SERVER_JAR', DEFAULT_JAR)
     return jar if os.path.isfile(jar) else None
+
+
+def jar_data_version(jar):
+    """The data version of the worlds a server jar saves."""
+    with zipfile.ZipFile(jar) as z:
+        return json.loads(z.read('version.json'))['world_version']
 
 
 def newer_server_jar():

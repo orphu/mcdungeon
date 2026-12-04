@@ -13,7 +13,7 @@ os.chdir(ROOT)
 import mapstore  # noqa: E402
 import mctags  # noqa: E402
 import materials  # noqa: E402
-from mcserver import MinecraftServer  # noqa: E402
+from mcserver import MinecraftServer, jar_data_version, server_jar  # noqa: E402
 from mcworld import nbt, version  # noqa: E402
 from utils import Vec  # noqa: E402
 
@@ -210,7 +210,7 @@ def test_game_reads_our_maps(tmp_path, world_copy):
     problems = [p for p in srv.problems() if not any(b in p for b in benign)]
     assert len(problems) == 1 and 'maps/9999' in problems[0], problems
     game_map = nbt.load(os.path.join(maps, '%d.dat' % (max(ids) + 1)))
-    assert game_map['DataVersion'] == version.RECOMMENDED_DATA_VERSION
+    assert game_map['DataVersion'] == jar_data_version(server_jar())     # the game's own
     assert set(game_map['data']) <= set(GAME_MAP_FIELDS)
     for i in ids:
         tag = nbt.load(os.path.join(maps, '%d.dat' % i))

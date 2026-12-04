@@ -6,7 +6,9 @@ SHA-1 against it. Running the server requires accepting Mojang's EULA
 test use.
 
 Usage:
-    python tools/fetch_server.py [VERSION]      (default: 26.3)
+    python tools/fetch_server.py [VERSION]
+
+VERSION defaults to the recommended version (see mcworld.version).
 """
 
 import hashlib
@@ -14,6 +16,10 @@ import json
 import os
 import sys
 import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, '..')]
+from mcserver import RECOMMENDED_GAME_VERSION, cached_jar  # noqa: E402
 
 MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'
 
@@ -28,9 +34,9 @@ def sha1(data):
 
 
 def main():
-    version = sys.argv[1] if len(sys.argv) > 1 else '26.3'
-    dest_dir = os.path.expanduser('~/.cache/mcdungeon-dev/server-%s' % version)
-    dest = os.path.join(dest_dir, 'server.jar')
+    version = sys.argv[1] if len(sys.argv) > 1 else RECOMMENDED_GAME_VERSION
+    dest = cached_jar(version)
+    dest_dir = os.path.dirname(dest)
 
     manifest = json.loads(fetch(MANIFEST))
     entry = next((v for v in manifest['versions'] if v['id'] == version), None)

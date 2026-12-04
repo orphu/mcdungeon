@@ -196,9 +196,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    $ python3 -m pytest
    ```
 
-   Some tests start a real Minecraft 26.3 server to check that worlds written
-   by `mcworld` load correctly. They are skipped unless the server jar is
-   installed. To install it (this accepts Mojang's EULA,
+   Some tests start a real Minecraft server, of the recommended version, to
+   check that worlds written by `mcworld` load correctly. They are skipped
+   unless the server jar is installed. To install it (this accepts Mojang's
+   EULA,
    https://aka.ms/MinecraftEULA, for local test use):
 
    ```
