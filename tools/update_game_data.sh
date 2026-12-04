@@ -34,11 +34,11 @@ done
 
 latest="${jars[${#jars[@]}-1]}"
 echo "== Generating tables from Minecraft ${VERSIONS[${#VERSIONS[@]}-1]}"
-echo "   Game data"
+echo "== Game data"
 "$PYTHON" tools/gen_game_data.py "$latest"
-echo "   Wall data"
+echo "== Wall data"
 "$PYTHON" tools/gen_wall_data.py "$latest"
-echo "   Block entity data"
+echo "== Block entity data"
 "$PYTHON" tools/gen_block_entity_data.py "$latest"
 
 echo "== Generating since.json"
