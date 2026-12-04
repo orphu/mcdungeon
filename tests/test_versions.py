@@ -5,6 +5,7 @@ The server tests need two servers: the recommended version's and a newer
 one's (NEWER_VERSION in tools/mcserver.py).
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -15,8 +16,8 @@ import pytest
 
 from conftest import FIXTURE, ROOT, mcdungeon
 from mcserver import NEWER_VERSION, MinecraftServer, newer_server_jar
-from mcworld import (MIN_DATA_VERSION, RECOMMENDED_DATA_VERSION, BlockState, World,
-                     WorldVersionError, compat, nbt)
+from mcworld import (MIN_DATA_VERSION, RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION,
+                     BlockState, World, WorldVersionError, blocks, compat, nbt, version)
 import gen_since_data
 
 NEWER = RECOMMENDED_DATA_VERSION + 100
@@ -207,6 +208,66 @@ def test_since_records_what_each_version_added():
     }
 
 
+# --- The data tables ---
+
+def test_recommended_version_comes_from_the_tables():
+    assert (version.RECOMMENDED_GAME_VERSION, version.RECOMMENDED_DATA_VERSION) == \
+        (blocks.TABLE_GAME_VERSION, blocks.TABLE_DATA_VERSION)
+
+
+def test_data_tables_fit_together():
+    assert version.data_problems() == []
+
+
+def _edit_table(data_dir, name, change):
+    path = os.path.join(data_dir, name)
+    with open(path) as f:
+        table = json.load(f)
+    change(table)
+    with open(path, 'w') as f:
+        json.dump(table, f)
+
+
+@pytest.fixture
+def data_copy(tmp_path):
+    dst = str(tmp_path / 'data')
+    shutil.copytree(version.DATA_DIR, dst)
+    return dst
+
+
+def test_data_problems_finds_a_stale_table(data_copy):
+    _edit_table(data_copy, 'walls.json', lambda t: t.update(game_version='0.1', data_version=1))
+    [problem] = version.data_problems(data_copy)
+    assert problem.startswith('walls.json is for 0.1 (data version 1)')
+
+
+def test_data_problems_finds_since_data_not_reaching_the_tables(data_copy):
+    def newer(t):
+        t.update(game_version='99.1', data_version=NEWER)
+    for name in ('blocks.json', 'game.json', 'block_entities.json', 'walls.json'):
+        _edit_table(data_copy, name, newer)
+    [problem] = version.data_problems(data_copy)
+    assert problem.startswith('since.json covers') and problem.endswith('to 99.1')
+
+
+def test_mcworld_imports_while_tables_are_regenerated(data_copy):
+    # As after tools/gen_game_data.py, before the other generators run.
+    def newer(t):
+        t.update(game_version='99.1', data_version=NEWER)
+    for name in ('blocks.json', 'game.json'):
+        _edit_table(data_copy, name, newer)
+    # Run a copy of mcworld that reads the edited tables.
+    pkg = os.path.join(os.path.dirname(data_copy), 'mcworld')
+    shutil.copytree(os.path.join(ROOT, 'mcworld'), pkg, ignore=shutil.ignore_patterns('data'))
+    shutil.move(data_copy, os.path.join(pkg, 'data'))
+    out = subprocess.run(
+        [sys.executable, '-c', 'import mcworld, mcworld.compat, mcworld.fitting\n'
+         'print(mcworld.RECOMMENDED_GAME_VERSION, len(mcworld.version.data_problems()))'],
+        cwd=os.path.dirname(pkg), capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.split() == ['99.1', '3']
+
+
 # --- MCDungeon ---
 
 def test_untested_version_waits_for_a_key(world_copy):
@@ -231,7 +292,8 @@ def test_untested_version_waits_for_a_key(world_copy):
     text = open(log).read()
     assert proc.returncode == 0, text
     assert ('WARNING: This world was saved by Minecraft 99.1 (data version %d). MCDungeon '
-            'has not been tested with Minecraft versions newer than 26.3' % NEWER) in text
+            'has not been tested with Minecraft versions newer than %s'
+            % (NEWER, RECOMMENDED_GAME_VERSION)) in text
     assert 'Scanning world' in text                      # went on after the key
 
 
@@ -298,7 +360,8 @@ def test_dungeon_in_newer_world(tmp_path):
         assert w.untested and w.game_version.startswith(NEWER_VERSION.split('-')[0])
         newer = w.data_version
     out = add_dungeon(world)
-    assert 'has not been tested with Minecraft versions newer than 26.3' in out
+    assert ('has not been tested with Minecraft versions newer than %s'
+            % RECOMMENDED_GAME_VERSION) in out
     (x, y, z), (cx, cz) = data_library(world)
     with World(world, readonly=True) as w:
         assert w.get_chunk(cx, cz).data_version == newer

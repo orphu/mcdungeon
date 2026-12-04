@@ -23,7 +23,7 @@ def _fork_context():
     globals, so request "fork" explicitly. Windows never multiprocesses.'''
     return multiprocessing.get_context('fork')
 
-from mcworld.version import RECOMMENDED_GAME_VERSION
+from mcworld.version import RECOMMENDED_GAME_VERSION, data_problems
 
 # Version info: <Minecraft version>-<release>, e.g. 26.3-1. The Minecraft
 # part is the recommended version (see mcworld.version). RELEASE counts
@@ -901,6 +901,11 @@ def main():
     total_rooms = 0
     chunk_cache = {}
     good_chunks = {}
+
+    problems = data_problems()
+    if problems:
+        sys.exit('MCDungeon\'s game data in mcworld/data/ is incomplete:\n    %s\n'
+                 'Run tools/update_game_data.sh to regenerate it.' % '\n    '.join(problems))
 
     # Interactive mode
     if (args.command == 'interactive'):

@@ -29,10 +29,7 @@ _BLOCKS = _TABLE['blocks']
 
 
 with open(os.path.join(os.path.dirname(_DATA), 'block_entities.json')) as _f:
-    _BE = json.load(_f)
-assert _BE['data_version'] == TABLE_DATA_VERSION, \
-    'mcworld/data/block_entities.json is for another game version'
-_BLOCK_ENTITIES = _BE['block_entities']
+    _BLOCK_ENTITIES = json.load(_f)['block_entities']
 
 
 def block_entity_type(name):

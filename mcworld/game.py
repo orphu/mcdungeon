@@ -10,15 +10,11 @@ variants, banner patterns, recipes, and biomes with their tags. Ids are namespac
 import json
 import os
 
-from .version import RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION
+from .version import RECOMMENDED_GAME_VERSION
 
 _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'game.json')
 with open(_DATA) as _f:
     _GAME = json.load(_f)
-assert (_GAME['game_version'], _GAME['data_version']) == \
-    (RECOMMENDED_GAME_VERSION, RECOMMENDED_DATA_VERSION), \
-    'mcworld/data/game.json is for %s, but the recommended version is %s' % (
-        _GAME['game_version'], RECOMMENDED_GAME_VERSION)
 
 ITEMS = _GAME['items']
 ENCHANTMENTS = _GAME['enchantments']

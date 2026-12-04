@@ -134,7 +134,7 @@ def test_paintings_are_locked_26_3_maps():
     assert len(names) == 51
     for name in names:
         tag = nbt.load(os.path.join(folder, name))
-        assert tag['DataVersion'] == version.RECOMMENDED_DATA_VERSION, name
+        assert version.MIN_DATA_VERSION <= tag['DataVersion'] <= version.RECOMMENDED_DATA_VERSION, name
         assert tag['data']['dimension'] == 'minecraft:overworld', name
         assert tag['data']['locked'] == nbt.Byte(1), name
         assert os.path.isfile(os.path.join(folder, name[:-4] + '.txt')), name

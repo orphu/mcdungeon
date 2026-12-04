@@ -198,7 +198,7 @@ def main():
     def registry(name):
         return sorted(registries[name]['entries'])
 
-    stamp = {'game_version': version['name'], 'data_version': version['world_version']}
+    stamp = {'game_version': version['id'], 'data_version': version['world_version']}
     game = dict(stamp)
     game.update({
         'items': items,
@@ -222,7 +222,7 @@ def main():
             f.write('\n')
     print('Wrote %d blocks, %d items, %d enchantments, %d recipes for %s (data version %d)'
           % (len(blocks), len(items), len(enchantments), len(game['recipes']),
-             version['name'], version['world_version']))
+             version['id'], version['world_version']))
 
 
 if __name__ == '__main__':

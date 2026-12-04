@@ -8,6 +8,8 @@ Versions:
 
 * The **recommended** version is the one mcworld's data tables
   (mcworld/data/) come from: every block, item, entity and so on it knows.
+  It is read from mcworld/data/blocks.json, so regenerating the tables
+  moves it.
   Worlds between the two versions are read and written. Anything written
   into them that their version does not have yet is reported (see
   World.newer_content), using mcworld/data/since.json, which records the
@@ -30,14 +32,23 @@ What mcworld depends on, and so what sets the minimum (26.3):
 * Entity chunks, and items as id, count and data components.
 * Map files in data/minecraft/maps/.
 
-To move to a new recommended version: fetch its server
-(tools/fetch_server.py VERSION), regenerate mcworld/data/ with
-tools/gen_game_data.py, tools/gen_wall_data.py and
-tools/gen_block_entity_data.py, regenerate since.json with
-tools/gen_since_data.py over every version from the minimum up, update the
-constants here, and check for names Mojang renamed or removed since the
-minimum: older worlds still contain them.
+To move to a new recommended version, list every version from the minimum
+up to it in tools/update_game_data.sh and run it. It does the following:
+
+* Fetch its server
+    tools/fetch_server.py VERSION
+
+* Regenerate mcworld/data/
+    tools/gen_game_data.py SERVER_JAR
+    tools/gen_wall_data.py SERVER_JAR
+    tools/gen_block_entity_data.py SERVER_JAR
+
+* Regenerate since.json
+    tools/gen_since_data.py MIN_SERVER_JAR SERVER_JAR SERVER_JAR ...
 """
+
+import json
+import os
 
 from .blocks import TABLE_DATA_VERSION, TABLE_GAME_VERSION
 
@@ -45,13 +56,41 @@ from .blocks import TABLE_DATA_VERSION, TABLE_GAME_VERSION
 MIN_GAME_VERSION = '26.3'
 MIN_DATA_VERSION = 5023
 
-#: Game version mcworld's data tables come from.
-RECOMMENDED_GAME_VERSION = '26.3'
-RECOMMENDED_DATA_VERSION = 5023
+#: Game version mcworld's data tables come from (mcworld/data/blocks.json).
+RECOMMENDED_GAME_VERSION = TABLE_GAME_VERSION
+RECOMMENDED_DATA_VERSION = TABLE_DATA_VERSION
 
-assert MIN_DATA_VERSION <= RECOMMENDED_DATA_VERSION
-assert (TABLE_GAME_VERSION, TABLE_DATA_VERSION) == \
-    (RECOMMENDED_GAME_VERSION, RECOMMENDED_DATA_VERSION), \
-    'mcworld/data/blocks.json is for %s (%d), but the recommended version is %s (%d)' % (
-        TABLE_GAME_VERSION, TABLE_DATA_VERSION,
-        RECOMMENDED_GAME_VERSION, RECOMMENDED_DATA_VERSION)
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+
+
+def data_problems(data_dir=DATA_DIR):
+    """Why mcworld's data tables do not fit together: a list of messages,
+    empty when they do.
+
+    Each table must come from the same game version as blocks.json, and
+    since.json must cover every version from the minimum up to it. This is
+    not checked on import, because the tools that regenerate the tables
+    import mcworld while they are only partly regenerated.
+    """
+    def load(name):
+        with open(os.path.join(data_dir, name)) as f:
+            return json.load(f)
+
+    blocks = load('blocks.json')
+    want = (blocks['game_version'], blocks['data_version'])
+    problems = []
+    if blocks['data_version'] < MIN_DATA_VERSION:
+        problems.append('blocks.json is for %s (data version %d), older than the minimum, %s (%d)'
+                        % (want + (MIN_GAME_VERSION, MIN_DATA_VERSION)))
+    for name in ('game.json', 'block_entities.json', 'walls.json'):
+        table = load(name)
+        got = (table.get('game_version'), table.get('data_version'))
+        if got != want:
+            problems.append('%s is for %s (data version %s), but blocks.json is for %s (%d)'
+                            % ((name,) + got + want))
+    versions = [tuple(v) for v in load('since.json')['versions']]
+    if not versions or versions[0][1] != MIN_DATA_VERSION or versions[-1] != want:
+        problems.append('since.json covers %s, but must go from the minimum, %s, to %s'
+                        % (' to '.join(v[0] for v in versions[::max(len(versions) - 1, 1)])
+                           or 'nothing', MIN_GAME_VERSION, want[0]))
+    return problems

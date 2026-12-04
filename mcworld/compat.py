@@ -27,7 +27,7 @@ import os
 import numpy
 
 from .blocks import default_properties, state
-from .version import MIN_DATA_VERSION, RECOMMENDED_DATA_VERSION
+from .version import RECOMMENDED_DATA_VERSION
 
 _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'since.json')
 with open(_DATA) as _f:
@@ -35,9 +35,6 @@ with open(_DATA) as _f:
 
 #: [(game version, data version)], from the minimum to the recommended.
 VERSIONS = [(str(n), int(dv)) for n, dv in _SINCE['versions']]
-assert VERSIONS[0][1] == MIN_DATA_VERSION and VERSIONS[-1][1] == RECOMMENDED_DATA_VERSION, \
-    'mcworld/data/since.json covers %s to %s; regenerate it with tools/gen_since_data.py' % (
-        VERSIONS[0][0], VERSIONS[-1][0])
 
 BLOCKS = _SINCE['blocks']
 BLOCK_PROPERTIES = _SINCE['block_properties']

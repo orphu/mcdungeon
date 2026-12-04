@@ -220,6 +220,11 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      jungles, snow, oceans, rivers and the deep caves under them) for the
      terrain tests. It is too big to commit, so the tests build it on first
      use and keep it in `~/.cache/mcdungeon-dev/`.
+   * `tools/update_game_data.sh` runs the four generators below for every
+     version from the minimum up to the recommended one (the last in its
+     list), which moves MCDungeon to that recommended version. MCDungeon
+     refuses to start if the tables in `mcworld/data/` come from different
+     versions.
    * `tools/gen_game_data.py` regenerates `mcworld/data/` (tables of blocks,
      items, enchantments and other game registries) from the server jar.
    * `tools/gen_wall_data.py` regenerates `mcworld/data/walls.json`, which

@@ -33,7 +33,7 @@ DATA_PACK = ('enchantment', 'painting_variant', 'banner_pattern')
 def version_of(jar):
     with zipfile.ZipFile(jar) as z:
         v = json.loads(z.read('version.json'))
-    return v['name'], v['world_version']
+    return v['id'], v['world_version']
 
 
 def contents(jar):
