@@ -62,7 +62,7 @@ def test_interning():
 
 def test_table_matches_target_version():
     from mcworld import version
-    assert blocks.TABLE_DATA_VERSION == version.DATA_VERSION
+    assert blocks.TABLE_DATA_VERSION == version.RECOMMENDED_DATA_VERSION
     assert blocks.known_block('minecraft:copper_bulb')     # a recent block
 
 

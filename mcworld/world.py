@@ -5,7 +5,7 @@
         world.set_block(10, 64, -3, BlockState('minecraft:stone_bricks'))
         world.save()
 
-Layout of a 26.3 world folder::
+Layout of a world folder (as of 26.3, the minimum version)::
 
     level.dat
     data/minecraft/*.dat                  (game rules, world gen settings, ...)
@@ -24,11 +24,11 @@ import math
 import os
 import re
 
-from . import nbt
+from . import compat, nbt
 from .blocks import BlockState
 from .chunk import Chunk
 from .region import RegionFile, region_coords, region_filename
-from .version import DATA_VERSION, GAME_VERSION
+from .version import MIN_DATA_VERSION, MIN_GAME_VERSION, RECOMMENDED_DATA_VERSION
 
 OVERWORLD = 'minecraft:overworld'
 _REGION_NAME = re.compile(r'^r\.(-?\d+)\.(-?\d+)\.mca$')
@@ -103,12 +103,12 @@ class _SessionLock:
 class EntityChunk:
     """The entities stored for one chunk (in entities/r.X.Z.mca)."""
 
-    def __init__(self, cx, cz, root=None):
+    def __init__(self, cx, cz, root=None, data_version=RECOMMENDED_DATA_VERSION):
         self.cx = cx
         self.cz = cz
         if root is None:
             root = nbt.Compound({
-                'DataVersion': nbt.Int(DATA_VERSION),
+                'DataVersion': nbt.Int(data_version),
                 'Position': nbt.IntArray([cx, cz]),
                 'Entities': nbt.List(subtype=nbt.Compound),
             })
@@ -131,16 +131,26 @@ class EntityChunk:
         self.dirty = True
 
     def to_nbt(self):
-        self.root['DataVersion'] = nbt.Int(DATA_VERSION)
         return self.root
 
 
-class World:
-    """A Minecraft 26.3 world.
+def level_data_version(path):
+    """Data version of the world at ``path`` (from its level.dat), or None
+    if there is no world there."""
+    level = os.path.join(path, 'level.dat')
+    if not os.path.isfile(level):
+        return None
+    return int(nbt.load(level).get('Data', nbt.Compound()).get('DataVersion', 0))
 
-    ``readonly`` worlds take no lock and refuse to save. Worlds saved by any
-    other game version are refused: open them in Minecraft 26.3 first so the
-    game upgrades them.
+
+class World:
+    """A Minecraft world, saved by the minimum version or newer (see
+    mcworld.version).
+
+    ``readonly`` worlds take no lock and refuse to save. Worlds saved by a
+    version older than the minimum are refused: open them in a newer
+    Minecraft first so the game upgrades them. Worlds newer than the
+    recommended version open (see ``untested``).
     """
 
     def __init__(self, path, dimension=OVERWORLD, readonly=False):
@@ -151,14 +161,16 @@ class World:
             raise WorldError('%s is not a Minecraft world (no level.dat)' % self.path)
         self.level = nbt.load(level)
         data = self.level.get('Data', nbt.Compound())
-        version = int(data.get('DataVersion', 0))
-        if version != DATA_VERSION:
-            name = str(data.get('Version', {}).get('Name', 'unknown'))
+        #: Data version and name of the game that last saved the world.
+        self.data_version = int(data.get('DataVersion', 0))
+        self.game_version = str(data.get('Version', {}).get('Name', 'unknown'))
+        if self.data_version < MIN_DATA_VERSION:
             raise WorldVersionError(
                 'This world was saved by Minecraft %s (data version %d). MCDungeon '
-                'supports Minecraft %s (data version %d) only. Open the world in '
-                'Minecraft %s first to upgrade it.'
-                % (name, version, GAME_VERSION, DATA_VERSION, GAME_VERSION))
+                'needs Minecraft %s (data version %d) or newer. Open the world in '
+                'Minecraft %s or newer first to upgrade it.'
+                % (self.game_version, self.data_version, MIN_GAME_VERSION,
+                   MIN_DATA_VERSION, MIN_GAME_VERSION))
         self.level_dirty = False
         self._game_rules = None
         self.game_rules_dirty = False
@@ -171,6 +183,12 @@ class World:
         self._regions = {}      # (kind, rx, rz) -> RegionFile
         self._chunks = {}       # (cx, cz) -> Chunk
         self._entity_chunks = {}
+
+    @property
+    def untested(self):
+        """True if the world was saved by a version newer than the
+        recommended one, which mcworld has not been tested with."""
+        return self.data_version > RECOMMENDED_DATA_VERSION
 
     # --- context manager / lifetime ---
 
@@ -214,7 +232,7 @@ class World:
                 self._game_rules = nbt.load(path)
             else:
                 self._game_rules = nbt.Compound({'data': nbt.Compound(),
-                                                 'DataVersion': nbt.Int(DATA_VERSION)})
+                                                 'DataVersion': nbt.Int(self.data_version)})
         return self._game_rules['data']
 
     @staticmethod
@@ -373,7 +391,7 @@ class World:
         if ec is None:
             rx, rz = region_coords(cx, cz)
             root = self._region('entities', rx, rz).read_chunk(cx, cz)
-            ec = EntityChunk(cx, cz, root)
+            ec = EntityChunk(cx, cz, root, data_version=self.data_version)
             self._entity_chunks[(cx, cz)] = ec
         return ec
 
@@ -395,6 +413,16 @@ class World:
         if self._lock is None:
             raise WorldError('World is closed')
 
+    def newer_content(self):
+        """Content in the changed chunks and entity chunks that the world's
+        game version does not have yet, so may not work there:
+        {description: game version that added it}. Call it before save(),
+        which clears the changes. Commands in command blocks are not checked.
+        """
+        found = compat.newer_content(self._chunks.values(), self._entity_chunks.values(),
+                                     self.data_version)
+        return {k: compat.version_name(dv) for k, dv in sorted(found.items())}
+
     def save(self):
         """Write every modified chunk, entity chunk and level.dat.
 
@@ -415,11 +443,10 @@ class World:
             nbt.save(self.level, os.path.join(self.path, 'level.dat'))
             self.level_dirty = False
         if self.game_rules_dirty:
-            self._game_rules['DataVersion'] = nbt.Int(DATA_VERSION)
             os.makedirs(os.path.dirname(self._game_rules_path()), exist_ok=True)
             nbt.save(self._game_rules, self._game_rules_path())
             self.game_rules_dirty = False
 
 
 __all__ = ['World', 'WorldError', 'WorldVersionError', 'WorldLockedError', 'ChunkNotFound',
-           'EntityChunk', 'BlockState', 'OVERWORLD']
+           'EntityChunk', 'BlockState', 'OVERWORLD', 'level_data_version']

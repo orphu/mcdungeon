@@ -1,6 +1,6 @@
 # Generates map items from MCDungeon block arrays
 #
-# Minecraft 26.3 keeps map data in <world>/data/minecraft/maps/:
+# Minecraft (26.3 and newer) keeps map data in <world>/data/minecraft/maps/:
 #
 #   last_id.dat   {DataVersion, data: {map: Int}}  the last map id handed out
 #   <id>.dat      {DataVersion, data: {scale: Byte, dimension: String,
@@ -23,7 +23,7 @@ import numpy
 from numpy import uint8, zeros
 
 import mctags
-from mcworld import nbt, version
+from mcworld import RECOMMENDED_DATA_VERSION, level_data_version, nbt
 from mcworld.nbt import Byte, Compound, Int, String
 from utils import Vec
 import materials
@@ -45,11 +45,12 @@ def _clean(line):
     return ''.join(x for x in line if x in _VALID_CHARACTERS)
 
 
-def map_data(colors, scale=0, x_center=-12500000, z_center=-12500000):
+def map_data(colors, scale=0, x_center=-12500000, z_center=-12500000,
+             data_version=RECOMMENDED_DATA_VERSION):
     '''A map file's contents: a locked overworld map with these colours,
-    which the game never redraws.'''
+    which the game never redraws, for a world at ``data_version``.'''
     return Compound({
-        'DataVersion': Int(version.DATA_VERSION),
+        'DataVersion': Int(data_version),
         'data': Compound({
             'scale': Byte(scale),
             'dimension': String('minecraft:overworld'),
@@ -63,9 +64,10 @@ def map_data(colors, scale=0, x_center=-12500000, z_center=-12500000):
     })
 
 
-def painting_map(tag):
+def painting_map(tag, data_version=RECOMMENDED_DATA_VERSION):
     '''A painting's map, from a map file: its colours as a locked map in
-    the current format. Accepts maps copied from a world's map folder.'''
+    the current format, for a world at ``data_version``. Accepts maps
+    copied from a world's map folder.'''
     d = tag['data']
     colors = d['colors']
     if not isinstance(colors, nbt.ByteArray) or colors.size != 16384:
@@ -73,7 +75,7 @@ def painting_map(tag):
     if int((numpy.asarray(colors).view('uint8') >> 2).max()) >= MAP_BASE_COLORS:
         raise ValueError('colour out of range')
     return map_data(colors, int(d.get('scale', 0)),
-                    int(d.get('xCenter', 0)), int(d.get('zCenter', 0)))
+                    int(d.get('xCenter', 0)), int(d.get('zCenter', 0)), data_version)
 
 
 class new:
@@ -81,15 +83,16 @@ class new:
     def __init__(self, mapstore, dir_paintings='paintings'):
         self.mapstore = os.path.join(mapstore, MAPS_DIR)
         os.makedirs(self.mapstore, exist_ok=True)
+        # New map files carry the data version of the world they are in.
+        self.data_version = level_data_version(mapstore) or RECOMMENDED_DATA_VERSION
 
         # The game's last map id, if the world has made any maps.
         self.last_id_path = os.path.join(self.mapstore, 'last_id.dat')
         if os.path.isfile(self.last_id_path):
             self.idcounts = nbt.load(self.last_id_path)
         else:
-            self.idcounts = Compound()
+            self.idcounts = Compound({'DataVersion': Int(self.data_version)})
         self.idcounts.setdefault('data', Compound())
-        self.idcounts['DataVersion'] = Int(version.DATA_VERSION)
 
         # Load the mcdungeon map ID usage cache
         cache = os.path.join(self.mapstore, CACHE_NAME)
@@ -170,7 +173,7 @@ class new:
         for it, named and described by the painting's .txt file.'''
         src = os.path.join(self.painting_path, painting_file + '.dat')
         try:
-            data = nbt.dumps(painting_map(nbt.load(src)))
+            data = nbt.dumps(painting_map(nbt.load(src), self.data_version))
         except (OSError, ValueError, KeyError, TypeError) as e:
             sys.exit('Error: %s is not a map: %s' % (src, e))
         painting_file_hash = hashlib.md5(data).digest()
@@ -329,7 +332,7 @@ class new:
 
         # Save the map file, cache, and last_id.dat. The map is locked, so
         # the game never redraws it.
-        nbt.save(map_data(colors.view('int8')), filename)
+        nbt.save(map_data(colors.view('int8'), data_version=self.data_version), filename)
         self.update_mapstore()
 
         # Return a map item

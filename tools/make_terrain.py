@@ -33,7 +33,7 @@ from mcworld import World, version  # noqa: E402
 
 SEED = 'mcdungeon-terrain'
 CACHE = os.path.join(os.path.expanduser('~'), '.cache', 'mcdungeon-dev',
-                     'terrain-%s-%s' % (version.GAME_VERSION, SEED))
+                     'terrain-%s-%s' % (version.RECOMMENDED_GAME_VERSION, SEED))
 MANIFEST = 'terrain.json'
 
 # (area name, biome to locate, half width in chunks). The plains area is
@@ -73,7 +73,7 @@ def build(dest=CACHE):
     """Build the terrain world at ``dest`` (replacing it) and return the
     manifest."""
     work = tempfile.mkdtemp(prefix='mcd_terrain_')
-    manifest = {'seed': SEED, 'game_version': version.GAME_VERSION, 'areas': {}}
+    manifest = {'seed': SEED, 'game_version': version.RECOMMENDED_GAME_VERSION, 'areas': {}}
     try:
         with MinecraftServer(work, level_name='terrain', seed=SEED) as srv:
             for rule, value in (('spawn_mobs', 'false'), ('advance_time', 'false'),

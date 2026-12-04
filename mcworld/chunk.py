@@ -18,7 +18,7 @@ import numpy
 
 from . import nbt, packing
 from .blocks import BlockState, state, state_id
-from .version import DATA_VERSION
+from .version import MIN_DATA_VERSION
 
 FULL = 'minecraft:full'
 
@@ -158,13 +158,17 @@ class Chunk:
 
     @property
     def status(self):
-        return str(self.root.get('Status', ''))
+        # 26.4 renamed Status to status.
+        return str(self.root.get('Status', self.root.get('status', '')))
 
     @property
     def is_full(self):
-        """True for fully generated chunks. Others are proto-chunks still
-        being generated and should not be edited."""
-        return self.status == FULL
+        """True for fully generated chunks saved by a version mcworld
+        supports. Others should not be edited: proto-chunks are still being
+        generated, and chunks last saved by a version older than the minimum
+        (the game upgrades chunks only when it loads them) may be in a format
+        mcworld does not know."""
+        return self.status == FULL and self.data_version >= MIN_DATA_VERSION
 
     @property
     def data_version(self):
@@ -427,7 +431,6 @@ class Chunk:
             self._be_dirty = False
         if self._post_process:
             self._encode_post_processing()
-        root['DataVersion'] = nbt.Int(DATA_VERSION)
         return root
 
     def _encode_post_processing(self):

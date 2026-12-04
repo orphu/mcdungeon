@@ -4,8 +4,7 @@ import os
 import pytest
 
 from conftest import FIXTURE
-from mcworld import (BlockState, ChunkNotFound, World, WorldError, WorldLockedError,
-                     WorldVersionError, nbt)
+from mcworld import (BlockState, ChunkNotFound, World, WorldError, WorldLockedError, nbt)
 
 
 def test_open_fixture_readonly(manifest):
@@ -45,15 +44,6 @@ def test_entities(manifest):
         assert len(found) == 1 and found[0]['id'] == e['id']
         assert [float(v) for v in found[0]['Pos']] == e['pos']
     assert w.entities(100, 100) == []
-
-
-def test_refuses_other_versions(world_copy):
-    level = nbt.load(os.path.join(world_copy, 'level.dat'))
-    level['Data']['DataVersion'] = nbt.Int(1343)        # Minecraft 1.12.2
-    level['Data']['Version']['Name'] = nbt.String('1.12.2')
-    nbt.save(level, os.path.join(world_copy, 'level.dat'))
-    with pytest.raises(WorldVersionError, match='1.12.2.*26.3'):
-        World(world_copy, readonly=True)
 
 
 def test_not_a_world(tmp_path):

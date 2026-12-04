@@ -9,6 +9,9 @@ is controlled through its console (stdin/stdout). It is used to:
 
 The server jar is located through the MCDUNGEON_SERVER_JAR environment
 variable, defaulting to the location tools/fetch_server.py downloads to.
+Tests of worlds newer than the recommended version use a second server,
+NEWER_VERSION, located through MCDUNGEON_NEWER_SERVER_JAR
+(tools/fetch_server.py NEWER_VERSION downloads it).
 """
 
 import os
@@ -22,10 +25,20 @@ import time
 
 DEFAULT_JAR = os.path.expanduser('~/.cache/mcdungeon-dev/server-26.3/server.jar')
 
+#: A version newer than the recommended one (see mcworld.version).
+NEWER_VERSION = '26.4-pre-3'
+NEWER_JAR = os.path.expanduser('~/.cache/mcdungeon-dev/server-%s/server.jar' % NEWER_VERSION)
+
 
 def server_jar():
     """Path to the server jar, or None if it is not available."""
     jar = os.environ.get('MCDUNGEON_SERVER_JAR', DEFAULT_JAR)
+    return jar if os.path.isfile(jar) else None
+
+
+def newer_server_jar():
+    """Path to the NEWER_VERSION server jar, or None if it is not available."""
+    jar = os.environ.get('MCDUNGEON_NEWER_SERVER_JAR', NEWER_JAR)
     return jar if os.path.isfile(jar) else None
 
 

@@ -155,6 +155,7 @@ class TreasureHunt (Dungeon):
 
             # copy results to the world
             self.applychanges()
+            warn_newer_content(self.world)
 
             # Saving here allows us to pick up where we left off if we stop.
             # Minecraft relights the changed chunks itself when it loads them.

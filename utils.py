@@ -14,6 +14,7 @@ import numpy
 
 from materials import heightmap_solids
 import mcworld
+import mcworld.compat
 import mctags
 from mcworld import game
 
@@ -25,6 +26,28 @@ dv_version = 922
 
 
 _saves_dir_override = None
+
+
+_warned_content = set()
+
+
+def warn_newer_content(world):
+    '''Warn about content written into the world that its Minecraft version
+    does not have yet (see mcworld.World.newer_content). Each thing is
+    reported once.'''
+    found = {k: v for k, v in world.newer_content().items() if k not in _warned_content}
+    if not found:
+        return
+    _warned_content.update(found)
+    by_version = {}
+    for what, version in found.items():
+        by_version.setdefault(version, []).append(what)
+    print('WARNING: This world was saved by Minecraft %s, but MCDungeon is adding '
+          'content from newer versions. It may not work in Minecraft %s:'
+          % (world.game_version, world.game_version))
+    order = [name for name, _ in mcworld.compat.VERSIONS]
+    for version in sorted(by_version, key=lambda v: order.index(v) if v in order else len(order)):
+        print('    Minecraft %s: %s' % (version, ', '.join(sorted(by_version[version]))))
 
 
 def saves_dir():

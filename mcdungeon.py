@@ -23,14 +23,14 @@ def _fork_context():
     globals, so request "fork" explicitly. Windows never multiprocesses.'''
     return multiprocessing.get_context('fork')
 
-from mcworld.version import GAME_VERSION
+from mcworld.version import RECOMMENDED_GAME_VERSION
 
 # Version info: <Minecraft version>-<release>, e.g. 26.3-1. The Minecraft
-# part is the version mcworld targets. RELEASE counts MCDungeon releases for
-# that Minecraft version: bump it for each release, and reset it to 1 when
-# moving to a new Minecraft version.
+# part is the recommended version (see mcworld.version). RELEASE counts
+# MCDungeon releases for that Minecraft version: bump it for each release,
+# and reset it to 1 when moving to a new Minecraft version.
 RELEASE = 1
-__version__ = '%s-%d' % (GAME_VERSION, RELEASE)
+__version__ = '%s-%d' % (RECOMMENDED_GAME_VERSION, RELEASE)
 _vstring = '%%(prog)s %s' % (__version__)
 
 # Globals
@@ -524,8 +524,18 @@ def loadWorld(world_name):
             world.chunk_count,
             world.min_y,
             world.max_y,
-            world.level['Data']['Version']['Name']
+            world.game_version
             ))
+    if world.untested:
+        print('\nWARNING: This world was saved by Minecraft %s (data version %d). '
+              'MCDungeon has not been tested with Minecraft versions newer than %s, '
+              'so it may not read or change this world correctly. Back up the world '
+              'before writing to it.' % (world.game_version, world.data_version,
+                                         mcworld.RECOMMENDED_GAME_VERSION))
+        try:
+            input('Press Enter to continue, or Ctrl-C to quit. ')
+        except EOFError:        # no one to ask (input is not a terminal)
+            print()
     # Create the mcdungeon cache dir if needed.
     cache_path = os.path.join(world_name, cfg.cache_dir)
     if os.path.exists(cache_path) is False:

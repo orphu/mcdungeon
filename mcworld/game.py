@@ -1,4 +1,4 @@
-"""Game registries for the target Minecraft version.
+"""Game registries for the recommended Minecraft version (see mcworld.version).
 
 Generated from the server jar by tools/gen_game_data.py into
 mcworld/data/game.json: items (with their English names), enchantments,
@@ -10,13 +10,15 @@ variants, banner patterns, recipes, and biomes with their tags. Ids are namespac
 import json
 import os
 
-from .version import DATA_VERSION, GAME_VERSION
+from .version import RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION
 
 _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'game.json')
 with open(_DATA) as _f:
     _GAME = json.load(_f)
-assert (_GAME['game_version'], _GAME['data_version']) == (GAME_VERSION, DATA_VERSION), \
-    'mcworld/data/game.json is for %s, but mcworld targets %s' % (_GAME['game_version'], GAME_VERSION)
+assert (_GAME['game_version'], _GAME['data_version']) == \
+    (RECOMMENDED_GAME_VERSION, RECOMMENDED_DATA_VERSION), \
+    'mcworld/data/game.json is for %s, but the recommended version is %s' % (
+        _GAME['game_version'], RECOMMENDED_GAME_VERSION)
 
 ITEMS = _GAME['items']
 ENCHANTMENTS = _GAME['enchantments']
@@ -71,7 +73,7 @@ def check(name, registry, what):
     """Qualify ``name`` and make sure it is in ``registry``."""
     q = qualify(name)
     if q not in registry:
-        raise UnknownName('Unknown %s %r (Minecraft %s)' % (what, name, GAME_VERSION))
+        raise UnknownName('Unknown %s %r (Minecraft %s)' % (what, name, RECOMMENDED_GAME_VERSION))
     return q
 
 
@@ -89,7 +91,7 @@ def biomes(spec):
         if ref.startswith('#'):
             tag = qualify(ref[1:])
             if tag not in BIOME_TAGS:
-                raise UnknownName('Unknown biome tag %r (Minecraft %s)' % (ref, GAME_VERSION))
+                raise UnknownName('Unknown biome tag %r (Minecraft %s)' % (ref, RECOMMENDED_GAME_VERSION))
             out |= BIOME_TAGS[tag]
         else:
             out.add(check(ref, BIOMES, 'biome'))

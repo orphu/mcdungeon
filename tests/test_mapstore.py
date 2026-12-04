@@ -55,7 +55,7 @@ def test_generate_map(tmp_path):
 
     maps = os.path.join(world, 'data', 'minecraft', 'maps')
     data = nbt.load(os.path.join(maps, '0.dat'))
-    assert data['DataVersion'] == version.DATA_VERSION
+    assert data['DataVersion'] == version.RECOMMENDED_DATA_VERSION
     d = data['data']
     assert d['dimension'] == 'minecraft:overworld'
     assert d['locked'] == nbt.Byte(1)
@@ -86,7 +86,7 @@ def test_ids_continue_and_deleted_ids_are_reused(tmp_path):
 def test_existing_game_maps_are_not_reused(tmp_path):
     maps = tmp_path / 'data' / 'minecraft' / 'maps'
     maps.mkdir(parents=True)
-    nbt.save(nbt.Compound({'DataVersion': nbt.Int(version.DATA_VERSION),
+    nbt.save(nbt.Compound({'DataVersion': nbt.Int(version.RECOMMENDED_DATA_VERSION),
                            'data': nbt.Compound({'map': nbt.Int(41)})}),
              str(maps / 'last_id.dat'))
     store = _store(str(tmp_path))
@@ -134,7 +134,7 @@ def test_paintings_are_locked_26_3_maps():
     assert len(names) == 51
     for name in names:
         tag = nbt.load(os.path.join(folder, name))
-        assert tag['DataVersion'] == version.DATA_VERSION, name
+        assert tag['DataVersion'] == version.RECOMMENDED_DATA_VERSION, name
         assert tag['data']['dimension'] == 'minecraft:overworld', name
         assert tag['data']['locked'] == nbt.Byte(1), name
         assert os.path.isfile(os.path.join(folder, name[:-4] + '.txt')), name
@@ -147,7 +147,7 @@ def test_painting_from_a_game_map(tmp_path):
     folder.mkdir()
     import numpy
     colors = nbt.ByteArray(numpy.array(list(range(0, 248)) * 66 + [0] * 16, 'uint8').view('int8'))
-    nbt.save(nbt.Compound({'DataVersion': nbt.Int(version.DATA_VERSION), 'data': nbt.Compound({
+    nbt.save(nbt.Compound({'DataVersion': nbt.Int(version.RECOMMENDED_DATA_VERSION), 'data': nbt.Compound({
         'scale': nbt.Byte(1), 'dimension': nbt.String('minecraft:overworld'),
         'xCenter': nbt.Int(64), 'zCenter': nbt.Int(64), 'unlimitedTracking': nbt.Byte(1),
         'colors': colors})}), str(folder / 'Copied.dat'))
@@ -210,7 +210,7 @@ def test_game_reads_our_maps(tmp_path, world_copy):
     problems = [p for p in srv.problems() if not any(b in p for b in benign)]
     assert len(problems) == 1 and 'maps/9999' in problems[0], problems
     game_map = nbt.load(os.path.join(maps, '%d.dat' % (max(ids) + 1)))
-    assert game_map['DataVersion'] == version.DATA_VERSION
+    assert game_map['DataVersion'] == version.RECOMMENDED_DATA_VERSION
     assert set(game_map['data']) <= set(GAME_MAP_FIELDS)
     for i in ids:
         tag = nbt.load(os.path.join(maps, '%d.dat' % i))

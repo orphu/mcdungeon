@@ -1,12 +1,16 @@
 v26.3-1 -
 
-  !! NOTE: This version requires Minecraft 26.3!
-  No other versions are currently supported! 
+  !! NOTE: This version requires Minecraft 26.3 or newer! It is tested
+  with Minecraft 26.3. Worlds saved by newer versions usually work, but
+  MCDungeon warns and waits for a key press first.
 
   * Arise from the dead.
 
   * New version scheme: <Minecraft version>-<release>. 26.3-1 is the first
-    MCDungeon release for Minecraft 26.3; 26.3-2 would be the next.
+    MCDungeon release for Minecraft 26.3; 26.3-2 would be the nextm etc.
+
+  * Works with worlds from a minimum Minecraft version (26.3) up, and warns
+    when a dungeon uses content too new for the world's version.
 
   * Updated to Python 3. (3.11+ required)
 

@@ -148,6 +148,6 @@ def test_fit_leaves_other_blocks_alone():
 
 def test_wall_data_is_for_this_game_version():
     import json
-    from mcworld import DATA_VERSION
+    from mcworld import RECOMMENDED_DATA_VERSION
     with open(os.path.join(os.path.dirname(fitting.__file__), 'data', 'walls.json')) as f:
-        assert json.load(f)['data_version'] == DATA_VERSION
+        assert json.load(f)['data_version'] == RECOMMENDED_DATA_VERSION

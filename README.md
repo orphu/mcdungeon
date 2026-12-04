@@ -85,6 +85,8 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
 ## QUICK START
 
+   MCDungeon works with worlds from Minecraft 26.3 up.
+
    The stand-alone versions for Windows and OS X, include a 
    "launcher" script that will run in interactive mode. For advanced
    usage, run the mcdungeon executable from the command line like
@@ -187,9 +189,6 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
 ## DEVELOPMENT
 
-   MCDungeon is being moved to Minecraft 26.3+. The new world layer lives in
-   the `mcworld` package; it reads and writes 26.3 worlds only. (for now)
-
    Install the development requirements and run the tests:
 
    ```
@@ -209,6 +208,11 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    The jar is stored in `~/.cache/mcdungeon-dev/`; set `MCDUNGEON_SERVER_JAR`
    to use another copy. Java 25 or newer is required.
 
+   A few tests also need the server of a version newer than the recommended
+   one (`NEWER_VERSION` in `tools/mcserver.py`, now 26.4-pre-3), to check
+   worlds it saved. Install it with `python3 tools/fetch_server.py
+   26.4-pre-3`, or set `MCDUNGEON_NEWER_SERVER_JAR`.
+
    Other tools:
 
    * `tools/make_fixtures.py` rebuilds the test world in `tests/fixtures/`.
@@ -224,6 +228,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    * `tools/gen_block_entity_data.py` regenerates
      `mcworld/data/block_entities.json`, which records the block entity
      type of each block, by placing every block in the server.
+   * `tools/gen_since_data.py` regenerates `mcworld/data/since.json`, which
+     records the Minecraft version each block, item, entity and so on first
+     appeared in, from the servers of every version from the minimum up to
+     the recommended one.
 
 ## CREDITS
 
