@@ -171,12 +171,14 @@ class Dungeon (object):
             while (located is False):
                 located = self.findlocation()
                 if (located is False):
-                    # Scale. Start with the largest axis and work down.
+                    # Scale one step: take one off the largest axis that is
+                    # still above its minimum, then search again.
                     adjusted = False
                     while (
-                        self.xsize > cfg.min_x or
-                        self.zsize > cfg.min_z or
-                        self.levels > cfg.min_levels
+                        adjusted is False and
+                        (self.xsize > cfg.min_x or
+                         self.zsize > cfg.min_z or
+                         self.levels > cfg.min_levels)
                     ):
                         # X Z L
                         if (
