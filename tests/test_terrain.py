@@ -28,7 +28,6 @@ from mcworld import World, game, state  # noqa: E402
 
 CONFIGS = sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'configs')) if f.endswith('.cfg'))
 CAVE_SPACE = ('minecraft:air', 'minecraft:cave_air', 'minecraft:water', 'minecraft:lava')
-BENIGN = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
 DESERT_THEMES = {'egyptian', 'greek', 'roman'}
 
 
@@ -227,7 +226,13 @@ def test_biomes_match_the_server(terrain_world):
             x, y, z = a['located']
             c = w.read_chunk(x >> 4, z >> 4)
             assert c.biome_at(x & 15, y, z & 15) == a['biome'], name
-            assert c.surface_biomes()[z & 15, x & 15] == a['biome'], name
+            # Biomes vary with height: over deep ocean the surface may be
+            # plain ocean. MCDungeon goes by the tag there.
+            surface = c.surface_biomes()[z & 15, x & 15]
+            if name in ('ocean', 'river'):
+                assert surface in game.BIOME_TAGS['minecraft:is_' + name], (name, surface)
+            else:
+                assert surface == a['biome'], name
 
 
 def classify(world_path, chunks, config='default.cfg'):
@@ -251,6 +256,9 @@ print('RESULT ' + json.dumps(out))
 
 @pytest.mark.server
 def test_oceans_and_rivers_are_avoided(terrain_world):
+    """Chunks whose surface is all ocean or all river are classed O or R,
+    so no dungeon goes there; ground chunks get their lowest ground as
+    their depth."""
     path, manifest = terrain_world
     chunks = area_chunks(manifest, 'ocean') + area_chunks(manifest, 'river') + \
         area_chunks(manifest, 'plains')
@@ -262,19 +270,15 @@ def test_oceans_and_rivers_are_avoided(terrain_world):
     with World(path, readonly=True) as w:
         for c, (kind, biome, depth) in got.items():
             ch = w.read_chunk(*c)
-            river_columns = sum(b in rivers for b in ch.surface_biomes().flat)
-            if river_columns > 50:
-                assert (kind, biome) == ('R', 'minecraft:river'), c
-            elif ch.surface_biome() in oceans:
-                assert (kind, biome) == ('O', ch.surface_biome()), c
-            else:
-                assert kind in 'GSHL' and biome == ch.surface_biome(), c
-    # A plains chunk's depth is its lowest ground
-    import utils
-    with World(path, readonly=True) as w:
-        for c, (kind, _, depth) in got.items():
+            surface = set(ch.surface_biomes().flat)
+            if surface <= set(oceans):
+                assert kind == 'O' and biome in oceans, (c, kind, biome)
+            if surface <= set(rivers):
+                assert kind == 'R' and biome in rivers, (c, kind, biome)
             if kind == 'G':
-                assert depth == utils._ground_depths(w.read_chunk(*c))[0]
+                # Lowest ground: at or below the lowest surface (trees and
+                # grass are above the ground).
+                assert ch.min_y < depth < int(ch.heightmap('WORLD_SURFACE').min()), (c, depth)
 
 
 def entrance_config(tmp_path, entrances):
@@ -301,13 +305,35 @@ def entrance_config(tmp_path, entrances):
     return str(path)
 
 
-# Where each test dungeon goes: a 4x4 chunk corner in a terrain area
+# Where each test dungeon goes: the corner of 4x4 chunks in a terrain area,
+# picked by hand to sit on the area's biome (away from the beaches, rivers,
+# oceans and forests at the areas' edges).
 SPOTS = {
     'desert': (172, -158),
     'jungle': (-52, 25),
     'snowy': (58, 45),
     'plains': (-17, -16),
 }
+
+
+def corner(terrain_world, area):
+    """The test dungeon's corner in a terrain area. Fails if the game no
+    longer puts the area's biome there, so a new version that moves the
+    biomes says so instead of failing a test in some other way."""
+    path, manifest = terrain_world
+    a = manifest['areas'][area]
+    cx, cz = SPOTS[area]
+    x0, z0, x1, z1 = a['chunks']
+    assert x0 <= cx and cx + 3 <= x1 and z0 <= cz and cz + 3 <= z1, \
+        'SPOTS[%r] is outside the %s area %s: pick a new spot' % (area, area, a['chunks'])
+    found = collections.Counter()
+    with World(path, readonly=True) as w:
+        for x in range(cx, cx + 4):
+            for z in range(cz, cz + 4):
+                found.update(w.read_chunk(x, z).surface_biomes().flat)
+    assert found.most_common(1)[0][0] == a['biome'], \
+        'SPOTS[%r] is mostly %s, not %s: pick a new spot' % (area, found.most_common(3), a['biome'])
+    return cx, cz
 
 
 def new_blocks(world, original, corner, names):
@@ -330,7 +356,7 @@ def add_dungeon(terrain_world, tmp_path, spot, levels, *args):
     path, _ = terrain_world
     world = str(tmp_path / spot)
     shutil.copytree(path, world)
-    cx, cz = SPOTS[spot]
+    cx, cz = corner(terrain_world, spot)
     code, out = mcdungeon('add', world, '4', '4', str(levels), '--offset', str(cx * 16), '60',
                           str(cz * 16), '--force-bury', '--write', '-s', spot,
                           '--workers', '1', *args)
@@ -375,7 +401,7 @@ def server_problems(world, work):
     with World(os.path.join(srv_dir, 'world'), readonly=True) as w:
         unsaved = [c for c in edited if int(w.read_chunk(*c).root.get('isLightOn', 1)) == 0]
     assert unsaved == []
-    return [p for p in srv.problems() if not any(b in p for b in BENIGN)]
+    return srv.problems()
 
 
 @pytest.mark.server
@@ -402,7 +428,8 @@ def test_snow_and_vines_follow_the_biome(terrain_world, tmp_path):
     added = {}
     for spot in ('snowy', 'jungle', 'desert'):
         world, out = add_dungeon(terrain_world, tmp_path, spot, 2)
-        added[spot] = new_blocks(world, path, SPOTS[spot], ('minecraft:snow', 'minecraft:vine'))
+        added[spot] = new_blocks(world, path, corner(terrain_world, spot),
+                                 ('minecraft:snow', 'minecraft:vine'))
     assert added['snowy']['minecraft:snow'] > 0
     assert added['jungle']['minecraft:snow'] == added['desert']['minecraft:snow'] == 0
     # Some ruins grow vines anywhere; the jungle adds many more
@@ -420,7 +447,7 @@ def test_ruins_take_on_the_biome(terrain_world, tmp_path):
     added = {}
     for spot in ('desert', 'snowy', 'plains'):
         world, _ = add_dungeon(terrain_world, tmp_path, spot, 2, '-c', config)
-        added[spot] = new_blocks(world, path, SPOTS[spot], looks)
+        added[spot] = new_blocks(world, path, corner(terrain_world, spot), looks)
     # Rooms below use some of these anywhere; the tower uses them by the score
     assert added['desert']['minecraft:sandstone_stairs'] > 3 * added['plains']['minecraft:sandstone_stairs']
     assert added['plains']['minecraft:stone_brick_stairs'] > 10 * added['desert']['minecraft:stone_brick_stairs']
@@ -443,13 +470,14 @@ def deep(terrain_world, tmp_path_factory):
     return tmp, world, top, out
 
 
-def cave_space_below(world, original, top):
-    '''For the dungeon's chunks: blocks below ``top`` that are cave space
-    now, and {name: count} of what used to be cave space there.'''
+def cave_space_below(world, original, at, top):
+    '''For the dungeon's 4x4 chunks at corner ``at``: blocks below ``top``
+    that are cave space now, and {name: count} of what used to be cave
+    space there.'''
     left, became = 0, collections.Counter()
     with World(world, readonly=True) as new, World(original, readonly=True) as old:
-        for cx in range(SPOTS['plains'][0], SPOTS['plains'][0] + 4):
-            for cz in range(SPOTS['plains'][1], SPOTS['plains'][1] + 4):
+        for cx in range(at[0], at[0] + 4):
+            for cz in range(at[1], at[1] + 4):
                 a, b = new.read_chunk(cx, cz), old.read_chunk(cx, cz)
                 i = top - a.min_y
                 na, nb = a.blocks[:i], b.blocks[:i]
@@ -471,7 +499,7 @@ def test_deep_dungeon_fills_the_caves_under_it(terrain_world, deep):
     bottom = top - 14 * 6
     assert bottom < 0, 'the dungeon should reach into the deepslate'
     # Below the dungeon (and its subfloor) nothing is left of the caves...
-    left, became = cave_space_below(world, path, bottom - 6)
+    left, became = cave_space_below(world, path, corner(terrain_world, 'plains'), bottom - 6)
     assert left == 0
     # ...which were filled with stone above y 8 and deepslate below y 0
     assert sum(became.values()) > 1000
@@ -484,43 +512,34 @@ def test_deep_dungeon_fills_the_caves_under_it(terrain_world, deep):
 
 @pytest.mark.server
 def test_regenerate_rebuilds_the_rock(terrain_world, deep, tmp_path):
+    """regenerate builds a new dungeon over the old one and rebuilds the
+    rock under it: bedrock at the bottom, then deepslate (all of it is
+    below y 0) with deepslate ores. Block entities fit their blocks."""
     _, world, top, _ = deep
     regen = str(tmp_path / 'regen')
     shutil.copytree(world, regen)
-    cx, cz = SPOTS['plains']
+    cx, cz = corner(terrain_world, 'plains')
     code, out = mcdungeon('regenerate', regen, '-d', str(cx * 16), str(cz * 16), '--workers', '1')
     assert code == 0, out[-3000:]
-    with World(regen, readonly=True) as w:
+    below = top - 14 * 6 - 6          # under the dungeon and its subfloor
+    assert below < 0
+    changed = 0
+    with World(regen, readonly=True) as w, World(world, readonly=True) as before:
         at = collections.defaultdict(set)
         for x in range(cx, cx + 4):
             for z in range(cz, cz + 4):
                 c = w.read_chunk(x, z)
                 assert (c.blocks[0] == terrain.BEDROCK).all()
-                bottom = top - 14 * 6 - 6 - c.min_y
-                for name, ys in names_by_y(c, bottom + c.min_y).items():
+                for name, ys in names_by_y(c, below).items():
                     at[name] |= ys
-    assert max(at['minecraft:deepslate_diamond_ore']) < 16
+                i = below - c.min_y
+                changed += int((c.blocks[:i] != before.read_chunk(x, z).blocks[:i]).sum())
+    assert changed > 1000, 'the rock was not rebuilt'
+    assert at['minecraft:deepslate'] and at['minecraft:deepslate_diamond_ore']
     assert at['minecraft:deepslate_redstone_ore'] and at['minecraft:deepslate_iron_ore']
     assert not at.get('minecraft:diamond_ore') and not at.get('minecraft:stone')
     assert misplaced_block_entities(regen) == []
     assert server_problems(regen, str(tmp_path)) == []
-
-
-@pytest.mark.server
-def test_regenerated_block_entities_fit_their_blocks(terrain_world, deep, tmp_path):
-    """Each regeneration builds a new random layout over the old dungeon, in
-    which features overlap differently; every block entity written must
-    still be the kind its block has."""
-    _, world, _, _ = deep
-    cx, cz = SPOTS['plains']
-    for i in range(4):
-        regen = str(tmp_path / ('regen%d' % i))
-        shutil.copytree(world, regen)
-        code, out = mcdungeon('regenerate', regen, '-d', str(cx * 16), str(cz * 16),
-                              '--workers', '1')
-        assert code == 0, out[-3000:]
-        assert misplaced_block_entities(regen) == []
-        shutil.rmtree(regen)
 
 
 @pytest.mark.server

@@ -27,12 +27,10 @@ def test_manifest_blocks_read_correctly(manifest):
         x, y, z = e['pos']
         c = load(x >> 4, z >> 4)
         assert c.get_block(x & 15, y, z & 15) == BlockState.parse(e['state']), e
-
-
-def test_section_needing_more_than_8_bits(manifest):
+    # The many_states blocks share a section whose palette needs more than
+    # 8 bits per block, so the reads above cover that encoding too.
     ms = manifest['many_states']
-    c = load(*ms['chunk'])
-    sec = [s for s in c.root['sections'] if int(s['Y']) == ms['section_y']][0]
+    sec = [s for s in load(*ms['chunk']).root['sections'] if int(s['Y']) == ms['section_y']][0]
     assert len(sec['block_states']['palette']) > 256
 
 
@@ -58,9 +56,11 @@ def test_bounds_and_status():
 
 def test_proto_chunks_are_not_full():
     from mcworld.world import World
-    w = World(FIXTURE, readonly=True)
-    statuses = {w.get_chunk(cx, cz).status for cx, cz in w.chunk_positions()}
-    assert 'minecraft:full' in statuses and len(statuses) > 1
+    with World(FIXTURE, readonly=True) as w:
+        chunks = [w.get_chunk(cx, cz) for cx, cz in w.chunk_positions()]
+    assert {c.status for c in chunks} > {'minecraft:full'}     # has proto chunks too
+    for c in chunks:
+        assert c.is_full == (c.status == 'minecraft:full'), c.status
 
 
 def test_heightmap_matches_blocks():
@@ -175,13 +175,32 @@ def test_saving_changed_blocks_requests_relight_and_heightmaps():
     assert len(root['Heightmaps']) == 0
 
 
-def test_set_block_removes_block_entity_unless_kept():
+def test_replaced_blocks_lose_their_block_entities():
     c = load(0, 0)
+    assert c.block_entity(8, 200, 2) is not None          # the fixture chest
+    # Changing a block's state but not the block keeps its block entity ...
     c.set_block(8, 200, 2, BlockState('chest', {'facing': 'east'}), keep_block_entity=True)
     assert c.block_entity(8, 200, 2) is not None
+    # ... replacing the block removes it.
     c.set_block(8, 200, 2, BlockState('stone'))
     assert c.block_entity(8, 200, 2) is None
     assert all(int(be['x']) != 8 or int(be['y']) != 200 for be in c.to_nbt()['block_entities'])
+
+
+def test_bulk_edits_drop_block_entities_of_replaced_blocks():
+    c = load(0, 0)
+    # Bulk edit over the chest, like filling a volume with stone.
+    c.blocks[200 - c.min_y, 0:4, 6:12] = state_id(BlockState('stone'))
+    c.mark_blocks_dirty()
+    # A block entity added on purpose after reading is kept even though its
+    # block (stone) does not match; the caller is responsible for it.
+    added = nbt.Compound({'id': nbt.String('minecraft:barrel'), 'x': nbt.Int(9),
+                          'y': nbt.Int(200), 'z': nbt.Int(1)})
+    c.set_block_entity(added)
+    root = c.to_nbt()
+    positions = {(int(b['x']), int(b['y']), int(b['z'])) for b in root['block_entities']}
+    assert (8, 200, 2) not in positions
+    assert (9, 200, 1) in positions
 
 
 def test_add_block_entity():
@@ -214,24 +233,3 @@ def test_world_surface_available_after_edits():
         assert (hm == expected).all()
         with pytest.raises(KeyError):
             chunk.heightmap('MOTION_BLOCKING')
-
-
-def test_block_entities_of_replaced_blocks_are_dropped():
-    c = load(0, 0)
-    assert c.block_entity(8, 200, 2) is not None          # the fixture chest
-    # Bulk edit over the chest, like filling a volume with stone.
-    c.blocks[200 - c.min_y, 0:4, 6:12] = state_id(BlockState('stone'))
-    c.mark_blocks_dirty()
-    # A block entity added on purpose after reading is kept even though its
-    # block (stone) does not match; the caller is responsible for it.
-    added = nbt.Compound({'id': nbt.String('minecraft:barrel'), 'x': nbt.Int(9),
-                          'y': nbt.Int(200), 'z': nbt.Int(1)})
-    c.set_block_entity(added)
-    root = c.to_nbt()
-    positions = {(int(b['x']), int(b['y']), int(b['z'])) for b in root['block_entities']}
-    assert (8, 200, 2) not in positions
-    assert (9, 200, 1) in positions
-    # Changing a block's state but not the block keeps its block entity.
-    c2 = load(0, 0)
-    c2.set_block(8, 200, 2, BlockState('chest', {'facing': 'east'}), keep_block_entity=True)
-    assert any(int(b['x']) == 8 and int(b['z']) == 2 for b in c2.to_nbt()['block_entities'])

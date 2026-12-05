@@ -166,7 +166,6 @@ def _check(srv, origin, check):
 def results(tmp_path_factory):
     '''{(case, marked): [(check, passed)]} after the server has loaded
     the cases and run for five seconds of game time.'''
-    from test_commands import _wait_ticks
     work = tmp_path_factory.mktemp('postprocess')
     srv_dir = str(work / 'server')
     world_dir = os.path.join(srv_dir, 'world')
@@ -175,7 +174,7 @@ def results(tmp_path_factory):
     out = {}
     with MinecraftServer(srv_dir, level_name='world') as srv:
         srv.command('forceload add -48 -48 47 47', timeout=300)
-        _wait_ticks(srv, 100)
+        srv.wait_ticks(100)
         for name, (_, checks) in ALL.items():
             for marked in (True, False):
                 origin = _origin(name, marked)
@@ -183,6 +182,8 @@ def results(tmp_path_factory):
         srv.command('save-all flush', expect=r'Saved the game', timeout=300)
     problems = srv.problems()
     with World(world_dir, readonly=True) as world:
+        # Post-processing entries left in each marked case's chunk. (Only
+        # marked cases' chunks: the unmarked copies add no entries.)
         left = {}
         for name in ALL:
             x, y, z = _origin(name, True)
@@ -218,7 +219,5 @@ def test_unmarked_blocks_are_left_alone(results, name):
 @pytest.mark.server
 def test_game_clears_post_processing(results):
     _, problems, left = results
-    assert problems == [] or all('OFFLINE' in p or 'online-mode' in p or 'hackers' in p
-                                 or 'make no attempt' in p or 'codename' in p
-                                 for p in problems), problems
+    assert problems == [], problems
     assert set(left.values()) == {0}, left

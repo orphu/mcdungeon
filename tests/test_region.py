@@ -31,12 +31,16 @@ def test_reads_fixture_regions():
     path = os.path.join(FIXTURE, OVERWORLD, 'region', 'r.-1.-1.mca')
     r = RegionFile(path, -1, -1, readonly=True)
     positions = r.chunk_positions()
-    assert positions and all(cx < 0 and cz < 0 for cx, cz in positions)
-    cx, cz = (-1, -1)
-    root = r.read_chunk(cx, cz)
-    assert (int(root['xPos']), int(root['zPos'])) == (cx, cz)
-    assert r.timestamp(cx, cz) > 0
-    assert r.read_chunk(-32, -32) is None or (-32, -32) in positions
+    assert positions
+    # Every chunk listed reads back as itself, with a timestamp.
+    for cx, cz in positions:
+        root = r.read_chunk(cx, cz)
+        assert (int(root['xPos']), int(root['zPos'])) == (cx, cz)
+        assert r.timestamp(cx, cz) > 0
+    # A chunk the region does not hold reads as None.
+    missing = next((cx, cz) for cx in range(-32, 0) for cz in range(-32, 0)
+                   if (cx, cz) not in positions)
+    assert r.read_chunk(*missing) is None
 
 
 def test_rejects_chunk_from_another_region(tmp_path):

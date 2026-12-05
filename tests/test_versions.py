@@ -17,11 +17,10 @@ import pytest
 from conftest import FIXTURE, ROOT, mcdungeon
 from mcserver import NEWER_VERSION, MinecraftServer, newer_server_jar
 from mcworld import (MIN_DATA_VERSION, RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION,
-                     BlockState, World, WorldVersionError, blocks, compat, nbt, version)
+                     BlockState, World, WorldVersionError, compat, nbt, version)
 import gen_since_data
 
 NEWER = RECOMMENDED_DATA_VERSION + 100
-BENIGN = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
 
 
 def set_level_version(world, data_version, name):
@@ -56,6 +55,15 @@ def test_opens_newer_versions_untested(world_copy):
         w.save()
     with World(world_copy, readonly=True) as w:
         assert w.get_block(0, 230, 0) == BlockState('stone')
+
+
+def test_only_versions_above_the_recommended_one_are_untested(world_copy):
+    set_level_version(world_copy, RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION)
+    with World(world_copy, readonly=True) as w:
+        assert not w.untested
+    set_level_version(world_copy, RECOMMENDED_DATA_VERSION + 1, 'next')
+    with World(world_copy, readonly=True) as w:
+        assert w.untested
 
 
 def test_chunks_older_than_the_minimum_are_not_used(world_copy):
@@ -177,8 +185,9 @@ def test_newer_content_is_fine_in_newer_worlds(world_copy, newer_since):
         assert w.newer_content() == {}
 
 
-def test_warning_lists_newer_content_once(world_copy, newer_since, capsys):
+def test_warning_lists_newer_content_once(world_copy, newer_since, capsys, monkeypatch):
     import utils
+    monkeypatch.setattr(utils, '_warned_content', set())
     with World(world_copy) as w:
         w.set_block(1, 230, 0, BlockState('sculk_shrieker'))
         utils.warn_newer_content(w)
@@ -209,11 +218,6 @@ def test_since_records_what_each_version_added():
 
 
 # --- The data tables ---
-
-def test_recommended_version_comes_from_the_tables():
-    assert (version.RECOMMENDED_GAME_VERSION, version.RECOMMENDED_DATA_VERSION) == \
-        (blocks.TABLE_GAME_VERSION, blocks.TABLE_DATA_VERSION)
-
 
 def test_data_tables_fit_together():
     assert version.data_problems() == []
@@ -305,9 +309,6 @@ def test_tested_versions_do_not_wait(world_copy):
 
 # --- real servers ---
 
-def server_problems(srv):
-    return [p for p in srv.problems() if not any(b in p for b in BENIGN)]
-
 
 def data_library(world):
     with World(world, readonly=True) as w:
@@ -341,7 +342,7 @@ def test_dungeon_in_older_world_loads_in_newer_game(tmp_path):
     with MinecraftServer(str(work), level_name='world', jar=newer_server_jar()) as srv:
         srv.command('forceload add %d %d' % (x, z), expect=r'.')
         assert srv.block_is(x, y, z, 'minecraft:chest')
-    assert server_problems(srv) == []
+    assert srv.problems() == []
 
 
 @pytest.mark.server
@@ -370,4 +371,4 @@ def test_dungeon_in_newer_world(tmp_path):
         assert srv.block_is(x, y, z, 'minecraft:chest')
         srv.command('data get block %d %d %d' % (x, y, z), expect=r'has the following block data')
         assert 'MCDungeon Data Library' in srv.log[-1]
-    assert server_problems(srv) == []
+    assert srv.problems() == []

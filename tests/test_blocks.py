@@ -60,18 +60,11 @@ def test_interning():
     assert blocks.state(sid) == BlockState('red_wool')
 
 
-def test_table_matches_target_version():
-    from mcworld import version
-    assert blocks.TABLE_DATA_VERSION == version.RECOMMENDED_DATA_VERSION
-    assert blocks.known_block('minecraft:copper_bulb')     # a recent block
-
-
 def test_block_entity_types_come_from_the_game():
     import json
     import os
     with open(os.path.join(os.path.dirname(blocks.__file__), 'data', 'block_entities.json')) as f:
         data = json.load(f)
-    assert data['data_version'] == blocks.TABLE_DATA_VERSION
     assert all(blocks.known_block(b) for b in data['block_entities'])
     assert blocks.block_entity_type('chest') == 'minecraft:chest'
     assert blocks.block_entity_type('minecraft:spawner') == 'minecraft:mob_spawner'

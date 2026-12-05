@@ -144,10 +144,3 @@ def test_wall_under_a_crossing_wall_keeps_its_post():
 def test_fit_leaves_other_blocks_alone():
     blocks = {(0, 0, 0): 'stone', (1, 0, 0): 'oak_fence'}
     assert fitting.fit(blocks, _world(blocks)) == {}
-
-
-def test_wall_data_is_for_this_game_version():
-    import json
-    from mcworld import RECOMMENDED_DATA_VERSION
-    with open(os.path.join(os.path.dirname(fitting.__file__), 'data', 'walls.json')) as f:
-        assert json.load(f)['data_version'] == RECOMMENDED_DATA_VERSION

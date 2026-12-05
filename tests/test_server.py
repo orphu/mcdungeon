@@ -1,23 +1,20 @@
-"""End-to-end checks against a real Minecraft 26.3 server.
+"""End-to-end checks against a real Minecraft server of the recommended
+version, loading a 26.3 world (the minimum version) that mcworld wrote to.
 
 mcworld writes a world, then the vanilla server loads it and confirms what
 it finds. Skipped when the server jar is not installed
 (see tools/fetch_server.py).
 """
 
-import os
 import shutil
 
 import pytest
 
 from conftest import FIXTURE
-from mcserver import MinecraftServer
+from mcserver import MinecraftServer, ServerError
 from mcworld import BlockState, World, WorldLockedError, nbt
 
 pytestmark = pytest.mark.server
-
-# Console warnings every offline test server prints.
-BENIGN = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
 
 # Written into force-loaded chunks, so the server loads them at startup.
 BLOCKS = [
@@ -34,9 +31,6 @@ GLOWSTONE = (-40, 240, 8)
 PILLAR = (40, 8)          # x, z: stone up to y=270
 CHEST = (6, 231, 6)
 
-
-def server_problems(srv):
-    return [p for p in srv.problems() if not any(b in p for b in BENIGN)]
 
 
 @pytest.fixture
@@ -95,8 +89,8 @@ def test_server_loads_what_mcworld_writes(server_world):
         assert srv.block_is(*GLOWSTONE, 'minecraft:glowstone')
         assert srv.block_is(PILLAR[0], 270, PILLAR[1], 'minecraft:stone')
 
-        srv.command('data get block %d %d %d' % CHEST, expect=r'has the following block data')
-        data = srv.log[-1]
+        data = srv.command('data get block %d %d %d' % CHEST,
+                           expect=r'has the following block data').string
         assert 'minecraft:emerald' in data and 'Written Chest' in data
 
         m = srv.command('execute if entity @e[type=minecraft:armor_stand,name="Written Stand"]',
@@ -107,7 +101,7 @@ def test_server_loads_what_mcworld_writes(server_world):
         with pytest.raises(WorldLockedError):
             World(world)
 
-    assert server_problems(srv) == []
+    assert srv.problems() == []
 
     # The server recomputed light around the new glowstone ...
     gx, gy, gz = GLOWSTONE
@@ -126,6 +120,10 @@ def test_server_refuses_world_mcworld_holds(server_world):
     work, world = server_world
     with World(world):
         srv = MinecraftServer(work, level_name='fixture')
-        with pytest.raises(Exception):
-            srv.start(timeout=120)
+        try:
+            with pytest.raises(ServerError):
+                srv.start(timeout=120)
+        finally:
+            if srv.proc is not None and srv.proc.poll() is None:
+                srv.proc.kill()         # it started after all
         assert any('session.lock' in line for line in srv.log)

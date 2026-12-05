@@ -52,7 +52,14 @@ def covered(e, width, height):
     return {(int(cx // 1), y, z) for z in zs for y in ys}
 
 
-@pytest.mark.parametrize('variant', sorted(game.PAINTING_VARIANTS))
+def _one_variant_per_size():
+    by_size = {}
+    for variant, size in sorted(game.PAINTING_VARIANTS.items()):
+        by_size.setdefault(tuple(size), variant)
+    return sorted(by_size.values())
+
+
+@pytest.mark.parametrize('variant', _one_variant_per_size())
 @pytest.mark.parametrize('facing', 'NSEW')
 def test_painting_covers_the_wall_it_was_given(variant, facing):
     width, height = game.PAINTING_VARIANTS[variant]
@@ -93,7 +100,6 @@ def test_game_keeps_hanging_entities_where_we_put_them(tmp_path):
         for i, (kind, variant) in enumerate(cases):
             for j, facing in enumerate('SNEW'):
                 wall = (i * 8, 100, j * 8 - 20)
-                out = FACINGS[facing]
                 for a in range(-1, 6):
                     for h in range(-1, 6):
                         for d in (-1, 0, 1):

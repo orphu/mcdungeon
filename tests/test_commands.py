@@ -19,7 +19,6 @@ import hall_traps
 import materials
 from utils import Vec
 
-BENIGN = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
 CONFIGS = sorted(
     [os.path.join('configs', f) for f in os.listdir(os.path.join(ROOT, 'configs'))
      if f.endswith('.cfg')] +
@@ -28,26 +27,6 @@ CONFIGS = sorted(
 
 
 # --- SNBT and command text ---
-
-def test_snbt():
-    N = nbt
-    tag = N.Compound({
-        'id': N.String('minecraft:arrow'), 'pickup': N.Byte(2), 's': N.Short(-3),
-        'n': N.Int(5), 'age': N.Long(201), 'f': N.Float(1.5), 'd': N.Double(0.2),
-        'Motion': N.List([N.Double(0), N.Double(-1)]), 'empty': N.List(subtype=N.Int),
-        'portal': N.IntArray([1, -2, 3]), 'bytes': N.ByteArray([1, 2]),
-        'longs': N.LongArray([7]), 'text': N.String('say "hi" \\ there'),
-        'minecraft:potion_contents': N.Compound({'potion': N.String('minecraft:poison')}),
-        'with space': N.Compound(),
-    })
-    assert nbt.to_snbt(tag) == (
-        '{id:"minecraft:arrow",pickup:2b,s:-3s,n:5,age:201L,f:1.5f,d:0.2d,'
-        'Motion:[0.0d,-1.0d],empty:[],portal:[I;1,-2,3],bytes:[B;1b,2b],longs:[L;7L],'
-        'text:"say \\"hi\\" \\\\ there",'
-        '"minecraft:potion_contents":{potion:"minecraft:poison"},"with space":{}}')
-    with pytest.raises(TypeError):
-        nbt.to_snbt(nbt.Compound({'plain': 5}))
-
 
 def test_command_text():
     assert commands.rel((0, 1, -1)) == '~ ~1 ~-1'
@@ -122,17 +101,17 @@ def test_trap_commands_use_modern_syntax():
 @pytest.mark.parametrize('name', CONFIGS)
 def test_projectile_ammo_is_valid(name):
     '''Every shipped config's projectile traps name a real projectile, and
-    their data tags are balanced SNBT.'''
+    their data tags are valid SNBT in the current item format.'''
     p = configparser.RawConfigParser(strict=False)
     p.read(os.path.join(ROOT, name))
-    if not p.has_section('projectile traps'):
-        return
+    assert p.has_section('projectile traps'), name
     for key, value in p.items('projectile traps'):
         entity, weight, data = (value.split(',', 2) + [''])[:3]
         assert 'minecraft:' + entity.strip() in game.ENTITY_TYPES, (name, key)
         assert int(weight) >= 0
-        assert data.count('{') == data.count('}') and data.count('[') == data.count(']')
-        assert 'Count:' not in data and 'tag:' not in data, (name, key)
+        tag = nbt.from_snbt('{%s}' % data)
+        if 'Item' in tag:
+            assert set(tag['Item']) <= {'id', 'count', 'components'}, (name, key)
 
 
 def test_unknown_projectiles_are_reported(tmp_path):
@@ -229,16 +208,6 @@ def _output_key(be):
     return find(out)
 
 
-def _wait_ticks(srv, ticks):
-    import time
-
-    def now():
-        return int(srv.command('time query gametime', expect=r'time is (\d+)').group(1))
-    end = now() + ticks
-    while now() < end:
-        time.sleep(0.2)
-
-
 @pytest.fixture(scope='module')
 def triggered(tmp_path_factory):
     '''A dungeon full of hall traps whose command blocks have all been run
@@ -265,9 +234,9 @@ def triggered(tmp_path_factory):
             srv.command('data merge block %d %d %d {auto:1b}' % (x, y, z),
                         expect=r'Modified block data|Nothing changed')
         # Let a second of game time pass, so each runs.
-        _wait_ticks(srv, 20)
+        srv.wait_ticks(20)
         srv.command('save-all flush', expect=r'Saved the game', timeout=300)
-    problems = [p for p in srv.problems() if not any(b in p for b in BENIGN)]
+    problems = srv.problems()
     return world, os.path.join(srv_dir, 'world'), before, problems, out
 
 
@@ -311,6 +280,7 @@ def test_exit_portal_leads_out(triggered):
             for be in w.read_chunk(cx, cz).block_entities():
                 if be.get('CustomName') == 'MCDungeon Data Library':
                     lib = utils.decodeDungeonInfo(be)
+    assert lib is not None, 'no data library in the dungeon'
     exit_ = lib['portal_exit']
     expect = [lib['position'].x + exit_.x, lib['position'].y - exit_.y,
               lib['position'].z + exit_.z]
@@ -346,4 +316,4 @@ def test_projectile_ammo_summons(tmp_path):
                 m = srv.command('data get entity @e[tag=t%d,limit=1] Item' % i,
                                 expect=r'has the following entity data: (.*)')
                 assert potion in m.group(1), m.group(1)
-    assert [p for p in srv.problems() if not any(b in p for b in BENIGN)] == []
+    assert srv.problems() == []

@@ -38,6 +38,10 @@ def cached_jar(version):
 
 DEFAULT_JAR = cached_jar(RECOMMENDED_GAME_VERSION)
 
+#: Parts of the warnings the server logs because it runs offline
+#: (online-mode=false), which problems() leaves out.
+OFFLINE_NOTICES = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
+
 #: A version newer than the recommended one (see mcworld.version).
 NEWER_VERSION = '26.4-pre-3'
 NEWER_JAR = cached_jar(NEWER_VERSION)
@@ -225,6 +229,14 @@ class MinecraftServer:
             raise ServerError('Command rejected: %s\n  %s' % (cmd, self.log[-1]))
         return m
 
+    def wait_ticks(self, ticks):
+        """Wait until the game has run ``ticks`` more game ticks."""
+        def now():
+            return int(self.command('time query gametime', expect=r'time is (\d+)').group(1))
+        end = now() + ticks
+        while now() < end:
+            time.sleep(0.2)
+
     def block_is(self, x, y, z, state):
         """True if the block at x, y, z matches ``state`` (a block state
         string such as 'minecraft:oak_stairs[facing=east]')."""
@@ -234,11 +246,14 @@ class MinecraftServer:
 
     def problems(self):
         """Console lines at WARN or ERROR level, which after loading
-        externally written chunks usually indicate a format problem."""
+        externally written chunks usually indicate a format problem. The
+        warnings about running offline, which this class asks for, are
+        left out."""
         out = []
         for line in self.log:
             m = _LINE.match(line)
-            if m and m.group('level') in ('WARN', 'ERROR'):
+            if (m and m.group('level') in ('WARN', 'ERROR')
+                    and not any(n in line for n in OFFLINE_NOTICES)):
                 out.append(line)
         return out
 

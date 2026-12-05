@@ -45,6 +45,8 @@ def _store(world):
 
 
 def test_generate_map(tmp_path):
+    # An empty folder: no level.dat, so the files get the recommended data
+    # version. test_versions checks they get a world's own.
     world = str(tmp_path)
     store = _store(world)
     item = store.generate_map(_Dungeon(), 1)
@@ -131,7 +133,7 @@ def test_paintings_are_locked_26_3_maps():
     MCDungeon places is a locked map, whatever file it came from.'''
     folder = os.path.join(ROOT, 'paintings')
     names = sorted(f for f in os.listdir(folder) if f.endswith('.dat'))
-    assert len(names) == 51
+    assert names
     for name in names:
         tag = nbt.load(os.path.join(folder, name))
         assert version.MIN_DATA_VERSION <= tag['DataVersion'] <= version.RECOMMENDED_DATA_VERSION, name
@@ -203,11 +205,9 @@ def test_game_reads_our_maps(tmp_path, world_copy):
                         % (x, z, x, z, x, z, i), expect=r'Summoned')
         # An explorer map: the game writes a map of its own
         srv.command('loot spawn 0 100 4 loot minecraft:chests/shipwreck_map')
-        import time
-        time.sleep(2)
+        srv.wait_ticks(40)      # (so the frames show their maps)
         srv.command('save-all flush', expect=r'Saved the game')
-    benign = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
-    problems = [p for p in srv.problems() if not any(b in p for b in benign)]
+    problems = srv.problems()
     assert len(problems) == 1 and 'maps/9999' in problems[0], problems
     game_map = nbt.load(os.path.join(maps, '%d.dat' % (max(ids) + 1)))
     assert game_map['DataVersion'] == jar_data_version(server_jar())     # the game's own

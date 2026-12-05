@@ -7,11 +7,10 @@ import pytest
 
 from conftest import mcdungeon
 from mcserver import MinecraftServer
-from mcworld import RECOMMENDED_GAME_VERSION, BlockState, World
+from mcworld import RECOMMENDED_GAME_VERSION, World
 
 STILL_ENTITIES = ('minecraft:item_frame', 'minecraft:glow_item_frame',
                   'minecraft:painting', 'minecraft:armor_stand')
-BENIGN = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
 
 
 @pytest.fixture(scope='module')
@@ -177,7 +176,7 @@ def test_server_loads_generated_dungeon(generated):
                     timeout=300)
         assert srv.block_is(*pos, 'minecraft:chest')
         srv.command('save-all flush', expect=r'Saved the game', timeout=300)
-    problems = [p for p in srv.problems() if not any(b in p for b in BENIGN)]
+    problems = srv.problems()
     assert problems == []
 
     saved = os.path.join(srv_dir, 'world')

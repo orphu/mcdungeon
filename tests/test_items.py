@@ -1,4 +1,4 @@
-"""Items, loot and the item format MCDungeon writes for Minecraft 26.3.
+"""Items, loot and the item format MCDungeon writes.
 
 The golden test compares MCDungeon's items with the game's own: a Minecraft
 1.12 world holding every item MCDungeon 1.12 built from items.txt,
@@ -8,6 +8,7 @@ holds what the game wrote.
 """
 
 import copy
+import json
 import os
 import random
 
@@ -233,22 +234,24 @@ def test_every_named_item_exists():
     assert missing == []
 
 
-def test_random_items_have_the_right_shape(inv):
+def test_random_items_have_the_right_shape(inv, monkeypatch):
     random.seed(1)
-    for it in [items.byName('blue leather cap'), items.byName('fortune cookie')]:
-        tag = inv.buildItemTag(loottable.Loot.of(it))
-        nbt.write(tag)
     cookie = inv.buildItemTag(loottable.Loot.of(items.byName('fortune cookie')))
     assert 'minecraft:lore' in cookie['components']
     dyed = inv.buildItemTag(loottable.Loot.of(items.byName('blue leather cap')))
     assert isinstance(dyed['components']['minecraft:dyed_color'], nbt.Int)
     book = inv.buildItemTag(loottable.Loot.of(items.byName('written book')))
-    assert str(book['id']) in ('minecraft:written_book', 'minecraft:writable_book')
-    if str(book['id']) == 'minecraft:written_book':
-        content = book['components']['minecraft:written_book_content']
-        assert len(content['pages']) > 0 and 'raw' in content['pages'][0]
+    assert str(book['id']) == 'minecraft:written_book'
+    content = book['components']['minecraft:written_book_content']
+    assert len(content['pages']) > 0 and 'raw' in content['pages'][0]
     recipe = inv.buildItemTag(loottable.Loot.of(items.byName('knowledge book')))
     assert str(recipe['components']['minecraft:recipes'][0]) in game.RECIPES
+    for tag in (cookie, dyed, book, recipe):
+        nbt.write(tag)
+    # With no books to copy, a book and quill instead.
+    monkeypatch.setattr(inv, 'booklist', [])
+    blank = inv.buildItemTag(loottable.Loot.of(items.byName('written book')))
+    assert str(blank['id']) == 'minecraft:writable_book'
 
 
 def test_every_item_id_is_known():
@@ -267,14 +270,13 @@ def _data_files():
                 yield d, fn
 
 
-def test_data_files_are_snbt():
+def test_data_files_are_valid():
+    """Every item and spawner file is SNBT, and names items and entities
+    the game knows, in the current format."""
     files = list(_data_files())
     assert len(files) > 80
-    assert all(fn.endswith('.snbt') for _, fn in files), files
-
-
-def test_snbt_files_are_valid_26_3():
-    for d, fn in _data_files():
+    for d, fn in files:
+        assert fn.endswith('.snbt'), fn
         tag = snbtfiles.tagsfromfile(os.path.join(ROOT, d, fn))
         nbt.write(tag)
         if d.endswith('items'):
@@ -406,6 +408,9 @@ def test_text_components():
     t = mctags.text({'text': 'a', 'bold': True, 'extra': [{'text': 'b'}, 'c']})
     nbt.write(nbt.Compound({'t': t}))
     assert t['bold'] == nbt.Byte(1)
+    # Plain strings in extra become text components too.
+    assert t['extra'] == nbt.List([nbt.Compound({'text': nbt.String('b')}),
+                                   nbt.Compound({'text': nbt.String('c')})])
 
 
 def test_sign():
@@ -508,7 +513,7 @@ def test_data_library_is_not_pickle():
         data = book['components']['minecraft:custom_data']
         for v in data.values():
             assert isinstance(v, nbt.String)
-            assert str(v).startswith('{')
+            assert isinstance(json.loads(str(v)), dict)
 
 
 def test_decode_rejects_other_chests():
@@ -582,8 +587,10 @@ def _click_commands(tag):
 
 @pytest.mark.server
 def test_item_file_commands_run(tmp_path):
-    '''Every command a book's text runs when clicked is a valid 26.3
-    command, and the spellbook's fireballs keep their power and motion.'''
+    '''Every command a book's text runs when clicked is valid in the
+    game, and the spellbook's fireballs keep their power and motion.
+    (Commands aimed at a player, like give @p, are only parsed: the test
+    server has no players.)'''
     import shutil
     from conftest import FIXTURE
     from mcserver import MinecraftServer, ServerError
@@ -598,7 +605,8 @@ def test_item_file_commands_run(tmp_path):
             srv.command('summon Fireball ~0 ~2 ~-1 {ExplosionPower:5,direction:[0.0,0.0,-4.0]}',
                         expect=r'Summoned new')
         for fn, cmd in cmds:
-            # Run from the console there is no player for @p.
+            # Run from the console there is no player for @p: the game parses
+        # the command, then reports no player.
             srv.command(cmd.lstrip('/'), expect=r'Summoned new|No player was found')
             if 'minecraft:fireball' in cmd:
                 sel = '@e[type=minecraft:fireball,limit=1,sort=nearest]'

@@ -25,17 +25,14 @@ def test_scalar_types_keep_their_type():
         assert type(back[k]) is type(root[k])
 
 
-def test_values_behave_like_builtins():
-    assert nbt.Int(3) + 1 == 4
-    assert nbt.String('abc').upper() == 'ABC'
-    assert nbt.Compound({'x': nbt.Int(1)})['x'] == 1
-
-
-@pytest.mark.parametrize('cls,bad', [(nbt.Byte, 128), (nbt.Byte, -129), (nbt.Short, 1 << 15),
-                                     (nbt.Int, 1 << 31), (nbt.Long, 1 << 63)])
-def test_integer_range_is_enforced(cls, bad):
-    with pytest.raises(OverflowError):
-        cls(bad)
+@pytest.mark.parametrize('cls,bits', [(nbt.Byte, 8), (nbt.Short, 16), (nbt.Int, 32),
+                                      (nbt.Long, 64)])
+def test_integer_range_is_enforced(cls, bits):
+    low, high = -(1 << (bits - 1)), (1 << (bits - 1)) - 1
+    assert (cls(low), cls(high)) == (low, high)
+    for bad in (low - 1, high + 1):
+        with pytest.raises(OverflowError):
+            cls(bad)
 
 
 def test_arrays():
@@ -172,11 +169,34 @@ def test_snbt_round_trips_through_both_layouts():
             'minecraft:custom_name': nbt.String('Mr. "Creeper"'),
             'minecraft:repair_cost': nbt.Int(2),
             'weights': nbt.List([nbt.Float(0.5), nbt.Float(-1.0)]),
+            'Motion': nbt.List([nbt.Double(0.0), nbt.Double(0.2), nbt.Double(-1.0)]),
+            'pickup': nbt.Byte(2),
             'big': nbt.Long(-(1 << 63)),
         }),
     })
     for text in (nbt.to_snbt(tag), nbt.to_snbt(tag, indent=2), nbt.to_snbt(tag, indent=4, width=20)):
         _same(nbt.from_snbt(text), tag)
+
+
+def test_snbt_compact_output():
+    '''The one-line form commands are built from.'''
+    N = nbt
+    tag = N.Compound({
+        'id': N.String('minecraft:arrow'), 'pickup': N.Byte(2), 's': N.Short(-3),
+        'n': N.Int(5), 'age': N.Long(201), 'f': N.Float(1.5), 'd': N.Double(0.2),
+        'Motion': N.List([N.Double(0), N.Double(-1)]), 'empty': N.List(subtype=N.Int),
+        'portal': N.IntArray([1, -2, 3]), 'bytes': N.ByteArray([1, 2]),
+        'longs': N.LongArray([7]), 'text': N.String('say "hi" \\ there'),
+        'minecraft:potion_contents': N.Compound({'potion': N.String('minecraft:poison')}),
+        'with space': N.Compound(),
+    })
+    assert nbt.to_snbt(tag) == (
+        '{id:"minecraft:arrow",pickup:2b,s:-3s,n:5,age:201L,f:1.5f,d:0.2d,'
+        'Motion:[0.0d,-1.0d],empty:[],portal:[I;1,-2,3],bytes:[B;1b,2b],longs:[L;7L],'
+        'text:"say \\"hi\\" \\\\ there",'
+        '"minecraft:potion_contents":{potion:"minecraft:poison"},"with space":{}}')
+    with pytest.raises(TypeError):
+        nbt.to_snbt(nbt.Compound({'plain': 5}))
 
 
 def test_snbt_layout():
@@ -217,11 +237,3 @@ def test_snbt_file_round_trip(tmp_path):
 def test_snbt_errors(text, message):
     with pytest.raises(nbt.NBTError, match=message):
         nbt.from_snbt(text)
-
-
-def test_snbt_matches_the_command_writer():
-    '''What commands are built from reads back unchanged.'''
-    tag = nbt.Compound({'pickup': nbt.Byte(2), 'Motion': nbt.List(
-        [nbt.Double(0.0), nbt.Double(0.2), nbt.Double(-1.0)]),
-        'Item': nbt.Compound({'id': nbt.String('minecraft:lingering_potion'), 'count': nbt.Int(1)})})
-    _same(nbt.from_snbt(nbt.to_snbt(tag)), tag)

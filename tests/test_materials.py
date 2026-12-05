@@ -1,5 +1,6 @@
 import configparser
 import os
+import random
 
 import pytest
 
@@ -8,7 +9,7 @@ import materials
 from mcworld import BlockState, state_id
 
 
-def test_every_material_is_a_valid_26_3_state():
+def test_every_material_is_a_valid_state():
     p = configparser.ConfigParser(strict=False, interpolation=None)
     p.read(os.path.join(ROOT, 'materials.cfg'))
     assert len(p.sections()) > 1300
@@ -17,28 +18,21 @@ def test_every_material_is_a_valid_26_3_state():
     assert materials.num_materials == len(p.sections())
 
 
+# Materials whose state has properties (plain blocks are covered by
+# test_materials_are_named_after_their_blocks).
 @pytest.mark.parametrize('name,state', [
-    ('StoneBricks', 'minecraft:stone_bricks'),
-    ('MossyStoneBricks', 'minecraft:mossy_stone_bricks'),
     ('SmoothStoneSlab', 'minecraft:smooth_stone_slab[type=bottom,waterlogged=false]'),
     ('StoneSlab', 'minecraft:stone_slab[type=bottom,waterlogged=false]'),
     ('CobblestoneStairs', 'minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]'),
     ('TopStoneBrickSlab', 'minecraft:stone_brick_slab[type=top,waterlogged=false]'),
-    ('ShortGrass', 'minecraft:short_grass'),
-    ('CutSandstone', 'minecraft:cut_sandstone'),
-    ('SmoothSandstone', 'minecraft:smooth_sandstone'),
     ('OakWallSign', 'minecraft:oak_wall_sign[facing=north,waterlogged=false]'),
-    ('Torch', 'minecraft:torch'),
     ('RedstoneTorch', 'minecraft:redstone_torch[lit=true]'),
     ('UnlitRedstoneTorch', 'minecraft:redstone_torch[lit=false]'),
-    ('FlowerPot', 'minecraft:flower_pot'),
     ('SkeletonSkull', 'minecraft:skeleton_skull[powered=false,rotation=0]'),
     ('PurpleShulkerBox', 'minecraft:purple_shulker_box[facing=up]'),
     ('DamagedAnvil', 'minecraft:damaged_anvil[facing=north]'),
     ('LargeFern', 'minecraft:large_fern[half=lower]'),
     ('WallTorch', 'minecraft:wall_torch[facing=north]'),
-    ('DeepslateBricks', 'minecraft:deepslate_bricks'),
-    ('PottedPoppy', 'minecraft:potted_poppy'),
 ])
 def test_material_states(name, state):
     assert getattr(materials, name).state == BlockState.parse(state)
@@ -126,13 +120,26 @@ def test_coloured():
         materials.coloured(materials.WhiteWool, 14)
 
 
-def test_meta_materials_produce_valid_states():
-    for meta in (materials.meta_mossycobble, materials.meta_mossycobblewall,
-                 materials.meta_mossystonebrick, materials.meta_stonedungeon,
-                 materials.meta_decoratedsandstone, materials.meta_decoratedredsandstone,
-                 materials.meta_decoratedprismarine):
+def test_meta_materials_mix_their_blocks():
+    """Each meta material picks only among its own blocks, and more than
+    one of them as the position changes."""
+    want = {
+        'meta_mossycobble': {'cobblestone', 'mossy_cobblestone'},
+        'meta_mossycobblewall': {'cobblestone_wall', 'mossy_cobblestone_wall'},
+        'meta_mossystonebrick': {'stone_bricks', 'mossy_stone_bricks', 'cracked_stone_bricks',
+                                 'chiseled_stone_bricks'},
+        'meta_stonedungeon': {'stone_bricks', 'mossy_stone_bricks', 'cracked_stone_bricks',
+                              'chiseled_stone_bricks', 'cobblestone', 'mossy_cobblestone'},
+        'meta_decoratedsandstone': {'sandstone', 'cut_sandstone', 'chiseled_sandstone'},
+        'meta_decoratedredsandstone': {'red_sandstone', 'cut_red_sandstone',
+                                       'chiseled_red_sandstone'},
+        'meta_decoratedprismarine': {'prismarine', 'prismarine_bricks'},
+    }
+    random.seed(0)
+    for name, blocks in want.items():
+        meta = getattr(materials, name)
         seen = set()
         for i in range(300):
             meta.update(i % 17, i % 23, i % 13, 64, 30, 64)
-            seen.add(meta.state)
-        assert all(isinstance(s, BlockState) for s in seen) and len(seen) >= 2
+            seen.add(meta.state.name)
+        assert seen <= {'minecraft:' + b for b in blocks} and len(seen) > 1, (name, seen)
