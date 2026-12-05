@@ -281,6 +281,26 @@ def test_oceans_and_rivers_are_avoided(terrain_world):
                 assert ch.min_y < depth < int(ch.heightmap('WORLD_SURFACE').min()), (c, depth)
 
 
+def test_chunks_with_player_blocks_are_skipped(world_copy):
+    """A chunk holding one of default.cfg's structure blocks, in any
+    state, is classed S; the same chunk without it is not."""
+    blocks = ['minecraft:wall_torch[facing=east]',
+              'minecraft:redstone_wall_torch[facing=south,lit=false]',
+              'minecraft:lantern[hanging=true,waterlogged=false]']
+    near = [(cx, cz) for cx in range(-4, 4) for cz in range(-4, 4)]
+    before = classify(world_copy, near)
+    ground = [c for c in near if before[c][0] == 'G']
+    assert len(ground) > len(blocks), before
+    edited, control = ground[:len(blocks)], ground[len(blocks)]
+    with World(world_copy) as w:
+        for (cx, cz), block in zip(edited, blocks):
+            w.set_block(cx * 16 + 8, before[cx, cz][2] - 5, cz * 16 + 8, block)
+        w.save()
+    after = classify(world_copy, edited + [control])
+    assert {c: after[c][0] for c in edited} == {c: 'S' for c in edited}
+    assert after[control] == before[control]
+
+
 def entrance_config(tmp_path, entrances):
     '''default.cfg with the entrances given as {section: entrance}; every
     other biome specific entrance list is dropped.'''
