@@ -221,6 +221,18 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      jungles, snow, oceans, rivers and the deep caves under them) for the
      terrain tests. It is too big to commit, so the tests build it on first
      use and keep it in `~/.cache/mcdungeon-dev/`.
+   * `tools/make_world.py` generates a Minecraft world, with the
+     server of any Minecraft version, which it downloads into
+     `~/.cache/mcdungeon-dev/` if needed. It generates every chunk within X
+     chunks of the spawn chunk east and west and Z chunks north and south,
+     and writes the world to the path given, which must not exist. The seed
+     is random unless one is given; `--memory` sets the server's Java heap
+     (default 2G) for large areas. For example, a 21 x 21 chunk world:
+
+     ```
+     $ python3 tools/make_world.py 26.3 10 10 testworld [SEED]
+     ```
+
    * `tools/update_game_data.sh` runs the four generators below for every
      version from the minimum up to the recommended one (the last in its
      list), which moves MCDungeon to that recommended version. MCDungeon

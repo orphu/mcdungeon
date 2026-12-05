@@ -33,8 +33,9 @@ def sha1(data):
     return hashlib.sha1(data).hexdigest()
 
 
-def main():
-    version = sys.argv[1] if len(sys.argv) > 1 else RECOMMENDED_GAME_VERSION
+def download(version):
+    """The path of the server jar for ``version``, downloading it into the
+    cache first if it is missing or does not match Mojang's checksum."""
     dest = cached_jar(version)
     dest_dir = os.path.dirname(dest)
 
@@ -49,7 +50,7 @@ def main():
 
     if os.path.isfile(dest) and sha1(open(dest, 'rb').read()) == server['sha1']:
         print('Already present: %s' % dest)
-        return
+        return dest
     jar = fetch(server['url'])
     if sha1(jar) != server['sha1']:
         sys.exit('Server jar checksum mismatch')
@@ -57,6 +58,11 @@ def main():
     with open(dest, 'wb') as f:
         f.write(jar)
     print('Downloaded %s (%d bytes) to %s' % (version, len(jar), dest))
+    return dest
+
+
+def main():
+    download(sys.argv[1] if len(sys.argv) > 1 else RECOMMENDED_GAME_VERSION)
 
 
 if __name__ == '__main__':

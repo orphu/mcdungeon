@@ -262,6 +262,27 @@ class MinecraftServer:
         return os.path.join(self.workdir, self.level_name)
 
 
+def full_chunks(world_dir, chunks):
+    """The chunks, of the (cx, cz) given, that are saved fully generated
+    in ``world_dir``, read while a server may be running there.
+
+    The server writes chunks whenever it likes, even between save-all
+    commands, so a read can catch one half written (a bad length, or data
+    that won't decompress). Any chunk that fails to read counts as not
+    finished; check again later, and read the world once more after the
+    server stops, when an error is real."""
+    from mcworld import World
+    out = set()
+    with World(world_dir, readonly=True) as w:
+        for c in chunks:
+            try:
+                if w.has_chunk(*c) and w.read_chunk(*c).is_full:
+                    out.add(c)
+            except Exception:
+                pass
+    return out
+
+
 def install_world(src, workdir, level_name='world'):
     """Copy an existing world into a server work directory."""
     dst = os.path.join(workdir, level_name)

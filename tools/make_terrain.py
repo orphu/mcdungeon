@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 
-from mcserver import MinecraftServer, ServerError  # noqa: E402
+from mcserver import MinecraftServer, ServerError, full_chunks  # noqa: E402
 from mcworld import World, version  # noqa: E402
 
 SEED = 'mcdungeon-terrain'
@@ -59,14 +59,17 @@ def locate(srv, biome):
     return [int(m.group('x')), 0 if y == '~' else int(y), int(m.group('z'))]
 
 
-def _all_full(world_dir, boxes):
+def _chunks(boxes):
+    return {(cx, cz) for cx0, cz0, cx1, cz1 in boxes
+            for cx in range(cx0, cx1 + 1) for cz in range(cz0, cz1 + 1)}
+
+
+def _unfinished(world_dir, boxes):
+    """The chunks in ``boxes`` that are missing or not fully generated,
+    read once the server has stopped (errors here are real)."""
     with World(world_dir, readonly=True) as w:
-        for cx0, cz0, cx1, cz1 in boxes:
-            for cx in range(cx0, cx1 + 1):
-                for cz in range(cz0, cz1 + 1):
-                    if not w.has_chunk(cx, cz) or not w.read_chunk(cx, cz).is_full:
-                        return False
-    return True
+        return sorted(c for c in _chunks(boxes)
+                      if not w.has_chunk(*c) or not w.read_chunk(*c).is_full)
 
 
 def build(dest=CACHE):
@@ -90,13 +93,19 @@ def build(dest=CACHE):
                 boxes.append(box)
             # Force-loaded chunks generate in the background; wait until every
             # one is saved fully generated.
+            waiting = _chunks(boxes)
             for _ in range(120):
                 srv.command('save-all flush', expect=r'Saved the game', timeout=600)
-                if _all_full(srv.world_dir, boxes):
+                waiting -= full_chunks(srv.world_dir, waiting)
+                if not waiting:
                     break
                 time.sleep(2)
             else:
                 raise ServerError('The terrain areas never finished generating')
+        missing = _unfinished(os.path.join(work, 'terrain'), boxes)
+        if missing:
+            raise ServerError('%d terrain chunks did not finish generating, e.g. %s'
+                              % (len(missing), missing[:5]))
         if os.path.exists(dest):
             shutil.rmtree(dest)
         shutil.copytree(os.path.join(work, 'terrain'), dest)
