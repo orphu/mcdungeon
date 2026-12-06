@@ -60,10 +60,6 @@ def parseArgs():
     parser_inter = subparsers.add_parser('interactive',
                                          help='Interactive mode.')
     parser_inter.set_defaults(command='interactive')
-    parser_inter.add_argument('--skip-relight',
-                              action='store_true',
-                              dest='skiprelight',
-                              help='Skip relighting the level')
     parser_inter.add_argument('-t',
                               '--term',
                               type=int,
@@ -161,10 +157,6 @@ def parseArgs():
                             action='store_true',
                             dest='write',
                             help='Write the treasure hunt to disk')
-    parser_addth.add_argument('--skip-relight',
-                              action='store_true',
-                              dest='skiprelight',
-                              help='Skip relighting the level')
     parser_addth.add_argument('--debug',
                             action='store_true',
                             dest='debug',
@@ -234,10 +226,6 @@ def parseArgs():
                             action='store_true',
                             dest='write',
                             help='Write the dungeon to disk')
-    parser_add.add_argument('--skip-relight',
-                            action='store_true',
-                            dest='skiprelight',
-                            help='Skip relighting the level')
     parser_add.add_argument('-t',
                             '--term',
                             type=int,
@@ -456,10 +444,6 @@ def parseArgs():
                               metavar='FLOOR',
                               help='Print a text version of a given floor to the \
                               terminal')
-    parser_regen.add_argument('--skip-relight',
-                              action='store_true',
-                              dest='skiprelight',
-                              help='Skip relighting the level')
     parser_regen.add_argument('--mapstore',
                               dest='mapstore',
                               metavar='PATH',
