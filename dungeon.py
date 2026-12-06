@@ -36,6 +36,9 @@ from snbtfiles import tagsfromfile
 
 # Block entities that are chests
 _CHESTS = ('minecraft:chest', 'minecraft:trapped_chest')
+# Block entities addchestitem_tag can fill: chests, and the shulker boxes
+# that stand in for locked treasure hunt chests.
+_ITEM_HOLDERS = _CHESTS + ('minecraft:shulker_box',)
 
 # Block entity types that share a format, so one can stand in for another.
 _SAME_FORMAT = (frozenset(_CHESTS), frozenset(('minecraft:sign', 'minecraft:hanging_sign')))
@@ -891,7 +894,7 @@ class Dungeon (object):
         else:
             self.setblock(loc, materials.NoteBlock, {'note': str(clicks % 25)})
 
-    def addchest(self, loc, tier=-1, loot=[], name=None, lock=None):
+    def addchest(self, loc, tier=-1, loot=[], name=None, lock=None, eid='chest'):
         level = loc.y // self.room_height
         if (tier < 0):
             if (self.levels > 1):
@@ -908,7 +911,7 @@ class Dungeon (object):
             print('Adding chest: level',level+1,'tier',tier)
 
         root_tag = get_tile_entity_tags(
-            eid='chest',
+            eid=eid,
             CustomName=name,
             Lock=lock,
             Pos=loc
@@ -928,7 +931,7 @@ class Dungeon (object):
         # No chest here!
         if (
             loc not in self.tile_ents or
-            self.tile_ents[loc]['id'] not in _CHESTS
+            self.tile_ents[loc]['id'] not in _ITEM_HOLDERS
         ):
             return False
         root_tag = self.tile_ents[loc]

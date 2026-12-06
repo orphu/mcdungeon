@@ -60,6 +60,19 @@ class Clearing(object):
     def describe (self):
         return "a clearing"
 
+    def placechest(self, pos, tier, name, locked, loot=[], soft=True):
+        '''A chest at ``pos``. A locked one is a shulker box instead, so
+        that breaking it doesn't spill the treasure: the box drops whole,
+        still locked, with everything inside.'''
+        if locked:
+            self.parent.setblock(pos, materials.BrownShulkerBox, {'facing': 'up'},
+                                 lock=True, soft=soft)
+            eid = 'shulker_box'
+        else:
+            self.parent.setblock(pos, materials.Chest, lock=True, soft=soft)
+            eid = 'chest'
+        self.parent.addchest(pos, tier=tier, loot=loot, name=name, lock=locked, eid=eid)
+
     # Add a chest to this location, with specified loot
     # this should only be called after render()
     def addchest (self, tier=0, name='', locked=None):
@@ -68,8 +81,7 @@ class Clearing(object):
         # position is y-reversed voxels relative to pos
         self.chest = Vec( 8, random.randint(1,3) , 8 ) + self.offset
         self.chestdesc = "in the middle"
-        self.parent.setblock( self.chest, materials.Chest, lock=True)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked)
 
     # add an item to the chest, if one exists
     def addchestitem_tag ( self, item_tag ):
@@ -127,8 +139,7 @@ class Clearing(object):
         # only one possible location (at varying depth) in this feature
         # position is y-reversed voxels relative to pos
         self.cluechest = Vec( 8, -1 , 8 ) + self.offset
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items)
 
     def addcluechestitem_tag ( self, item_tag ):
         if self.cluechest is None:
@@ -286,13 +297,11 @@ class SmallCottage(Clearing):
         c = random.choice(_chestpos)
         self.chest = self.offset + c[1]
         self.chestdesc = c[0]
-        self.parent.setblock( self.chest, materials.Chest, lock=True, soft=False)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked, soft=False)
 
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(10,-1,9)
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items)
      
     def spawnerloc ( self ):
         return Vec( 9, -1, 5 )
@@ -355,13 +364,11 @@ class SignPost(Clearing):
                 zoff = -zoff
             self.chest = self.offset + Vec( 8 + xoff, random.randint(1,2), 8 + zoff )
             self.chestdesc = "%d steps to the %s, then %d steps to the %s" % ( abs(xoff), ew, abs(zoff), ns )
-        self.parent.setblock( self.chest, materials.Chest, lock=True, soft=False)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked, soft=False)
     
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(9,-1,9)
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True, soft=False)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items, soft=False)
 
 class Monolith(Clearing):
     _name = 'monolith'
@@ -404,13 +411,11 @@ class Monolith(Clearing):
         p = random.choice(_position)
         self.chest = self.offset + Vec( 8, 0 , 8 ) + p[1]
         self.chestdesc = p[0]
-        self.parent.setblock( self.chest, materials.Chest, lock=True, soft=False)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked, soft=False)
     
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(8,-1,6)
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items)
         
     def spawnerloc ( self ):
         return Vec( 8, -1, 6 )
@@ -475,13 +480,11 @@ class Memorial(Clearing):
         p = random.choice(_position)
         self.chest = self.offset + Vec( 8, 0 , 8 ) + p[1]
         self.chestdesc = p[0]
-        self.parent.setblock( self.chest, materials.Chest, lock=True)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked)
     
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(8,-1,7)
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items)
 
     def spawnerloc ( self ):
         return Vec( 7, -1, 7 )
@@ -633,13 +636,11 @@ class Well(Clearing):
         c = random.choice(_chestpos)
         self.chest = self.offset + c[1] + Vec(8,0,8)
         self.chestdesc = c[0]
-        self.parent.setblock( self.chest, materials.Chest, lock=True, soft=False)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked, soft=False)
 
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(6,-1,8)
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True, soft=False)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items, soft=False)
 
     def spawnerloc ( self ):
         return Vec( 6, -1, 6 )
@@ -744,13 +745,11 @@ class Forge(Clearing):
         c = random.choice(_chestpos)
         self.chest = self.offset + c[1]
         self.chestdesc = c[0]
-        self.parent.setblock( self.chest, materials.Chest, lock=True, soft=False)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked, soft=False)
 
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(10,-1,7)
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items)
 
     def spawnerloc ( self ):
         return Vec( 9, -1, 5 )
@@ -894,13 +893,11 @@ class Graveyard(Clearing):
             p = random.choice(self._graves)
             self.chest = self.offset + p[1]
             self.chestdesc = "sleeping with the body of %s" % ( p[0] )
-        self.parent.setblock( self.chest, materials.Chest, lock=True)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked)
     
     def addcluechest ( self, tier=0, name='', items=[], locked=None ):
         self.cluechest = self.offset + Vec(12,-1,8)
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items)
 
     def spawnerloc ( self ):
         return Vec( 8, -1, 8 )
@@ -947,8 +944,7 @@ class BigTree(Clearing):
         # position is y-reversed voxels relative to pos
         self.chest = Vec(random.randint(7,10),random.randint(1,3),random.randint(7,10)) + self.offset
         self.chestdesc = "in the roots"
-        self.parent.setblock( self.chest, materials.Chest, lock=True)
-        self.parent.addchest( self.chest, tier=tier, name=name, lock=locked )
+        self.placechest(self.chest, tier, name, locked)
 
     def addcluechest (self, tier=0, name='', items=[], locked=None):
         # Add a chest to the map: this is called after rendering
@@ -956,8 +952,7 @@ class BigTree(Clearing):
         # position is y-reversed voxels relative to pos
         # Not too close to the tree or it will not grow
         self.cluechest = Vec( 6, -1 , 7 ) + self.offset
-        self.parent.setblock( self.cluechest, materials.Chest, lock=True)
-        self.parent.addchest( self.cluechest, tier=tier, loot=items , name=name, lock=locked )
+        self.placechest(self.cluechest, tier, name, locked, loot=items)
                 
     def describe (self):
         return "a large "+self._treetype+"tree"
