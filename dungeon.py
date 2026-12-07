@@ -134,7 +134,7 @@ class Dungeon (object):
         self.stairwells = []
         self.room_size = 16
         self.room_height = 6
-        self.doormaterial = materials.OakDoor
+        self.doormaterial = materials.get('minecraft:oak_door[facing=east,hinge=right]')
         self.position = Vec(0, 0, 0)
         self.args = args
         self.dinfo = {}
@@ -310,12 +310,12 @@ class Dungeon (object):
             # Pick a common door material for the dungeon
             self.doormaterial = choice(
                 [
-                    materials.OakDoor,
-                    materials.SpruceDoor,
-                    materials.BirchDoor,
-                    materials.JungleDoor,
-                    materials.DarkOakDoor,
-                    materials.AcaciaDoor,
+                    materials.get('minecraft:oak_door[facing=east,hinge=right]'),
+                    materials.get('minecraft:spruce_door[facing=east,hinge=right]'),
+                    materials.get('minecraft:birch_door[facing=east,hinge=right]'),
+                    materials.get('minecraft:jungle_door[facing=east,hinge=right]'),
+                    materials.get('minecraft:dark_oak_door[facing=east,hinge=right]'),
+                    materials.get('minecraft:acacia_door[facing=east,hinge=right]'),
                 ]
             )
 
@@ -364,7 +364,7 @@ class Dungeon (object):
             self.placespawners()
 
             # Signature
-            self.setblock(Vec(0, 0, 0), materials.Chest, hide=True)
+            self.setblock(Vec(0, 0, 0), materials.get('minecraft:chest'), hide=True)
             self.tile_ents[Vec(0, 0, 0)] = encodeDungeonInfo(self,
                                                              version)
             # Add to the dungeon cache.
@@ -678,12 +678,12 @@ class Dungeon (object):
 
     def snow(self, pos, limit=16):
         b = self.getblock(pos)
-        if (b and b != materials.Air):
+        if (b and b != materials.get('minecraft:air')):
             return
 
         count = 1
         b = self.getblock(pos.down(count))
-        while (count <= limit and (b == False or b == materials.Air)):
+        while (count <= limit and (b == False or b == materials.get('minecraft:air'))):
             count += 1
             b = self.getblock(pos.down(count))
 
@@ -695,13 +695,13 @@ class Dungeon (object):
         else:
             soft = False
         if self.getblock(pos.down(count)) in materials.heightmap_solids:
-            self.setblock(pos.down(count - 1), materials.Snow, soft=soft)
+            self.setblock(pos.down(count - 1), materials.get('minecraft:snow'), soft=soft)
             # print 'snow placed: ',pos.down(count-1), soft
 
     def vines(self, pos, grow=False):
         b = self.getblock(pos)
         # Something here already
-        if (b and b != materials.Air):
+        if (b and b != materials.get('minecraft:air')):
             return
 
         if not b:
@@ -721,17 +721,17 @@ class Dungeon (object):
         # Nothing to attach to
         if not attached:
             return
-        self.setblock(pos, materials.Vine, props, soft=soft)
+        self.setblock(pos, materials.get('minecraft:vine[up=true]'), props, soft=soft)
         if not grow:
             return
         pos = pos.down(1)
         b = self.getblock(pos)
-        while ((b == False or b == materials.Air) and random.randint(1, 100) < 75):
+        while ((b == False or b == materials.get('minecraft:air')) and random.randint(1, 100) < 75):
             if not b:
                 soft = True
             else:
                 soft = False
-            self.setblock(pos, materials.Vine, props, soft=soft)
+            self.setblock(pos, materials.get('minecraft:vine[up=true]'), props, soft=soft)
             pos = pos.down(1)
             b = self.getblock(pos)
 
@@ -742,7 +742,7 @@ class Dungeon (object):
         top = min(c1.y, c3.y)
         for p in iterate_cube(c1, c3):
             if (p not in self.blocks or
-                    self.blocks[p].material != materials.Air):
+                    self.blocks[p].material != materials.get('minecraft:air')):
                 continue
             count = 0
             chance = 80 - (p.y - top) * 14
@@ -750,13 +750,13 @@ class Dungeon (object):
                       Vec(0, 1, 0), Vec(0, -1, 0),
                       Vec(0, 0, 1), Vec(0, 0, -1)):
                 if (p + q in self.blocks and
-                        self.blocks[p + q].material != materials.Air and
+                        self.blocks[p + q].material != materials.get('minecraft:air') and
                         random.randint(1, 100) <= chance):
                     count += 1
             if count >= 3:
                 webs[p] = True
         for p, q in list(webs.items()):
-            self.setblock(p, materials.Cobweb)
+            self.setblock(p, materials.get('minecraft:cobweb'))
 
     def processBiomes(self):
         '''Add vines and snow according to biomes.'''
@@ -892,7 +892,7 @@ class Dungeon (object):
             props['note'] = str(clicks % 25)
             self.blocks[loc].props = props
         else:
-            self.setblock(loc, materials.NoteBlock, {'note': str(clicks % 25)})
+            self.setblock(loc, materials.get('minecraft:note_block'), {'note': str(clicks % 25)})
 
     def addchest(self, loc, tier=-1, loot=[], name=None, lock=None, eid='chest'):
         level = loc.y // self.room_height
@@ -988,18 +988,17 @@ class Dungeon (object):
         root_tag = get_tile_entity_tags(eid="end_gateway",Pos=loc,ExitPos=exitloc,ExactTeleport=1)
         self.addtileentity(root_tag)
 
-    def addflowerpot(self, loc, itemname='air'):
-        '''Put a plant in the flower pot at loc. Potted plants are blocks of
-        their own (minecraft:potted_poppy, ...); an unknown or unpottable
-        plant leaves the pot empty.'''
-        pot = materials.FlowerPot
-        plant = materials.materialByName(itemname.lower())
-        if plant is not None and not materials.is_air(plant):
-            potted = 'minecraft:potted_' + plant.block.split(':', 1)[1]
+    def addflowerpot(self, loc, plant='minecraft:air'):
+        '''Put a plant (a block id, e.g. minecraft:poppy) in the flower pot
+        at loc. Potted plants are blocks of their own (minecraft:potted_poppy,
+        ...); an unpottable plant leaves the pot empty.'''
+        pot = materials.get('minecraft:flower_pot')
+        if not materials.is_air(plant):
+            potted = 'minecraft:potted_' + plant.split(':', 1)[1]
             if known_block(potted):
-                pot = materials.materialByState(BlockState(potted))
+                pot = materials.get(potted)
             else:
-                print('WARNING: %s cannot be potted.' % itemname)
+                print('WARNING: %s cannot be potted.' % plant)
         if loc in self.blocks:
             self.blocks[loc].material = pot
             self.blocks[loc].props = None
@@ -1617,10 +1616,10 @@ class Dungeon (object):
             attach_pos = pos.down(offset) + behind[facing]
             if (count < maxcount and
                     pos in self.blocks and
-                    self.blocks[pos.down(offset)].material == materials.Air and
+                    self.blocks[pos.down(offset)].material == materials.get('minecraft:air') and
                     self.blocks[attach_pos].material == materials._wall and
                     pos.up(1).y // self.room_height == level):
-                self.setblock(pos.down(offset), materials.WallTorch,
+                self.setblock(pos.down(offset), materials.get('minecraft:wall_torch'),
                               {'facing': facing})
                 count += 1
         if (level < self.levels - 1):
@@ -1639,7 +1638,7 @@ class Dungeon (object):
             if (count < maxcount):
                 facing, hinge = doordat[door.direction]
                 for dpos in door.doors:
-                    if(dpos in self.blocks and self.blocks[dpos].material == materials.Air):
+                    if(dpos in self.blocks and self.blocks[dpos].material == materials.get('minecraft:air')):
                         self.setblock(dpos, materials._wall, hide=True)
                         # Dungeon y grows downward: down(1) is the upper
                         # half of the door, down(2) the lower half.
@@ -1704,11 +1703,11 @@ class Dungeon (object):
                 point = random.choice(points)
                 # Decide if we are a trap
                 if randint(1, 100) <= cfg.chest_traps:
-                    self.setblock(point.up(1), materials.TrappedChest)
-                    self.setblock(point, materials.Dispenser, {'facing': 'up'})
+                    self.setblock(point.up(1), materials.get('minecraft:trapped_chest'))
+                    self.setblock(point, materials.get('minecraft:dispenser[facing=down]'), {'facing': 'up'})
                     self.addchesttrap(point)
                 else:
-                    self.setblock(point.up(1), materials.Chest)
+                    self.setblock(point.up(1), materials.get('minecraft:chest'))
                 # Add the chest entity either way
                 self.addchest(point.up(1))
                 chests -= 1
@@ -1777,7 +1776,7 @@ class Dungeon (object):
             # Pick a spot, if one exists.
             if (len(points) > 0):
                 point = random.choice(points).up(1)
-                self.setblock(point, materials.Spawner)
+                self.setblock(point, materials.get('minecraft:spawner'))
                 self.addspawner(point)
                 spawners -= 1
         if (level < self.levels - 1):
@@ -1859,7 +1858,7 @@ class Dungeon (object):
                 while (y < layer + self.room_height - 1 and
                        Vec(x, y, z) in self.blocks and
                        (self.blocks[Vec(x, y, z)].hide or
-                        self.blocks[Vec(x, y, z)].material == materials.Air or
+                        self.blocks[Vec(x, y, z)].material == materials.get('minecraft:air') or
                         self.blocks[Vec(x, y, z)].material == materials._ceiling)):
                     y += 1
                 if (Vec(x, y, z) in self.blocks and
@@ -1935,7 +1934,7 @@ class Dungeon (object):
                     while (Vec(x, y, z) in self.blocks and
                             (self.blocks[Vec(x, y, z)].hide or
                              self.blocks[Vec(x, y, z)].material ==
-                             materials.Air or
+                             materials.get('minecraft:air') or
                              self.blocks[Vec(x, y, z)].material ==
                              materials._ceiling)):
                         y += 1
@@ -2179,7 +2178,7 @@ class Dungeon (object):
         # Blocks
         pm = pmeter.ProgressMeter()
         pm.init(num_blocks, label='Writing block buffer:')
-        sandbar_under = (materials.Water.block, materials.Ice.block)
+        sandbar_under = (materials.get('minecraft:water').block, materials.get('minecraft:ice').block)
         for block in list(self.blocks.values()):
             # Progress
             pm.update_left(num_blocks)

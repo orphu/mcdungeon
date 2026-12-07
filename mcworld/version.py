@@ -45,6 +45,11 @@ up to it in tools/update_game_data.sh and run it. It does the following:
 
 * Regenerate since.json
     tools/gen_since_data.py MIN_SERVER_JAR SERVER_JAR SERVER_JAR ...
+
+map_style.json, ground.json and vines.json (see mcworld/traits.py) are not
+generated yet: they hold what MCDungeon's old materials.cfg said about each
+block. Until they are, move their game_version and data_version along by
+hand, and add any new blocks.
 """
 
 import json
@@ -82,7 +87,8 @@ def data_problems(data_dir=DATA_DIR):
     if blocks['data_version'] < MIN_DATA_VERSION:
         problems.append('blocks.json is for %s (data version %d), older than the minimum, %s (%d)'
                         % (want + (MIN_GAME_VERSION, MIN_DATA_VERSION)))
-    for name in ('game.json', 'block_entities.json', 'walls.json'):
+    for name in ('game.json', 'block_entities.json', 'walls.json', 'map_style.json',
+                 'ground.json', 'vines.json'):
         table = load(name)
         got = (table.get('game_version'), table.get('data_version'))
         if got != want:

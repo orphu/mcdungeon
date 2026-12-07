@@ -36,8 +36,8 @@ class _Dungeon:
         self.blocks = {}
         for x in range(32):
             for z in range(32):
-                self.blocks[Vec(x, 3, z)] = _Block(materials.Air)
-        self.blocks[Vec(5, 3, 5)] = _Block(materials.Chest)
+                self.blocks[Vec(x, 3, z)] = _Block(materials.get('minecraft:air'))
+        self.blocks[Vec(5, 3, 5)] = _Block(materials.get('minecraft:chest'))
 
 
 def _store(world):

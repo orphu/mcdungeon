@@ -98,7 +98,7 @@ def drawHall(hall):
             pen += stepw
             hall.parent.parent.setblock(pen, materials._ceiling)
             for k in range(1, hall.parent.parent.room_height - 2):
-                hall.parent.parent.setblock(pen.down(k), materials.Air)
+                hall.parent.parent.setblock(pen.down(k), materials.get('minecraft:air'))
             hall.parent.parent.setblock(
                 pen.down(hall.parent.parent.room_height - 2),
                 materials._floor)

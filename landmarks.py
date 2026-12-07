@@ -34,13 +34,13 @@ class Clearing(object):
         self.offset.y = -self.offset.y
         self.biome = biome
         self.stone = materials.meta_stonedungeon
-        self.stonesteps = materials.CobblestoneStairs
-        self.stoneslab = materials.SmoothStoneSlab
+        self.stonesteps = materials.get('minecraft:cobblestone_stairs[facing=east]')
+        self.stoneslab = materials.get('minecraft:smooth_stone_slab')
         # If we're in a desert biome, change to sandstone
         if biome in DESERT_BIOMES:
-            self.stone = materials.Sandstone
-            self.stonesteps = materials.SandstoneStairs
-            self.stoneslab = materials.SandstoneSlab
+            self.stone = materials.get('minecraft:sandstone')
+            self.stonesteps = materials.get('minecraft:sandstone_stairs[facing=east]')
+            self.stoneslab = materials.get('minecraft:sandstone_slab')
         # If we're in a mesa biome, change to red clay
 
     def placed(self):
@@ -65,11 +65,11 @@ class Clearing(object):
         that breaking it doesn't spill the treasure: the box drops whole,
         still locked, with everything inside.'''
         if locked:
-            self.parent.setblock(pos, materials.BrownShulkerBox, {'facing': 'up'},
+            self.parent.setblock(pos, materials.get('minecraft:brown_shulker_box[facing=down]'), {'facing': 'up'},
                                  lock=True, soft=soft)
             eid = 'shulker_box'
         else:
-            self.parent.setblock(pos, materials.Chest, lock=True, soft=soft)
+            self.parent.setblock(pos, materials.get('minecraft:chest'), lock=True, soft=soft)
             eid = 'chest'
         self.parent.addchest(pos, tier=tier, loot=loot, name=name, lock=locked, eid=eid)
 
@@ -102,16 +102,16 @@ class Clearing(object):
         # identify the ground material at the centre
         try:
             chunk = self.parent.world.get_chunk(center.x>>4, center.z>>4)
-            mat = materials.materialByState(chunk.get_block(center.x & 15, center.y, center.z & 15))
+            mat = materials.get(chunk.get_block(center.x & 15, center.y, center.z & 15))
         except:
             print('Cannot identify central material')
-            mat = materials.Dirt
+            mat = materials.get('minecraft:dirt')
         # Now make sure we have something solid
         if mat is None or mat is False or not isinstance(mat, materials.Material):
             print('Center material is %s' % mat)
-            mat = materials.Dirt
-        if materials.is_air(mat) or mat.block == materials.Water.block:
-            mat = materials.Dirt
+            mat = materials.get('minecraft:dirt')
+        if materials.is_air(mat) or mat.block == materials.get('minecraft:water').block:
+            mat = materials.get('minecraft:dirt')
             self.offset.y -= 1
             sel.pos.y += 1
             center.y -= 1
@@ -126,7 +126,7 @@ class Clearing(object):
                 # At least 10 clear blocks above
                 # this should delete any trees; there should be nothing above anyway
                 for i in range(10):
-                    self.parent.setblock(p.up(i),materials.Air)
+                    self.parent.setblock(p.up(i),materials.get('minecraft:air'))
             # Set the disc to the base material
             self.parent.setblock(p,mat)
             # In case ground is sloping or has gaps, add underlying blocks
@@ -176,14 +176,14 @@ class CircleOfSkulls(Clearing):
         p1 = p0.trans(size-1, 0, size-1)
         # Skull block materials. The head type and rotation are block state.
         skulls = (
-            (materials.SkeletonSkull, 100), # Plain Skull
-            (materials.WitherSkeletonSkull, 5),  # Wither Skull
-            (materials.PlayerHead, 1),  # Steve Head
+            (materials.get('minecraft:skeleton_skull'), 100), # Plain Skull
+            (materials.get('minecraft:wither_skeleton_skull'), 5),  # Wither Skull
+            (materials.get('minecraft:player_head'), 1),  # Steve Head
         )
         counter = 0
         for p in iterate_ellipse(p0, p1):
             if( (p.x + p.z) % 2 == 0 ):
-                self.parent.setblock(p.up(1), materials.OakFence)
+                self.parent.setblock(p.up(1), materials.get('minecraft:oak_fence'))
                 # Abort if there is no skull here
                 if (random.randint(0,100) < 33):
                     continue
@@ -193,11 +193,11 @@ class CircleOfSkulls(Clearing):
                 self.parent.setblock(p.up(2), skull_mat, {'rotation': str(rot)})
                 # Only player heads carry data in their block entity. This
                 # one has no profile, so it shows the default skin.
-                if skull_mat is materials.PlayerHead:
+                if skull_mat is materials.get('minecraft:player_head'):
                     self.parent.tile_ents[p.up(2)] = get_tile_entity_tags(
                         'skull', Pos=p.up(2))
             elif( random.randint(0,100) < 10 ):
-                self.parent.setblock(p.up(1), materials.Torch)
+                self.parent.setblock(p.up(1), materials.get('minecraft:torch'))
 
     def describe (self):
         return "a circle of skulls"
@@ -232,44 +232,44 @@ class SmallCottage(Clearing):
         self.parent.setblock(self.offset+Vec(11,-4,8),self.stone)
         self.parent.setblock(self.offset+Vec(11,-3,9),self.stone)
         # doorway
-        self.parent.setblock(self.offset+Vec(9,-1,10),materials.Air)
-        self.parent.setblock(self.offset+Vec(9,-2,10),materials.Air)
+        self.parent.setblock(self.offset+Vec(9,-1,10),materials.get('minecraft:air'))
+        self.parent.setblock(self.offset+Vec(9,-2,10),materials.get('minecraft:air'))
         # window
-        self.parent.setblock(self.offset+Vec(7,-2,10),materials.Air)
-        self.parent.setblock(self.offset+Vec(9,-2,6),materials.Air)
+        self.parent.setblock(self.offset+Vec(7,-2,10),materials.get('minecraft:air'))
+        self.parent.setblock(self.offset+Vec(9,-2,6),materials.get('minecraft:air'))
         # fireplace
-        self.parent.setblock(self.offset+Vec(6,-1,8),materials.Air)
+        self.parent.setblock(self.offset+Vec(6,-1,8),materials.get('minecraft:air'))
         self.parent.setblock(self.offset+Vec(5,-1,8),self.stone)
         self.parent.setblock(self.offset+Vec(5,-2,8),self.stonesteps)
 
         # add bed
-        self.parent.setblock(self.offset+Vec(9 ,-1,7),materials.RedBed,{'facing': blockprops.EAST, 'part': 'foot'})
-        self.parent.setblock(self.offset+Vec(10,-1,7),materials.RedBed,{'facing': blockprops.EAST, 'part': 'head'})
+        self.parent.setblock(self.offset+Vec(9 ,-1,7),materials.get('minecraft:red_bed[facing=south]'),{'facing': blockprops.EAST, 'part': 'foot'})
+        self.parent.setblock(self.offset+Vec(10,-1,7),materials.get('minecraft:red_bed[facing=south]'),{'facing': blockprops.EAST, 'part': 'head'})
 		
         if self._ruined is False:
             # if not ruined, add roof, door and window
-            self.parent.setblock(self.offset+Vec(10,-1,9),materials.CraftingTable)
-            self.parent.setblock(self.offset+Vec(7,-2,10),materials.GlassPane)
-            self.parent.setblock(self.offset+Vec(9,-2,6),materials.GlassPane)
-            self.parent.setblock(self.offset+Vec(9,-1,10),materials.OakDoor,blockprops.door(blockprops.NORTH, upper=False, hinge='right'))
-            self.parent.setblock(self.offset+Vec(9,-2,10),materials.OakDoor,blockprops.door(blockprops.NORTH, upper=True, hinge='right'))
+            self.parent.setblock(self.offset+Vec(10,-1,9),materials.get('minecraft:crafting_table'))
+            self.parent.setblock(self.offset+Vec(7,-2,10),materials.get('minecraft:glass_pane'))
+            self.parent.setblock(self.offset+Vec(9,-2,6),materials.get('minecraft:glass_pane'))
+            self.parent.setblock(self.offset+Vec(9,-1,10),materials.get('minecraft:oak_door[facing=east,hinge=right]'),blockprops.door(blockprops.NORTH, upper=False, hinge='right'))
+            self.parent.setblock(self.offset+Vec(9,-2,10),materials.get('minecraft:oak_door[facing=east,hinge=right]'),blockprops.door(blockprops.NORTH, upper=True, hinge='right'))
             for x in range(6):
-                self.parent.setblock(self.offset+Vec(6+x,-3,10),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
-                self.parent.setblock(self.offset+Vec(6+x,-4,9),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
-                self.parent.setblock(self.offset+Vec(6+x,-3,6),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
-                self.parent.setblock(self.offset+Vec(6+x,-4,7),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
-                self.parent.setblock(self.offset+Vec(6+x,-5,8),materials.SpruceSlab,soft=False)
+                self.parent.setblock(self.offset+Vec(6+x,-3,10),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,9),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-3,6),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.SOUTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,7),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.SOUTH))
+                self.parent.setblock(self.offset+Vec(6+x,-5,8),materials.get('minecraft:spruce_slab'),soft=False)
             # add table
-            self.parent.setblock(self.offset+Vec(8,-1,8),materials.OakFence)
-            self.parent.setblock(self.offset+Vec(8,-2,8),materials.OakPressurePlate)
+            self.parent.setblock(self.offset+Vec(8,-1,8),materials.get('minecraft:oak_fence'))
+            self.parent.setblock(self.offset+Vec(8,-2,8),materials.get('minecraft:oak_pressure_plate'))
 
             if self._abandoned is True:
                 # if abandoned, add cobwebs (parent function) voxels relative
                 self.parent.cobwebs(self.offset + Vec(8,0,8) + Vec(-2,0,2), self.offset + Vec(8,0,8) + Vec(3,-4,-2))
             else:
                 # if not abandoned, add torches inside
-                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(2,-3,0), materials.WallTorch, {'facing': blockprops.WEST})
-                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(-1,-3,0), materials.WallTorch, {'facing': blockprops.EAST})
+                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(2,-3,0), materials.get('minecraft:wall_torch'), {'facing': blockprops.WEST})
+                self.parent.setblock(self.offset + Vec(8,0,8) + Vec(-1,-3,0), materials.get('minecraft:wall_torch'), {'facing': blockprops.EAST})
                 # add villager
                 shopkeeper_name = self.parent.namegen.genname()
                 pos = self.offset + Vec(8,-1,8)
@@ -328,12 +328,12 @@ class SignPost(Clearing):
         # add a signpost at groundlevel
         try:
             chunk = self.parent.world.get_chunk(self.pos.x>>4, self.pos.z>>4)
-            mat = materials.materialByState(chunk.get_block(8, self.pos.y, 8))
+            mat = materials.get(chunk.get_block(8, self.pos.y, 8))
             if mat is not None and materials.is_air(mat):
                 self.parent.setblock(self.offset + Vec(8, 0, 8), self.stone)
         except:
             print('Cannot identify central material')
-        self.parent.setblock(self.offset + Vec(8, -1, 8), materials.OakSign, {'rotation': str(random.randint(0,7))})
+        self.parent.setblock(self.offset + Vec(8, -1, 8), materials.get('minecraft:oak_sign[rotation=0]'), {'rotation': str(random.randint(0,7))})
         self.parent.addsign(self.offset + Vec(8,-1,8), "", 
             self.parent.owner, 
             '- was here -', 
@@ -393,7 +393,7 @@ class Monolith(Clearing):
         self.parent.setblock(self.offset + Vec(7,-2,8), self.stonesteps)
         self.parent.setblock(self.offset + Vec(9,-2,8), self.stonesteps,blockprops.stairs(blockprops.WEST))
         self.parent.setblock(self.offset + Vec(7,-2,7), self.stonesteps,blockprops.stairs(blockprops.SOUTH))
-        self.parent.setblock(self.offset + Vec(8,h-1,8), materials.CobblestoneWall)
+        self.parent.setblock(self.offset + Vec(8,h-1,8), materials.get('minecraft:cobblestone_wall[up=false]'))
 
     def describe (self):
         return "a monolith"
@@ -458,7 +458,7 @@ class Memorial(Clearing):
         # Place the item frame.
         self.parent.addentity(framed_painting)
 
-        self.parent.setblock(self.offset + Vec(8,-2,9), materials.OakWallSign, {'facing': blockprops.SOUTH})
+        self.parent.setblock(self.offset + Vec(8,-2,9), materials.get('minecraft:oak_wall_sign'), {'facing': blockprops.SOUTH})
         self.parent.addsign(self.offset + Vec(8,-2,9), 
             'In memory of', 
             picof, 
@@ -507,8 +507,8 @@ class FairyRing(Clearing):
                  center.z - size//2 + 1 - self.parent.position.z) 
         p1 = p0.trans(size-1, 0, size-1)
         _mush = (
-            (materials.RedMushroom, 5),
-            (materials.BrownMushroom, 1),
+            (materials.get('minecraft:red_mushroom'), 5),
+            (materials.get('minecraft:brown_mushroom'), 1),
         )
         for p in iterate_ellipse(p0, p1):
             # Abort if there is no shroom here
@@ -536,20 +536,20 @@ class FlowerGarden(Clearing):
                  center.z - size//2 + 1 - self.parent.position.z) 
         p1 = p0.trans(size-1, 0, size-1)
         _flowers = (
-            (materials.Sunflower, 20),
-            (materials.Lilac, 10),
-            (materials.RoseBush, 10),
-            (materials.Peony, 10),
-            (materials.Dandelion, 5),
-            (materials.Poppy, 5),
-            (materials.RedTulip, 2),
-            (materials.OrangeTulip, 2),
-            (materials.WhiteTulip, 2),
-            (materials.PinkTulip, 2),
-            (materials.RedMushroom, 1),
+            (materials.get('minecraft:sunflower'), 20),
+            (materials.get('minecraft:lilac'), 10),
+            (materials.get('minecraft:rose_bush'), 10),
+            (materials.get('minecraft:peony'), 10),
+            (materials.get('minecraft:dandelion'), 5),
+            (materials.get('minecraft:poppy'), 5),
+            (materials.get('minecraft:red_tulip'), 2),
+            (materials.get('minecraft:orange_tulip'), 2),
+            (materials.get('minecraft:white_tulip'), 2),
+            (materials.get('minecraft:pink_tulip'), 2),
+            (materials.get('minecraft:red_mushroom'), 1),
         )
         for p in iterate_disc(p0, p1):
-            self.parent.setblock(p,materials.Dirt,lock=True)
+            self.parent.setblock(p,materials.get('minecraft:dirt'),lock=True)
             # Abort if there is no flower here
             if (random.randint(0,100) < 10):
                 continue
@@ -580,19 +580,19 @@ class Well(Clearing):
             for z in range(7,10):
               self.parent.setblock(self.offset+Vec(x,i,z),self.stone, soft=False)
         for i in range(0,6):
-          self.parent.setblock(self.offset+Vec(8,i,8),materials.Water, soft=False)
+          self.parent.setblock(self.offset+Vec(8,i,8),materials.get('minecraft:water'), soft=False)
         # mouth
-        self.parent.setblock(self.offset+Vec(8,-1,8),materials.Air)
+        self.parent.setblock(self.offset+Vec(8,-1,8),materials.get('minecraft:air'))
         # secret room
         for p in iterate_hollow_cube(self.offset+Vec(4,5,6),self.offset+Vec(7,2,9)):
           self.parent.setblock(p,self.stone)
         for p in iterate_cube(self.offset+Vec(5,4,7),self.offset+Vec(6,3,8)):
-          self.parent.setblock(p,materials.Air)
-        self.parent.setblock(self.offset + Vec(5,4,8), materials.Torch)
+          self.parent.setblock(p,materials.get('minecraft:air'))
+        self.parent.setblock(self.offset + Vec(5,4,8), materials.get('minecraft:torch'))
                 
         # secret door
-        self.parent.setblock(self.offset+Vec(7,3,8),materials.OakWallSign,{'facing': blockprops.NORTH})
-        self.parent.setblock(self.offset+Vec(7,4,8),materials.OakWallSign,{'facing': blockprops.NORTH})
+        self.parent.setblock(self.offset+Vec(7,3,8),materials.get('minecraft:oak_wall_sign'),{'facing': blockprops.NORTH})
+        self.parent.setblock(self.offset+Vec(7,4,8),materials.get('minecraft:oak_wall_sign'),{'facing': blockprops.NORTH})
         self.parent.addsign(self.offset+Vec(7,3,8), "", 
             self.parent.owner, 
             "- was here -", 
@@ -602,14 +602,14 @@ class Well(Clearing):
             "Treasure", 
             "Room")
         # roof
-        self.parent.setblock(self.offset+Vec(7,-2,8),materials.OakFence)
-        self.parent.setblock(self.offset+Vec(9,-2,8),materials.OakFence)
+        self.parent.setblock(self.offset+Vec(7,-2,8),materials.get('minecraft:oak_fence'))
+        self.parent.setblock(self.offset+Vec(9,-2,8),materials.get('minecraft:oak_fence'))
         for x in range(7,10):
-            self.parent.setblock(self.offset+Vec(x,-3,7),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
-            self.parent.setblock(self.offset+Vec(x,-3,9),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
-            self.parent.setblock(self.offset+Vec(x,-4,8),materials.SpruceSlab)
-        self.parent.setblock(self.offset+Vec(7,-3,8),materials.SprucePlanks)
-        self.parent.setblock(self.offset+Vec(9,-3,8),materials.SprucePlanks)
+            self.parent.setblock(self.offset+Vec(x,-3,7),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.SOUTH))
+            self.parent.setblock(self.offset+Vec(x,-3,9),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.NORTH))
+            self.parent.setblock(self.offset+Vec(x,-4,8),materials.get('minecraft:spruce_slab'))
+        self.parent.setblock(self.offset+Vec(7,-3,8),materials.get('minecraft:spruce_planks'))
+        self.parent.setblock(self.offset+Vec(9,-3,8),materials.get('minecraft:spruce_planks'))
         
         _descs = ( 
             'a well',
@@ -666,8 +666,8 @@ class Forge(Clearing):
         for p in iterate_plane(Vec(7,-1,6), Vec(10,-3,6)):
             self.parent.setblock(self.offset + p, self.stone, soft=False)
         # doorway
-        self.parent.setblock(self.offset+Vec(11,-1,8),materials.Air)
-        self.parent.setblock(self.offset+Vec(11,-2,8),materials.Air)
+        self.parent.setblock(self.offset+Vec(11,-1,8),materials.get('minecraft:air'))
+        self.parent.setblock(self.offset+Vec(11,-2,8),materials.get('minecraft:air'))
         # floor 
         for p in iterate_plane(Vec(6,0,6), Vec(11,0,10)):
             self.parent.setblock(self.offset + p, self.stone, soft=False)
@@ -678,43 +678,43 @@ class Forge(Clearing):
 		
         if self._ruined is False:
             # if not ruined, add table and roof
-            self.parent.setblock(self.offset+Vec(10,-1,10),materials.CraftingTable)
+            self.parent.setblock(self.offset+Vec(10,-1,10),materials.get('minecraft:crafting_table'))
             for x in range(6):
-                self.parent.setblock(self.offset+Vec(6+x,-4,10),materials.SpruceStairs,blockprops.stairs(blockprops.NORTH))
-                self.parent.setblock(self.offset+Vec(6+x,-4,6),materials.SpruceStairs,blockprops.stairs(blockprops.SOUTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,10),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.NORTH))
+                self.parent.setblock(self.offset+Vec(6+x,-4,6),materials.get('minecraft:spruce_stairs[facing=east]'),blockprops.stairs(blockprops.SOUTH))
                 for i in range(3):
-                    self.parent.setblock(self.offset+Vec(6+x,-5,7+i),materials.SpruceSlab,soft=False)
+                    self.parent.setblock(self.offset+Vec(6+x,-5,7+i),materials.get('minecraft:spruce_slab'),soft=False)
             for i in range(3):
-                self.parent.setblock(self.offset+Vec(6,-4,7+i),materials.SprucePlanks,soft=False)
-                self.parent.setblock(self.offset+Vec(11,-4,7+i),materials.SprucePlanks,soft=False)
+                self.parent.setblock(self.offset+Vec(6,-4,7+i),materials.get('minecraft:spruce_planks'),soft=False)
+                self.parent.setblock(self.offset+Vec(11,-4,7+i),materials.get('minecraft:spruce_planks'),soft=False)
             # add table
-            self.parent.setblock(self.offset+Vec(7,-1,10),materials.OakFence)
-            self.parent.setblock(self.offset+Vec(7,-2,10),materials.OakPressurePlate)
+            self.parent.setblock(self.offset+Vec(7,-1,10),materials.get('minecraft:oak_fence'))
+            self.parent.setblock(self.offset+Vec(7,-2,10),materials.get('minecraft:oak_pressure_plate'))
             # add door
-            self.parent.setblock(self.offset+Vec(11,-1,8),materials.OakDoor,blockprops.door(blockprops.WEST, upper=False, hinge='left'))
-            self.parent.setblock(self.offset+Vec(11,-2,8),materials.OakDoor,blockprops.door(blockprops.WEST, upper=True, hinge='left'))
+            self.parent.setblock(self.offset+Vec(11,-1,8),materials.get('minecraft:oak_door[facing=east,hinge=right]'),blockprops.door(blockprops.WEST, upper=False, hinge='left'))
+            self.parent.setblock(self.offset+Vec(11,-2,8),materials.get('minecraft:oak_door[facing=east,hinge=right]'),blockprops.door(blockprops.WEST, upper=True, hinge='left'))
             # Add fence
-            self.parent.setblock(self.offset+Vec(6,-1,11),materials.OakFence)
-            self.parent.setblock(self.offset+Vec(11,-1,11),materials.OakFence)
+            self.parent.setblock(self.offset+Vec(6,-1,11),materials.get('minecraft:oak_fence'))
+            self.parent.setblock(self.offset+Vec(11,-1,11),materials.get('minecraft:oak_fence'))
             for i in range(6,12):
-                self.parent.setblock(self.offset+Vec(i,-1,12),materials.OakFence)
-            self.parent.setblock(self.offset+Vec(9,-1,12),materials.OakFenceGate)
+                self.parent.setblock(self.offset+Vec(i,-1,12),materials.get('minecraft:oak_fence'))
+            self.parent.setblock(self.offset+Vec(9,-1,12),materials.get('minecraft:oak_fence_gate[facing=south]'))
 
             if self._abandoned is True:
                 # if abandoned, add cobwebs (parent function) voxels relative
                 self.parent.cobwebs(self.offset + Vec(7,-1,7), self.offset + Vec(10,-4,10))
                 # obsidian in forge
-                self.parent.setblock(self.offset+Vec(7,-1,7),materials.Obsidian)
+                self.parent.setblock(self.offset+Vec(7,-1,7),materials.get('minecraft:obsidian'))
                 # anvil
-                self.parent.setblock(self.offset+Vec(9,-1,7),materials.ChippedAnvil,{'facing': blockprops.WEST})
+                self.parent.setblock(self.offset+Vec(9,-1,7),materials.get('minecraft:chipped_anvil'),{'facing': blockprops.WEST})
             else:
                 # if not abandoned, add torches inside
-                self.parent.setblock(self.offset + Vec(10,-3,10), materials.WallTorch, {'facing': blockprops.WEST})
-                self.parent.setblock(self.offset + Vec(7,-3,10), materials.WallTorch, {'facing': blockprops.EAST})
+                self.parent.setblock(self.offset + Vec(10,-3,10), materials.get('minecraft:wall_torch'), {'facing': blockprops.WEST})
+                self.parent.setblock(self.offset + Vec(7,-3,10), materials.get('minecraft:wall_torch'), {'facing': blockprops.EAST})
                 # lava in forge
-                self.parent.setblock(self.offset+Vec(7,-1,7),materials.Lava)
+                self.parent.setblock(self.offset+Vec(7,-1,7),materials.get('minecraft:lava'))
                 # anvil
-                self.parent.setblock(self.offset+Vec(9,-1,7),materials.Anvil,{'facing': blockprops.WEST})
+                self.parent.setblock(self.offset+Vec(9,-1,7),materials.get('minecraft:anvil[facing=south]'),{'facing': blockprops.WEST})
                 # add villager
                 villager_name = self.parent.namegen.genname()
                 pos = self.offset + Vec(9,-1,9)
@@ -727,9 +727,9 @@ class Forge(Clearing):
                     print("Added blacksmith '%s'" % ( villager_name ))
         else:
             # obsidian in forge
-            self.parent.setblock(self.offset+Vec(7,-1,7),materials.Obsidian)
+            self.parent.setblock(self.offset+Vec(7,-1,7),materials.get('minecraft:obsidian'))
             # anvil
-            self.parent.setblock(self.offset+Vec(9,-1,7),materials.DamagedAnvil,{'facing': blockprops.WEST})
+            self.parent.setblock(self.offset+Vec(9,-1,7),materials.get('minecraft:damaged_anvil'),{'facing': blockprops.WEST})
 
     def describe (self):
         return "a blacksmith's forge"
@@ -792,21 +792,21 @@ class Graveyard(Clearing):
         # Different materials: red sandstone is 1.8 only
         mtype = random.randint(1,4)
         if mtype==0:
-            stone = materials.RedSandstone
-            steps = materials.RedSandstoneStairs
-            slab  = materials.RedSandstoneSlab
+            stone = materials.get('minecraft:red_sandstone')
+            steps = materials.get('minecraft:red_sandstone_stairs[facing=east]')
+            slab  = materials.get('minecraft:red_sandstone_slab')
         elif mtype==1:
-            stone = materials.ChiseledQuartzBlock
-            steps = materials.QuartzStairs
-            slab  = materials.QuartzSlab  
+            stone = materials.get('minecraft:chiseled_quartz_block')
+            steps = materials.get('minecraft:quartz_stairs[facing=east]')
+            slab  = materials.get('minecraft:quartz_slab')  
         elif mtype==2:
-            stone = materials.Obsidian
+            stone = materials.get('minecraft:obsidian')
             steps = self.stonesteps
             slab  = self.stoneslab
         elif mtype==3:
-            stone = materials.OakPlanks
-            steps = materials.OakStairs
-            slab  = materials.OakSlab
+            stone = materials.get('minecraft:oak_planks')
+            steps = materials.get('minecraft:oak_stairs[facing=east]')
+            slab  = materials.get('minecraft:oak_slab')
         else:
             stone = self.stone
             steps = self.stonesteps
@@ -814,9 +814,9 @@ class Graveyard(Clearing):
 
         # What material do we fill the grave with?
         if self.biome in DESERT_BIOMES:
-            dirt = materials.RedSand
+            dirt = materials.get('minecraft:red_sand')
         else:
-            dirt = materials.Gravel
+            dirt = materials.get('minecraft:gravel')
 
         # Different gravestone designs
         gtype = random.randint(0,4)
@@ -827,7 +827,7 @@ class Graveyard(Clearing):
             self.parent.setblock(self.offset + pos + Vec(0,-2,1), stone)
         elif gtype==2:
             self.parent.setblock(self.offset + pos + Vec(0,-1,1), stone)
-            self.parent.setblock(self.offset + pos + Vec(0,-2,1), materials.OakFence)                  
+            self.parent.setblock(self.offset + pos + Vec(0,-2,1), materials.get('minecraft:oak_fence'))                  
         elif gtype==3:
             self.parent.setblock(self.offset + pos + Vec(0,-1,1), stone)
             self.parent.setblock(self.offset + pos + Vec(0,-2,1), slab)
@@ -837,30 +837,30 @@ class Graveyard(Clearing):
         # Grave itself
         if random.randint(0,100) < 5:
             # open grave
-            self.parent.setblock(self.offset + pos + Vec(1,0,1), materials.Air, soft=False)
-            self.parent.setblock(self.offset + pos + Vec(1,1,1), materials.Air, soft=False)
-            self.parent.setblock(self.offset + pos + Vec(2,0,1), materials.Air, soft=False)
-            self.parent.setblock(self.offset + pos + Vec(2,1,1), materials.Air, soft=False)
+            self.parent.setblock(self.offset + pos + Vec(1,0,1), materials.get('minecraft:air'), soft=False)
+            self.parent.setblock(self.offset + pos + Vec(1,1,1), materials.get('minecraft:air'), soft=False)
+            self.parent.setblock(self.offset + pos + Vec(2,0,1), materials.get('minecraft:air'), soft=False)
+            self.parent.setblock(self.offset + pos + Vec(2,1,1), materials.get('minecraft:air'), soft=False)
         else:
             # dirt
             self.parent.setblock(self.offset + pos + Vec(1,0,1), dirt, soft=False)
             self.parent.setblock(self.offset + pos + Vec(2,0,1), dirt, soft=False)
             # coffin
-            self.parent.setblock(self.offset + pos + Vec(1,1,1), materials.OakPlanks, soft=False)
-            self.parent.setblock(self.offset + pos + Vec(2,1,1), materials.OakPlanks, soft=False)
+            self.parent.setblock(self.offset + pos + Vec(1,1,1), materials.get('minecraft:oak_planks'), soft=False)
+            self.parent.setblock(self.offset + pos + Vec(2,1,1), materials.get('minecraft:oak_planks'), soft=False)
             # flower on grave
             if random.randint(0,100) < 50:
-                flowers = ("poppy", "blue orchid", "allium", "azure bluet",
-                           "red tulip", "orange tulip", "white tulip", "pink tulip",
-                           "oxeye daisy", "dandelion", "dead bush", "air")
-                self.parent.setblock(self.offset + pos + Vec(2,-1,1), materials.FlowerPot)
+                flowers = ("minecraft:poppy", "minecraft:blue_orchid", "minecraft:allium", "minecraft:azure_bluet",
+                           "minecraft:red_tulip", "minecraft:orange_tulip", "minecraft:white_tulip", "minecraft:pink_tulip",
+                           "minecraft:oxeye_daisy", "minecraft:dandelion", "minecraft:dead_bush", "minecraft:air")
+                self.parent.setblock(self.offset + pos + Vec(2,-1,1), materials.get('minecraft:flower_pot'))
                 self.parent.addflowerpot(self.offset + pos + Vec(2,-1,1),
-                                         itemname=random.choice(flowers))
+                                         plant=random.choice(flowers))
 
         # marker: same graves are unmarked
         if random.randint(0,100)>5:
             self._graves.append( [ grave_name, pos + Vec(0,1,1) ] )
-            self.parent.setblock(self.offset + pos + Vec(1,-1,1), materials.OakWallSign, {'facing': blockprops.EAST})
+            self.parent.setblock(self.offset + pos + Vec(1,-1,1), materials.get('minecraft:oak_wall_sign'), {'facing': blockprops.EAST})
             self.parent.addsign(self.offset + pos + Vec(1,-1,1), 
 			    'Here lies', 
 			    grave_name, 
@@ -877,8 +877,8 @@ class Graveyard(Clearing):
             for z in range(4,14,2):
                 self.add_grave(Vec(x,0,z))
         for p in iterate_four_walls(self.offset + Vec(3,-1,3), self.offset + Vec(13,-1,14), 0):
-            self.parent.setblock(p, materials.OakFence)
-        self.parent.setblock(self.offset+Vec(13,-1,9), materials.OakFenceGate,{'facing': blockprops.EAST})
+            self.parent.setblock(p, materials.get('minecraft:oak_fence'))
+        self.parent.setblock(self.offset+Vec(13,-1,9), materials.get('minecraft:oak_fence_gate[facing=south]'),{'facing': blockprops.EAST})
 
     def describe (self):
         return "a graveyard"
@@ -911,19 +911,19 @@ class BigTree(Clearing):
         # We set 4 spaces of earth in the middle.  Clear the sky above,
         # and plant 4 saplings there to grow.
         # Only DarkOak, JungleTree and Spruce can make a big tree this way
-        sapling = materials.DarkOakSapling
+        sapling = materials.get('minecraft:dark_oak_sapling')
         self._treetype = "dark oak "
         # Should select a different tree if necessary to make it NOT
         # match the biome.
         if self.biome in WOODED_BIOMES:
             # in jungle, or oak forest
-            sapling = materials.SpruceSapling
+            sapling = materials.get('minecraft:spruce_sapling')
             self._treetype = "spruce "
 
         for x in range(-1,3):
             for z in range(-1,3):
-                self.parent.setblock(self.offset+Vec(8+x,0,8+z), materials.Dirt, lock=True)
-                self.parent.setblock(self.offset+Vec(8+x,-1,8+z), materials.Air)
+                self.parent.setblock(self.offset+Vec(8+x,0,8+z), materials.get('minecraft:dirt'), lock=True)
+                self.parent.setblock(self.offset+Vec(8+x,-1,8+z), materials.get('minecraft:air'))
         
         # Set the growth stage to 1 so it grows very soon: when the other
         # conditions are met (space above and to the side, light level) the
@@ -936,7 +936,7 @@ class BigTree(Clearing):
         for i in range(2,17):
             for x in range(-1,3):
                 for z in range(-1,3):
-                    self.parent.setblock(self.offset+Vec(8+x,-i,8+z), materials.Air)
+                    self.parent.setblock(self.offset+Vec(8+x,-i,8+z), materials.get('minecraft:air'))
 
     def addchest (self, tier=0, name='', locked=None):
         # Add a chest to the map: this is called after rendering

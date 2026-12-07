@@ -248,18 +248,18 @@ class new:
                             z * max_dungeon // 128 - zoffset)
                 if block in blocks:
                     mat = blocks[block].material
-                    if mat == materials.StonePressurePlate:
+                    if mat == materials.get('minecraft:stone_pressure_plate'):
                         colors[x + z * 128] = 10
                     elif blocks[block].hide is True:
                         colors[x + z * 128] = 0
                     elif blocks[block].blank is True:
                         colors[x + z * 128] = 0
-                    elif mat == materials.Air:
+                    elif mat == materials.get('minecraft:air'):
                         colors[x + z * 128] = 10
-                    elif mat == materials.Spawner:
+                    elif mat == materials.get('minecraft:spawner'):
                         colors[x + z * 128] = 48
-                    elif (mat == materials.Chest or
-                          mat == materials.TrappedChest):
+                    elif (mat == materials.get('minecraft:chest') or
+                          mat == materials.get('minecraft:trapped_chest')):
                         colors[x + z * 128] = 42
                     else:
                         colors[x + z * 128] = 54

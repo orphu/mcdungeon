@@ -70,9 +70,9 @@ class StoneTile(Blank):
     _name = 'stonetile'
     ruin = False
     stonetypes = (
-        (materials.Granite, materials.PolishedGranite),
-        (materials.Diorite, materials.PolishedDiorite),
-        (materials.Andesite, materials.PolishedAndesite)
+        (materials.get('minecraft:granite'), materials.get('minecraft:polished_granite')),
+        (materials.get('minecraft:diorite'), materials.get('minecraft:polished_diorite')),
+        (materials.get('minecraft:andesite'), materials.get('minecraft:polished_andesite'))
     )
 
     def render(self):
@@ -105,21 +105,21 @@ class WoodTile(Blank):
             ):
                 if ((x.x + x.z) & 1 == 1):
                     self.parent.parent.setblock(x + self.parent.loc,
-                                                materials.OakLog)
+                                                materials.get('minecraft:oak_log'))
                 else:
                     self.parent.parent.setblock(x + self.parent.loc,
-                                                materials.OakPlanks)
+                                                materials.get('minecraft:oak_planks'))
 
 
 class MixedWoodTile(Blank):
     _name = 'mixedwoodtile'
     woodtypes = (
-        materials.OakPlanks,
-        materials.SprucePlanks,
-        materials.BirchPlanks,
-        materials.JunglePlanks,
-        materials.AcaciaPlanks,
-        materials.DarkOakPlanks
+        materials.get('minecraft:oak_planks'),
+        materials.get('minecraft:spruce_planks'),
+        materials.get('minecraft:birch_planks'),
+        materials.get('minecraft:jungle_planks'),
+        materials.get('minecraft:acacia_planks'),
+        materials.get('minecraft:dark_oak_planks')
     )
 
     def render(self):
@@ -137,7 +137,7 @@ class MixedWoodTile(Blank):
 class RadialRug(Blank):
     _name = 'radialrug'
     ruin = False
-    mat = materials.WhiteWool
+    mat = materials.get('minecraft:white_wool')
     colors = (
         ('gray', 'light_gray'),
         ('red', 'white'),
@@ -237,12 +237,12 @@ class BrokenRadialRug(RadialRug):
 
 class RadialClay(RadialRug):
     _name = 'radialclay'
-    mat = materials.WhiteTerracotta
+    mat = materials.get('minecraft:white_terracotta')
 
 
 class BrokenRadialClay(RadialRug):
     _name = 'brokenradialclay'
-    mat = materials.WhiteTerracotta
+    mat = materials.get('minecraft:white_terracotta')
     ruin = True
 
 
@@ -261,7 +261,7 @@ class CheckerRug(Blank):
         ('brown', 'green'),
         ('black', 'green'),
     )
-    mat = materials.WhiteWool
+    mat = materials.get('minecraft:white_wool')
 
     def render(self):
         if (utils.sum_points_inside_flat_poly(*self.parent.canvas) <= 4):
@@ -286,13 +286,13 @@ class BrokenCheckerRug(CheckerRug):
 
 class CheckerClay(CheckerRug):
     _name = 'checkerclay'
-    mat = materials.WhiteTerracotta
+    mat = materials.get('minecraft:white_terracotta')
 
 
 class BrokenCheckerClay(CheckerRug):
     _name = 'brokencheckerclay'
     ruin = True
-    mat = materials.WhiteTerracotta
+    mat = materials.get('minecraft:white_terracotta')
 
 
 class DoubleSlab(Blank):
@@ -304,7 +304,7 @@ class DoubleSlab(Blank):
             return
         for x in utils.iterate_points_inside_flat_poly(*self.parent.canvas):
             self.parent.parent.setblock(x + self.parent.loc,
-                                        materials.DoubleSmoothStoneSlab)
+                                        materials.get('minecraft:smooth_stone_slab[type=double]'))
         # Runined
         if (self.ruin):
             self.ruinrender()
@@ -322,17 +322,17 @@ class Mosaic(Blank):
     _name = 'mosaic'
     ruin = False
     colours = (
-        materials.LightBlueGlazedTerracotta,
-        materials.YellowGlazedTerracotta,
-        materials.GrayGlazedTerracotta,
-        materials.LightGrayGlazedTerracotta,
-        materials.CyanGlazedTerracotta,
-        materials.PurpleGlazedTerracotta,
-        materials.BlueGlazedTerracotta,
-        materials.BrownGlazedTerracotta,
-        materials.GreenGlazedTerracotta,
-        materials.RedGlazedTerracotta,
-        materials.BlackGlazedTerracotta
+        materials.get('minecraft:light_blue_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:yellow_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:gray_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:light_gray_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:cyan_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:purple_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:blue_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:brown_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:green_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:red_glazed_terracotta[facing=south]'),
+        materials.get('minecraft:black_glazed_terracotta[facing=south]')
     )
     # Glazed terracotta facings: North, East, South, West
     patterns = (
@@ -395,16 +395,16 @@ class Mud(Blank):
             d = ((Vec2f(x.x, x.z) - c).mag()) / maxd
             n = (pn.noise3((p.x + r) / 4.0, y / 4.0, p.z / 4.0) + 1.0) / 2.0
             if (n >= d + .50):
-                self.parent.parent.setblock(p, materials.Water)
+                self.parent.parent.setblock(p, materials.get('minecraft:water'))
             elif (n >= d + .30):
-                self.parent.parent.setblock(p, materials.SoulSand)
+                self.parent.parent.setblock(p, materials.get('minecraft:soul_sand'))
             elif (n >= d + .20):
                 self.parent.parent.setblock(
-                    p, materials.Farmland, {'moisture': str(random.randint(0, 1))})
+                    p, materials.get('minecraft:farmland'), {'moisture': str(random.randint(0, 1))})
             elif (n >= d + .10):
-                self.parent.parent.setblock(p, materials.Podzol)
+                self.parent.parent.setblock(p, materials.get('minecraft:podzol'))
             elif (n >= d):
-                self.parent.parent.setblock(p, materials.Dirt)
+                self.parent.parent.setblock(p, materials.get('minecraft:dirt'))
 
 
 class Sand(Blank):
@@ -423,23 +423,23 @@ class Sand(Blank):
             d = ((Vec2f(x.x, x.z) - c).mag()) / maxd
             n = (pn.noise3((p.x + r) / 4.0, y / 4.0, p.z / 4.0) + 1.0) / 2.0
             if (n >= d + .20):
-                self.parent.parent.setblock(p, materials.Sand)
+                self.parent.parent.setblock(p, materials.get('minecraft:sand'))
             elif (n >= d + .10):
-                self.parent.parent.setblock(p, materials.Sandstone)
+                self.parent.parent.setblock(p, materials.get('minecraft:sandstone'))
             elif (n >= d):
-                self.parent.parent.setblock(p, materials.Gravel)
+                self.parent.parent.setblock(p, materials.get('minecraft:gravel'))
 
 
 class Bridges(Blank):
     _name = 'bridges'
     sandpit = False
     slabtypes = (
-        materials.OakSlab,
-        materials.SpruceSlab,
-        materials.BirchSlab,
-        materials.JungleSlab,
-        materials.AcaciaSlab,
-        materials.DarkOakSlab
+        materials.get('minecraft:oak_slab'),
+        materials.get('minecraft:spruce_slab'),
+        materials.get('minecraft:birch_slab'),
+        materials.get('minecraft:jungle_slab'),
+        materials.get('minecraft:acacia_slab'),
+        materials.get('minecraft:dark_oak_slab')
     )
 
     def render(self):
@@ -511,7 +511,7 @@ class Bridges(Blank):
         mat = random.choice(self.slabtypes)
         if (self.sandpit is True):
             # Draw the false sand floor
-            mat = materials.Sand
+            mat = materials.get('minecraft:sand')
             c = self.parent.canvasCenter()
             y = self.parent.canvasHeight()
             r = random.randint(1, 1000)
@@ -529,9 +529,9 @@ class Bridges(Blank):
                         y / 4.0,
                         p.z / 4.0) + 1.0) / 2.0
                 if (n >= d + .10):
-                    self.parent.parent.setblock(p, materials.Sand)
+                    self.parent.parent.setblock(p, materials.get('minecraft:sand'))
                 elif (n >= d):
-                    self.parent.parent.setblock(p, materials.Gravel)
+                    self.parent.parent.setblock(p, materials.get('minecraft:gravel'))
                 else:
                     self.parent.parent.setblock(p, materials._floor)
             # Find wire locations
@@ -584,15 +584,15 @@ class Bridges(Blank):
             for p in wires:
                 self.parent.parent.setblock(
                     offset + p.down(1),
-                    materials.Gravel,
+                    materials.get('minecraft:gravel'),
                     lock=True
                 )
                 self.parent.parent.setblock(offset + p,
-                                            materials.Tripwire, hide=True)
+                                            materials.get('minecraft:tripwire'), hide=True)
             # for p in wirehooks:
             #    self.parent.parent.setblock(offset+p[0].down(1), mat)
             #    self.parent.parent.setblock(offset+p[0],
-            #                                materials.TripwireHook, p[1])
+            #                                materials.get('minecraft:tripwire_hook[facing=south]'), p[1])
         # Draw the bridges, if a hallway exists.
         # h0 -> c1
         # h1 -> c2

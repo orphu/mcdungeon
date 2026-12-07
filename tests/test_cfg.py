@@ -53,16 +53,36 @@ def test_shops_load_from_the_folder_listed():
     assert int(out.split()[-1]) > 0
 
 
-def test_unknown_material_says_which_setting(tmp_path):
+def _cfg_with(tmp_path, old, new):
     with open(ROOT + '/configs/default.cfg') as f:
-        text = f.read().replace('\nfloor: stone\n', '\nfloor: Oak Wood Planks\n')
-    path = tmp_path / 'old.cfg'
-    path.write_text(text)
-    code, out = _run('import cfg; cfg.Load(%r)' % str(path))
+        text = f.read()
+    assert old in text
+    path = tmp_path / 'test.cfg'
+    path.write_text(text.replace(old, new))
+    return _run('import cfg; cfg.Load(%r)' % str(path))
+
+
+def test_unknown_material_says_which_setting(tmp_path):
+    # Materials are Minecraft block states, not the old material names.
+    code, out = _cfg_with(tmp_path, '\nfloor: minecraft:stone\n', '\nfloor: Oak Planks\n')
     assert code == 1
     assert 'Traceback' not in out
-    assert "Unknown material 'oak wood planks' for floor" in out
-    # The material's current name works
-    path.write_text(text.replace('\nfloor: Oak Wood Planks\n', '\nfloor: Oak Planks\n'))
-    code, out = _run('import cfg; cfg.Load(%r)' % str(path))
+    assert "Bad block 'oak planks' for floor" in out
+    code, out = _cfg_with(tmp_path, '\nfloor: minecraft:stone\n',
+                          '\nfloor: minecraft:oak_slab[type=sideways]\n')
+    assert code == 1
+    assert "Bad block 'minecraft:oak_slab[type=sideways]' for floor" in out
+    code, out = _cfg_with(tmp_path, '\nwall: meta_stonedungeon\n', '\nwall: meta_marble\n')
+    assert code == 1
+    assert "Unknown meta material 'meta_marble' for wall" in out
+    code, out = _cfg_with(tmp_path, '\nfloor: minecraft:stone\n',
+                          '\nfloor: minecraft:oak_slab[type=top]\n')
     assert code == 0, out
+
+
+def test_unknown_structure_block(tmp_path):
+    code, out = _cfg_with(tmp_path, ' minecraft:wall_torch,', ' Wall Torch,')
+    assert code == 1
+    assert 'Traceback' not in out
+    assert "Bad block 'wall torch' in structures" in out
+

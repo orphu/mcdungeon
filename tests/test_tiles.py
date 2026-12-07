@@ -34,7 +34,7 @@ def test_tiles_are_named_after_real_block_states():
 
 
 def test_best_tile_for_a_state():
-    stairs = materials.OakStairs
+    stairs = materials.get('minecraft:oak_stairs[facing=east]')
     assert tiles.tile(stairs.with_props({'facing': 'east'}), TILES) == 'oak_stairs.png'
     assert (tiles.tile(stairs.with_props({'facing': 'north', 'half': 'top'}), TILES)
             == 'oak_stairs[facing=north,half=top].png')
@@ -43,19 +43,19 @@ def test_best_tile_for_a_state():
             == 'oak_stairs[facing=west,half=bottom].png')
     wire = BlockState.parse('minecraft:redstone_wire[power=12]')
     assert tiles.tile(wire, TILES) == 'redstone_wire[power=12].png'
-    assert tiles.tile(materials.Stone.state, TILES) == 'stone.png'
+    assert tiles.tile(materials.get('minecraft:stone').state, TILES) == 'stone.png'
     assert tiles.tile(BlockState('minecraft:deepslate_bricks'), TILES) is None
 
 
 def test_cells():
-    cell = tiles.cell(materials.Stone)
+    cell = tiles.cell(materials.get('minecraft:stone'))
     assert cell == '<td><img src="d/stone.png" alt="" title="stone"></td>'
     # Brackets in tile names are escaped in the page
+    stairs = materials.get('minecraft:oak_stairs[facing=east]')
     assert 'src="d/oak_stairs%5Bfacing%3Dnorth%2Chalf%3Dtop%5D.png"' in tiles.cell(
-        materials.OakStairs, materials.OakStairs.with_props(
-            {'facing': 'north', 'half': 'top'}))
+        stairs, stairs.with_props({'facing': 'north', 'half': 'top'}))
     # No tile: the map character in the material's colour
-    mat = materials.DeepslateBricks
+    mat = materials.get('minecraft:deepslate_bricks')
     assert tiles.cell(mat) == ('<td class="n" style="color:%s" title="deepslate_bricks">%s</td>'
                                % (materials.HTML_COLORS[mat.color_name], mat.char))
 
@@ -66,10 +66,8 @@ def test_materials_used_by_mcdungeon_mostly_have_tiles():
     used = set()
     for f in glob.glob(os.path.join(ROOT, '*.py')):
         with open(f) as fh:
-            used |= set(re.findall(r'materials\.([A-Z]\w+)', fh.read()))
-    mats = [getattr(materials, u) for u in used
-            if isinstance(getattr(materials, u, None), materials.Material)
-            and not getattr(materials, u)._meta]
+            used |= set(re.findall(r"materials\.get\('([^']+)'\)", fh.read()))
+    mats = [materials.get(u) for u in used]
     with_tile = [m for m in mats if tiles.tile(m.state, TILES)]
     assert len(mats) > 200
     assert len(with_tile) > 0.85 * len(mats)

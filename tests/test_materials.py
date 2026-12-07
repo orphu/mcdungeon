@@ -1,81 +1,65 @@
-import configparser
-import os
 import random
 
 import pytest
 
-from conftest import ROOT
+import conftest  # noqa: F401  (puts the repo on the path)
 import materials
 from mcworld import BlockState, state_id
 
 
-def test_every_material_is_a_valid_state():
-    p = configparser.ConfigParser(strict=False, interpolation=None)
-    p.read(os.path.join(ROOT, 'materials.cfg'))
-    assert len(p.sections()) > 1300
-    for sec in p.sections():
-        BlockState.parse(p.get(sec, 'state'))     # strict: raises if invalid
-    assert materials.num_materials == len(p.sections())
+def test_get_fills_in_defaults_and_caches():
+    stairs = materials.get('minecraft:oak_stairs')
+    full = 'minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]'
+    assert stairs.state == BlockState.parse(full)
+    assert stairs.block == 'minecraft:oak_stairs'
+    # The same state always gives the same material, however it is given.
+    assert materials.get(full) is stairs
+    assert materials.get(BlockState('oak_stairs')) is stairs
+    assert materials.get(state_id(BlockState('oak_stairs'))) is stairs
+    assert materials.get('minecraft:oak_stairs[facing=east]') is not stairs
 
 
-# Materials whose state has properties (plain blocks are covered by
-# test_materials_are_named_after_their_blocks).
-@pytest.mark.parametrize('name,state', [
-    ('SmoothStoneSlab', 'minecraft:smooth_stone_slab[type=bottom,waterlogged=false]'),
-    ('StoneSlab', 'minecraft:stone_slab[type=bottom,waterlogged=false]'),
-    ('CobblestoneStairs', 'minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]'),
-    ('TopStoneBrickSlab', 'minecraft:stone_brick_slab[type=top,waterlogged=false]'),
-    ('OakWallSign', 'minecraft:oak_wall_sign[facing=north,waterlogged=false]'),
-    ('RedstoneTorch', 'minecraft:redstone_torch[lit=true]'),
-    ('UnlitRedstoneTorch', 'minecraft:redstone_torch[lit=false]'),
-    ('SkeletonSkull', 'minecraft:skeleton_skull[powered=false,rotation=0]'),
-    ('PurpleShulkerBox', 'minecraft:purple_shulker_box[facing=up]'),
-    ('DamagedAnvil', 'minecraft:damaged_anvil[facing=north]'),
-    ('LargeFern', 'minecraft:large_fern[half=lower]'),
-    ('WallTorch', 'minecraft:wall_torch[facing=north]'),
-])
-def test_material_states(name, state):
-    assert getattr(materials, name).state == BlockState.parse(state)
+@pytest.mark.parametrize('spec', ['minecraft:no_such_block', 'Oak Planks',
+                                  'minecraft:oak_slab[type=sideways]',
+                                  'minecraft:stone[facing=north]'])
+def test_get_refuses_what_minecraft_does_not_have(spec):
+    with pytest.raises(ValueError):
+        materials.get(spec)
 
 
-# Words in front of a block's name that tell its extra materials apart,
-# from the state they have: Top Oak Slab, Lit Furnace...
-QUALIFIERS = {'top': ('type', 'top'), 'double': ('type', 'double'), 'lit': ('lit', 'true'),
-              'unlit': ('lit', 'false'), 'powered': ('powered', 'true'),
-              'inverted': ('inverted', 'true')}
+def test_every_block_has_a_material():
+    from mcworld.blocks import _BLOCKS
+    for name in _BLOCKS:
+        assert materials.get(name).block == name
 
 
-def test_materials_are_named_after_their_blocks():
-    p = configparser.ConfigParser(strict=False, interpolation=None)
-    p.read(os.path.join(ROOT, 'materials.cfg'))
-    wrong = []
-    for sec in p.sections():
-        state = BlockState.parse(p.get(sec, 'state'))
-        words = sec.lower().split()
-        while words[0] in QUALIFIERS and '_'.join(words) != state.name.split(':')[1]:
-            k, v = QUALIFIERS[words.pop(0)]
-            if state[k] != v:
-                wrong.append((sec, str(state)))
-        if '_'.join(words) != state.name.split(':')[1]:
-            wrong.append((sec, str(state)))
-    assert wrong == []
+def test_map_style():
+    stone = materials.get('minecraft:stone')
+    assert (stone.char, stone.color_name) == ('O', 'GREY')
+    # Some blocks look different in some states.
+    assert materials.get('minecraft:oak_slab[type=top]').char == 'd'
+    assert materials.get('minecraft:oak_slab[type=double]').char == 'D'
+    assert materials.get('minecraft:furnace').color_name == 'DGREY'
+    assert materials.get('minecraft:furnace[lit=true]').color_name == 'RED'
+    # A block with no style is a blank.
+    from mcworld import traits
+    from mcworld.blocks import _BLOCKS
+    unstyled = next(b for b in sorted(_BLOCKS) if b not in traits._STYLES)
+    mat = materials.get(unstyled)
+    assert (mat.char, mat.color_name) == traits.DEFAULT_STYLE
 
 
-def test_lookups():
-    assert materials.materialByName('Stone Bricks') is materials.StoneBricks
-    assert materials.materialByName('no such material') is None
-    assert materials.materialByState(BlockState('stone_bricks')) is materials.StoneBricks
-    # Any state of a block finds a material for that block.
-    wall_torch = BlockState('wall_torch', {'facing': 'south'})
-    assert materials.materialByState(wall_torch).block == 'minecraft:wall_torch'
-    assert materials.materialByState(state_id(wall_torch)).block == 'minecraft:wall_torch'
-
-
-def test_items():
-    assert materials.StoneBricks.item == 'minecraft:stone_bricks'
-    assert materials.WallTorch.item == 'minecraft:torch'
-    assert materials.RedstoneWire.item == 'minecraft:redstone'
-    assert materials.Water.item is None
+def test_tables_name_real_blocks_and_states():
+    from mcworld import traits
+    from mcworld.blocks import known_block
+    for name, style in traits._STYLES.items():
+        assert known_block(name), name
+        assert style['color'] in materials.HTML_COLORS, name
+        for alt in style.get('states', ()):
+            BlockState(name, alt['when'])        # strict: raises if invalid
+            assert alt['color'] in materials.HTML_COLORS, name
+    for name in traits.GROUND_BLOCKS | traits.VINE_BLOCKS:
+        assert known_block(name), name
 
 
 def test_ground_and_vine_sets():
@@ -83,41 +67,41 @@ def test_ground_and_vine_sets():
                    'minecraft:tuff', 'minecraft:mud', 'minecraft:sand'):
         assert ground in materials.heightmap_solids
     assert 'minecraft:oak_leaves' not in materials.heightmap_solids
-    assert materials.Stone in materials.heightmap_solids
+    assert materials.get('minecraft:stone') in materials.heightmap_solids
     assert BlockState('grass_block', {'snowy': 'true'}) in materials.heightmap_solids
     assert state_id(BlockState('stone')) in materials.heightmap_solids
-    assert materials.Stone in materials.vine_solids
-    assert materials.Glass not in materials.vine_solids
+    assert materials.get('minecraft:stone') in materials.vine_solids
+    assert materials.get('minecraft:glass') not in materials.vine_solids
 
 
 def test_air():
     for air in ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'):
         assert materials.is_air(air)
-    assert materials.is_air(materials.Air)
+    assert materials.is_air(materials.get('minecraft:air'))
     assert materials.is_air(0)
-    assert not materials.is_air(materials.Stone)
+    assert not materials.is_air(materials.get('minecraft:stone'))
 
 
 def test_with_props():
-    s = materials.StoneBrickStairs.with_props({'facing': 'west', 'half': 'top'})
+    s = materials.get('minecraft:stone_brick_stairs[facing=east]').with_props({'facing': 'west', 'half': 'top'})
     assert s['facing'] == 'west' and s['half'] == 'top'
-    assert materials.StoneBrickStairs.with_props(None) is materials.StoneBrickStairs.state
+    assert materials.get('minecraft:stone_brick_stairs[facing=east]').with_props(None) is materials.get('minecraft:stone_brick_stairs[facing=east]').state
     with pytest.raises(ValueError):
-        materials.StoneBricks.with_props({'facing': 'west'})
+        materials.get('minecraft:stone_bricks').with_props({'facing': 'west'})
 
 
 def test_coloured():
-    assert materials.coloured(materials.WhiteWool, 'red').block == 'minecraft:red_wool'
-    assert materials.coloured(materials.WhiteWool, 'light_blue').block == 'minecraft:light_blue_wool'
-    assert materials.coloured(materials.WhiteTerracotta, 'black').block == 'minecraft:black_terracotta'
-    banner = materials.coloured(materials.WhiteWallBanner, 'cyan')
+    assert materials.coloured(materials.get('minecraft:white_wool'), 'red').block == 'minecraft:red_wool'
+    assert materials.coloured(materials.get('minecraft:white_wool'), 'light_blue').block == 'minecraft:light_blue_wool'
+    assert materials.coloured(materials.get('minecraft:white_terracotta'), 'black').block == 'minecraft:black_terracotta'
+    banner = materials.coloured(materials.get('minecraft:white_wall_banner'), 'cyan')
     assert banner.block == 'minecraft:cyan_wall_banner'
-    assert materials.coloured(materials.coloured(materials.WhiteWool, 'light_gray'), 'gray').block == \
+    assert materials.coloured(materials.coloured(materials.get('minecraft:white_wool'), 'light_gray'), 'gray').block == \
         'minecraft:gray_wool'
     with pytest.raises(ValueError):
-        materials.coloured(materials.Stone, 'red')
+        materials.coloured(materials.get('minecraft:stone'), 'red')
     with pytest.raises(ValueError):
-        materials.coloured(materials.WhiteWool, 14)
+        materials.coloured(materials.get('minecraft:white_wool'), 14)
 
 
 def test_meta_materials_mix_their_blocks():

@@ -66,13 +66,13 @@ class Blank(object):
                                 if random.randint(1, 100) <= 90:
                                     self.parent.setblock(
                                         q,
-                                        materials.RedstoneWire,
+                                        materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'),
                                         hide=True
                                     )
                                 else:
                                     self.parent.setblock(
                                         q,
-                                        materials.TNT,
+                                        materials.get('minecraft:tnt'),
                                         hide=True
                                     )
                                 continue
@@ -129,14 +129,14 @@ class ArrowTrap(Blank):
         # Materials lookup
         # Default is looking East
         mat = {
-            'RW': [materials.RedstoneWire, None],
-            '*>': [materials.Repeater, {'facing': 'north'}],
-            '<*': [materials.Repeater, {'facing': 'south'}],
-            'C1': [materials.CommandBlock, None],
-            'C2': [materials.CommandBlock, None],
-            '[]': [materials.ChiseledStoneBricks, None],
-            '~P': [materials.StonePressurePlate, None],
-            '~T': [materials.TNT, None],
+            'RW': [materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), None],
+            '*>': [materials.get('minecraft:repeater[facing=south]'), {'facing': 'north'}],
+            '<*': [materials.get('minecraft:repeater[facing=south]'), {'facing': 'south'}],
+            'C1': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C2': [materials.get('minecraft:command_block[facing=down]'), None],
+            '[]': [materials.get('minecraft:chiseled_stone_bricks'), None],
+            '~P': [materials.get('minecraft:stone_pressure_plate'), None],
+            '~T': [materials.get('minecraft:tnt'), None],
         }
 
         # Commands: fire the projectile across the hall from both sides.
@@ -187,7 +187,7 @@ class ArrowTrap(Blank):
         ):
             if (
                 p in self.parent.blocks and
-                self.parent.blocks[p].material == materials.Repeater
+                self.parent.blocks[p].material == materials.get('minecraft:repeater[facing=south]')
             ):
                 props = dict(self.parent.blocks[p].props or {})
                 props['delay'] = str(random.choice((2, 3, 4)))
@@ -217,26 +217,26 @@ class LavaTrap(Blank):
         mat = {
             'CC': [materials._ceiling, None],
             'SF': [materials._subfloor, None],
-            'RW': [materials.RedstoneWire, None],
-            'RB': [materials.RedstoneBlock, None],
-            '-*': [materials.RedstoneWallTorch, {'facing': 'south', 'lit': 'true'}],
-            '*-': [materials.RedstoneWallTorch, {'facing': 'north', 'lit': 'true'}],
-            'P>': [materials.StickyPiston, {'facing': 'south', 'extended': 'true'}],
-            '-|': [materials.PistonHead, {'facing': 'south', 'type': 'sticky'}],
-            '<P': [materials.StickyPiston, {'facing': 'north', 'extended': 'true'}],
-            '|-': [materials.PistonHead, {'facing': 'north', 'type': 'sticky'}],
-            'C1': [materials.CommandBlock, None],
-            'C2': [materials.CommandBlock, None],
-            'C3': [materials.CommandBlock, None],
-            'C4': [materials.CommandBlock, None],
-            'C5': [materials.CommandBlock, None],
-            'C6': [materials.CommandBlock, None],
-            'C7': [materials.CommandBlock, None],
-            'C8': [materials.CommandBlock, None],
-            'PP': [materials.StonePressurePlate, None],
-            'AR': [materials.Air, None],
-            'LA': [materials.Lava, None],
-            'ST': [materials.Stone, None],
+            'RW': [materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), None],
+            'RB': [materials.get('minecraft:redstone_block'), None],
+            '-*': [materials.get('minecraft:redstone_wall_torch'), {'facing': 'south', 'lit': 'true'}],
+            '*-': [materials.get('minecraft:redstone_wall_torch'), {'facing': 'north', 'lit': 'true'}],
+            'P>': [materials.get('minecraft:sticky_piston[facing=down]'), {'facing': 'south', 'extended': 'true'}],
+            '-|': [materials.get('minecraft:piston_head[facing=down]'), {'facing': 'south', 'type': 'sticky'}],
+            '<P': [materials.get('minecraft:sticky_piston[facing=down]'), {'facing': 'north', 'extended': 'true'}],
+            '|-': [materials.get('minecraft:piston_head[facing=down]'), {'facing': 'north', 'type': 'sticky'}],
+            'C1': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C2': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C3': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C4': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C5': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C6': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C7': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C8': [materials.get('minecraft:command_block[facing=down]'), None],
+            'PP': [materials.get('minecraft:stone_pressure_plate'), None],
+            'AR': [materials.get('minecraft:air'), None],
+            'LA': [materials.get('minecraft:lava'), None],
+            'ST': [materials.get('minecraft:stone'), None],
         }
         # Commands that open and close the trap. Offsets are for a hall
         # running East; a hall running South swaps x and z.
@@ -247,7 +247,7 @@ class LavaTrap(Blank):
         else:
             def o(x, y, z):
                 return (x, y, z)
-        stone, redstone = materials.Stone, materials.RedstoneBlock
+        stone, redstone = materials.get('minecraft:stone'), materials.get('minecraft:redstone_block')
         cmds = {
             'C1': commands.fill(o(2, 1, -1), o(far, 1, -1), stone),
             'C2': commands.fill(o(2, 1, 1), o(far, 1, 1), stone),
@@ -315,23 +315,23 @@ class Portcullis(Blank):
             + self.dl * (random.randint(0, max(0, self.length - 7)))
 
         mat = {
-            'RW': [materials.RedstoneWire, None],
-            '^^': [materials.Repeater, {'facing': 'west', 'delay': '4'}],
-            ']]': [materials.OakButton, {'face': 'wall', 'facing': 'south'}],
-            '[[': [materials.OakButton, {'face': 'wall', 'facing': 'north'}],
-            'C1': [materials.CommandBlock, None],
-            'C2': [materials.CommandBlock, None],
-            'oo': [materials.OakFence, None],
-            'C3': [materials.CommandBlock, None],
-            'C4': [materials.CommandBlock, None],
-            'C5': [materials.CommandBlock, None],
-            'C6': [materials.CommandBlock, None],
+            'RW': [materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), None],
+            '^^': [materials.get('minecraft:repeater[facing=south]'), {'facing': 'west', 'delay': '4'}],
+            ']]': [materials.get('minecraft:oak_button[face=ceiling]'), {'face': 'wall', 'facing': 'south'}],
+            '[[': [materials.get('minecraft:oak_button[face=ceiling]'), {'face': 'wall', 'facing': 'north'}],
+            'C1': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C2': [materials.get('minecraft:command_block[facing=down]'), None],
+            'oo': [materials.get('minecraft:oak_fence'), None],
+            'C3': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C4': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C5': [materials.get('minecraft:command_block[facing=down]'), None],
+            'C6': [materials.get('minecraft:command_block[facing=down]'), None],
             'WA': [materials._wall, None],
         }
 
         # Random gate material.
-        gate = random.choice((materials.OakFence, materials.NetherBrickFence,
-                              materials.IronBars, materials.CobblestoneWall))
+        gate = random.choice((materials.get('minecraft:oak_fence'), materials.get('minecraft:nether_brick_fence'),
+                              materials.get('minecraft:iron_bars'), materials.get('minecraft:cobblestone_wall[up=false]')))
         mat['oo'][0] = gate
 
         # Commands that raise and drop the gate. Offsets are for a hall
@@ -342,12 +342,12 @@ class Portcullis(Blank):
             'C2': commands.playsound('minecraft:block.piston.extend', target='@p', volume=10),
             'C3': commands.fill((-2, 2, 2), (-2, 2, last), gate.block),
             'C4': commands.fill((-2, 0, 2), (-2, 0, last), gate.block),
-            'C5': commands.fill((-2, 1, -2), (-2, 1, -last), materials.Air),
+            'C5': commands.fill((-2, 1, -2), (-2, 1, -last), materials.get('minecraft:air')),
         }
         if self.direction == dirs.S:
             cmds['C3'] = commands.fill((2, 2, -2), (last, 2, -2), gate.block)
             cmds['C4'] = commands.fill((2, 0, -2), (last, 0, -2), gate.block)
-            cmds['C5'] = commands.fill((-2, 1, -2), (-last, 1, -2), materials.Air)
+            cmds['C5'] = commands.fill((-2, 1, -2), (-last, 1, -2), materials.get('minecraft:air'))
 
         tmpl = [[
             ['XX', 'XX', 'RW', 'XX', 'XX', 'XX', 'RW', 'XX', 'XX'],

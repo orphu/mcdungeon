@@ -163,7 +163,7 @@ class Basic(Blank):
         height = self.size.y * self.parent.room_height - 2
         # Air space
         for x in self.air_func(self.c1.up(1), self.c3.up(height - 1)):
-            self.parent.setblock(x, materials.Air)
+            self.parent.setblock(x, materials.get('minecraft:air'))
         # Floor
         for x in self.floor_func(self.c1, self.c3):
             self.parent.setblock(x, materials._floor)
@@ -448,7 +448,7 @@ class GreatHallNS(Basic):
         height = self.size.y * self.parent.room_height - 2
         # Air space
         for x in self.air_func(self.c1, self.c3.up(height)):
-            self.parent.setblock(x, materials.Air)
+            self.parent.setblock(x, materials.get('minecraft:air'))
         # Floor
         for x in self.floor_func(self.c1, self.c3):
             self.parent.setblock(x, materials._floor)
@@ -469,15 +469,15 @@ class GreatHallNS(Basic):
             self.parent.setblock(x, materials._subfloor)
         # balcony
         mat = random.choice(
-            ((materials.CobblestoneSlab,
+            ((materials.get('minecraft:cobblestone_slab'),
               materials.meta_mossycobble,
               materials.meta_mossycobblewall),
-             (materials.StoneBrickSlab,
-                materials.StoneBricks,
-                materials.IronBars),
-                (materials.OakSlab,
-                 materials.OakPlanks,
-                 materials.OakFence)))
+             (materials.get('minecraft:stone_brick_slab'),
+                materials.get('minecraft:stone_bricks'),
+                materials.get('minecraft:iron_bars')),
+                (materials.get('minecraft:oak_slab'),
+                 materials.get('minecraft:oak_planks'),
+                 materials.get('minecraft:oak_fence'))))
         for p in iterate_four_walls(self.c1 + Vec(1, -6, 1),
                                     self.c3 + Vec(-1, -6, -1), 0):
             self.parent.setblock(p, mat[0])
@@ -492,11 +492,11 @@ class GreatHallNS(Basic):
             self.parent.setblock(p, mat[2])
         # Columns
         mat = random.choice((
-            (materials.StoneBricks, materials.ChiseledStoneBricks),
-            (materials.meta_mossycobble, materials.StoneBricks),
-            (materials.meta_mossystonebrick, materials.ChiseledStoneBricks),
-            (materials.DoubleSmoothStoneSlab, materials.DoubleSmoothStoneSlab),
-            (materials.meta_stonedungeon, materials.DoubleSmoothStoneSlab),
+            (materials.get('minecraft:stone_bricks'), materials.get('minecraft:chiseled_stone_bricks')),
+            (materials.meta_mossycobble, materials.get('minecraft:stone_bricks')),
+            (materials.meta_mossystonebrick, materials.get('minecraft:chiseled_stone_bricks')),
+            (materials.get('minecraft:smooth_stone_slab[type=double]'), materials.get('minecraft:smooth_stone_slab[type=double]')),
+            (materials.meta_stonedungeon, materials.get('minecraft:smooth_stone_slab[type=double]')),
             (materials.meta_mossycobblewall, materials.meta_mossycobble)
         ))
         for n in range(0, 26, 3):
@@ -515,8 +515,8 @@ class GreatHallNS(Basic):
         # Type A
         if (random.randint(1, 100) <= 50):
             mat = random.choice((
-                materials.OakFence,
-                materials.IronBars
+                materials.get('minecraft:oak_fence'),
+                materials.get('minecraft:iron_bars')
             ))
             s = self.parent.room_size - 1
             for x in range(self.size.x):
@@ -530,8 +530,8 @@ class GreatHallNS(Basic):
                     for q in iterate_cube(p + Vec(-1, 0, -1), p + Vec(1, 0, 1)):
                         self.parent.setblock(q, mat)
                     if (random.randint(1, 100) <= 33):
-                        self.parent.setblock(p, materials.Torch)
-                    self.parent.setblock(p.down(1), materials.OakFence)
+                        self.parent.setblock(p, materials.get('minecraft:torch'))
+                    self.parent.setblock(p.down(1), materials.get('minecraft:oak_fence'))
         # Type B - Hanging pendant
         else:
             s = self.parent.room_size - 1
@@ -540,27 +540,27 @@ class GreatHallNS(Basic):
                     p = self.c1 + Vec(x * s + s // 2 + random.randint(0, 1),
                                       -height + 1,
                                       z * s + s // 2 + random.randint(0, 1))
-                    self.parent.setblock(p, materials.OakFence)
-                    self.parent.setblock(p.down(1), materials.OakFence)
-                    self.parent.setblock(p.down(2), materials.Piston, {'facing': 'up'})
-                    self.parent.setblock(p.down(3), materials.SeaLantern)
-                    self.parent.setblock(p.down(4), materials.Piston)
-                    self.parent.setblock(p.down(5), materials.OakFence)
+                    self.parent.setblock(p, materials.get('minecraft:oak_fence'))
+                    self.parent.setblock(p.down(1), materials.get('minecraft:oak_fence'))
+                    self.parent.setblock(p.down(2), materials.get('minecraft:piston[facing=down]'), {'facing': 'up'})
+                    self.parent.setblock(p.down(3), materials.get('minecraft:sea_lantern'))
+                    self.parent.setblock(p.down(4), materials.get('minecraft:piston[facing=down]'))
+                    self.parent.setblock(p.down(5), materials.get('minecraft:oak_fence'))
                     p = p.down(3)
                     self.parent.setblock(p.n(1),
-                                         materials.OakTrapdoor,
+                                         materials.get('minecraft:oak_trapdoor'),
                                          blockprops.trapdoor(blockprops.NORTH, open_=True),
                                          hide=True)
                     self.parent.setblock(p.s(1),
-                                         materials.OakTrapdoor,
+                                         materials.get('minecraft:oak_trapdoor'),
                                          blockprops.trapdoor(blockprops.SOUTH, open_=True),
                                          hide=True)
                     self.parent.setblock(p.e(1),
-                                         materials.OakTrapdoor,
+                                         materials.get('minecraft:oak_trapdoor'),
                                          blockprops.trapdoor(blockprops.EAST, open_=True),
                                          hide=True)
                     self.parent.setblock(p.w(1),
-                                         materials.OakTrapdoor,
+                                         materials.get('minecraft:oak_trapdoor'),
                                          blockprops.trapdoor(blockprops.WEST, open_=True),
                                          hide=True)
 
@@ -579,19 +579,19 @@ class GreatHallNS(Basic):
             count = 0
             perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
-                    self.parent.blocks[p].material != materials.Air):
+                    self.parent.blocks[p].material != materials.get('minecraft:air')):
                 continue
             for q in (Vec(1, 0, 0), Vec(-1, 0, 0),
                       Vec(0, 1, 0), Vec(0, -1, 0),
                       Vec(0, 0, 1), Vec(0, 0, -1)):
                 if (p + q in self.parent.blocks and
-                        self.parent.blocks[p + q].material != materials.Air and
+                        self.parent.blocks[p + q].material != materials.get('minecraft:air') and
                         random.randint(1, 100) <= perc):
                     count += 1
             if count >= 3:
                 webs[p] = True
         for p, q in list(webs.items()):
-            self.parent.setblock(p, materials.Cobweb)
+            self.parent.setblock(p, materials.get('minecraft:cobweb'))
 
 
 class GreatHallEW(GreatHallNS):
@@ -705,11 +705,11 @@ class CellBlock(Basic2x2):
                     doffset = Vec(0, 0, 2)
                     dfacing = blockprops.SOUTH
                 self.parent.setblock(ss + doffset,
-                                     materials.IronDoor,
+                                     materials.get('minecraft:iron_door[facing=east,hinge=right]'),
                                      blockprops.door(dfacing, False, 'left',
                                                      True))
                 self.parent.setblock(ss + doffset.up(1),
-                                     materials.IronDoor,
+                                     materials.get('minecraft:iron_door[facing=east,hinge=right]'),
                                      blockprops.door(dfacing, True, 'left',
                                                      True))
                 self.parent.setblock(ss + doffset.up(2),
@@ -720,7 +720,7 @@ class CellBlock(Basic2x2):
                 cp = ss + doffset + Vec(-3, 0, 0)
                 if p.x > 1:
                     cp = ss + doffset + Vec(3, 0, 0)
-                self.parent.setblock(cp, materials.Chest)
+                self.parent.setblock(cp, materials.get('minecraft:chest'))
                 self.parent.addchest(cp)
             # Extra spawners becuase I'm a bastard.
             elif (random.randint(1, 100) <= spawner_rate):
@@ -728,7 +728,7 @@ class CellBlock(Basic2x2):
                 cp = ss + doffset + Vec(-3, 0, 0)
                 if p.x > 1:
                     cp = ss + doffset + Vec(3, 0, 0)
-                self.parent.setblock(cp, materials.Spawner)
+                self.parent.setblock(cp, materials.get('minecraft:spawner'))
                 self.parent.addspawner(cp)
 
         # A central dais with a slab step around it.
@@ -736,10 +736,10 @@ class CellBlock(Basic2x2):
         for p in iterate_cube(self.c1 + Vec(10, -1, 10),
                               self.c3 - Vec(10, 1, 10)):
             self.parent.setblock(p, materials._floor)
-            self.parent.setblock(p.down(1), materials.Air, lock=True)
+            self.parent.setblock(p.down(1), materials.get('minecraft:air'), lock=True)
         for p in iterate_four_walls(self.c1 + Vec(10, -1, 10),
                                     self.c3 - Vec(10, 1, 10), 0):
-            self.parent.setblock(p, materials.SmoothStoneSlab)
+            self.parent.setblock(p, materials.get('minecraft:smooth_stone_slab'))
         # Redstone triggers under the plates
         # Build a lookup table for the combo lock
         # True == on (plate depressed)
@@ -760,24 +760,24 @@ class CellBlock(Basic2x2):
             if ((p.x + p.z) % 2 == 0):
                 if cbits[str(bit)]:
                     charge = 15
-                    torch = materials.RedstoneWallTorch
+                    torch = materials.get('minecraft:redstone_wall_torch')
                     torch_props = {'facing': blockprops.EAST, 'lit': 'true'}
-                    repeater = materials.PoweredRepeater
+                    repeater = materials.get('minecraft:repeater[facing=south,powered=true]')
                     ctext2 = 'X ' + ctext2
                 else:
                     charge = 0
-                    torch = materials.RedstoneWire
+                    torch = materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]')
                     torch_props = {'power': '1'}
-                    repeater = materials.Repeater
+                    repeater = materials.get('minecraft:repeater[facing=south]')
                     ctext2 = 'O ' + ctext2
                 self.parent.setblock(p.up(1),
-                                     materials.RedstoneWire, lock=True)
+                                     materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), lock=True)
                 self.parent.setblock(p.e(1),
                                      torch, torch_props, lock=True)
                 self.parent.setblock(p.e(2),
                                      repeater, {'facing': blockprops.WEST}, lock=True)
                 self.parent.setblock(p.e(3),
-                                     materials.RedstoneWire,
+                                     materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'),
                                      {'power': str(charge)}, lock=True)
                 bit += 2
         # North
@@ -787,28 +787,28 @@ class CellBlock(Basic2x2):
             if ((p.x + p.z) % 2 == 0):
                 if cbits[str(bit)]:
                     charge = 15
-                    torch = materials.RedstoneWallTorch
+                    torch = materials.get('minecraft:redstone_wall_torch')
                     torch_props = {'facing': blockprops.WEST, 'lit': 'true'}
-                    repeater = materials.PoweredRepeater
+                    repeater = materials.get('minecraft:repeater[facing=south,powered=true]')
                     ctext1 = 'X ' + ctext1
                 else:
                     charge = 0
-                    torch = materials.RedstoneWire
+                    torch = materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]')
                     torch_props = {'power': '2'}
-                    repeater = materials.Repeater
+                    repeater = materials.get('minecraft:repeater[facing=south]')
                     ctext1 = 'O ' + ctext1
                 self.parent.setblock(p.up(1),
-                                     materials.RedstoneWire, POWER15,
+                                     materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15,
                                      lock=True)
                 self.parent.setblock(p.w(1),
                                      torch, torch_props, lock=True)
                 self.parent.setblock(p.w(2),
                                      repeater, {'facing': blockprops.EAST}, lock=True)
                 self.parent.setblock(p.w(3),
-                                     materials.RedstoneWire,
+                                     materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'),
                                      {'power': str(charge)}, lock=True)
                 bit += 2
-        self.parent.setblock(self.c1 + Vec(7, -2, 12), materials.OakWallSign,
+        self.parent.setblock(self.c1 + Vec(7, -2, 12), materials.get('minecraft:oak_wall_sign'),
                              {'facing': blockprops.EAST})
         self.parent.addsign(self.c1 + Vec(7, -2, 12),
                             '--==+==--',
@@ -826,124 +826,124 @@ class CellBlock(Basic2x2):
         # Inner bus
         for p in iterate_four_walls(self.c1 + Vec(9, 1, 9),
                                     self.c3 - Vec(9, -1, 9), 0):
-            self.parent.setblock(p, materials.RedstoneWire, POWER15, lock=True)
+            self.parent.setblock(p, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
         self.parent.setblock(self.c1 + Vec(10, 1, 18),
-                             materials.Repeater, {'facing': blockprops.WEST},
+                             materials.get('minecraft:repeater[facing=south]'), {'facing': blockprops.WEST},
                              lock=True)
         self.parent.setblock(self.c3 - Vec(10, -1, 18),
-                             materials.Repeater, {'facing': blockprops.EAST},
+                             materials.get('minecraft:repeater[facing=south]'), {'facing': blockprops.EAST},
                              lock=True)
         # East / West Bus
         for p in iterate_cube(self.c1 + Vec(6, 1, 6), self.c4 + Vec(6, 1, -6)):
-            self.parent.setblock(p, materials.RedstoneWire, POWER15, lock=True)
-            self.parent.setblock(p.e(15), materials.RedstoneWire, POWER15,
+            self.parent.setblock(p, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
+            self.parent.setblock(p.e(15), materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15,
                                  lock=True)
         for p in iterate_cube(Vec(7, 1, 7), Vec(12, 1, 7)):
             q = self.c1 + p
-            self.parent.setblock(q, materials.RedstoneWire, POWER15, lock=True)
-            self.parent.setblock(q.e(8), materials.RedstoneWire, POWER15,
+            self.parent.setblock(q, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
+            self.parent.setblock(q.e(8), materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15,
                                  lock=True)
             q = self.c4 + Vec(p.x, p.y, -p.z)
-            self.parent.setblock(q, materials.RedstoneWire, POWER15, lock=True)
-            self.parent.setblock(q.e(8), materials.RedstoneWire, POWER15,
+            self.parent.setblock(q, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
+            self.parent.setblock(q.e(8), materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15,
                                  lock=True)
         for p in [Vec(6, 0, 6), Vec(6, 0, 8), Vec(12, 0, 6)]:
             q = self.c1 + p
-            self.parent.setblock(q, materials.Air, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:air'), lock=True)
             q = self.c2 + Vec(-p.x, p.y, p.z)
-            self.parent.setblock(q, materials.Air, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:air'), lock=True)
             q = self.c3 + Vec(-p.x, p.y, -p.z)
-            self.parent.setblock(q, materials.Air, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:air'), lock=True)
             q = self.c4 + Vec(p.x, p.y, -p.z)
-            self.parent.setblock(q, materials.Air, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:air'), lock=True)
         for p in [Vec(6, 0, 5), Vec(6, 0, 9), Vec(12, 0, 5), Vec(12, 1, 6)]:
             q = self.c1 + p
-            self.parent.setblock(q, materials.RedstoneWire, POWER15, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
             self.parent.setblock(q.down(1), materials._ceiling, lock=True)
             q = self.c2 + Vec(-p.x, p.y, p.z)
-            self.parent.setblock(q, materials.RedstoneWire, POWER15, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
             self.parent.setblock(q.down(1), materials._ceiling, lock=True)
             q = self.c3 + Vec(-p.x, p.y, -p.z)
-            self.parent.setblock(q, materials.RedstoneWire, POWER15, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
             self.parent.setblock(q.down(1), materials._ceiling, lock=True)
             q = self.c4 + Vec(p.x, p.y, -p.z)
-            self.parent.setblock(q, materials.RedstoneWire, POWER15, lock=True)
+            self.parent.setblock(q, materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
             self.parent.setblock(q.down(1), materials._ceiling, lock=True)
         self.parent.setblock(self.c1 + Vec(6, 1, 10),
-                             materials.PoweredRepeater, {'facing': blockprops.SOUTH},
+                             materials.get('minecraft:repeater[facing=south,powered=true]'), {'facing': blockprops.SOUTH},
                              lock=True)
         self.parent.setblock(self.c1 + Vec(6, 1, 17),
-                             materials.PoweredRepeater, {'facing': blockprops.NORTH},
+                             materials.get('minecraft:repeater[facing=south,powered=true]'), {'facing': blockprops.NORTH},
                              lock=True)
         self.parent.setblock(self.c1 + Vec(21, 1, 10),
-                             materials.PoweredRepeater, {'facing': blockprops.SOUTH},
+                             materials.get('minecraft:repeater[facing=south,powered=true]'), {'facing': blockprops.SOUTH},
                              lock=True)
         self.parent.setblock(self.c1 + Vec(21, 1, 17),
-                             materials.PoweredRepeater, {'facing': blockprops.NORTH},
+                             materials.get('minecraft:repeater[facing=south,powered=true]'), {'facing': blockprops.NORTH},
                              lock=True)
         self.parent.setblock(self.c1 + Vec(8, 1, 13),
-                             materials.PoweredRepeater, {'facing': blockprops.EAST},
+                             materials.get('minecraft:repeater[facing=south,powered=true]'), {'facing': blockprops.EAST},
                              lock=True)
         self.parent.setblock(self.c1 + Vec(19, 1, 14),
-                             materials.PoweredRepeater, {'facing': blockprops.WEST},
+                             materials.get('minecraft:repeater[facing=south,powered=true]'), {'facing': blockprops.WEST},
                              lock=True)
         self.parent.setblock(self.c1 + Vec(7, 1, 13),
-                             materials.RedstoneWire, POWER15, lock=True)
+                             materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
         self.parent.setblock(self.c1 + Vec(20, 1, 14),
-                             materials.RedstoneWire, POWER15, lock=True)
+                             materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), POWER15, lock=True)
         # Wooden pressure plates
         for p in iterate_cube(self.c1 + Vec(13, -2, 11),
                               self.c3 - Vec(13, 2, 11)):
             if ((p.x + p.z) % 2 == 0):
                 self.parent.setblock(p,
-                                     materials.OakPressurePlate)
+                                     materials.get('minecraft:oak_pressure_plate'))
         # Torches
         for p in [self.c1 + Vec(11, -2, 11), self.c2 + Vec(-11, -2, 11),
                   self.c3 + Vec(-11, -2, -11), self.c4 + Vec(11, -2, -11)]:
-            self.parent.setblock(p, materials.OakFence)
-            self.parent.setblock(p.up(1), materials.Torch)
+            self.parent.setblock(p, materials.get('minecraft:oak_fence'))
+            self.parent.setblock(p.up(1), materials.get('minecraft:torch'))
         # Zelda tune
         # 13,12,9,3,2,10,14,18
         self.parent.setblock(self.c1 + Vec(5, 1, 19),
-                             materials.PoweredRepeater,
+                             materials.get('minecraft:repeater[facing=south,powered=true]'),
                              {'facing': blockprops.EAST, 'delay': '4'}, lock=True)
         self.parent.setblock(self.c1 + Vec(3, 1, 19),
-                             materials.RedstoneWallTorch,
+                             materials.get('minecraft:redstone_wall_torch'),
                              {'facing': blockprops.WEST, 'lit': 'true'}, lock=True)
         self.parent.setblock(self.c1 + Vec(2, 1, 19),
-                             materials.RedstoneWire, lock=True)
+                             materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), lock=True)
         self.parent.setblock(self.c1 + Vec(1, 1, 18),
-                             materials.RedstoneWire, lock=True)
+                             materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), lock=True)
         for p in iterate_cube(self.c1 + Vec(2, 1, 19), self.c1 + Vec(2, 1, 2)):
             self.parent.setblock(p,
-                                 materials.RedstoneWire, lock=True)
+                                 materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), lock=True)
         for p in iterate_cube(self.c1 + Vec(2, 1, 17), self.c1 + Vec(2, 1, 9)):
             if (p.z % 2 == 1):
                 self.parent.setblock(
                     p,
-                    materials.Repeater,
+                    materials.get('minecraft:repeater[facing=south]'),
                     {'facing': blockprops.SOUTH, 'delay': '2'},
                     lock=True)
                 self.parent.setblock(p + Vec(-1, 0, -1),
-                                     materials.RedstoneWire, lock=True)
+                                     materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), lock=True)
         self.parent.setblock(self.c1 + Vec(2, 1, 3),
-                             materials.Repeater,
+                             materials.get('minecraft:repeater[facing=south]'),
                              {'facing': blockprops.SOUTH, 'delay': '2'}, lock=True)
         self.parent.setblock(self.c1 + Vec(1, 1, 2),
-                             materials.RedstoneWire, lock=True)
+                             materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), lock=True)
         self.parent.setblock(self.c1 + Vec(2, 1, 5),
-                             materials.Repeater,
+                             materials.get('minecraft:repeater[facing=south]'),
                              {'facing': blockprops.SOUTH, 'delay': '2'}, lock=True)
         self.parent.setblock(self.c1 + Vec(1, 1, 4),
-                             materials.RedstoneWire, lock=True)
+                             materials.get('minecraft:redstone_wire[east=side,north=side,south=side,west=side]'), lock=True)
         for z, p in [(18, 13), (16, 12), (14, 9), (12, 3), (10, 2), (8, 10), (4, 14), (2, 18)]:
             self.parent.setblock(self.c1 + Vec(0, 2, z),
-                                 materials.Dirt, lock=True, hide=True)
+                                 materials.get('minecraft:dirt'), lock=True, hide=True)
             self.parent.setblock(self.c1 + Vec(0, 1, z),
-                                 materials.NoteBlock, lock=True)
+                                 materials.get('minecraft:note_block'), lock=True)
             self.parent.addnoteblock(self.c1 + Vec(0, 1, z), p)
             self.parent.setblock(self.c1 + Vec(0, 0, z),
-                                 materials.Air, lock=True)
+                                 materials.get('minecraft:air'), lock=True)
 
 
 class ThroneRoom(Basic):
@@ -1007,18 +1007,18 @@ class ThroneRoom(Basic):
 
         # Column materials
         cmat = random.choice([
-            [materials.ChiseledSandstone, materials.SandstoneSlab],
-            [materials.ChiseledRedSandstone, materials.RedSandstoneSlab],
-            [materials.meta_mossycobble, materials.CobblestoneSlab],
-            [materials.NetherBricks, materials.NetherBrickSlab],
-            [materials.Prismarine, materials.CobblestoneSlab],
-            [materials.PrismarineBricks, materials.CobblestoneSlab],
-            [materials.DarkPrismarine, materials.CobblestoneSlab],
-            [materials.Stone, materials.SmoothStoneSlab],
-            [materials.PurpurPillar, materials.PurpurSlab],
-            [materials.PurpurBlock, materials.PurpurSlab],
-            [materials.ChiseledQuartzBlock, materials.QuartzSlab],
-            [materials.QuartzPillar, materials.QuartzSlab],
+            [materials.get('minecraft:chiseled_sandstone'), materials.get('minecraft:sandstone_slab')],
+            [materials.get('minecraft:chiseled_red_sandstone'), materials.get('minecraft:red_sandstone_slab')],
+            [materials.meta_mossycobble, materials.get('minecraft:cobblestone_slab')],
+            [materials.get('minecraft:nether_bricks'), materials.get('minecraft:nether_brick_slab')],
+            [materials.get('minecraft:prismarine'), materials.get('minecraft:cobblestone_slab')],
+            [materials.get('minecraft:prismarine_bricks'), materials.get('minecraft:cobblestone_slab')],
+            [materials.get('minecraft:dark_prismarine'), materials.get('minecraft:cobblestone_slab')],
+            [materials.get('minecraft:stone'), materials.get('minecraft:smooth_stone_slab')],
+            [materials.get('minecraft:purpur_pillar'), materials.get('minecraft:purpur_slab')],
+            [materials.get('minecraft:purpur_block'), materials.get('minecraft:purpur_slab')],
+            [materials.get('minecraft:chiseled_quartz_block'), materials.get('minecraft:quartz_slab')],
+            [materials.get('minecraft:quartz_pillar'), materials.get('minecraft:quartz_slab')],
         ])
 
         # Decoration colors
@@ -1028,59 +1028,59 @@ class ThroneRoom(Basic):
         # rug color 2 (outer),
         dmat = random.choice([
             [
-                materials.RedWool,
-                materials.YellowWool,
-                materials.RedCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:red_wool'),
+                materials.get('minecraft:yellow_wool'),
+                materials.get('minecraft:red_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.RedWool,
-                materials.LightGrayWool,
-                materials.RedCarpet,
-                materials.LightGrayCarpet,
+                materials.get('minecraft:red_wool'),
+                materials.get('minecraft:light_gray_wool'),
+                materials.get('minecraft:red_carpet'),
+                materials.get('minecraft:light_gray_carpet'),
             ],
             [
-                materials.BlueWool,
-                materials.YellowWool,
-                materials.BlueCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:blue_wool'),
+                materials.get('minecraft:yellow_wool'),
+                materials.get('minecraft:blue_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.GreenWool,
-                materials.YellowWool,
-                materials.GreenCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:green_wool'),
+                materials.get('minecraft:yellow_wool'),
+                materials.get('minecraft:green_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.GreenWool,
-                materials.BlackWool,
-                materials.GreenCarpet,
-                materials.BlackCarpet,
+                materials.get('minecraft:green_wool'),
+                materials.get('minecraft:black_wool'),
+                materials.get('minecraft:green_carpet'),
+                materials.get('minecraft:black_carpet'),
             ],
             [
-                materials.PurpleWool,
-                materials.YellowWool,
-                materials.PurpleCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:purple_wool'),
+                materials.get('minecraft:yellow_wool'),
+                materials.get('minecraft:purple_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.CyanWool,
-                materials.YellowWool,
-                materials.CyanCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:cyan_wool'),
+                materials.get('minecraft:yellow_wool'),
+                materials.get('minecraft:cyan_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.LightBlueWool,
-                materials.LightGrayWool,
-                materials.LightBlueCarpet,
-                materials.LightGrayCarpet,
+                materials.get('minecraft:light_blue_wool'),
+                materials.get('minecraft:light_gray_wool'),
+                materials.get('minecraft:light_blue_carpet'),
+                materials.get('minecraft:light_gray_carpet'),
             ]
         ])
 
         # Basic room
         # Air space
         for p in iterate_cube(o, o + Vec(sx - 1, sy - 1, sz - 1)):
-            sb(p, materials.Air)
+            sb(p, materials.get('minecraft:air'))
         # Walls
         for p in iterate_four_walls(o, o + Vec(sx - 1, 0, sz - 1), -sy + 1):
             sb(p, materials._wall)
@@ -1091,19 +1091,19 @@ class ThroneRoom(Basic):
 
         # Wooden balcony
         for p in iterate_cube(Vec(1, 4, 1), Vec(3, 4, 9)):
-            ssb(p, materials.OakPlanks)
+            ssb(p, materials.get('minecraft:oak_planks'))
         for p in iterate_cube(Vec(1, 4, 1), Vec(5, 4, 3)):
-            ssb(p, materials.OakPlanks)
+            ssb(p, materials.get('minecraft:oak_planks'))
         for p in iterate_cube(Vec(1, 4, 1), Vec(2, 4, 8)):
-            ssb(p, materials.OakSlab)
+            ssb(p, materials.get('minecraft:oak_slab'))
         for p in iterate_cube(Vec(1, 4, 1), Vec(5, 4, 2)):
-            ssb(p, materials.OakSlab)
+            ssb(p, materials.get('minecraft:oak_slab'))
         for p in iterate_cube(Vec(1, 3, 9), Vec(2, 3, 9)):
-            ssb(p, materials.OakFence)
+            ssb(p, materials.get('minecraft:oak_fence'))
         for p in iterate_cube(Vec(4, 3, 3), Vec(5, 3, 3)):
-            ssb(p, materials.OakFence)
+            ssb(p, materials.get('minecraft:oak_fence'))
         for p in iterate_cube(Vec(3, 3, 3), Vec(3, 3, 9)):
-            ssb(p, materials.OakFence)
+            ssb(p, materials.get('minecraft:oak_fence'))
 
         # Entry stairs
         for x in range(6):
@@ -1111,12 +1111,12 @@ class ThroneRoom(Basic):
             ssb(Vec(7, 5 + x, 1 + x), materials.meta_mossycobble)
             ssb(Vec(6, 5 + x, 2 + x), materials.meta_mossycobble)
             ssb(Vec(7, 5 + x, 2 + x), materials.meta_mossycobble)
-            ssb(Vec(6, 5 + x, 3 + x), materials.CobblestoneStairs, blockprops.stairs(blockprops.NORTH))
-            ssb(Vec(7, 5 + x, 3 + x), materials.CobblestoneStairs, blockprops.stairs(blockprops.NORTH))
+            ssb(Vec(6, 5 + x, 3 + x), materials.get('minecraft:cobblestone_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
+            ssb(Vec(7, 5 + x, 3 + x), materials.get('minecraft:cobblestone_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
         # Skip this is ther is no door to the West
         if self.parent.halls[pos.x][pos.y][pos.z][0] == 1:
             for p in iterate_cube(Vec(6, 4, 1), Vec(7, 4, 1)):
-                ssb(p, materials.CobblestoneStairs, blockprops.stairs(blockprops.NORTH))
+                ssb(p, materials.get('minecraft:cobblestone_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
 
         # Columns
         for i in range(6):
@@ -1133,34 +1133,34 @@ class ThroneRoom(Basic):
             ssb(p, dmat[3])
         for x in range(20):
             p = Vec(random.randint(6, 9), 10, random.randint(9, 25))
-            sb(o + p, materials.Air)
+            sb(o + p, materials.get('minecraft:air'))
 
         # Throne
         # Stairs
         for x in range(3):
-            ssb(Vec(7, 10 - x, 24 + x), materials.CobblestoneStairs, blockprops.stairs(blockprops.SOUTH))
+            ssb(Vec(7, 10 - x, 24 + x), materials.get('minecraft:cobblestone_stairs[facing=east]'), blockprops.stairs(blockprops.SOUTH))
             ssb(Vec(7, 10 - x, 25 + x), materials.meta_mossycobble)
             ssb(Vec(7, 10 - x, 26 + x), materials.meta_mossycobble)
         # Platform
         for p in iterate_cube(Vec(6, 8, 27), Vec(7, 10, 27)):
-            ssb(p, materials.Bedrock)
+            ssb(p, materials.get('minecraft:bedrock'))
         for p in iterate_cube(Vec(5, 8, 28), Vec(7, 10, 29)):
-            ssb(p, materials.Bedrock)
+            ssb(p, materials.get('minecraft:bedrock'))
         # Lava bucket
         ssb(Vec(6, 10, 30), materials.meta_mossycobble)
         ssb(Vec(6, 9, 30), materials.meta_mossycobble)
-        ssb(Vec(7, 11, 30), materials.Lava)
+        ssb(Vec(7, 11, 30), materials.get('minecraft:lava'))
         # The throne
-        ssb(Vec(7, 7, 29), materials.OakPlanks)
-        ssb(Vec(7, 6, 29), materials.OakPlanks)
-        sb(o + Vec(7, 7, 28), materials.OakStairs, blockprops.stairs(blockprops.WEST))
-        sb(o + Vec(8, 7, 28), materials.OakStairs, blockprops.stairs(blockprops.EAST))
-        sb(o + Vec(6, 6, 29), materials.RedstoneWallTorch,
+        ssb(Vec(7, 7, 29), materials.get('minecraft:oak_planks'))
+        ssb(Vec(7, 6, 29), materials.get('minecraft:oak_planks'))
+        sb(o + Vec(7, 7, 28), materials.get('minecraft:oak_stairs[facing=east]'), blockprops.stairs(blockprops.WEST))
+        sb(o + Vec(8, 7, 28), materials.get('minecraft:oak_stairs[facing=east]'), blockprops.stairs(blockprops.EAST))
+        sb(o + Vec(6, 6, 29), materials.get('minecraft:redstone_wall_torch'),
            {'facing': blockprops.WEST, 'lit': 'true'})
-        sb(o + Vec(9, 6, 29), materials.RedstoneWallTorch,
+        sb(o + Vec(9, 6, 29), materials.get('minecraft:redstone_wall_torch'),
            {'facing': blockprops.EAST, 'lit': 'true'})
-        ssb(Vec(7, 5, 29), materials.OakFence)
-        ssb(Vec(7, 4, 29), materials.RedstoneTorch)
+        ssb(Vec(7, 5, 29), materials.get('minecraft:oak_fence'))
+        ssb(Vec(7, 4, 29), materials.get('minecraft:redstone_torch'))
 
         # Back wall
         wall = random.choice(
@@ -1214,8 +1214,8 @@ class ThroneRoom(Basic):
                     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
             ]
         )
-        w = random.choice([materials.BlackWool,
-                           materials.RedWool])
+        w = random.choice([materials.get('minecraft:black_wool'),
+                           materials.get('minecraft:red_wool')])
         for y in range(10):
             for x in range(16):
                 if wall[y][x] == 1:
@@ -1225,9 +1225,9 @@ class ThroneRoom(Basic):
                 elif wall[y][x] == 3:
                     sb(o + Vec(x, y + 1, 31), dmat[1])
         # Chest. Maxtier plus a level zero.
-        sb(o + Vec(7, 7, 30), materials.Chest)
+        sb(o + Vec(7, 7, 30), materials.get('minecraft:chest'))
         self.parent.addchest(o + Vec(7, 7, 30), loottable._maxtier)
-        sb(o + Vec(8, 7, 30), materials.Chest)
+        sb(o + Vec(8, 7, 30), materials.get('minecraft:chest'))
         if cfg.double_treasure:
             self.parent.addchest(o + Vec(8, 7, 30), loottable._maxtier)
         else:
@@ -1237,13 +1237,13 @@ class ThroneRoom(Basic):
         for i in range(7):
             j = i * 4
             if (random.random() < 0.5):
-                sb(o + Vec(0, 10, 4 + j), materials.Spawner)
+                sb(o + Vec(0, 10, 4 + j), materials.get('minecraft:spawner'))
                 self.parent.addspawner(o +
                                        Vec(0, 10, 4 +
                                            j), tier=random.randint(cfg.max_mob_tier -
                                                                    1, cfg.max_mob_tier))
             if (random.random() < 0.5):
-                sb(o + Vec(15, 10, 4 + j), materials.Spawner)
+                sb(o + Vec(15, 10, 4 + j), materials.get('minecraft:spawner'))
                 self.parent.addspawner(o +
                                        Vec(15, 10, 4 +
                                            j), tier=random.randint(cfg.max_mob_tier -
@@ -1252,7 +1252,7 @@ class ThroneRoom(Basic):
         for p in iterate_cube(o.trans(5, 1, 5), o.trans(10, 1, 30)):
             if random.random() < 0.07:
                 for q in iterate_cube(p, p.down(random.randint(0, 2))):
-                    sb(q, materials.OakFence)
+                    sb(q, materials.get('minecraft:oak_fence'))
 
         # Portal
         drawExitPortal(o + Vec(6, 7, 1), self.parent)
@@ -1263,19 +1263,19 @@ class ThroneRoom(Basic):
             count = 0
             perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
-                    self.parent.blocks[p].material != materials.Air):
+                    self.parent.blocks[p].material != materials.get('minecraft:air')):
                 continue
             for q in (Vec(1, 0, 0), Vec(-1, 0, 0),
                       Vec(0, 1, 0), Vec(0, -1, 0),
                       Vec(0, 0, 1), Vec(0, 0, -1)):
                 if (p + q in self.parent.blocks and
-                        self.parent.blocks[p + q].material != materials.Air and
+                        self.parent.blocks[p + q].material != materials.get('minecraft:air') and
                         random.randint(1, 100) <= perc):
                     count += 1
             if count >= 3:
                 webs[p] = True
         for p, q in list(webs.items()):
-            self.parent.setblock(p, materials.Cobweb)
+            self.parent.setblock(p, materials.get('minecraft:cobweb'))
 
 
 class SpiderLair(Basic):
@@ -1373,17 +1373,17 @@ class SpiderLair(Basic):
         # Air space, Floor, and Ceiling
         q = self.loc + Vec(0, 4, 15)
         for p in outer_cave.iterate_map(cave_factory.FLOOR):
-            self.parent.setblock(q + Vec(p[0], -3, p[1]), materials.Air)
-            self.parent.setblock(q + Vec(p[0], -2, p[1]), materials.Air)
-            self.parent.setblock(q + Vec(p[0], -1, p[1]), materials.Air)
+            self.parent.setblock(q + Vec(p[0], -3, p[1]), materials.get('minecraft:air'))
+            self.parent.setblock(q + Vec(p[0], -2, p[1]), materials.get('minecraft:air'))
+            self.parent.setblock(q + Vec(p[0], -1, p[1]), materials.get('minecraft:air'))
             self.parent.setblock(q + Vec(p[0], 0, p[1]), materials._floor)
             self.parent.setblock(q + Vec(p[0], -height, p[1]),
                                  materials._ceiling, None, True)
         q = self.loc + Vec(0, 4, 0)
         for p in inner_cave.iterate_map(cave_factory.FLOOR):
-            self.parent.setblock(q + Vec(p[0], -3, p[1]), materials.Air)
-            self.parent.setblock(q + Vec(p[0], -2, p[1]), materials.Air)
-            self.parent.setblock(q + Vec(p[0], -1, p[1]), materials.Air)
+            self.parent.setblock(q + Vec(p[0], -3, p[1]), materials.get('minecraft:air'))
+            self.parent.setblock(q + Vec(p[0], -2, p[1]), materials.get('minecraft:air'))
+            self.parent.setblock(q + Vec(p[0], -1, p[1]), materials.get('minecraft:air'))
             self.parent.setblock(q + Vec(p[0], 0, p[1]), materials._floor)
             self.parent.setblock(q + Vec(p[0], -height, p[1]),
                                  materials._ceiling, None, True)
@@ -1420,11 +1420,11 @@ class SpiderLair(Basic):
         q = self.loc + Vec(0, 4, 0)
         for p in inner_cave.iterate_map(cave_factory.FLOOR):
             for x in range(pit_depth + 1):
-                self.parent.setblock(q + Vec(p[0], x, p[1]), materials.Air)
-            self.parent.setblock(q + Vec(p[0], 0, p[1]), materials.Cobweb)
+                self.parent.setblock(q + Vec(p[0], x, p[1]), materials.get('minecraft:air'))
+            self.parent.setblock(q + Vec(p[0], 0, p[1]), materials.get('minecraft:cobweb'))
             pit_blocks.append(q + Vec(p[0], 0, p[1]))
             self.parent.setblock(
-                q + Vec(p[0], pit_depth + 1, p[1]), materials.Lava)
+                q + Vec(p[0], pit_depth + 1, p[1]), materials.get('minecraft:lava'))
         # Chest
         num_chests = 1
         if cfg.double_treasure:
@@ -1432,14 +1432,14 @@ class SpiderLair(Basic):
         choices = random.sample(pit_blocks, num_chests)
         for c in choices:
             pit_blocks.remove(c)
-            self.parent.setblock(c, materials.Chest)
+            self.parent.setblock(c, materials.get('minecraft:chest'))
             self.parent.addchest(c, loottable._maxtier)
         # Spider spawners, Easy mode version is in the web
         if (self._is_easymode):
             for x in range(3):
                 s = random.choice(pit_blocks)
                 pit_blocks.remove(s)
-                self.parent.setblock(s, materials.Spawner)
+                self.parent.setblock(s, materials.get('minecraft:spawner'))
                 self.parent.addspawner(s, 'spider')
         # Spiders in teh walls! (Normal mode)
         else:
@@ -1447,10 +1447,10 @@ class SpiderLair(Basic):
             while count < 5:
                 p = self.loc + Vec(random.randint(0, 15), 3, random.randint(0, 32))
                 if p not in self.parent.blocks:
-                    self.parent.setblock(p, materials.Spawner)
-                    self.parent.setblock(p.up(1), materials.Air)
-                    self.parent.setblock(p.up(2), materials.Air)
-                    self.parent.setblock(p.up(3), materials.Air)
+                    self.parent.setblock(p, materials.get('minecraft:spawner'))
+                    self.parent.setblock(p.up(1), materials.get('minecraft:air'))
+                    self.parent.setblock(p.up(2), materials.get('minecraft:air'))
+                    self.parent.setblock(p.up(3), materials.get('minecraft:air'))
                     self.parent.addspawner(p, 'cave_spider')
                     count += 1
 
@@ -1463,19 +1463,19 @@ class SpiderLair(Basic):
             count = 0
             perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
-                    self.parent.blocks[p].material != materials.Air):
+                    self.parent.blocks[p].material != materials.get('minecraft:air')):
                 continue
             for q in (Vec(1, 0, 0), Vec(-1, 0, 0),
                       Vec(0, 1, 0), Vec(0, -1, 0),
                       Vec(0, 0, 1), Vec(0, 0, -1)):
                 if (p + q in self.parent.blocks and
-                        self.parent.blocks[p + q].material != materials.Air and
+                        self.parent.blocks[p + q].material != materials.get('minecraft:air') and
                         random.randint(1, 100) <= perc):
                     count += 1
             if count >= 3:
                 webs[p] = True
         for p, q in list(webs.items()):
-            self.parent.setblock(p, materials.Cobweb)
+            self.parent.setblock(p, materials.get('minecraft:cobweb'))
 
 
 class SpiderLairEasy(SpiderLair):
@@ -1518,15 +1518,15 @@ class PitWithArchers(Basic2x2):
         # Clear out an air space.
         for p in iterate_cube(self.c1 + Vec(1, 0, 1),
                               self.c3 + Vec(-1, pit_depth, -1)):
-            self.parent.setblock(p, materials.Air)
+            self.parent.setblock(p, materials.get('minecraft:air'))
         # Lava!
         for p in iterate_cube(self.c1.down(pit_depth + 1),
                               self.c3.down(pit_depth + 1)):
-            self.parent.setblock(p, materials.Lava)
+            self.parent.setblock(p, materials.get('minecraft:lava'))
         # Build a bridge around the edge
         for p in iterate_four_walls(self.c1 + Vec(1, 0, 1),
                                     self.c3 + Vec(-1, 0, -1), 0):
-            self.parent.setblock(p, materials.OakSlab)
+            self.parent.setblock(p, materials.get('minecraft:oak_slab'))
         # Make some island areas
         cave = cave_factory.new(22, 22)
         cave.gen_map()
@@ -1537,18 +1537,18 @@ class PitWithArchers(Basic2x2):
         # Some tasteful recessed lighting
         for p in iterate_cube(self.c1 + Vec(14, -4, 14),
                               self.c3 - Vec(14, 4, 14)):
-            self.parent.setblock(p, materials.Air)
-            self.parent.setblock(p.up(1), materials.Glowstone)
+            self.parent.setblock(p, materials.get('minecraft:air'))
+            self.parent.setblock(p.up(1), materials.get('minecraft:glowstone'))
         # Central pillar
         for p in iterate_cylinder(self.c1 + Vec(10, 2, 10),
                                   self.c3 - Vec(10, -pit_depth, 10)):
             self.parent.setblock(p, materials._subfloor)
         for p in iterate_disc(self.c1 + Vec(10, 1, 10),
                               self.c3 - Vec(10, -1, 10)):
-            self.parent.setblock(p, materials.Air)
+            self.parent.setblock(p, materials.get('minecraft:air'))
         for p in iterate_ellipse(self.c1 + Vec(10, 1, 10),
                                  self.c3 - Vec(10, -1, 10)):
-            self.parent.setblock(p, materials.CobblestoneSlab)
+            self.parent.setblock(p, materials.get('minecraft:cobblestone_slab'))
         center = self.c1 + Vec(14, 1, 12)
 
         # Portal
@@ -1556,12 +1556,12 @@ class PitWithArchers(Basic2x2):
 
         # Treasure!
         self.parent.setblock(center.trans(0, 0, 3),
-                             materials.Chest)
+                             materials.get('minecraft:chest'))
         self.parent.addchest(center.trans(0, 0, 3),
                              loottable._maxtier)
         if cfg.double_treasure:
             self.parent.setblock(center.trans(1, 0, 3),
-                                 materials.Chest)
+                                 materials.get('minecraft:chest'))
             self.parent.addchest(center.trans(1, 0, 3),
                                  loottable._maxtier)
         # Oh fuck! Skeletons!
@@ -1571,18 +1571,18 @@ class PitWithArchers(Basic2x2):
             b2 = x + Vec(3, 0, 3)
             for p in iterate_tube(b1, b2, 1):
                 if (p in self.parent.blocks and (
-                        self.parent.blocks[p].material == materials.Air or
-                        self.parent.blocks[p].material == materials.OakSlab or
-                        self.parent.blocks[p].material == materials.OakFence)):
-                    self.parent.setblock(p, materials.OakFence)
+                        self.parent.blocks[p].material == materials.get('minecraft:air') or
+                        self.parent.blocks[p].material == materials.get('minecraft:oak_slab') or
+                        self.parent.blocks[p].material == materials.get('minecraft:oak_fence'))):
+                    self.parent.setblock(p, materials.get('minecraft:oak_fence'))
             for p in iterate_disc(b1, b2):
                 if (p in self.parent.blocks and (
-                        self.parent.blocks[p].material == materials.Air or
-                        self.parent.blocks[p].material == materials.OakSlab or
-                        self.parent.blocks[p].material == materials.OakFence)):
+                        self.parent.blocks[p].material == materials.get('minecraft:air') or
+                        self.parent.blocks[p].material == materials.get('minecraft:oak_slab') or
+                        self.parent.blocks[p].material == materials.get('minecraft:oak_fence'))):
                     self.parent.setblock(p, materials._floor)
             self.parent.addspawner(x.up(1), 'skeleton')
-            self.parent.setblock(x.up(1), materials.Spawner)
+            self.parent.setblock(x.up(1), materials.get('minecraft:spawner'))
 
 
 class EndPortal(Basic2x2):
@@ -1633,7 +1633,7 @@ class EndPortal(Basic2x2):
                 x = p.x - o.x - (sx - 1) // 2
                 z = p.z - o.z - (sz - 1) // 2
                 if (abs(x) == abs(z)):
-                    mat = materials.StoneBricks
+                    mat = materials.get('minecraft:stone_bricks')
                     props = None
                 else:
                     if (abs(x) > abs(z)):
@@ -1670,7 +1670,7 @@ class EndPortal(Basic2x2):
         # Basic room
         # Air space
         for p in iterate_cylinder(o, o + Vec(sx - 1, sy - 1, sz - 1)):
-            sb(p, materials.Air)
+            sb(p, materials.get('minecraft:air'))
         # Walls
         for p in iterate_tube(o + Vec(0, sy - 1, 0), o + Vec(sx - 1, sy - 1, sz - 1), sy - 1):
             sb(p, materials._wall)
@@ -1681,7 +1681,7 @@ class EndPortal(Basic2x2):
 
         # Lava pit
         for p in iterate_cube(o + Vec(12, sy - 2, 12), o + Vec(18, sy - 2, 18)):
-            sb(p, materials.Lava)
+            sb(p, materials.get('minecraft:lava'))
         for p in iterate_cube(Vec(14, sy - 2, 13), Vec(15, sy - 2, 13)):
             ssb(p, materials.meta_mossystonebrick)
         for p in iterate_cube(Vec(13, sy - 2, 14), Vec(13, sy - 2, 15)):
@@ -1697,23 +1697,23 @@ class EndPortal(Basic2x2):
         # Lava pit stairs
         for p in iterate_cube(Vec(14, sy - 2, 9), Vec(16, sy - 2, 9)):
             q = p.s(1)
-            ssb(p, materials.StoneBrickStairs, stairdat=True, flip=True)
+            ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True, flip=True)
             ssb(q, materials.meta_mossystonebrick)
-            ssb(Vec(p.z, p.y, p.x), materials.StoneBrickStairs, stairdat=True,
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True,
                 flip=True)
             ssb(Vec(q.z, q.y, q.x), materials.meta_mossystonebrick)
         for p in iterate_cube(Vec(14, sy - 3, 10), Vec(16, sy - 3, 10)):
             q = p.s(1)
-            ssb(p, materials.StoneBrickStairs, stairdat=True, flip=True)
+            ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True, flip=True)
             ssb(q, materials.meta_mossystonebrick)
-            ssb(Vec(p.z, p.y, p.x), materials.StoneBrickStairs, stairdat=True,
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True,
                 flip=True)
             ssb(Vec(q.z, q.y, q.x), materials.meta_mossystonebrick)
         for p in iterate_cube(Vec(14, sy - 4, 11), Vec(16, sy - 4, 11)):
             q = p.s(1)
-            ssb(p, materials.StoneBrickStairs, stairdat=True, flip=True)
+            ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True, flip=True)
             ssb(q, materials.meta_mossystonebrick)
-            ssb(Vec(p.z, p.y, p.x), materials.StoneBrickStairs, stairdat=True,
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True,
                 flip=True)
             ssb(Vec(q.z, q.y, q.x), materials.meta_mossystonebrick)
 
@@ -1721,15 +1721,15 @@ class EndPortal(Basic2x2):
         for p in iterate_cube(Vec(14, sy - 4, 13), Vec(16, sy - 4, 13)):
             # North Edge
             eye = random.choice(['false'] * 9 + ['true'])
-            sb(o + p, materials.EndPortalFrame,
+            sb(o + p, materials.get('minecraft:end_portal_frame[facing=south]'),
                {'facing': blockprops.SOUTH, 'eye': eye})
             # South Edge
             eye = random.choice(['false'] * 9 + ['true'])
-            sb(o + p.trans(0, 0, 4), materials.EndPortalFrame,
+            sb(o + p.trans(0, 0, 4), materials.get('minecraft:end_portal_frame[facing=south]'),
                {'facing': blockprops.NORTH, 'eye': eye})
             # West Edge
             eye = random.choice(['false'] * 9 + ['true'])
-            sb(o + Vec(p.z, p.y, p.x), materials.EndPortalFrame,
+            sb(o + Vec(p.z, p.y, p.x), materials.get('minecraft:end_portal_frame[facing=south]'),
                {'facing': blockprops.EAST, 'eye': eye})
             # East Edge
             eye = random.choice(['false'] * 9 + ['true'])
@@ -1738,31 +1738,31 @@ class EndPortal(Basic2x2):
                        p.x).trans(4,
                                   0,
                                   0),
-               materials.EndPortalFrame,
+               materials.get('minecraft:end_portal_frame[facing=south]'),
                {'facing': blockprops.WEST, 'eye': eye})
 
         # Entry stairs
         for p in iterate_cube(Vec(7, 4, 3), Vec(8, 4, 3)):
-            ssb(p, materials.StoneBrickStairs, stairdat=True)
-            ssb(Vec(p.z, p.y, p.x), materials.StoneBrickStairs, stairdat=True)
+            ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
             for q in iterate_cube(p.down(1), p.down(3)):
                 ssb(q, materials.meta_mossystonebrick)
                 ssb(Vec(q.z, q.y, q.x), materials.meta_mossystonebrick)
         for p in iterate_cube(Vec(6, 5, 4), Vec(8, 5, 4)):
-            ssb(p, materials.StoneBrickStairs, stairdat=True)
-            ssb(Vec(p.z, p.y, p.x), materials.StoneBrickStairs, stairdat=True)
+            ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
             for q in iterate_cube(p.down(1), p.down(2)):
                 ssb(q, materials.meta_mossystonebrick)
                 ssb(Vec(q.z, q.y, q.x), materials.meta_mossystonebrick)
         for p in iterate_cube(Vec(5, 6, 5), Vec(8, 6, 5)):
-            ssb(p, materials.StoneBrickStairs, stairdat=True)
-            ssb(Vec(p.z, p.y, p.x), materials.StoneBrickStairs, stairdat=True)
+            ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
             for q in iterate_cube(p.down(1), p.down(1)):
                 ssb(q, materials.meta_mossystonebrick)
                 ssb(Vec(q.z, q.y, q.x), materials.meta_mossystonebrick)
         for p in iterate_cube(Vec(6, 7, 6), Vec(8, 7, 6)):
-            ssb(p, materials.StoneBrickStairs, stairdat=True)
-            ssb(Vec(p.z, p.y, p.x), materials.StoneBrickStairs, stairdat=True)
+            ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:stone_brick_stairs[facing=east]'), stairdat=True)
 
         # Candelabra
         for p in [
@@ -1772,24 +1772,24 @@ class EndPortal(Basic2x2):
             Vec(10, sy - 4, 10),
             Vec(9, sy - 5, 10), Vec(11, sy - 5, 10), Vec(10, sy - 5, 9), Vec(10, sy - 5, 11),
         ]:
-            ssb(p, materials.IronBars)
-        ssb(Vec(10, sy - 5, 10), materials.Netherrack)
-        ssb(Vec(10, sy - 6, 10), materials.Fire)
+            ssb(p, materials.get('minecraft:iron_bars'))
+        ssb(Vec(10, sy - 5, 10), materials.get('minecraft:netherrack'))
+        ssb(Vec(10, sy - 6, 10), materials.get('minecraft:fire'))
 
         # Fancy iron bars
         for p in iterate_cube(Vec(5, 1, 5), Vec(5, 5, 5)):
-            ssb(p, materials.IronBars)
+            ssb(p, materials.get('minecraft:iron_bars'))
         for p in iterate_cube(Vec(10, 2, 1), Vec(10, sy - 3, 1)):
-            ssb(p, materials.IronBars)
-            ssb(Vec(p.z, p.y, p.x), materials.IronBars)
+            ssb(p, materials.get('minecraft:iron_bars'))
+            ssb(Vec(p.z, p.y, p.x), materials.get('minecraft:iron_bars'))
 
         # Decoration colors
         # inner color, trim color
         dmat = random.choice([
-            #[materials.RedWool, materials.OrangeWool],
-            #[materials.PurpleWool, materials.BlackWool],
-            [materials.IronBars, materials.IronBars],
-            [materials.IronBars, materials.IronBars]
+            #[materials.get('minecraft:red_wool'), materials.get('minecraft:orange_wool')],
+            #[materials.get('minecraft:purple_wool'), materials.get('minecraft:black_wool')],
+            [materials.get('minecraft:iron_bars'), materials.get('minecraft:iron_bars')],
+            [materials.get('minecraft:iron_bars'), materials.get('minecraft:iron_bars')]
         ])
 
         # Wall decor
@@ -1829,16 +1829,16 @@ class EndPortal(Basic2x2):
         drawExitPortal(o + Vec(14, sy - 5, 1), self.parent)
 
         # Treasure!
-        sb(o + Vec(13, sy - 2, 2), materials.Chest)
+        sb(o + Vec(13, sy - 2, 2), materials.get('minecraft:chest'))
         self.parent.addchest(o + Vec(13, sy - 2, 2), loottable._maxtier)
         if cfg.double_treasure:
-            sb(o + Vec(14, sy - 2, 2), materials.Chest)
+            sb(o + Vec(14, sy - 2, 2), materials.get('minecraft:chest'))
             self.parent.addchest(o + Vec(14, sy - 2, 2), loottable._maxtier)
 
         # Monsters
-        sb(o + Vec(0, sy - 2, 15), materials.Spawner)
+        sb(o + Vec(0, sy - 2, 15), materials.get('minecraft:spawner'))
         self.parent.addspawner(o + Vec(0, sy - 2, 15), tier=cfg.max_mob_tier)
-        sb(o + Vec(30, sy - 2, 15), materials.Spawner)
+        sb(o + Vec(30, sy - 2, 15), materials.get('minecraft:spawner'))
         self.parent.addspawner(o + Vec(30, sy - 2, 15), tier=cfg.max_mob_tier)
 
 
@@ -1893,20 +1893,20 @@ class Arena(Basic2x2):
         # Decoration colors
         # inner color, trim color
         dmat = random.choice([
-            [materials.RedWool, materials.YellowWool],
-            [materials.RedWool, materials.LightGrayWool],
-            [materials.BlueWool, materials.YellowWool],
-            [materials.GreenWool, materials.YellowWool],
-            [materials.GreenWool, materials.BlackWool],
-            [materials.PurpleWool, materials.YellowWool],
-            [materials.CyanWool, materials.YellowWool],
-            [materials.LightBlueWool, materials.LightGrayWool]
+            [materials.get('minecraft:red_wool'), materials.get('minecraft:yellow_wool')],
+            [materials.get('minecraft:red_wool'), materials.get('minecraft:light_gray_wool')],
+            [materials.get('minecraft:blue_wool'), materials.get('minecraft:yellow_wool')],
+            [materials.get('minecraft:green_wool'), materials.get('minecraft:yellow_wool')],
+            [materials.get('minecraft:green_wool'), materials.get('minecraft:black_wool')],
+            [materials.get('minecraft:purple_wool'), materials.get('minecraft:yellow_wool')],
+            [materials.get('minecraft:cyan_wool'), materials.get('minecraft:yellow_wool')],
+            [materials.get('minecraft:light_blue_wool'), materials.get('minecraft:light_gray_wool')]
         ])
 
         # Basic room
         # Air space
         for p in iterate_cube(o, o + Vec(sx - 1, sy - 1, sz - 1)):
-            sb(p, materials.Air)
+            sb(p, materials.get('minecraft:air'))
         # Walls
         for p in iterate_four_walls(o, o + Vec(sx - 1, 0, sz - 1), -sy + 1):
             sb(p, materials._wall)
@@ -1916,16 +1916,16 @@ class Arena(Basic2x2):
             sb(p.down(sy - 1), materials._floor)
             sb(p.down(sy - 2), materials._floor)
             sb(p.down(sy - 3), materials._floor)
-        ssb(Vec(15, 0, 15), materials.Glowstone, hide=True)
+        ssb(Vec(15, 0, 15), materials.get('minecraft:glowstone'), hide=True)
 
         # Spawners
-        ssb(Vec(1, sy - 4, 1), materials.Spawner)
-        ssb(Vec(1, sy - 5, 1), materials.SmoothStoneSlab)
-        ssb(Vec(1, sy - 6, 1), materials.OakFence)
+        ssb(Vec(1, sy - 4, 1), materials.get('minecraft:spawner'))
+        ssb(Vec(1, sy - 5, 1), materials.get('minecraft:smooth_stone_slab'))
+        ssb(Vec(1, sy - 6, 1), materials.get('minecraft:oak_fence'))
         for p in iterate_cube(Vec(2, sy - 4, 1), Vec(3, sy - 5, 2)):
-            ssb(p, materials.OakFence)
+            ssb(p, materials.get('minecraft:oak_fence'))
         for p in iterate_cube(Vec(1, sy - 4, 2), Vec(2, sy - 5, 3)):
-            ssb(p, materials.OakFence)
+            ssb(p, materials.get('minecraft:oak_fence'))
         self.parent.addspawner(o + Vec(1, sy - 4, 1))
         self.parent.addspawner(o + Vec(sx - 2, sy - 4, 1))
         self.parent.addspawner(o + Vec(1, sy - 4, sz - 2))
@@ -1933,30 +1933,30 @@ class Arena(Basic2x2):
 
         # Wooden balcony
         for p in iterate_cube(Vec(1, 4, 1), Vec(3, 4, 9)):
-            ssb(p, materials.OakPlanks)
+            ssb(p, materials.get('minecraft:oak_planks'))
         for p in iterate_cube(Vec(1, 4, 1), Vec(14, 4, 3)):
-            ssb(p, materials.OakPlanks)
+            ssb(p, materials.get('minecraft:oak_planks'))
         for p in iterate_cube(Vec(1, 4, 1), Vec(2, 4, 8)):
-            ssb(p, materials.OakSlab)
+            ssb(p, materials.get('minecraft:oak_slab'))
         for p in iterate_cube(Vec(1, 4, 1), Vec(15, 4, 2)):
-            ssb(p, materials.OakSlab)
+            ssb(p, materials.get('minecraft:oak_slab'))
         for p in iterate_cube(Vec(1, 3, 9), Vec(2, 3, 9)):
-            ssb(p, materials.OakFence)
+            ssb(p, materials.get('minecraft:oak_fence'))
         for p in iterate_cube(Vec(4, 3, 3), Vec(14, 3, 3)):
-            ssb(p, materials.OakFence)
+            ssb(p, materials.get('minecraft:oak_fence'))
         for p in iterate_cube(Vec(3, 3, 3), Vec(3, 3, 9)):
-            ssb(p, materials.OakFence)
-        ssb(Vec(15, 4, 3), materials.OakSlab)
-        ssb(Vec(15, 4, 4), materials.OakSlab)
-        ssb(Vec(15, 4, 5), materials.OakSlab)
+            ssb(p, materials.get('minecraft:oak_fence'))
+        ssb(Vec(15, 4, 3), materials.get('minecraft:oak_slab'))
+        ssb(Vec(15, 4, 4), materials.get('minecraft:oak_slab'))
+        ssb(Vec(15, 4, 5), materials.get('minecraft:oak_slab'))
 
         # Stairs
         for y in range(5, sy - 3):
             p = Vec(25 - 2 * y, y, 4)
             for q in iterate_cube(p, p.trans(-1, 0, 1)):
-                ssb(q, materials.OakPlanks)
+                ssb(q, materials.get('minecraft:oak_planks'))
             for q in iterate_cube(p.trans(-2, 0, 0), p.trans(-2, 0, 1)):
-                ssb(q, materials.OakSlab)
+                ssb(q, materials.get('minecraft:oak_slab'))
 
         # Banners
         for p in iterate_cube(Vec(0, 0, 15), Vec(0, sy - 5, 15)):
@@ -1966,43 +1966,43 @@ class Arena(Basic2x2):
 
         # Center arena
         for p in iterate_cylinder(Vec(4, sy - 3, 4), Vec(sx - 5, sy - 3, sz - 5)):
-            sb(o + p, materials.SmoothStoneSlab)
+            sb(o + p, materials.get('minecraft:smooth_stone_slab'))
         for p in iterate_cylinder(Vec(5, sy - 4, 5), Vec(sx - 6, sy - 3, sz - 6)):
-            sb(o + p, materials.Air)
+            sb(o + p, materials.get('minecraft:air'))
         for p in iterate_cylinder(Vec(7, sy - 2, 7), Vec(sx - 8, sy - 2, sz - 8)):
-            sb(o + p, materials.SmoothStoneSlab)
+            sb(o + p, materials.get('minecraft:smooth_stone_slab'))
         for p in iterate_cylinder(Vec(8, sy - 3, 8), Vec(sx - 9, sy - 2, sz - 9)):
-            sb(o + p, materials.Air)
+            sb(o + p, materials.get('minecraft:air'))
         for p in iterate_cylinder(Vec(9, sy - 1, 9), Vec(sx - 10, sy - 1, sz - 10)):
-            sb(o + p, materials.SmoothStoneSlab)
+            sb(o + p, materials.get('minecraft:smooth_stone_slab'))
 
         # Pit
         depth = self.parent.position.y - (self.parent.levels - 1) * \
             self.parent.room_height
         for p in iterate_cylinder(Vec(10, sy - 2, 10), Vec(sx - 11, depth, sz - 11)):
-            sb(o + p, materials.Air)
+            sb(o + p, materials.get('minecraft:air'))
         for p in iterate_cube(Vec(10, depth, 10), Vec(sx - 11, depth, sz - 11)):
-            sb(o + p, materials.Lava)
+            sb(o + p, materials.get('minecraft:lava'))
 
         pn = perlin.SimplexNoise(256)
         for p in iterate_cylinder(Vec(10, sy, 10), Vec(sx - 11, sy, sz - 11)):
             n = pn.noise3(p.x / 4.0, p.y / 4.0, p.z / 4.0)
             if (n > 0):
-                sb(o + p, materials.Sand)
+                sb(o + p, materials.get('minecraft:sand'))
             else:
-                sb(o + p, materials.Sandstone)
+                sb(o + p, materials.get('minecraft:sandstone'))
 
         # Treasure and more spawners
-        sb(o + Vec(15, sy - 1, 15), materials.Chest)
+        sb(o + Vec(15, sy - 1, 15), materials.get('minecraft:chest'))
         self.parent.addchest(o + Vec(15, sy - 1, 15), loottable._maxtier)
-        sb(o + Vec(16, sy - 1, 16), materials.Chest)
+        sb(o + Vec(16, sy - 1, 16), materials.get('minecraft:chest'))
         if cfg.double_treasure:
             self.parent.addchest(o + Vec(16, sy - 1, 16), loottable._maxtier)
         else:
             self.parent.addchest(o + Vec(16, sy - 1, 16))
-        sb(o + Vec(15, sy - 1, 16), materials.Spawner)
+        sb(o + Vec(15, sy - 1, 16), materials.get('minecraft:spawner'))
         self.parent.addspawner(o + Vec(15, sy - 1, 16), 'blaze')
-        sb(o + Vec(16, sy - 1, 15), materials.Spawner)
+        sb(o + Vec(16, sy - 1, 15), materials.get('minecraft:spawner'))
         self.parent.addspawner(o + Vec(16, sy - 1, 15), 'blaze')
 
         # Portal
@@ -2069,13 +2069,13 @@ class Crypt(Basic):
         # Decoration colors
         # inner color, trim color
         dmat = random.choice([
-            [materials.StoneBricks, materials.StoneBricks]
+            [materials.get('minecraft:stone_bricks'), materials.get('minecraft:stone_bricks')]
         ])
 
         # Basic room
         # Air space
         for p in iterate_cube(o, o + Vec(sx - 1, sy - 1, sz - 1)):
-            sb(p, materials.Air)
+            sb(p, materials.get('minecraft:air'))
         # Walls
         for p in iterate_four_walls(o, o + Vec(sx - 1, 0, sz - 1), -sy + 1):
             sb(p, materials.meta_mossycobble)
@@ -2090,18 +2090,18 @@ class Crypt(Basic):
         for p in iterate_cube(Vec(1, 4, 1), Vec(5, 4, 3)):
             ssb(p, materials.meta_mossystonebrick)
         for p in iterate_cube(Vec(1, 4, 1), Vec(2, 4, 8)):
-            ssb(p, materials.StoneBrickSlab)
+            ssb(p, materials.get('minecraft:stone_brick_slab'))
         for p in iterate_cube(Vec(1, 4, 1), Vec(5, 4, 2)):
-            ssb(p, materials.StoneBrickSlab)
+            ssb(p, materials.get('minecraft:stone_brick_slab'))
         for p in iterate_cube(Vec(1, 3, 9), Vec(2, 3, 9)):
-            ssb(p, materials.IronBars)
+            ssb(p, materials.get('minecraft:iron_bars'))
         for p in iterate_cube(Vec(4, 3, 3), Vec(5, 3, 3)):
-            ssb(p, materials.IronBars)
+            ssb(p, materials.get('minecraft:iron_bars'))
         for p in iterate_cube(Vec(3, 3, 3), Vec(3, 3, 9)):
-            ssb(p, materials.IronBars)
+            ssb(p, materials.get('minecraft:iron_bars'))
         for p in iterate_cube(Vec(4, 2, 3), Vec(6, 2, 3)):
-            ssb(p, materials.IronBars)
-            ssb(p + Vec(1, -1, 0), materials.IronBars)
+            ssb(p, materials.get('minecraft:iron_bars'))
+            ssb(p + Vec(1, -1, 0), materials.get('minecraft:iron_bars'))
 
         # Entry stairs
         for x in range(6):
@@ -2109,12 +2109,12 @@ class Crypt(Basic):
             ssb(Vec(7, 5 + x, 1 + x), materials.meta_mossystonebrick)
             ssb(Vec(6, 5 + x, 2 + x), materials.meta_mossystonebrick)
             ssb(Vec(7, 5 + x, 2 + x), materials.meta_mossystonebrick)
-            ssb(Vec(6, 5 + x, 3 + x), materials.StoneBrickStairs, blockprops.stairs(blockprops.NORTH))
-            ssb(Vec(7, 5 + x, 3 + x), materials.StoneBrickStairs, blockprops.stairs(blockprops.NORTH))
+            ssb(Vec(6, 5 + x, 3 + x), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
+            ssb(Vec(7, 5 + x, 3 + x), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
         # Skip this is there is no door to the West
         if self.parent.halls[pos.x][pos.y][pos.z][0] == 1:
             for p in iterate_cube(Vec(6, 4, 1), Vec(7, 4, 1)):
-                ssb(p, materials.StoneBrickStairs, blockprops.stairs(blockprops.NORTH))
+                ssb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
 
         # Rug
         for p in iterate_cube(Vec(6, 11, 9), Vec(6, 11, 25)):
@@ -2177,7 +2177,7 @@ class Crypt(Basic):
                     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
             ]
         )
-        w = materials.StoneBricks
+        w = materials.get('minecraft:stone_bricks')
         for y in range(10):
             for x in range(16):
                 if wall[y][x] == 1:
@@ -2231,21 +2231,21 @@ class Crypt(Basic):
 
         # Small sarcophagi
         for zoff in range(0, 24, 6):
-            ssb(Vec(2, 10, 1 + zoff), materials.Sandstone)
-            ssb(Vec(1, 10, 2 + zoff), materials.Sandstone)
-            ssb(Vec(3, 10, 2 + zoff), materials.Sandstone)
-            ssb(Vec(1, 10, 3 + zoff), materials.Sandstone)
-            ssb(Vec(3, 10, 3 + zoff), materials.Sandstone)
-            ssb(Vec(1, 10, 4 + zoff), materials.Sandstone)
-            ssb(Vec(3, 10, 4 + zoff), materials.Sandstone)
-            ssb(Vec(2, 10, 5 + zoff), materials.Sandstone)
+            ssb(Vec(2, 10, 1 + zoff), materials.get('minecraft:sandstone'))
+            ssb(Vec(1, 10, 2 + zoff), materials.get('minecraft:sandstone'))
+            ssb(Vec(3, 10, 2 + zoff), materials.get('minecraft:sandstone'))
+            ssb(Vec(1, 10, 3 + zoff), materials.get('minecraft:sandstone'))
+            ssb(Vec(3, 10, 3 + zoff), materials.get('minecraft:sandstone'))
+            ssb(Vec(1, 10, 4 + zoff), materials.get('minecraft:sandstone'))
+            ssb(Vec(3, 10, 4 + zoff), materials.get('minecraft:sandstone'))
+            ssb(Vec(2, 10, 5 + zoff), materials.get('minecraft:sandstone'))
 
-            ssb(Vec(1, 10, 1 + zoff), materials.SandstoneSlab)
-            ssb(Vec(3, 10, 1 + zoff), materials.SandstoneSlab)
-            ssb(Vec(1, 10, 5 + zoff), materials.SandstoneSlab)
-            ssb(Vec(3, 10, 5 + zoff), materials.SandstoneSlab)
+            ssb(Vec(1, 10, 1 + zoff), materials.get('minecraft:sandstone_slab'))
+            ssb(Vec(3, 10, 1 + zoff), materials.get('minecraft:sandstone_slab'))
+            ssb(Vec(1, 10, 5 + zoff), materials.get('minecraft:sandstone_slab'))
+            ssb(Vec(3, 10, 5 + zoff), materials.get('minecraft:sandstone_slab'))
 
-            ssb(Vec(2, 10, 2 + zoff), materials.Chest, {'facing': blockprops.WEST})
+            ssb(Vec(2, 10, 2 + zoff), materials.get('minecraft:chest'), {'facing': blockprops.WEST})
             i = weighted_choice(lootc)
             loota[7].id = i.id
             loota[7].flag = i.flag
@@ -2262,7 +2262,7 @@ class Crypt(Basic):
             tomb_name = 'Here lies ' + self.parent.namegen.genname()
             self.parent.addchest(
                 o + Vec(13, 10, 2 + zoff), 0, loot=loota, name=tomb_name)
-            ssb(Vec(2, 10, 3 + zoff), materials.Chest, {'facing': blockprops.WEST})
+            ssb(Vec(2, 10, 3 + zoff), materials.get('minecraft:chest'), {'facing': blockprops.WEST})
             i = weighted_choice(lootc)
             lootb[7].id = i.id
             lootb[7].flag = i.flag
@@ -2272,8 +2272,8 @@ class Crypt(Basic):
             lootb[7].flag = i.flag
             self.parent.addchest(o + Vec(13, 10, 3 + zoff), 0, loot=lootb)
 
-            ssb(Vec(2, 9, 2 + zoff), materials.StoneBrickStairs, blockprops.stairs(blockprops.NORTH))
-            ssb(Vec(2, 9, 3 + zoff), materials.StoneBrickSlab)
+            ssb(Vec(2, 9, 2 + zoff), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
+            ssb(Vec(2, 9, 3 + zoff), materials.get('minecraft:stone_brick_slab'))
             ssb(Vec(2, 9, 4 + zoff), materials.meta_mossystonebrick)
 
         # Spawners
@@ -2283,31 +2283,31 @@ class Crypt(Basic):
                 continue
             self.parent.addspawner(o + p, random.choice(['skeleton',
                                                          'wither_skeleton']))
-            self.parent.setblock(o + p, materials.Spawner)
+            self.parent.setblock(o + p, materials.get('minecraft:spawner'))
 
         # Dais
         for p in iterate_cube(o.trans(1, 10, 25), o.trans(14, 10, 25)):
-            sb(p, materials.StoneBrickStairs, blockprops.stairs(blockprops.SOUTH))
-            sb(p + Vec(0, -1, 1), materials.StoneBrickSlab)
+            sb(p, materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.SOUTH))
+            sb(p + Vec(0, -1, 1), materials.get('minecraft:stone_brick_slab'))
         for p in iterate_cube(o.trans(1, 9, 27), o.trans(14, 9, 30)):
             sb(p, materials.meta_mossystonebrick)
 
         # Large Sarcophagus
         for p in iterate_cube(o.trans(5, 8, 28), o.trans(10, 8, 30)):
-            sb(p, materials.Sandstone)
-        ssb(Vec(5, 8, 28), materials.SandstoneSlab)
-        ssb(Vec(5, 8, 30), materials.SandstoneSlab)
-        sb(o + Vec(6, 7, 29), materials.StoneBricks)
-        sb(o + Vec(7, 7, 29), materials.StoneBrickSlab)
-        sb(o + Vec(8, 7, 29), materials.StoneBrickSlab)
-        sb(o + Vec(9, 7, 29), materials.StoneBrickStairs, blockprops.stairs(blockprops.EAST))
+            sb(p, materials.get('minecraft:sandstone'))
+        ssb(Vec(5, 8, 28), materials.get('minecraft:sandstone_slab'))
+        ssb(Vec(5, 8, 30), materials.get('minecraft:sandstone_slab'))
+        sb(o + Vec(6, 7, 29), materials.get('minecraft:stone_bricks'))
+        sb(o + Vec(7, 7, 29), materials.get('minecraft:stone_brick_slab'))
+        sb(o + Vec(8, 7, 29), materials.get('minecraft:stone_brick_slab'))
+        sb(o + Vec(9, 7, 29), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.EAST))
 
         # Chest. Maxtier plus a level zero.
         tomb_name = self.parent.owner
-        sb(o + Vec(7, 8, 29), materials.Chest, {'facing': blockprops.NORTH})
+        sb(o + Vec(7, 8, 29), materials.get('minecraft:chest'), {'facing': blockprops.NORTH})
         self.parent.addchest(
             o + Vec(7, 8, 29), loottable._maxtier, name=tomb_name)
-        sb(o + Vec(8, 8, 29), materials.Chest, {'facing': blockprops.NORTH})
+        sb(o + Vec(8, 8, 29), materials.get('minecraft:chest'), {'facing': blockprops.NORTH})
         if cfg.double_treasure:
             self.parent.addchest(o + Vec(8, 8, 29), loottable._maxtier)
         else:
@@ -2316,39 +2316,39 @@ class Crypt(Basic):
         # Statues
         # Legs/body
         for p in iterate_cube(Vec(1, 8, 29), Vec(1, 4, 29)):
-            ssb(p, materials.StoneBricks)
-            ssb(p + Vec(1, 0, 1), materials.StoneBricks)
+            ssb(p, materials.get('minecraft:stone_bricks'))
+            ssb(p + Vec(1, 0, 1), materials.get('minecraft:stone_bricks'))
         # Sword
-        ssb(Vec(2, 8, 29), materials.GlassPane)
-        ssb(Vec(2, 7, 29), materials.GlassPane)
-        ssb(Vec(2, 6, 29), materials.GlassPane)
-        ssb(Vec(2, 5, 29), materials.OakFence)
+        ssb(Vec(2, 8, 29), materials.get('minecraft:glass_pane'))
+        ssb(Vec(2, 7, 29), materials.get('minecraft:glass_pane'))
+        ssb(Vec(2, 6, 29), materials.get('minecraft:glass_pane'))
+        ssb(Vec(2, 5, 29), materials.get('minecraft:oak_fence'))
         # Arms
-        ssb(Vec(1, 5, 28), materials.StoneBricks)
-        ssb(Vec(1, 4, 28), materials.StoneBrickSlab)
-        ssb(Vec(3, 5, 30), materials.StoneBricks)
-        ssb(Vec(3, 4, 30), materials.StoneBrickSlab)
+        ssb(Vec(1, 5, 28), materials.get('minecraft:stone_bricks'))
+        ssb(Vec(1, 4, 28), materials.get('minecraft:stone_brick_slab'))
+        ssb(Vec(3, 5, 30), materials.get('minecraft:stone_bricks'))
+        ssb(Vec(3, 4, 30), materials.get('minecraft:stone_brick_slab'))
         # Head
-        ssb(Vec(2, 3, 29), materials.StoneBricks)
+        ssb(Vec(2, 3, 29), materials.get('minecraft:stone_bricks'))
         # Feet
-        sb(o + Vec(1, 8, 28), materials.StoneBrickStairs, blockprops.stairs(blockprops.SOUTH))
-        sb(o + Vec(3, 8, 30), materials.StoneBrickStairs, blockprops.stairs(blockprops.WEST))
-        sb(o + Vec(14, 8, 28), materials.StoneBrickStairs, blockprops.stairs(blockprops.SOUTH))
-        sb(o + Vec(12, 8, 30), materials.StoneBrickStairs, blockprops.stairs(blockprops.EAST))
+        sb(o + Vec(1, 8, 28), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.SOUTH))
+        sb(o + Vec(3, 8, 30), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.WEST))
+        sb(o + Vec(14, 8, 28), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.SOUTH))
+        sb(o + Vec(12, 8, 30), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.EAST))
         # Hands
-        sb(o + Vec(2, 5, 28), materials.StoneBrickStairs, blockprops.stairs(blockprops.WEST))
-        sb(o + Vec(3, 5, 29), materials.StoneBrickStairs, blockprops.stairs(blockprops.SOUTH))
-        sb(o + Vec(13, 5, 28), materials.StoneBrickStairs, blockprops.stairs(blockprops.EAST))
-        sb(o + Vec(12, 5, 29), materials.StoneBrickStairs, blockprops.stairs(blockprops.SOUTH))
+        sb(o + Vec(2, 5, 28), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.WEST))
+        sb(o + Vec(3, 5, 29), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.SOUTH))
+        sb(o + Vec(13, 5, 28), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.EAST))
+        sb(o + Vec(12, 5, 29), materials.get('minecraft:stone_brick_stairs[facing=east]'), blockprops.stairs(blockprops.SOUTH))
         # Eyes
-        ssb(Vec(2, 3, 28), materials.StoneButton,
+        ssb(Vec(2, 3, 28), materials.get('minecraft:stone_button[face=ceiling]'),
             {'face': 'wall', 'facing': blockprops.NORTH})
-        sb(o + Vec(3, 3, 29), materials.StoneButton,
+        sb(o + Vec(3, 3, 29), materials.get('minecraft:stone_button[face=ceiling]'),
            {'face': 'wall', 'facing': blockprops.EAST})
-        sb(o + Vec(12, 3, 29), materials.StoneButton,
+        sb(o + Vec(12, 3, 29), materials.get('minecraft:stone_button[face=ceiling]'),
            {'face': 'wall', 'facing': blockprops.WEST})
         # Torches
-        ssb(Vec(1, 5, 30), materials.Torch)
+        ssb(Vec(1, 5, 30), materials.get('minecraft:torch'))
 
         # Portal
         drawExitPortal(o + Vec(6, 7, 1), self.parent)
@@ -2357,7 +2357,7 @@ class Crypt(Basic):
         for p in iterate_cube(o.trans(5, 1, 5), o.trans(10, 1, 30)):
             if random.random() < 0.07:
                 for q in iterate_cube(p, p.down(random.randint(0, 2))):
-                    sb(q, materials.Cobweb)
+                    sb(q, materials.get('minecraft:cobweb'))
 
         # Vines
         for p in iterate_cube(o + Vec(1, 1, 1), o + Vec(14, 9, 30)):
@@ -2370,19 +2370,19 @@ class Crypt(Basic):
             count = 0
             perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
-                    self.parent.blocks[p].material != materials.Air):
+                    self.parent.blocks[p].material != materials.get('minecraft:air')):
                 continue
             for q in (Vec(1, 0, 0), Vec(-1, 0, 0),
                       Vec(0, 1, 0), Vec(0, -1, 0),
                       Vec(0, 0, 1), Vec(0, 0, -1)):
                 if (p + q in self.parent.blocks and
-                        self.parent.blocks[p + q].material != materials.Air and
+                        self.parent.blocks[p + q].material != materials.get('minecraft:air') and
                         random.randint(1, 100) <= perc):
                     count += 1
             if count >= 3:
                 webs[p] = True
         for p, q in list(webs.items()):
-            self.parent.setblock(p, materials.Cobweb)
+            self.parent.setblock(p, materials.get('minecraft:cobweb'))
 
 
 class IllagerLibrary(Basic):
@@ -2449,43 +2449,43 @@ class IllagerLibrary(Basic):
         # rug color 2 (outer),
         dmat = random.choice([
             [
-                materials.RedCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:red_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.RedCarpet,
-                materials.LightGrayCarpet,
+                materials.get('minecraft:red_carpet'),
+                materials.get('minecraft:light_gray_carpet'),
             ],
             [
-                materials.BlueCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:blue_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.GreenCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:green_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.GreenCarpet,
-                materials.BlackCarpet,
+                materials.get('minecraft:green_carpet'),
+                materials.get('minecraft:black_carpet'),
             ],
             [
-                materials.PurpleCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:purple_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.CyanCarpet,
-                materials.YellowCarpet,
+                materials.get('minecraft:cyan_carpet'),
+                materials.get('minecraft:yellow_carpet'),
             ],
             [
-                materials.LightBlueCarpet,
-                materials.LightGrayCarpet,
+                materials.get('minecraft:light_blue_carpet'),
+                materials.get('minecraft:light_gray_carpet'),
             ]
         ])
 
         # Basic room
         # Air space
         for p in iterate_cube(o, o + Vec(sx - 1, sy - 1, sz - 1)):
-            sb(p, materials.Air)
+            sb(p, materials.get('minecraft:air'))
         # Walls
         for p in iterate_four_walls(o, o + Vec(sx - 1, 0, sz - 1), -sy + 1):
             sb(p, materials._wall)
@@ -2496,32 +2496,32 @@ class IllagerLibrary(Basic):
 
         # Wooden balcony
         for p in iterate_four_walls(Vec(3, 4, 3), Vec(12, 4, 28), 0):
-            sb(o + p, materials.OakPlanks)
+            sb(o + p, materials.get('minecraft:oak_planks'))
         for p in iterate_four_walls(Vec(1, 4, 1), Vec(14, 4, 30), 0):
-            sb(o + p, materials.OakSlab)
+            sb(o + p, materials.get('minecraft:oak_slab'))
         for p in iterate_four_walls(Vec(2, 4, 2), Vec(13, 4, 29), 0):
-            sb(o + p, materials.OakSlab)
+            sb(o + p, materials.get('minecraft:oak_slab'))
         for p in iterate_four_walls(Vec(3, 3, 3), Vec(12, 3, 28), 0):
-            sb(o + p, materials.OakFence)
+            sb(o + p, materials.get('minecraft:oak_fence'))
 
         # Entry stairs
         for x in range(6):
             ssb(Vec(7, 5 + x, 1 + x), materials.meta_mossycobble)
             ssb(Vec(7, 5 + x, 2 + x), materials.meta_mossycobble)
-            ssb(Vec(7, 5 + x, 3 + x), materials.CobblestoneStairs, blockprops.stairs(blockprops.NORTH))
+            ssb(Vec(7, 5 + x, 3 + x), materials.get('minecraft:cobblestone_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
         for p in iterate_four_walls(Vec(7, 4, 1), Vec(8, 4, 4), 3):
-            sb(o + p, materials.Air)
+            sb(o + p, materials.get('minecraft:air'))
         # Extra stairs if there is a door to the North
         if self.parent.halls[pos.x][pos.y][pos.z][0] == 1:
             for p in iterate_cube(Vec(6, 4, 1), Vec(7, 4, 1)):
-                ssb(p, materials.CobblestoneStairs, blockprops.stairs(blockprops.NORTH))
+                ssb(p, materials.get('minecraft:cobblestone_stairs[facing=east]'), blockprops.stairs(blockprops.NORTH))
 
         # Book Cases
         # Cases along walls
         for i in range(8):
             j = i * 4
             for p in iterate_cube(Vec(1, 1, 1 + j), Vec(1, 10, 3 + j)):
-                ssb(p, materials.Bookshelf)
+                ssb(p, materials.get('minecraft:bookshelf'))
         # 50% of the cases along the walls have extensions
         locations = set(
         )
@@ -2532,14 +2532,14 @@ class IllagerLibrary(Basic):
             j = random.choice(list(locations))
             locations.remove(j)
             for p in iterate_cube(j, j+Vec(3, 2, 0)):
-                sb(o+p, materials.Bookshelf)
+                sb(o+p, materials.get('minecraft:bookshelf'))
 
         # Ladders
         for i in range(1, 8, 2):
             j = i * 4
             for p in iterate_cube(Vec(1, 1, j), Vec(1, 10, j)):
-                sb(o + p, materials.Ladder, {'facing': blockprops.EAST})
-                sb(o + p.e(13), materials.Ladder, {'facing': blockprops.WEST})
+                sb(o + p, materials.get('minecraft:ladder'), {'facing': blockprops.EAST})
+                sb(o + p.e(13), materials.get('minecraft:ladder'), {'facing': blockprops.WEST})
 
         # Rugs
         for p in iterate_cube(Vec(6, 10, 10), Vec(9, 10, 17)):
@@ -2550,13 +2550,13 @@ class IllagerLibrary(Basic):
             sb(o + p.s(9), dmat[1])
         for x in range(20):
             p = Vec(random.randint(6, 9), 10, random.randint(9, 29))
-            sb(o + p, materials.Air)
+            sb(o + p, materials.get('minecraft:air'))
             sb(o + p.down(1), materials._floor)
 
         # Spawners
         for p in [Vec(6, 10, 30), Vec(9, 10, 30)]:
             self.parent.addspawner(o + p, 'vindicator')
-            self.parent.setblock(o + p, materials.Spawner)
+            self.parent.setblock(o + p, materials.get('minecraft:spawner'))
 
         # Evoker
         tags = get_entity_mob_tags(
@@ -2568,9 +2568,9 @@ class IllagerLibrary(Basic):
         self.parent.addentity(tags)
 
         # Chest. Maxtier plus a level zero.
-        sb(o + Vec(7, 10, 30), materials.Chest)
+        sb(o + Vec(7, 10, 30), materials.get('minecraft:chest'))
         self.parent.addchest(o + Vec(7, 10, 30), loottable._maxtier)
-        sb(o + Vec(8, 10, 30), materials.Chest)
+        sb(o + Vec(8, 10, 30), materials.get('minecraft:chest'))
         if cfg.double_treasure:
             self.parent.addchest(o + Vec(8, 10, 30), loottable._maxtier)
         else:
@@ -2585,25 +2585,25 @@ class IllagerLibrary(Basic):
             count = 0
             perc = 90 - (p.y - self.loc.down(1).y) * (70 // 3)
             if (p not in self.parent.blocks or
-                    self.parent.blocks[p].material != materials.Air):
+                    self.parent.blocks[p].material != materials.get('minecraft:air')):
                 continue
             for q in (Vec(1, 0, 0), Vec(-1, 0, 0),
                       Vec(0, 1, 0), Vec(0, -1, 0),
                       Vec(0, 0, 1), Vec(0, 0, -1)):
                 if (p + q in self.parent.blocks and
-                        self.parent.blocks[p + q].material != materials.Air and
+                        self.parent.blocks[p + q].material != materials.get('minecraft:air') and
                         random.randint(1, 100) <= perc):
                     count += 1
             if count >= 3:
                 webs[p] = True
         for p, q in list(webs.items()):
-            self.parent.setblock(p, materials.Cobweb)
+            self.parent.setblock(p, materials.get('minecraft:cobweb'))
 
         # A little light
-        sb(o+Vec(1, 5, 6), materials.SeaLantern)
-        sb(o+Vec(1, 5, 14), materials.SeaLantern)
-        sb(o+Vec(14, 5, 6), materials.SeaLantern)
-        sb(o+Vec(14, 5, 14), materials.SeaLantern)
+        sb(o+Vec(1, 5, 6), materials.get('minecraft:sea_lantern'))
+        sb(o+Vec(1, 5, 14), materials.get('minecraft:sea_lantern'))
+        sb(o+Vec(14, 5, 6), materials.get('minecraft:sea_lantern'))
+        sb(o+Vec(14, 5, 14), materials.get('minecraft:sea_lantern'))
 
 
 class DiamondCavern(Blank):
@@ -2877,27 +2877,27 @@ class DiamondCavern(Blank):
         # Air space, Floor, and Ceiling
         for p in cave.iterate_map(cave_factory.FLOOR):
             q = Vec(p[0], 0, p[1])
-            sb(q, materials.InfestedStone, hide=True)
+            sb(q, materials.get('minecraft:infested_stone'), hide=True)
             for i in range(sy-2):
-                sb(q.down(i+1), materials.Air)
-            sb(q.down(sy-1), materials.InfestedStone)
+                sb(q.down(i+1), materials.get('minecraft:air'))
+            sb(q.down(sy-1), materials.get('minecraft:infested_stone'))
         # Walls
         for p in cave.iterate_walls():
             q = Vec(p[0], 0, p[1])
             for i in range(sy):
-                sb(q.down(i), materials.InfestedStone)
+                sb(q.down(i), materials.get('minecraft:infested_stone'))
 
         # Slope walls
         cave.grow_map()
         for p in cave.iterate_map(cave_factory.WALL):
             q = Vec(p[0], 0, p[1])
-            sb(q.down(1), materials.InfestedStone)
-            sb(q.down(sy-3), materials.InfestedStone)
+            sb(q.down(1), materials.get('minecraft:infested_stone'))
+            sb(q.down(sy-3), materials.get('minecraft:infested_stone'))
         cave.grow_map()
         cave.grow_map()
         for p in cave.iterate_map(cave_factory.WALL):
             q = Vec(p[0], 0, p[1])
-            sb(q.down(sy-2), materials.InfestedStone)
+            sb(q.down(sy-2), materials.get('minecraft:infested_stone'))
 
         # Draw slopes down from any entrances
         for y in range(sy):
@@ -2905,22 +2905,22 @@ class DiamondCavern(Blank):
                 p1 = Vec(p[0]-y, y+4, p[1]-y)
                 p2 = Vec(p[0]+y, y+4, p[1]+y)
                 for q in iterate_disc(p1, p2):
-                    sb(q, materials.InfestedStone)
+                    sb(q, materials.get('minecraft:infested_stone'))
 
         # Create diamond and emerald veins
         pn = perlin.SimplexNoise(256)
         for p in iterate_cube(Vec(0, 0, 0), Vec(sx, sy, sz)):
-            if self.parent.getblock(self.loc + p) is materials.InfestedStone:
+            if self.parent.getblock(self.loc + p) is materials.get('minecraft:infested_stone'):
                 n = pn.noise3(p.x / 4.0, p.y / 4.0, p.z / 4.0)
                 if n < -0.87:
-                    sb(p, materials.EmeraldOre)
+                    sb(p, materials.get('minecraft:emerald_ore'))
                 elif n> 0.87:
-                    sb(p, materials.DiamondOre)
+                    sb(p, materials.get('minecraft:diamond_ore'))
 
         # Find the floor area
         floor = set()
         for p in iterate_cube(Vec(0, sy-2, 0), Vec(sx, sy-2, sz)):
-            if self.parent.getblock(self.loc + p) is materials.Air:
+            if self.parent.getblock(self.loc + p) is materials.get('minecraft:air'):
                 floor.add(p)
 
         # Rabbit of Caerbannog
@@ -2965,7 +2965,7 @@ class DiamondCavern(Blank):
                                    flag=s[0].flag))
         p = random.choice(list(floor))
         floor.discard(p)
-        sb(p, materials.Chest)
+        sb(p, materials.get('minecraft:chest'))
         self.parent.addchest(self.loc + p, loot=supplyloot)
 
         words="I've found the mother lode. I cannot believe my luck! I will be a very rich man when I return to Castle Aaaaarrrrrrggghhh...."
@@ -3037,10 +3037,10 @@ class DeepOnes(Basic):
         # Basic room
         # Water space
         for p in iterate_cube(o, o + Vec(sx - 1, sy - 1, sz - 1)):
-            sb(p, materials.Water)
+            sb(p, materials.get('minecraft:water'))
         # Air space
         for p in iterate_cube(o, o + Vec(sx - 1, sy - 8, sz - 22)):
-            sb(p, materials.Air)
+            sb(p, materials.get('minecraft:air'))
         # Walls
         for p in iterate_four_walls(o, o + Vec(sx - 1, 0, sz - 1), -sy + 1):
             sb(p, materials.meta_decoratedprismarine)
@@ -3049,44 +3049,44 @@ class DeepOnes(Basic):
             sb(p, materials.meta_decoratedprismarine)
             sb(p.down(sy - 1), materials.meta_decoratedprismarine)
             if random.randint(1, 100) <= 3:
-                sb(p.down(sy - 1), materials.SeaLantern)
+                sb(p.down(sy - 1), materials.get('minecraft:sea_lantern'))
 
         # Platform
         for x in iterate_cube(Vec(0, 4, 0), Vec(16, 4, 10)):
-            sb(o+x, materials.PrismarineBricks)
+            sb(o+x, materials.get('minecraft:prismarine_bricks'))
 
         # Columns
         for x in iterate_cube(Vec(1, 1, 1), Vec(1, 3, 1)):
             for z in (0, 2, 4, 6, 8):
-                sb(o+x+Vec( 0, 0, z), materials.MossyCobblestoneWall)
-                sb(o+x+Vec(13, 0, z), materials.MossyCobblestoneWall)
+                sb(o+x+Vec( 0, 0, z), materials.get('minecraft:mossy_cobblestone_wall[up=false]'))
+                sb(o+x+Vec(13, 0, z), materials.get('minecraft:mossy_cobblestone_wall[up=false]'))
 
         # Pool
         for x in iterate_disc(Vec(5, 4, 3), Vec(10, 4, 7)):
-            sb(o+x.n(1), materials.DarkPrismarine)
-            sb(o+x.s(1), materials.DarkPrismarine)
-            sb(o+x.e(1), materials.DarkPrismarine)
-            sb(o+x.w(1), materials.DarkPrismarine)
+            sb(o+x.n(1), materials.get('minecraft:dark_prismarine'))
+            sb(o+x.s(1), materials.get('minecraft:dark_prismarine'))
+            sb(o+x.e(1), materials.get('minecraft:dark_prismarine'))
+            sb(o+x.w(1), materials.get('minecraft:dark_prismarine'))
         for x in iterate_disc(Vec(5, 4, 3), Vec(10, 4, 7)):
-            sb(o+x, materials.Water)
+            sb(o+x, materials.get('minecraft:water'))
 
         # Glass
         for x in iterate_cube(Vec(1, 1, 10), Vec(14, 3, 10)):
-            sb(o+x, materials.Glass)
+            sb(o+x, materials.get('minecraft:glass'))
 
         # Portal
         drawExitPortal(o + Vec(6, 7, 1), self.parent)
 
         # A little light
-        sb(o+Vec(1, 4, 1), materials.SeaLantern)
-        sb(o+Vec(14, 4, 1), materials.SeaLantern)
-        sb(o+Vec(1, 4, 9), materials.SeaLantern)
-        sb(o+Vec(14, 4, 9), materials.SeaLantern)
+        sb(o+Vec(1, 4, 1), materials.get('minecraft:sea_lantern'))
+        sb(o+Vec(14, 4, 1), materials.get('minecraft:sea_lantern'))
+        sb(o+Vec(1, 4, 9), materials.get('minecraft:sea_lantern'))
+        sb(o+Vec(14, 4, 9), materials.get('minecraft:sea_lantern'))
 
 
 class SandstoneCavern(Blank):
     _name = 'sandstonecavern'
-    _walls = materials.Sandstone
+    _walls = materials.get('minecraft:sandstone')
     _floor = materials._floor
     _subfloor = materials._subfloor
     _floortype = 'sand'
@@ -3155,9 +3155,9 @@ class SandstoneCavern(Blank):
         cave.gen_map()
         # Air space, Floor, and Ceiling
         for p in cave.iterate_map(cave_factory.FLOOR):
-            self.parent.setblock(self.c1 + Vec(p[0], -3, p[1]), materials.Air)
-            self.parent.setblock(self.c1 + Vec(p[0], -2, p[1]), materials.Air)
-            self.parent.setblock(self.c1 + Vec(p[0], -1, p[1]), materials.Air)
+            self.parent.setblock(self.c1 + Vec(p[0], -3, p[1]), materials.get('minecraft:air'))
+            self.parent.setblock(self.c1 + Vec(p[0], -2, p[1]), materials.get('minecraft:air'))
+            self.parent.setblock(self.c1 + Vec(p[0], -1, p[1]), materials.get('minecraft:air'))
             self.parent.setblock(self.c1 + Vec(p[0], 0, p[1]), self._floor)
             self.parent.setblock(self.c1 + Vec(p[0], -height, p[1]),
                                  self._walls, None, True)
@@ -3453,7 +3453,7 @@ class Diamond(Blank):
         for y in range(self.loc.y, self.loc.y+height):
             for x in func(*self.poly):
                 q = p + x
-                self.parent.setblock(Vec(q.x, y, q.z), materials.Air)
+                self.parent.setblock(Vec(q.x, y, q.z), materials.get('minecraft:air'))
         # Floor
         for x in func(*self.poly):
             self.parent.setblock(p+x+Vec(0,height,0), materials._floor)
@@ -3670,12 +3670,12 @@ class Pit(Blank):
         height = self.parent.room_height - 2
         # Air space
         for x in self.air_func(self.c1.down(1), self.c3.up(4)):
-            self.parent.setblock(x, materials.Air)
+            self.parent.setblock(x, materials.get('minecraft:air'))
         # Lava
         if (self.lava is True):
             for x in self.floor_func(self.c1.trans(0, 1, 0),
                                      self.c3.trans(0, 1, 0)):
-                self.parent.setblock(x, materials.Lava)
+                self.parent.setblock(x, materials.get('minecraft:lava'))
 
             # For lava floors, make little ledges at entrances to help ensure
             # these can be traversed without building.
@@ -3718,21 +3718,21 @@ class Pit(Blank):
                             )
             for x in b:
                 x += self.loc
-                self.parent.setblock(x.up(1), materials.CobblestoneSlab)
+                self.parent.setblock(x.up(1), materials.get('minecraft:cobblestone_slab'))
                 if (self.parent.getblock(x.trans(1, 0, 0)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(1, 0, 0),
                                          materials.meta_mossycobble)
                 if (self.parent.getblock(x.trans(-1, 0, 0)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(-1, 0, 0),
                                          materials.meta_mossycobble)
                 if (self.parent.getblock(x.trans(0, 0, 1)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(0, 0, 1),
                                          materials.meta_mossycobble)
                 if (self.parent.getblock(x.trans(0, 0, -1)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(0, 0, -1),
                                          materials.meta_mossycobble)
 
@@ -3741,25 +3741,25 @@ class Pit(Blank):
                                      self.c3.trans(0, 1, 0)):
                 n = (pn.noise3(x.x / 4.0, r / 4.0, x.z / 4.0) + 1.0) / 2.0
                 if (n > 0.7):
-                    self.parent.setblock(x.up(1), materials.CobblestoneSlab)
+                    self.parent.setblock(x.up(1), materials.get('minecraft:cobblestone_slab'))
                     if (self.parent.getblock(x.trans(1, 0, 0)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(1, 0, 0),
                                              materials.meta_mossycobble)
                     if (self.parent.getblock(x.trans(-1, 0, 0)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(-1, 0, 0),
                                              materials.meta_mossycobble)
                     if (self.parent.getblock(x.trans(0, 0, 1)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(0, 0, 1),
                                              materials.meta_mossycobble)
                     if (self.parent.getblock(x.trans(0, 0, -1)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(0, 0, -1),
                                              materials.meta_mossycobble)
                 if (n < 0.2):
-                    self.parent.setblock(x, materials.Air)
+                    self.parent.setblock(x, materials.get('minecraft:air'))
 
         # Ceiling
         for x in self.ceil_func(self.c1.up(4), self.c3.up(4)):
@@ -3849,7 +3849,7 @@ class PitMid(Blank):
         height = self.parent.room_height - 2
         # Air space
         for x in self.air_func(self.c1.down(1), self.c3.up(4)):
-            self.parent.setblock(x, materials.Air)
+            self.parent.setblock(x, materials.get('minecraft:air'))
         # Skeleton balconies! (for circular pit rooms only)
         corner = 1 if self.halls[0].size > 0 else 0
         corner += 2 if self.halls[1].size > 0 else 0
@@ -3887,7 +3887,7 @@ class PitMid(Blank):
                 b3 = b1 + Vec(-2, -1, 2)
         if balcony:
             for p in iterate_tube(b1, b2, 1):
-                self.parent.setblock(p, materials.OakFence)
+                self.parent.setblock(p, materials.get('minecraft:oak_fence'))
             for p in iterate_disc(b1, b2):
                 self.parent.setblock(p, materials._floor)
         # Walls
@@ -3896,7 +3896,7 @@ class PitMid(Blank):
         # Skeleton balconies!
         if balcony:
             self.parent.addspawner(b3, 'skeleton')
-            self.parent.setblock(b3, materials.Spawner)
+            self.parent.setblock(b3, materials.get('minecraft:spawner'))
 
 
 class CircularPitMid(PitMid):
@@ -3977,12 +3977,12 @@ class PitBottom(Blank):
         height = self.parent.room_height - 2
         # Air space
         for x in self.air_func(self.c1.down(1), self.c3.up(4)):
-            self.parent.setblock(x, materials.Air)
+            self.parent.setblock(x, materials.get('minecraft:air'))
         # Lava
         if (self.floor == 'lava'):
             for x in self.floor_func(self.c1.trans(0, 1, 0),
                                      self.c3.trans(0, 1, 0)):
-                self.parent.setblock(x, materials.Lava)
+                self.parent.setblock(x, materials.get('minecraft:lava'))
 
             # For lava floors, make little ledges at entrances to help ensure
             # these can be traversed without building.
@@ -4025,21 +4025,21 @@ class PitBottom(Blank):
                             )
             for x in b:
                 x += self.loc
-                self.parent.setblock(x.up(1), materials.CobblestoneSlab)
+                self.parent.setblock(x.up(1), materials.get('minecraft:cobblestone_slab'))
                 if (self.parent.getblock(x.trans(1, 0, 0)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(1, 0, 0),
                                          materials.meta_mossycobble)
                 if (self.parent.getblock(x.trans(-1, 0, 0)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(-1, 0, 0),
                                          materials.meta_mossycobble)
                 if (self.parent.getblock(x.trans(0, 0, 1)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(0, 0, 1),
                                          materials.meta_mossycobble)
                 if (self.parent.getblock(x.trans(0, 0, -1)) is
-                        materials.Lava):
+                        materials.get('minecraft:lava')):
                     self.parent.setblock(x.trans(0, 0, -1),
                                          materials.meta_mossycobble)
 
@@ -4048,37 +4048,37 @@ class PitBottom(Blank):
                                      self.c3.trans(0, 1, 0)):
                 n = (pn.noise3(x.x / 4.0, r / 4.0, x.z / 4.0) + 1.0) / 2.0
                 if (n > 0.7):
-                    self.parent.setblock(x.up(1), materials.CobblestoneSlab)
+                    self.parent.setblock(x.up(1), materials.get('minecraft:cobblestone_slab'))
                     if (self.parent.getblock(x.trans(1, 0, 0)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(1, 0, 0),
                                              materials.meta_mossycobble)
                     if (self.parent.getblock(x.trans(-1, 0, 0)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(-1, 0, 0),
                                              materials.meta_mossycobble)
                     if (self.parent.getblock(x.trans(0, 0, 1)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(0, 0, 1),
                                              materials.meta_mossycobble)
                     if (self.parent.getblock(x.trans(0, 0, -1)) is
-                            materials.Lava):
+                            materials.get('minecraft:lava')):
                         self.parent.setblock(x.trans(0, 0, -1),
                                              materials.meta_mossycobble)
                 if (n < 0.2):
-                    self.parent.setblock(x, materials.Air)
+                    self.parent.setblock(x, materials.get('minecraft:air'))
 
         # Cactus (spike trap)
         elif (self.floor == 'cactus'):
             for x in self.floor_func(self.c1.trans(0, 0, 0),
                                      self.c3.trans(0, 0, 0)):
-                self.parent.setblock(x, materials.Sand)
+                self.parent.setblock(x, materials.get('minecraft:sand'))
                 self.parent.setblock(x.down(1), materials._subfloor)
             for x in self.floor_func(self.c1.trans(2, -1, 2),
                                      self.c3.trans(-2, -1, -2)):
                 if ((x.x + x.z) % 2 == 0):
                     for p in iterate_cube(x, x.up(random.randint(0, 2))):
-                        self.parent.setblock(p, materials.Cactus)
+                        self.parent.setblock(p, materials.get('minecraft:cactus'))
         # Floor
         else:
             for x in self.floor_func(self.c1.trans(0, 0, 0),
@@ -4215,7 +4215,7 @@ class Corridor(Blank):
         c4 = self.loc + Vec(x1, self.parent.room_height - 2, z2)
         # Air space
         for x in iterate_cube(c1.up(1), c3.up(3)):
-            self.parent.setblock(x, materials.Air)
+            self.parent.setblock(x, materials.get('minecraft:air'))
         # Floor
         for x in iterate_cube(c1, c3):
             self.parent.setblock(x, materials._floor)
@@ -4237,13 +4237,13 @@ class Corridor(Blank):
                 # Resource distribution
                 (materials.meta_mossycobble, 150),
                 (materials._wall, 150),
-                (materials.CoalOre, 90),
-                (materials.IronOre, 40),
-                (materials.GoldOre, 10),
-                (materials.DiamondOre, 5),
-                (materials.RedstoneOre, 20),
-                (materials.LapisOre, 5),
-                (materials.EmeraldOre, 5)
+                (materials.get('minecraft:coal_ore'), 90),
+                (materials.get('minecraft:iron_ore'), 40),
+                (materials.get('minecraft:gold_ore'), 10),
+                (materials.get('minecraft:diamond_ore'), 5),
+                (materials.get('minecraft:redstone_ore'), 20),
+                (materials.get('minecraft:lapis_ore'), 5),
+                (materials.get('minecraft:emerald_ore'), 5)
             )
             start = c4.trans(1, 1, -2)
             width = x2 - x1 - 1
@@ -4304,12 +4304,12 @@ def drawExitPortal(pos, dungeon, NS=False):
     sb = dungeon.setblock
     # Bedrock portal frame.
     for p in iterate_cube(pos, pos + x * 3 + y * 4):
-        sb(p, materials.Bedrock)
+        sb(p, materials.get('minecraft:bedrock'))
     # Air.
     for p in iterate_cube(pos + x + y, pos + x * 2 + y * 3):
-        sb(p, materials.Air)
+        sb(p, materials.get('minecraft:air'))
     # Button
-    sb(pos + x * 3 + y * 3 + z, materials.OakButton,
+    sb(pos + x * 3 + y * 3 + z, materials.get('minecraft:oak_button[face=ceiling]'),
        {'face': 'wall', 'facing': button_facing})
     # Command blocks
     world_exit = Vec(
@@ -4318,18 +4318,18 @@ def drawExitPortal(pos, dungeon, NS=False):
         dungeon.dinfo['portal_exit'].z + dungeon.position.z
     )
     p = pos + x * 3 + y * 4
-    sb(p, materials.CommandBlock)
+    sb(p, materials.get('minecraft:command_block[facing=down]'))
     gateway = get_tile_entity_tags('end_gateway', ExactTeleport=1, ExitPos=world_exit)
     for k in ('id', 'x', 'y', 'z'):
         gateway.pop(k, None)
     root_tag = get_tile_entity_tags(
         'command_block', Pos=p,
-        Command=commands.fill(portal_pos[0], portal_pos[1], materials.EndGateway, gateway))
+        Command=commands.fill(portal_pos[0], portal_pos[1], materials.get('minecraft:end_gateway'), gateway))
 
     dungeon.tile_ents[p] = root_tag
 
     # Sign.
-    sb(pos + x * 3 + y * 2 + z, materials.OakWallSign,
+    sb(pos + x * 3 + y * 2 + z, materials.get('minecraft:oak_wall_sign'),
        {'facing': sign_facing})
     dungeon.addsign(pos + x * 3 + y * 2 + z,
                     'Portal to',

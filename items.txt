@@ -3,8 +3,8 @@
 # Item Name,Item ID,Maximum Stack Size,Special Flag (optional)
 #
 # Item IDs are Minecraft 26.3 item ids, such as minecraft:iron_sword. Every id
-# is checked against the game's item list when MCDungeon starts. Materials
-# (materials.cfg) are added as items too, under their material names.
+# is checked against the game's item list when MCDungeon starts. Every other
+# item in the game is added too, under its English name (Jack o'Lantern).
 #
 # Special flags: DYED, ENCH_BOOK, FORTUNE, PAINT, RECIPE, WRITTEN,
 # DUNGEON_FLAG, and MAP_ID:<n> for a map showing map number n.

@@ -1,15 +1,12 @@
-import configparser
 from copy import copy
-import os
 import platform
 import random
-import re
-import sys
 
 import mctags
 import perlin
-from mcworld.blocks import AIR, BlockState
+from mcworld.blocks import AIR, BlockState, known_block
 from mcworld.blocks import state as mcstate
+from mcworld.traits import GROUND_BLOCKS, VINE_BLOCKS, map_style
 
 BLACK = '\033[0;30m'
 DGREY = '\033[1;30m'
@@ -44,57 +41,54 @@ if (platform.system() == 'Windows'):
     NOBLOCK = '`'
 
 
-def materialByName(name):
-    '''Return the Material with the given name (case-insensitive), or None.'''
-    return _by_name.get(name.lower())
+def get(spec):
+    '''The Material for a block state: a state string such as
+    'minecraft:oak_stairs[facing=east]' (properties left out take the
+    block's default values), a BlockState or an interned state id. The same
+    state always gives the same Material object. Raises ValueError for a
+    block Minecraft does not have.'''
+    mat = _materials.get(spec)
+    if mat is not None:
+        return mat
+    if isinstance(spec, BlockState):
+        state = spec
+    elif isinstance(spec, str):
+        state = BlockState.parse(spec)
+    else:
+        state = mcstate(int(spec))
+    if not known_block(state.name):
+        raise ValueError('Unknown block %r' % str(state))
+    mat = _materials.get(state)
+    if mat is None:
+        mat = _materials[state] = Material(state)
+    _materials[spec] = mat
+    return mat
 
 
-def materialByState(state):
-    '''Return a Material for a block state (a BlockState or state id): the
-    material with exactly that state if there is one, otherwise the first
-    material for the same block. None if MCDungeon has no material for it.'''
-    if not isinstance(state, BlockState):
-        state = mcstate(int(state))
-    return _by_state.get(state) or _by_block.get(state.name)
+_materials = {}
 
 
 # Material class
 class Material(object):
-    '''A named block state, plus how MCDungeon treats it.'''
+    '''A block state, plus how MCDungeon draws it on its maps.'''
     _meta = False
     name = ''
     state = AIR
-    item = None
-    stack = 64
-    heightmap = False
-    attach_vines = True
     c = ' '
     char = ' '
     color = WHITE
     color_name = 'WHITE'
 
-    def __init__(self,
-                 name='Air',
-                 state=AIR,
-                 item=None,
-                 stack=64,
-                 heightmap=False,
-                 attach_vines=True,
-                 c=' ',
-                 color='WHITE'):
-        self.name = name.lower()
-        self.state = state if isinstance(state, BlockState) else BlockState.parse(state)
-        self.item = item
-        self.stack = stack
-        self.heightmap = heightmap
-        self.attach_vines = attach_vines
+    def __init__(self, state):
+        self.state = state
+        self.name = str(state)
+        c, color = map_style(state)
         self.c = c
         self.char = c
-        color = color.upper()
         if color in HTML_COLORS:
             self.color = globals()[color]
         else:
-            print('WARNING: Invalid color in materials.cfg "{0}"'.format(color))
+            print('WARNING: Invalid map colour "%s" for %s' % (color, state))
             color = 'WHITE'
             self.color = WHITE
         self.color_name = color
@@ -117,13 +111,11 @@ class Material(object):
         return state_with(self.state, props)
 
     def __str__(self):
-        return 'name: ' + str(self.name) + \
-               '\nstate: ' + str(self.state) + \
-               '\nitem: ' + str(self.item) + \
-               '\nstack size: ' + str(self.stack) + \
-               '\nmap character: ' + str(self.c) + \
-               '\nused in heightmap: ' + str(self.heightmap) + \
-               '\ncan attach to vines: ' + str(self.attach_vines)
+        return 'state: ' + str(self.state) + \
+               '\nmap character: ' + str(self.c)
+
+    def __repr__(self):
+        return 'materials.get(%r)' % str(self.state)
 
 
 _state_cache = {}
@@ -188,10 +180,7 @@ def coloured(mat, colour):
             break
     else:
         raise ValueError('%s is not a dyed block' % mat.block)
-    out = materialByState(BlockState('%s:%s_%s' % (ns, colour, rest), dict(mat.state.properties)))
-    if out is None:
-        raise ValueError('No %s %s material' % (colour, rest))
-    return out
+    return get(BlockState('%s:%s_%s' % (ns, colour, rest), dict(mat.state.properties)))
 
 
 # Block ids that count as empty space.
@@ -221,154 +210,85 @@ class MetaMaterial(Material):
         self.color_name = mat.color_name
 
 
-# Config parser with default values.
-parser = configparser.ConfigParser(strict=False, interpolation=None, defaults={
-    'item': '',
-    'maxstack': '64',
-    'heightmap': 'False',
-    'attach_vines': 'True',
-    'char': ' ',
-    'color': 'WHITE'
-})
-
-# Find and parse materials.cfg.
-temp = os.path.join(sys.path[0], 'materials.cfg')
-try:
-    fh = open(temp)
-    fh.close
-    filename = temp
-except:
-    filename = os.path.join('materials.cfg')
-
-try:
-    parser.read_file(open(filename))
-except Exception as e:
-    print("Failed to read materials config file!")
-    sys.exit(e)
-
-# Convert materials.cfg into Materials objects.
-# Object names will be the section name with whitespace removed.
-# This is a really bad way to do this. I'm a terrible person.
-# But is sure is convenient.
-num_materials = 0
-_by_name = {}
-_by_state = {}
-_by_block = {}
-for material in parser.sections():
-    material_id = re.sub(r'\s+', '', material)
-    if material_id in globals():
-        print('WARNING: Duplicate material:', material)
-        continue
-    try:
-        state = BlockState.parse(parser.get(material, 'state'))
-    except Exception as e:
-        sys.exit('materials.cfg: [%s] has a bad state: %s' % (material, e))
-    item = parser.get(material, 'item').strip()
-    if item == '':
-        item = state.name
-    elif item.lower() == 'none':
-        item = None
-    obj = Material(
-        name=material,
-        state=state,
-        item=item,
-        stack=int(parser.get(material, 'maxstack')),
-        heightmap=(parser.get(material, 'heightmap').lower() == 'true'),
-        attach_vines=(parser.get(material, 'attach_vines').lower() == 'true'),
-        c=parser.get(material, 'char'),
-        color=parser.get(material, 'color')
-    )
-    globals()[material_id] = obj
-    _by_name[obj.name] = obj
-    _by_state.setdefault(state, obj)
-    _by_block.setdefault(state.name, obj)
-    num_materials += 1
-print('Loaded', num_materials, 'materials.')
-
 # Blocks that count as natural ground in heightmap calculations, and blocks
 # vines can attach to. They are keyed by block, so every state of a listed
 # block counts.
-heightmap_solids = BlockNameSet()
-vine_solids = BlockNameSet()
-for obj in _by_name.values():
-    if obj.heightmap is True:
-        heightmap_solids.add(obj.block)
-    if obj.attach_vines is True:
-        vine_solids.add(obj.block)
+heightmap_solids = BlockNameSet(GROUND_BLOCKS)
+vine_solids = BlockNameSet(VINE_BLOCKS)
 
 
 # Meta materials
 class meta_class_mossycobble(MetaMaterial):
     name = 'meta_mossycobble'
-    state = Cobblestone.state
-    c = Cobblestone.c
+    state = get('minecraft:cobblestone').state
+    c = get('minecraft:cobblestone').c
     pn = perlin.SimplexNoise(256)
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-            self._use(MossyCobblestone)
+            self._use(get('minecraft:mossy_cobblestone'))
         else:
-            self._use(Cobblestone)
+            self._use(get('minecraft:cobblestone'))
 
 
 class meta_class_mossycobblewall(MetaMaterial):
     name = 'meta_mossycobblewall'
-    state = CobblestoneWall.state
-    c = CobblestoneWall.c
+    state = get('minecraft:cobblestone_wall[up=false]').state
+    c = get('minecraft:cobblestone_wall[up=false]').c
     pn = perlin.SimplexNoise(256)
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-            self._use(MossyCobblestoneWall)
+            self._use(get('minecraft:mossy_cobblestone_wall[up=false]'))
         else:
-            self._use(CobblestoneWall)
+            self._use(get('minecraft:cobblestone_wall[up=false]'))
 
 
 class meta_class_mossystonebrick(MetaMaterial):
     name = 'meta_mossystonebrick'
-    state = StoneBricks.state
-    c = StoneBricks.c
+    state = get('minecraft:stone_bricks').state
+    c = get('minecraft:stone_bricks').c
     pn = perlin.SimplexNoise(256)
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if random.randint(1, 100) < 7:
-            self._use(CrackedStoneBricks)
+            self._use(get('minecraft:cracked_stone_bricks'))
             return
 
         if random.randint(0, 100) < 2:
-            self._use(ChiseledStoneBricks)
+            self._use(get('minecraft:chiseled_stone_bricks'))
             return
 
         if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-            self._use(MossyStoneBricks)
+            self._use(get('minecraft:mossy_stone_bricks'))
         else:
-            self._use(StoneBricks)
+            self._use(get('minecraft:stone_bricks'))
 
 
 class meta_class_decoratedsandstone(MetaMaterial):
     name = 'meta_decoratedsandstone'
-    state = Sandstone.state
-    c = Sandstone.c
+    state = get('minecraft:sandstone').state
+    c = get('minecraft:sandstone').c
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if random.randint(1, 100) < 10:
-            self._use(Sandstone)
+            self._use(get('minecraft:sandstone'))
             return
 
         if random.randint(1, 100) < 10:
-            self._use(CutSandstone)
+            self._use(get('minecraft:cut_sandstone'))
             return
 
         if y % 5 == 0:
-            self._use(ChiseledSandstone)
+            self._use(get('minecraft:chiseled_sandstone'))
         else:
-            self._use(Sandstone)
+            self._use(get('minecraft:sandstone'))
 
 
 class meta_class_decoratedprismarine(MetaMaterial):
     name = 'meta_decoratedprismarine'
-    state = Prismarine.state
-    c = Prismarine.c
+    state = get('minecraft:prismarine').state
+    c = get('minecraft:prismarine').c
 
     def update(self, x, y, z, maxx, maxy, maxz):
         offset_x = x + -1
@@ -376,35 +296,35 @@ class meta_class_decoratedprismarine(MetaMaterial):
         offset_z = z + 1
 
         if offset_x % 5 == 0 or offset_y % 5 == 0 or offset_z % 5 == 0:
-            self._use(PrismarineBricks)
+            self._use(get('minecraft:prismarine_bricks'))
         else:
-            self._use(Prismarine)
+            self._use(get('minecraft:prismarine'))
 
 
 class meta_class_decoratedredsandstone(MetaMaterial):
     name = 'meta_decoratedredsandstone'
-    state = RedSandstone.state
-    c = RedSandstone.c
+    state = get('minecraft:red_sandstone').state
+    c = get('minecraft:red_sandstone').c
 
     def update(self, x, y, z, maxx, maxy, maxz):
         if random.randint(1, 100) < 10:
-            self._use(RedSandstone)
+            self._use(get('minecraft:red_sandstone'))
             return
 
         if random.randint(1, 100) < 10:
-            self._use(CutRedSandstone)
+            self._use(get('minecraft:cut_red_sandstone'))
             return
 
         if y % 5 == 0:
-            self._use(ChiseledRedSandstone)
+            self._use(get('minecraft:chiseled_red_sandstone'))
         else:
-            self._use(RedSandstone)
+            self._use(get('minecraft:red_sandstone'))
 
 
 class meta_class_stonedungeon(MetaMaterial):
     name = 'meta_stonedungeon'
-    state = StoneBricks.state
-    c = StoneBricks.c
+    state = get('minecraft:stone_bricks').state
+    c = get('minecraft:stone_bricks').c
     pn = perlin.SimplexNoise(256)
 
     def update(self, x, y, z, maxx, maxy, maxz):
@@ -415,33 +335,33 @@ class meta_class_stonedungeon(MetaMaterial):
         if n <= 1.5:
             broken = .1 + (float(y) / float(maxy)) * .5
             if random.randint(1, 100) < broken * 10 + 5:
-                self._use(CrackedStoneBricks)
+                self._use(get('minecraft:cracked_stone_bricks'))
                 return
 
         # Random circle stone in stone brick zones
         if n <= 1.0:
             if random.randint(0, 100) < 2:
-                self._use(ChiseledStoneBricks)
+                self._use(get('minecraft:chiseled_stone_bricks'))
                 return
 
         # Deepest areas are mossy cobble
         if (n > 1.5):
             if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-                self._use(MossyCobblestone)
+                self._use(get('minecraft:mossy_cobblestone'))
             else:
-                self._use(Cobblestone)
+                self._use(get('minecraft:cobblestone'))
         # Deep areas are cobble
         elif (n > 1.0):
-            self._use(Cobblestone)
+            self._use(get('minecraft:cobblestone'))
         # lower areas as mossy brick
         elif (n > 0.5):
             if self.pn.noise3(x / 4.0, y / 4.0, z / 4.0) < 0:
-                self._use(MossyStoneBricks)
+                self._use(get('minecraft:mossy_stone_bricks'))
             else:
-                self._use(StoneBricks)
+                self._use(get('minecraft:stone_bricks'))
         # High areas are stone brick
         else:
-            self._use(StoneBricks)
+            self._use(get('minecraft:stone_bricks'))
 
 
 meta_mossycobble = meta_class_mossycobble()
@@ -452,10 +372,10 @@ meta_decoratedsandstone = meta_class_decoratedsandstone()
 meta_decoratedredsandstone = meta_class_decoratedredsandstone()
 meta_decoratedprismarine = meta_class_decoratedprismarine()
 
-_wall = copy(Cobblestone)
-_secret_door = copy(Cobblestone)
-_ceiling = copy(Cobblestone)
-_floor = copy(Stone)
-_subfloor = copy(Bedrock)
-_sandbar = copy(Sand)
-_natural = copy(Air)
+_wall = copy(get('minecraft:cobblestone'))
+_secret_door = copy(get('minecraft:cobblestone'))
+_ceiling = copy(get('minecraft:cobblestone'))
+_floor = copy(get('minecraft:stone'))
+_subfloor = copy(get('minecraft:bedrock'))
+_sandbar = copy(get('minecraft:sand'))
+_natural = copy(get('minecraft:air'))

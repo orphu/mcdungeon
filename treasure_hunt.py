@@ -142,7 +142,7 @@ class TreasureHunt (Dungeon):
             self.processBiomes()
 
             # Signature
-            self.setblock(Vec(0, 0, 0), materials.Chest, hide=True)
+            self.setblock(Vec(0, 0, 0), materials.get('minecraft:chest'), hide=True)
             self.tile_ents[Vec(0, 0, 0)] = encodeTHuntInfo(self,version)
             # Add to the dungeon cache.
             key = '%s,%s' % (
@@ -256,7 +256,7 @@ class TreasureHunt (Dungeon):
                 maxy = chunk.min_y - 1
                 hasliquid = False
                 surface = chunk.heightmap('WORLD_SURFACE')
-                liquids = (materials.Lava.block, materials.Water.block)
+                liquids = (materials.get('minecraft:lava').block, materials.get('minecraft:water').block)
                 for x in range(16):
                     for z in range(16):
                         y = min(int(surface[z, x]), chunk.max_y)
@@ -474,7 +474,7 @@ class TreasureHunt (Dungeon):
             # Some landmarks keep their clue chest where the spawner would go.
             if loc in self.tile_ents or (loc in self.blocks and self.blocks[loc].lock):
                 continue
-            self.setblock(loc, materials.Spawner)
+            self.setblock(loc, materials.get('minecraft:spawner'))
             entity = weighted_choice(cfg.master_landmark_mobs)
             root_tag = self.getspawnertags(entity, tier=1, loc=loc)
             self.tile_ents[loc] = root_tag

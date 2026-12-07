@@ -32,13 +32,13 @@ def test_command_text():
     assert commands.rel((0, 1, -1)) == '~ ~1 ~-1'
     assert commands.rel(Vec(2, 0, 0)) == '~2 ~ ~'
     assert commands.rel((1.8, 3, 0)) == '~1.8 ~3 ~'
-    assert (commands.fill((2, 1, -1), (9, 1, -1), materials.Stone)
+    assert (commands.fill((2, 1, -1), (9, 1, -1), materials.get('minecraft:stone'))
             == 'fill ~2 ~1 ~-1 ~9 ~1 ~-1 minecraft:stone replace')
     assert (commands.fill((0, 0, 0), (1, 1, 1), 'iron_bars')
             == 'fill ~ ~ ~ ~1 ~1 ~1 minecraft:iron_bars replace')
     gateway = nbt.Compound({'ExactTeleport': nbt.Byte(1),
                             'exit_portal': nbt.IntArray([10, 70, -5])})
-    assert (commands.fill((0, 1, -1), (0, 3, -2), materials.EndGateway, gateway)
+    assert (commands.fill((0, 1, -1), (0, 3, -2), materials.get('minecraft:end_gateway'), gateway)
             == 'fill ~ ~1 ~-1 ~ ~3 ~-2 minecraft:end_gateway'
                '{ExactTeleport:1b,exit_portal:[I;10,70,-5]} replace')
     assert (commands.summon('minecraft:arrow', (0, 3, 1.8), commands.motion(0, 0.2, 1), 'pickup:2b')

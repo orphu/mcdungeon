@@ -22,11 +22,11 @@ ruin_ruins = 'True'
 doors = '25'
 torches_top = '50'
 torches_bottom = '50'
-wall = 'Cobblestone'
-secret_door = 'Cobblestone'
-floor = 'Stone'
-ceiling = 'Cobblestone'
-subfloor = 'Bedrock'
+wall = 'minecraft:cobblestone'
+secret_door = 'minecraft:cobblestone'
+floor = 'minecraft:stone'
+ceiling = 'minecraft:cobblestone'
+subfloor = 'minecraft:bedrock'
 exit_portal = 'False'
 chests = '10'
 double_treasure = 'False'
@@ -532,27 +532,33 @@ def Load(filename='default.cfg'):
     if (torches_position < 1 or torches_position > 3):
         sys.exit('torches_position should be between 1-3. Check the cfg file.')
 
-    # Set the wall, ceiling, and floor materials
-    by_name = {val.name: val for val in materials.__dict__.values()
-               if isinstance(val, materials.Material) and val.name}
+    # Set the wall, ceiling, and floor materials: a block state, or one of
+    # MCDungeon's meta materials (meta_stonedungeon, ...).
     for setting, value in (('wall', wall), ('ceiling', ceiling), ('floor', floor),
                            ('subfloor', subfloor), ('secret_door', secret_door)):
-        if value not in by_name:
-            sys.exit('Unknown material %r for %s in the [dungeon] section of the config.'
-                     % (value, setting))
-        setattr(materials, '_' + setting, copy(by_name[value]))
+        if value.startswith('meta_'):
+            mat = getattr(materials, value, None)
+            if not isinstance(mat, materials.MetaMaterial):
+                sys.exit('Unknown meta material %r for %s in the [dungeon] section of '
+                         'the config.' % (value, setting))
+        else:
+            try:
+                mat = materials.get(value)
+            except ValueError as e:
+                sys.exit('Bad block %r for %s in the [dungeon] section of the config: %s'
+                         % (value, setting, e))
+        setattr(materials, '_' + setting, copy(mat))
 
-    # Load structure list
-    s = [x.strip() for x in str(get('dungeon', 'structures', '')).split(',')]
-    s = [x.lower() for x in s]
-    if (len(s) > 0 and s[0] != ''):
-        for a in s:
-            m = materials.materialByName(a)
-            if m is not None:
-                # Any state of the material's block counts as a structure.
-                structure_values.append(m.block)
-            else:
-                sys.exit('Unable to find structure material: ' + str(a))
+    # Load structure list: block ids. Any state of a listed block counts.
+    for a in str(get('dungeon', 'structures', '')).split(','):
+        a = a.strip().lower()
+        if not a:
+            continue
+        try:
+            structure_values.append(materials.get(a).block)
+        except ValueError as e:
+            sys.exit('Bad block %r in structures in the [dungeon] section of the config: %s'
+                     % (a, e))
 
     # Restricted biomes
     river_biomes = _biome_list(get('dungeon', 'river_biomes', DEFAULT_RIVER_BIOMES),

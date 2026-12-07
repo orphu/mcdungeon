@@ -1,8 +1,6 @@
-import inspect
 import os
 import sys
 
-import materials
 from mcworld import game
 import snbtfiles
 from snbtfiles import tagsfromfile
@@ -93,14 +91,12 @@ def LoadItems(filename='items.txt'):
             print("Error reading line:", e)
             print("Line: ", line)
 
-    # Now import items from materials
-    for material, obj in inspect.getmembers(materials):
-        if (
-            isinstance(obj, materials.Material) and
-            obj.item is not None and
-            obj.name not in _items
-        ):
-            _items[obj.name] = ItemInfo(obj.name, obj.item, obj.stack)
+    # Then every other item in the game, under its English name.
+    for item_id in sorted(game.ITEMS):
+        info = game.ITEMS[item_id]
+        name = info['name'].lower()
+        if name not in _items:
+            _items[name] = ItemInfo(name, item_id, info['stack'])
             items += 1
     print('Loaded', items, 'items.')
 
