@@ -6,7 +6,7 @@ import mctags
 import perlin
 from mcworld.blocks import AIR, BlockState, known_block
 from mcworld.blocks import state as mcstate
-from mcworld.traits import GROUND_BLOCKS, VINE_BLOCKS, map_style
+from mcworld.traits import GROUND_BLOCKS, map_style, vine_faces
 
 BLACK = '\033[0;30m'
 DGREY = '\033[1;30m'
@@ -78,11 +78,12 @@ class Material(object):
     char = ' '
     color = WHITE
     color_name = 'WHITE'
+    rgb = None
 
     def __init__(self, state):
         self.state = state
         self.name = str(state)
-        c, color = map_style(state)
+        c, color, self.rgb = map_style(state)
         self.c = c
         self.char = c
         if color in HTML_COLORS:
@@ -208,13 +209,21 @@ class MetaMaterial(Material):
         self.c = mat.c
         self.char = mat.char
         self.color_name = mat.color_name
+        self.rgb = mat.rgb
 
 
-# Blocks that count as natural ground in heightmap calculations, and blocks
-# vines can attach to. They are keyed by block, so every state of a listed
-# block counts.
+# Blocks that count as natural ground in heightmap calculations. Keyed by
+# block, so every state of a listed block counts.
 heightmap_solids = BlockNameSet(GROUND_BLOCKS)
-vine_solids = BlockNameSet(VINE_BLOCKS)
+
+
+def full_face(state, face):
+    '''True if ``face`` ('up', 'north', ...) of a block state is full, by
+    the game's rule: vines can grow on it, and things can stand on it if
+    it is the top. ``state`` is a BlockState or a Material.'''
+    if isinstance(state, Material):
+        state = state.state
+    return face in vine_faces(state)
 
 
 # Meta materials

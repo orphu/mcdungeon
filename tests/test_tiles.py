@@ -54,10 +54,13 @@ def test_cells():
     stairs = materials.get('minecraft:oak_stairs[facing=east]')
     assert 'src="d/oak_stairs%5Bfacing%3Dnorth%2Chalf%3Dtop%5D.png"' in tiles.cell(
         stairs, stairs.with_props({'facing': 'north', 'half': 'top'}))
-    # No tile: the map character in the material's colour
+    # No tile: the map character in the game's map colour for the block
     mat = materials.get('minecraft:deepslate_bricks')
     assert tiles.cell(mat) == ('<td class="n" style="color:%s" title="deepslate_bricks">%s</td>'
-                               % (materials.HTML_COLORS[mat.color_name], mat.char))
+                               % (mat.rgb, mat.char))
+    # ... or a terminal colour if the game draws nothing for it.
+    mat = materials.get('minecraft:activator_rail')
+    assert mat.rgb is None and materials.HTML_COLORS[mat.color_name] in tiles.cell(mat)
 
 
 def test_materials_used_by_mcdungeon_mostly_have_tiles():

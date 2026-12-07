@@ -515,6 +515,13 @@ class Dungeon (object):
             return self.blocks[loc].material
         return False
 
+    def getstate(self, loc):
+        '''The block state placed at loc (with its properties), or None.'''
+        b = self.blocks.get(loc)
+        if b is None or b.material is None:
+            return None
+        return b.material.with_props(b.props)
+
     def findlocation(self):
         positions = {}
         sorted_p = []
@@ -712,10 +719,11 @@ class Dungeon (object):
         # Look around for something to attach to
         props = {'up': 'false'}
         attached = False
-        for side, neighbour in (('south', pos.s(1)), ('west', pos.w(1)),
-                                ('north', pos.n(1)), ('east', pos.e(1))):
-            b = self.getblock(neighbour)
-            solid = bool(b and b in materials.vine_solids)
+        for side, face, neighbour in (('south', 'north', pos.s(1)), ('west', 'east', pos.w(1)),
+                                      ('north', 'south', pos.n(1)), ('east', 'west', pos.e(1))):
+            # The vine's side clings to the neighbour's facing face.
+            state = self.getstate(neighbour)
+            solid = state is not None and materials.full_face(state, face)
             props[side] = 'true' if solid else 'false'
             attached = attached or solid
         # Nothing to attach to
@@ -1687,13 +1695,13 @@ class Dungeon (object):
                         point.down(1) not in self.blocks):
                     continue
                 if(
-                    self.blocks[point].material in materials.vine_solids and
+                    materials.full_face(self.getstate(point), 'up') and
                     materials.is_air(self.blocks[point.up(1)].material) and
                     materials.is_air(self.blocks[point.up(2)].material)
                 ):
                     points.append(point)
                 if (
-                    self.blocks[point.down(1)].material in materials.vine_solids and
+                    materials.full_face(self.getstate(point.down(1)), 'up') and
                     materials.is_air(self.blocks[point].material) and
                     materials.is_air(self.blocks[point.up(1)].material)
                 ):
@@ -1752,7 +1760,7 @@ class Dungeon (object):
                             point.down(1) not in self.blocks):
                         continue
                     if(
-                        self.blocks[point].material in materials.vine_solids and
+                        materials.full_face(self.getstate(point), 'up') and
                         materials.is_air(self.blocks[point.up(1)].material)
                     ):
                         points.append(point)

@@ -76,19 +76,22 @@ def unfinished(world_dir, area):
                       if not w.has_chunk(*c) or not w.read_chunk(*c).is_full)
 
 
-def generate(srv, boxes, total):
+def generate(srv, boxes, total, dimension='minecraft:overworld'):
+    '''Generate the chunks in ``boxes`` (in ``dimension``), a batch of
+    force-loaded boxes at a time.'''
+    run = 'execute in %s run ' % dimension
     pm = pmeter.ProgressMeter()
     pm.init(total, label='Generating chunks:')
     done = 0
     for i in range(0, len(boxes), BATCH):
         batch = boxes[i:i + BATCH]
         for box in batch:
-            srv.command('forceload add ' + blocks(box), expect=r'[Mm]arked|force loaded')
+            srv.command(run + 'forceload add ' + blocks(box), expect=r'[Mm]arked|force loaded')
         waiting = set().union(*(chunks_in(b) for b in batch))
         last_progress = time.monotonic()
         while waiting:
             srv.command('save-all flush', expect=r'Saved the game', timeout=600)
-            ready = full_chunks(srv.world_dir, waiting)
+            ready = full_chunks(srv.world_dir, waiting, dimension)
             if ready:
                 waiting -= ready
                 done += len(ready)
@@ -100,7 +103,7 @@ def generate(srv, boxes, total):
             if waiting:
                 time.sleep(.5)
         for box in batch:
-            srv.command('forceload remove ' + blocks(box), expect=r'[Uu]nmarked|no longer')
+            srv.command(run + 'forceload remove ' + blocks(box), expect=r'[Uu]nmarked|no longer')
     pm.set_complete()
 
 

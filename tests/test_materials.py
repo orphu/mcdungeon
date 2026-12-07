@@ -34,44 +34,75 @@ def test_every_block_has_a_material():
 
 
 def test_map_style():
+    # The game's map colour, and the nearest terminal colour.
     stone = materials.get('minecraft:stone')
-    assert (stone.char, stone.color_name) == ('O', 'GREY')
-    # Some blocks look different in some states.
+    assert (stone.char, stone.color_name, stone.rgb) == ('O', 'GREY', '#707070')
+    assert materials.get('minecraft:stone_bricks').char == '#'
+    assert materials.get('minecraft:spawner').char == 'S'
+    # Characters follow the kind of block, and some states.
+    assert materials.get('minecraft:stone_brick_stairs').char == 'L'
     assert materials.get('minecraft:oak_slab[type=top]').char == 'd'
     assert materials.get('minecraft:oak_slab[type=double]').char == 'D'
-    assert materials.get('minecraft:furnace').color_name == 'DGREY'
-    assert materials.get('minecraft:furnace[lit=true]').color_name == 'RED'
-    # A block with no style is a blank.
-    from mcworld import traits
-    from mcworld.blocks import _BLOCKS
-    unstyled = next(b for b in sorted(_BLOCKS) if b not in traits._STYLES)
-    mat = materials.get(unstyled)
-    assert (mat.char, mat.color_name) == traits.DEFAULT_STYLE
+    assert materials.get('minecraft:air').char == ' '
+    # Blocks the game draws nothing for on its maps have no colour of their own.
+    glass = materials.get('minecraft:glass')
+    assert glass.rgb is None and glass.color_name == 'GREY'
+    # Colours can change with the state (a log's end grain).
+    assert materials.get('minecraft:oak_log[axis=x]').rgb != \
+        materials.get('minecraft:oak_log[axis=y]').rgb
 
 
 def test_tables_name_real_blocks_and_states():
     from mcworld import traits
-    from mcworld.blocks import known_block
+    from mcworld.blocks import _BLOCKS, known_block
+    # Every block has a style, and every listed state is a real one.
+    assert set(traits._STYLES) == set(_BLOCKS)
+    for table in (traits._STYLES, traits._VINES):
+        for name, entry in table.items():
+            for alt in entry.get('states', ()):
+                BlockState(name, alt['when'])        # strict: raises if invalid
     for name, style in traits._STYLES.items():
-        assert known_block(name), name
-        assert style['color'] in materials.HTML_COLORS, name
-        for alt in style.get('states', ()):
-            BlockState(name, alt['when'])        # strict: raises if invalid
-            assert alt['color'] in materials.HTML_COLORS, name
-    for name in traits.GROUND_BLOCKS | traits.VINE_BLOCKS:
+        for s in [style] + style.get('states', []):
+            assert s['color'] in materials.HTML_COLORS, name
+            assert len(s['char']) == 1, name
+    for name, entry in traits._VINES.items():
+        for v in [entry] + entry.get('states', []):
+            assert set(v['faces']) <= traits.FACES, name
+    for name in traits.GROUND_BLOCKS:
         assert known_block(name), name
 
 
-def test_ground_and_vine_sets():
+def test_ground():
     for ground in ('minecraft:stone', 'minecraft:grass_block', 'minecraft:deepslate',
-                   'minecraft:tuff', 'minecraft:mud', 'minecraft:sand'):
-        assert ground in materials.heightmap_solids
-    assert 'minecraft:oak_leaves' not in materials.heightmap_solids
+                   'minecraft:tuff', 'minecraft:mud', 'minecraft:sand',
+                   'minecraft:netherrack', 'minecraft:end_stone', 'minecraft:red_terracotta'):
+        assert ground in materials.heightmap_solids, ground
+    # Not trees, plants, buildings or things that aren't full cubes.
+    for not_ground in ('minecraft:oak_leaves', 'minecraft:oak_log', 'minecraft:short_grass',
+                       'minecraft:cobblestone', 'minecraft:stone_bricks', 'minecraft:snow',
+                       'minecraft:water', 'minecraft:air', 'minecraft:amethyst_cluster'):
+        assert not_ground not in materials.heightmap_solids, not_ground
     assert materials.get('minecraft:stone') in materials.heightmap_solids
     assert BlockState('grass_block', {'snowy': 'true'}) in materials.heightmap_solids
     assert state_id(BlockState('stone')) in materials.heightmap_solids
-    assert materials.get('minecraft:stone') in materials.vine_solids
-    assert materials.get('minecraft:glass') not in materials.vine_solids
+
+
+def test_full_faces():
+    """Faces vines grow on and things stand on, by the game's rule."""
+    stone = materials.get('minecraft:stone')
+    assert all(materials.full_face(stone, f) for f in ('up', 'down', 'north', 'east'))
+    # Glass and planks hold vines in the game.
+    assert materials.full_face(materials.get('minecraft:glass'), 'north')
+    assert materials.full_face(materials.get('minecraft:oak_planks'), 'west')
+    # Slabs and stairs have full faces only on some sides.
+    bottom = BlockState.parse('minecraft:oak_slab[type=bottom]')
+    assert materials.full_face(bottom, 'down') and not materials.full_face(bottom, 'up')
+    assert not materials.full_face(bottom, 'north')
+    assert materials.full_face(BlockState.parse('minecraft:oak_slab[type=double]'), 'north')
+    stairs = BlockState.parse('minecraft:stone_brick_stairs[facing=east,half=bottom]')
+    assert materials.full_face(stairs, 'east') and not materials.full_face(stairs, 'west')
+    for none in ('minecraft:air', 'minecraft:torch', 'minecraft:oak_fence'):
+        assert not materials.full_face(materials.get(none), 'north'), none
 
 
 def test_air():

@@ -3,8 +3,8 @@
 The tiles live in d/, named after blocks: "oak_stairs.png" shows any state
 of the block; "oak_stairs[facing=west,half=bottom].png" shows states with
 those properties. tile() picks the image that best matches a block state.
-Blocks with no image at all are drawn as a coloured cell holding the
-material's terminal map character.
+Blocks with no image at all are drawn as a cell holding the material's
+map character, in the colour the game draws the block on its own maps.
 '''
 
 import os
@@ -73,8 +73,10 @@ def cell(mat, state=None, folder=None):
         return '<td><img src="%s/%s" alt="" title="%s"></td>' % (
             TILE_DIR, quote(f), state.name.split(':', 1)[1])
     char = (getattr(mat, 'char', ' ') or ' ').replace('&', '&amp;').replace('<', '&lt;')
-    import materials
-    color = materials.HTML_COLORS.get(getattr(mat, 'color_name', 'WHITE'), '#ffffff')
+    color = getattr(mat, 'rgb', None)
+    if not color:
+        import materials
+        color = materials.HTML_COLORS.get(getattr(mat, 'color_name', 'WHITE'), '#ffffff')
     return '<td class="n" style="color:%s" title="%s">%s</td>' % (
         color, state.name.split(':', 1)[1], char)
 

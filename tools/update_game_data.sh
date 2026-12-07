@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Regenerate mcworld/data/ for a new recommended Minecraft version.
 #
-# Downloads every server in VERSIONS, builds the game, wall and block
-# entity tables from the newest one, and since.json from all of them.
+# Downloads every server in VERSIONS, builds the game, wall, block entity,
+# map style, vine and ground tables from the newest one, and since.json
+# from all of them. Needs a JDK (for tools/gen_block_traits.py).
 # See mcworld/version.py for the rest of the steps (updating the version
 # constants there, and checking for renamed or removed names).
 #
@@ -40,6 +41,10 @@ echo "== Wall data"
 "$PYTHON" tools/gen_wall_data.py "$latest"
 echo "== Block entity data"
 "$PYTHON" tools/gen_block_entity_data.py "$latest"
+echo "== Map styles and vine faces"
+"$PYTHON" tools/gen_block_traits.py "$latest"
+echo "== Natural ground"
+"$PYTHON" tools/gen_ground_data.py "$latest"
 
 echo "== Generating since.json"
 "$PYTHON" tools/gen_since_data.py "${jars[@]}"

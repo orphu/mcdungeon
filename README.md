@@ -233,9 +233,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
      $ python3 tools/make_world.py 26.3 10 10 testworld [SEED]
      ```
 
-   * `tools/update_game_data.sh` runs the four generators below for every
+   * `tools/update_game_data.sh` runs the generators below for every
      version from the minimum up to the recommended one (the last in its
-     list), which moves MCDungeon to that recommended version. MCDungeon
+     list), which moves MCDungeon to that recommended version. It needs a
+     JDK (Java 25 or newer with `javac`), not only a Java runtime. MCDungeon
      refuses to start if the tables in `mcworld/data/` come from different
      versions.
    * `tools/gen_game_data.py` regenerates `mcworld/data/` (tables of blocks,
@@ -246,6 +247,14 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    * `tools/gen_block_entity_data.py` regenerates
      `mcworld/data/block_entities.json`, which records the block entity
      type of each block, by placing every block in the server.
+   * `tools/gen_block_traits.py` regenerates `mcworld/data/map_style.json`
+     and `vines.json` by asking the server's own code about every block
+     state (`tools/BlockProbe.java`): the colour the game draws each block
+     on its maps, which faces vines can grow on, and the block's kind, from
+     which it picks the character for MCDungeon's maps.
+   * `tools/gen_ground_data.py` regenerates `mcworld/data/ground.json`, the
+     blocks that count as natural ground, by having the server generate
+     bare terrain (no trees, plants or structures) in every biome.
    * `tools/gen_since_data.py` regenerates `mcworld/data/since.json`, which
      records the Minecraft version each block, item, entity and so on first
      appeared in, from the servers of every version from the minimum up to

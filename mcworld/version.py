@@ -42,14 +42,11 @@ up to it in tools/update_game_data.sh and run it. It does the following:
     tools/gen_game_data.py SERVER_JAR
     tools/gen_wall_data.py SERVER_JAR
     tools/gen_block_entity_data.py SERVER_JAR
+    tools/gen_block_traits.py SERVER_JAR     (needs a JDK)
+    tools/gen_ground_data.py SERVER_JAR      (after gen_block_traits.py)
 
 * Regenerate since.json
     tools/gen_since_data.py MIN_SERVER_JAR SERVER_JAR SERVER_JAR ...
-
-map_style.json, ground.json and vines.json (see mcworld/traits.py) are not
-generated yet: they hold what MCDungeon's old materials.cfg said about each
-block. Until they are, move their game_version and data_version along by
-hand, and add any new blocks.
 """
 
 import json

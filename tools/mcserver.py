@@ -262,9 +262,10 @@ class MinecraftServer:
         return os.path.join(self.workdir, self.level_name)
 
 
-def full_chunks(world_dir, chunks):
+def full_chunks(world_dir, chunks, dimension='minecraft:overworld'):
     """The chunks, of the (cx, cz) given, that are saved fully generated
-    in ``world_dir``, read while a server may be running there.
+    in ``world_dir`` (in ``dimension``), read while a server may be running
+    there.
 
     The server writes chunks whenever it likes, even between save-all
     commands, so a read can catch one half written (a bad length, or data
@@ -273,7 +274,7 @@ def full_chunks(world_dir, chunks):
     server stops, when an error is real."""
     from mcworld import World
     out = set()
-    with World(world_dir, readonly=True) as w:
+    with World(world_dir, dimension=dimension, readonly=True) as w:
         for c in chunks:
             try:
                 if w.has_chunk(*c) and w.read_chunk(*c).is_full:
