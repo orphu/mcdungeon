@@ -2190,7 +2190,7 @@ class Crypt(Basic):
         # Loot for the small sarcophagi
         loota = []
         lootb = []
-        bone = items.byName('bone')
+        bone = items.byName('minecraft:bone')
         for slot in range(11, 15, 1):
             loota.append(loottable.Loot(slot, 1, bone.id))
             lootb.append(loottable.Loot(slot, 1, bone.id))
@@ -2200,34 +2200,34 @@ class Crypt(Basic):
             lootb.append(loottable.Loot(slot, 1, bone.id))
 
         # Random stuff to be buried with.
-        lootc = [(items.byName('bone'), 10),
+        lootc = [(items.byName('minecraft:bone'), 10),
                  (items.byName('written book'), 10),
                  (items.byName('knowledge book'), 10),
-                 (items.byName('bow'), 10),
-                 (items.byName('diamond'), 5),
-                 (items.byName('gold ingot'), 5),
-                 (items.byName('bowl'), 10),
-                 (items.byName('feather'), 10),
-                 (items.byName('golden apple'), 5),
-                 (items.byName('clock'), 10),
-                 (items.byName('compass'), 10),
-                 (items.byName('gold nugget'), 10),
-                 (items.byName('ender pearl'), 1),
-                 (items.byName('blaze rod'), 1),
-                 (items.byName('ghast tear'), 1),
-                 (items.byName('glass bottle'), 10),
-                 (items.byName('blaze powder'), 1),
-                 (items.byName('magma cream'), 1),
-                 (items.byName('bottle o\' enchanting'), 5),
-                 (items.byName('eye of ender'), 1)]
+                 (items.byName('minecraft:bow'), 10),
+                 (items.byName('minecraft:diamond'), 5),
+                 (items.byName('minecraft:gold_ingot'), 5),
+                 (items.byName('minecraft:bowl'), 10),
+                 (items.byName('minecraft:feather'), 10),
+                 (items.byName('minecraft:golden_apple'), 5),
+                 (items.byName('minecraft:clock'), 10),
+                 (items.byName('minecraft:compass'), 10),
+                 (items.byName('minecraft:gold_nugget'), 10),
+                 (items.byName('minecraft:ender_pearl'), 1),
+                 (items.byName('minecraft:blaze_rod'), 1),
+                 (items.byName('minecraft:ghast_tear'), 1),
+                 (items.byName('minecraft:glass_bottle'), 10),
+                 (items.byName('minecraft:blaze_powder'), 1),
+                 (items.byName('minecraft:magma_cream'), 1),
+                 (items.byName('minecraft:experience_bottle'), 5),
+                 (items.byName('minecraft:ender_eye'), 1)]
 
         # Chance of random head
-        loothead = [(items.byName('bone'), 100),
-                    (items.byName('skeleton skull'), 10),
-                    (items.byName('wither skeleton skull'), 1),
-                    (items.byName('zombie head'), 1),
-                    (items.byName('player head'), 1),
-                    (items.byName('creeper head'), 1)]
+        loothead = [(items.byName('minecraft:bone'), 100),
+                    (items.byName('minecraft:skeleton_skull'), 10),
+                    (items.byName('minecraft:wither_skeleton_skull'), 1),
+                    (items.byName('minecraft:zombie_head'), 1),
+                    (items.byName('minecraft:player_head'), 1),
+                    (items.byName('minecraft:creeper_head'), 1)]
 
         # Small sarcophagi
         for zoff in range(0, 24, 6):
@@ -2948,13 +2948,13 @@ class DiamondCavern(Blank):
 
         # A dead prospector
         supply_items = [
-            (items.byName('charcoal'), .8, 10),
-            (items.byName('coal'), .8, 10),
-            (items.byName('stick'), .8, 20),
-            (items.byName('iron ore'), .3, 5),
-            (items.byName('gold ore'), .1, 1),
-            (items.byName('iron pickaxe'), .3, 1),
-            (items.byName('stone pickaxe'), 1.0, 1),
+            (items.byName('minecraft:charcoal'), .8, 10),
+            (items.byName('minecraft:coal'), .8, 10),
+            (items.byName('minecraft:stick'), .8, 20),
+            (items.byName('minecraft:iron_ore'), .3, 5),
+            (items.byName('minecraft:gold_ore'), .1, 1),
+            (items.byName('minecraft:iron_pickaxe'), .3, 1),
+            (items.byName('minecraft:stone_pickaxe'), 1.0, 1),
         ]
         supplyloot = []
         for s in supply_items:

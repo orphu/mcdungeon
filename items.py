@@ -1,4 +1,20 @@
+"""The items MCDungeon can put in loot, shops and item frames.
+
+An item is either a game item, by its id ('minecraft:iron_sword'), with the
+game's stack size, or a special item by name:
+
+* items.txt -- game items with a special flag (Fortune Cookie, Written
+  Book...), named in the file.
+* potions.txt, magic_items.txt, dye_colors.txt -- potions, enchanted items
+  and dyed leather armour, built on a game item.
+* items/*.snbt -- complete items, as file_<file name>.
+
+``byName`` finds either kind. Special names never hold a colon, so they
+cannot be mistaken for ids.
+"""
+
 import os
+import re
 import sys
 
 from mcworld import game
@@ -11,7 +27,10 @@ _items = {}
 class ItemInfo (object):
     '''An item MCDungeon can put in loot.
 
-    id         26.3 item id, e.g. 'minecraft:iron_sword'
+    name       the item id for a game item, or the special item's name
+    id         item id, e.g. 'minecraft:iron_sword'
+    maxstack   the largest stack: the game's for the item, or 1 for a magic
+               item
     ench       [(enchantment id, level), ...] always applied (magic items)
     p_effect   potion: either a potion id ('minecraft:strength') or a list of
                custom effects [(effect id, amplifier, duration), ...]
@@ -72,33 +91,37 @@ def parse_enchantments(text):
     return out
 
 
+def _special_name(name):
+    name = name.strip().lower()
+    if not name or ':' in name:
+        raise ValueError('a special item needs a name without a colon: %r' % name)
+    return name
+
+
 def LoadItems(filename='items.txt'):
-    '''Item Name,Item ID,Maximum Stack Size[,Special Flag]'''
+    '''Item Name,Item ID,Special Flag'''
     items = 0
     for line in _lines(filename):
         try:
-            parts = line.split(',')
-            if len(parts) == 4:
-                name, id, maxstack, flag = parts
-            else:
-                name, id, maxstack = parts
-                flag = ''
-            name = name.lower()
+            name, id, flag = [p.strip() for p in line.split(',')]
+            name = _special_name(name)
             id = game.check(id, game.ITEMS, 'item')
-            _items[name] = ItemInfo(name, id, maxstack, flag=flag)
+            _items[name] = ItemInfo(name, id, game.max_stack(id), flag=flag)
             items += 1
         except Exception as e:
             print("Error reading line:", e)
             print("Line: ", line)
+    print('Loaded', items, 'special items.')
 
-    # Then every other item in the game, under its English name.
-    for item_id in sorted(game.ITEMS):
-        info = game.ITEMS[item_id]
-        name = info['name'].lower()
-        if name not in _items:
-            _items[name] = ItemInfo(name, item_id, info['stack'])
-            items += 1
-    print('Loaded', items, 'items.')
+
+# <name>:<base item>,<enchantment>-<level>,...[:<lore>[:<lore>...]]. The
+# base item and the enchantments may be ids, with a colon in them.
+_MAGIC = re.compile(r'''
+    (?P<name>[^:]+):
+    (?P<base>(?:[a-z0-9_.\-]+:)?[^,:]+),
+    (?P<ench>(?:[a-z0-9_.\-]+:)?[a-z0-9_]+-\d+
+             (?:\s*,\s*(?:[a-z0-9_.\-]+:)?[a-z0-9_]+-\d+)*)
+    (?::(?P<lore>.*))?$''', re.VERBOSE)
 
 
 def LoadMagicItems(filename='magic_items.txt'):
@@ -106,15 +129,15 @@ def LoadMagicItems(filename='magic_items.txt'):
     items = 0
     for line in _lines(filename):
         try:
-            if line.count(':') == 1:
-                name, stuff = line.split(':')
-                lore = ''
-            else:
-                name, stuff, lore = line.split(':', 2)
-            item, ench = stuff.split(',', 1)
-            customname = name
-            name = 'magic_%s' % (name.lower())
-            base = _items[item.lower()]
+            m = _MAGIC.match(line)
+            if m is None:
+                raise ValueError('not <name>:<base item>,<enchantment>-<level>,...')
+            customname = m.group('name')
+            name = 'magic_' + _special_name(customname)
+            ench, lore = m.group('ench'), m.group('lore') or ''
+            base = byName(m.group('base'))
+            if base is None:
+                raise ValueError('unknown base item %r' % m.group('base'))
             _items[name] = ItemInfo(
                 name,
                 base.id,
@@ -169,13 +192,13 @@ def LoadPotions(filename='potions.txt'):
             p_effect = parse_potion(s)
             # Basic potions have their game name; custom ones get ours.
             shown = '' if isinstance(p_effect, str) else resetprefix + customname
-            for prefix, base, stack, suffix in (('', 'water bottle', 1, ''),
-                                                ('', 'tipped arrow', 64, ' Arrow'),
-                                                ('splash ', 'splash water bottle', 1, ''),
-                                                ('lingering ', 'lingering water bottle', 1, '')):
-                key = prefix + name + (' arrow' if suffix else '')
+            for prefix, base, suffix in (('', 'minecraft:potion', ''),
+                                         ('', 'minecraft:tipped_arrow', ' Arrow'),
+                                         ('splash ', 'minecraft:splash_potion', ''),
+                                         ('lingering ', 'minecraft:lingering_potion', '')):
+                key = _special_name(prefix + name + (' arrow' if suffix else ''))
                 label = shown and (resetprefix + prefix.title() + customname + suffix)
-                _items[key] = ItemInfo(key, _items[base].id, maxstack=stack,
+                _items[key] = ItemInfo(key, base, maxstack=game.max_stack(base),
                                        p_effect=p_effect, flag=flag, flagparam=flagparam,
                                        customname=label)
             items += 1
@@ -187,18 +210,18 @@ def LoadPotions(filename='potions.txt'):
 
 def LoadDyedArmour(filename='dye_colors.txt'):
     '''<colour name>:<hex colour>'''
-    # leather armour types
-    arms = ['leather cap',
-            'leather tunic',
-            'leather pants',
-            'leather boots']
+    # leather armour, named as in the game
+    arms = [('leather cap', 'minecraft:leather_helmet'),
+            ('leather tunic', 'minecraft:leather_chestplate'),
+            ('leather pants', 'minecraft:leather_leggings'),
+            ('leather boots', 'minecraft:leather_boots')]
     items = 0
     for line in _lines(filename):
         try:
             colorname, colorval = line.split(':')
-            for arm in arms:
-                name = '%s %s' % (colorname.lower(), _items[arm].name)
-                _items[name] = ItemInfo(name, _items[arm].id, maxstack=1,
+            for arm, arm_id in arms:
+                name = _special_name('%s %s' % (colorname, arm))
+                _items[name] = ItemInfo(name, arm_id, maxstack=game.max_stack(arm_id),
                                         flag='DYED', flagparam=int(colorval, 16))
             items += 1
         except Exception as e:
@@ -239,12 +262,19 @@ def LoadItemFiles(dirname='items'):
     print('Loaded', items_count, 'items from item files.')
 
 
+_game_items = {}
+
+
 def byName(name):
-    try:
-        return _items[name]
-    except:
+    '''The ItemInfo for a game item id ('minecraft:torch') or a special
+    item's name ('fortune cookie'), or None.'''
+    name = name.strip().lower()
+    item = _items.get(name) or _game_items.get(name)
+    if item is None and ':' in name and name in game.ITEMS:
+        item = _game_items[name] = ItemInfo(name, name, game.max_stack(name))
+    if item is None:
         print('Unknown item:', name)
-        return None
+    return item
 
 LoadItems()
 LoadItemFiles()

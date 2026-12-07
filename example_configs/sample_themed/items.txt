@@ -1,9 +1,9 @@
-# Items in this file are loaded in addition to those in the normal items.txt
-# This file is ideal for adding mod items for loot.
-# 
+# Items in this file are loaded in addition to those in the normal items.txt.
+# See items.txt for the format and the special flags.
+#
 # Format is:
-# Item Name,ID,Data Value,Maximum Stack Size,Special Flag (optional)
+# Item Name,Item ID,Special Flag
 
-# This block can't normally be obtained in vanilla.
-# (http://www.minecraftwiki.net/wiki/Double_Slab#Trivia)
-smooth full halfslab,minecraft:smooth_stone,64
+# A cookie with a random fortune from this config's fortune file
+# (sample_themed/insults.txt).
+Insult Cookie,minecraft:cookie,FORTUNE

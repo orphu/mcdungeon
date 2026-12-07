@@ -102,7 +102,16 @@ th_intermediate = 0
 th_spawners = 'False'
 master_landmark_mobs = []
 
-parser = configparser.ConfigParser(strict=False)
+class _Parser(configparser.ConfigParser):
+    '''A ConfigParser whose keys can be item ids, as in loot tables
+    ("minecraft:torch: 100,5-20,0"): a line is split at its first "=" or
+    ": " (a colon followed by a space or the end of the line), or at its
+    first colon if it has neither.'''
+    OPTCRE = re.compile(configparser.ConfigParser._OPT_TMPL.format(
+        delim=r'=|:(?=\s|$)|:(?!.*(?:=|:(?:\s|$)))'), re.VERBOSE)
+
+
+parser = _Parser(strict=False)
 
 
 def get(section, var, default):

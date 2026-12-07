@@ -148,19 +148,18 @@ def _without_commands(tag):
 
 def test_items_match_the_game(inv, golden):
     checked = 0
-    renamed = 0
+    plain = 0
     mismatched = []
     for key, want in golden['items'].items():
         if not key.startswith('item:'):
             continue
         name = key[len('item:'):]
-        it = items.byName(name)
+        # A special item by its name; any other 1.12 name was a plain game
+        # item, now named by its id.
+        it = items._items.get(name)
         if it is None:
-            # A block's old MCDungeon material name (Coal Block): the item
-            # is still there, under the game's name (Block of Coal).
-            assert items.byName(game.item_name(str(want['id'])).lower()) is not None, name
-            renamed += 1
-            continue
+            it = items.byName(ID_CORRECTIONS.get(name, (str(want['id']),))[0])
+            plain += 1
         if it.flag in RANDOM_FLAGS:
             continue
         a = _ours(inv, it, int(want['count']))
@@ -171,31 +170,40 @@ def test_items_match_the_game(inv, golden):
         if a != b:
             mismatched.append((name, a, b))
         checked += 1
-    assert checked > 1000 and renamed < 300
+    assert checked > 1000 and plain > 600
     assert mismatched == []
 
 
-# items.txt entries that are not simply the game's item: MCDungeon's own
-# variants, and items the game names by what they hold.
-NOT_GAME_NAMES = (
-    {'map%d' % n for n in range(5)} |
-    {'water bottle', 'splash water bottle', 'lingering water bottle'} |
-    {'music disc ' + d for d in ('13', 'cat', 'blocks', 'chirp', 'far', 'mall', 'mellohi',
-                                 'stal', 'strad', 'ward', '11', 'wait')} |
-    {'random leather cap', 'random leather tunic', 'random leather pants',
-     'random leather boots', 'fortune cookie', 'custom painting', 'dungeon banner',
-     'dungeon shield'})
-
-
-def test_items_have_their_game_names():
+def test_items_txt_holds_only_special_items():
     with open(os.path.join(ROOT, 'items.txt')) as f:
-        entries = [line.split(',')[:2] for line in f
+        entries = [[p.strip() for p in line.split(',')] for line in f
                    if line.strip() and not line.startswith('#')]
-    assert len(entries) > 250
-    wrong = [(name, game.item_name(iid)) for name, iid in entries
-             if name.lower() not in NOT_GAME_NAMES and name != game.item_name(iid)]
-    assert wrong == []
-    assert items.byName('book').id == 'minecraft:book'
+    assert len(entries) == 17
+    for name, item_id, flag in entries:
+        assert flag and ':' not in name, name
+        it = items.byName(name)
+        assert (it.id, it.flag, it.maxstack) == (item_id, flag, game.max_stack(item_id)), name
+
+
+def test_game_items_by_id():
+    book = items.byName('minecraft:book')
+    assert (book.id, book.maxstack, book.flag) == ('minecraft:book', 64, '')
+    assert items.byName(' Minecraft:Ender_Pearl ').maxstack == 16
+    assert items.byName('minecraft:book') is book
+    # English names and unknown ids are not items.
+    assert items.byName('book') is None
+    assert items.byName('minecraft:no_such_item') is None
+
+
+def test_magic_item_lines():
+    m = items._MAGIC.match('Parachute:minecraft:feather,minecraft:feather_falling-5,'
+                           'unbreaking-2:\\s4Warning!:Not responsible: for falling.')
+    assert m.group('name', 'base', 'ench') == (
+        'Parachute', 'minecraft:feather', 'minecraft:feather_falling-5,unbreaking-2')
+    assert m.group('lore') == '\\s4Warning!:Not responsible: for falling.'
+    m = items._MAGIC.match('Smitten:random leather cap,smite-10')
+    assert m.group('base', 'ench', 'lore') == ('random leather cap', 'smite-10', None)
+    assert items._MAGIC.match('No enchantments:minecraft:stick') is None
 
 
 def _named_items():
@@ -205,7 +213,7 @@ def _named_items():
     import glob
     import re
     for path in sorted(glob.glob(os.path.join(ROOT, 'configs', '*.cfg'))):
-        parser = configparser.RawConfigParser(strict=False)
+        parser = cfg._Parser(strict=False, interpolation=None)
         parser.read(path)
         for section in parser.sections():
             if section.startswith('tier') or section == 'chest_traps':
@@ -223,7 +231,7 @@ def _named_items():
     with open(os.path.join(ROOT, 'magic_items.txt')) as f:
         for line in f:
             if line.strip() and not line.startswith('#'):
-                yield 'magic_items.txt', line.split(':')[1].split(',')[0]
+                yield 'magic_items.txt', items._MAGIC.match(line.strip()).group('base')
     for path in sorted(glob.glob(os.path.join(ROOT, '*.py'))):
         with open(path) as f:
             text = f.read()
@@ -377,8 +385,8 @@ def test_shops_use_professions():
 def test_enchanting(system, monkeypatch):
     monkeypatch.setattr(cfg, 'enchant_system', system)
     random.seed(system)
-    sword = items.byName('diamond sword')
-    stick = items.byName('stick')
+    sword = items.byName('minecraft:diamond_sword')
+    stick = items.byName('minecraft:stick')
     seen = set()
     for level in (1, 10, 30, 50):
         for _ in range(60):
@@ -529,7 +537,7 @@ def test_decode_rejects_other_chests():
 
 
 def test_frame_item(inv):
-    tag = inv.buildFrameItemTag('diamond sword', ench=[('minecraft:sharpness', 2)], customname='Pointy')
+    tag = inv.buildFrameItemTag('minecraft:diamond_sword', ench=[('minecraft:sharpness', 2)], customname='Pointy')
     assert tag['components']['minecraft:enchantments'] == {'minecraft:sharpness': 2}
     assert tag['components']['minecraft:custom_name'] == 'Pointy'
     assert 'Slot' not in tag

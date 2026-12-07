@@ -23,7 +23,7 @@ profession: The shopkeeper's villager profession, e.g. minecraft:librarian.
               nitwit, mason and others                    - sandstone
               
 free_sample: Item to put in the shop sign. Also acts as a freebie for the
-             discovering adventurer. Just use an item name, e.g. Wood Sword
+             discovering adventurer, e.g. minecraft:wooden_sword
             
 You can have as many trade sections as you like. Trades contain the
 following:
@@ -43,12 +43,14 @@ limited: (optional) When True, this trade will never refresh. Use for
         
 Input/Output item format:
 
-    Item Name[/Item Name/...][,Item Count][,Enchant Levels]
+    Item[/Item/...][,Item Count][,Enchant Levels]
 
 Examples:
-    Emerald            # One Emerald
-    Emerald,10         # Ten Emeralds
-    Emerald/Diamond    # An Emerald or A Diamond
-    Wooden Sword,1,10  # An enchanted sword
+    minecraft:emerald                    # One Emerald
+    minecraft:emerald,10                 # Ten Emeralds
+    minecraft:emerald/minecraft:diamond  # An Emerald or A Diamond
+    minecraft:wooden_sword,1,10          # An enchanted sword
+    Potion of Healing                    # A potion from potions.txt
 
-You can use anything you would normally put in a loot table.
+An item is anything you would put in a loot table: a game item by its id,
+or a special item by its name. (See the loot tables in default.cfg.)

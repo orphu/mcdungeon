@@ -11,10 +11,14 @@
 # =======
 #
 # Format is:
-# <name>:<base item name>,<enchant>-<level>,<enchant>-<level>...:<lore>:<lore>...
+# <name>:<base item>,<enchant>-<level>,<enchant>-<level>...:<lore>:<lore>...
+#
+# The base item is a game item by its id (minecraft:golden_sword) or a special
+# item by its name (Red Leather Cap). Names cannot contain a colon.
 #
 # Items should be referenced as "magic_<name>" in the loot tables. Make sure
-# all items in the list have unique names. Enchantments and lore are optional.
+# all items in the list have unique names. At least one enchantment is
+# needed; lore is optional.
 #
 # Any number of enchantments can be listed. Use Minecraft enchantment names,
 # with or without the minecraft: prefix, e.g. sharpness-5 or
@@ -31,44 +35,44 @@
 # Examples:
 
 # A golden sword with every legal enchantment and gold lore text:
-Masamune:Golden Sword,sharpness-5,smite-5,bane_of_arthropods-5,knockback-2,fire_aspect-2,looting-3:\s6Cosmic Blade Masamune.:Sharp.
+Masamune:minecraft:golden_sword,sharpness-5,smite-5,bane_of_arthropods-5,knockback-2,fire_aspect-2,looting-3:\s6Cosmic Blade Masamune.:Sharp.
 #
 # A feather of feather fall five:
 # Does not actually work, but funny anyway.
-Parachute:Feather,feather_falling-5:\s4\slWarning!:Not responsible for:death due to falling.
+Parachute:minecraft:feather,feather_falling-5:\s4\slWarning!:Not responsible for:death due to falling.
 
 # A Diamond Sword of Smite X named smitten:
-Smitten:Diamond Sword,smite-10
+Smitten:minecraft:diamond_sword,smite-10
 
 # A really efficient fish
 # This actually works!
-Marlin Saber:Raw Cod,efficiency-5:A mola of efficiency.
+Marlin Saber:minecraft:cod,efficiency-5:A mola of efficiency.
 
 # Red Armour
 Flame Armour:Red Leather Tunic,fire_protection-4
 
 # Legendary weapons
-Ulfberht:Iron Sword,unbreaking-1,sharpness-2:+VLFBERHT+
-Durendal:Golden Sword,sharpness-5:Legendary sword of Roland.
-Caladbolg:Iron Sword,sharpness-2,knockback-1:The sword of Fergus mac Roich.
-Dyrnwyn:Iron Sword,fire_aspect-3:White-Hilt
-Excalibur:Diamond Sword,sharpness-1,knockback-1,smite-1:Sword of Arthur,:King of the Britons.
-Excalipoor:Wooden Sword,sharpness-1,knockback-1,vanishing_curse-1:Carved by a madman who:longed for Exalibur.
-Fragarach:Iron Sword,sharpness-3:The Answerer
-Gram:Iron Sword,sharpness-3,knockback-2:Slayer of Dragons
-Harpe:Iron Sword,bane_of_arthropods-3,smite-2
-Kusanagi:Iron Sword,smite-2,bane_of_arthropods-2,knockback-2:Sword of the:Gathering Clouds of Heaven.
-Skofnung:Iron Sword,sharpness-2,smite-2,looting-2:The best of all swords:that have been carried:in northern lands.
-Tyrfing:Iron Sword,sharpness-2,fire_aspect-1:The cause of three great evils.
-Axe of Perun:Iron Axe,sharpness-4:An axe formerly wielded:by the Slavic god of:thunder and lightning.
+Ulfberht:minecraft:iron_sword,unbreaking-1,sharpness-2:+VLFBERHT+
+Durendal:minecraft:golden_sword,sharpness-5:Legendary sword of Roland.
+Caladbolg:minecraft:iron_sword,sharpness-2,knockback-1:The sword of Fergus mac Roich.
+Dyrnwyn:minecraft:iron_sword,fire_aspect-3:White-Hilt
+Excalibur:minecraft:diamond_sword,sharpness-1,knockback-1,smite-1:Sword of Arthur,:King of the Britons.
+Excalipoor:minecraft:wooden_sword,sharpness-1,knockback-1,vanishing_curse-1:Carved by a madman who:longed for Exalibur.
+Fragarach:minecraft:iron_sword,sharpness-3:The Answerer
+Gram:minecraft:iron_sword,sharpness-3,knockback-2:Slayer of Dragons
+Harpe:minecraft:iron_sword,bane_of_arthropods-3,smite-2
+Kusanagi:minecraft:iron_sword,smite-2,bane_of_arthropods-2,knockback-2:Sword of the:Gathering Clouds of Heaven.
+Skofnung:minecraft:iron_sword,sharpness-2,smite-2,looting-2:The best of all swords:that have been carried:in northern lands.
+Tyrfing:minecraft:iron_sword,sharpness-2,fire_aspect-1:The cause of three great evils.
+Axe of Perun:minecraft:iron_axe,sharpness-4:An axe formerly wielded:by the Slavic god of:thunder and lightning.
 
 # Legendary Armours
 # The Hephaestus collection
 Talaria:White Leather Boots,feather_falling-5:Crafted by the God Hephaestus:Winged sandals crafted for Hermes
-Aegis Breastplate:Golden Chestplate,protection-5:Crafted by the God Hephaestus:A hundred tassels of pure:gold hang fluttering from it.
-Eros' Bow:Bow,punch-2,infinity-1:Crafted by the God Hephaestus:Be careful not to prick yourself:with the bow of the god Eros.
-Achilles' Shield:Shield,mending-1,unbreaking-2:Crafted by the God Hephaestus:Used by Achilles in his fight:with Hector
-Forgotten Leggings:Diamond Leggings,protection-4:Crafted by the God Hephaestus:Not quite as nice as Achilles':shield, but still pretty nice.
+Aegis Breastplate:minecraft:golden_chestplate,protection-5:Crafted by the God Hephaestus:A hundred tassels of pure:gold hang fluttering from it.
+Eros' Bow:minecraft:bow,punch-2,infinity-1:Crafted by the God Hephaestus:Be careful not to prick yourself:with the bow of the god Eros.
+Achilles' Shield:minecraft:shield,mending-1,unbreaking-2:Crafted by the God Hephaestus:Used by Achilles in his fight:with Hector
+Forgotten Leggings:minecraft:diamond_leggings,protection-4:Crafted by the God Hephaestus:Not quite as nice as Achilles':shield, but still pretty nice.
 # Hazmat Suit
 Hazmat Helmet:White Leather Cap,fire_protection-4,unbreaking-3:An item from another world.
 Hazmat Suit:White Leather Tunic,fire_protection-4,unbreaking-3:An item from another world.:\sePart of a complete suit.

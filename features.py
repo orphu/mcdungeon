@@ -10,6 +10,7 @@ from utils import *
 import blockprops as bp
 import perlin
 import mctags
+from mcworld import game
 
 
 # Shop room colour schemes by villager profession
@@ -20,6 +21,12 @@ _SHOP_SCHEMES = {
     'armorer': 'blacksmith', 'weaponsmith': 'blacksmith', 'toolsmith': 'blacksmith',
     'butcher': 'butcher', 'leatherworker': 'butcher',
 }
+
+
+def _gear_word(item_name):
+    '''The last word of the named item's English name in the game, in
+    lower case: 'sword' for minecraft:iron_sword.'''
+    return game.item_name(items.byName(item_name).id).split()[-1].lower()
 
 
 def _armour_slot(item_name):
@@ -1015,7 +1022,7 @@ class SecretStudy(SecretRoom):
                 sb(self.c1 + p, materials.get('minecraft:air'))
 
         # Framed study stuff
-        loot = weighted_choice((("clock", 4),
+        loot = weighted_choice((("minecraft:clock", 4),
                                 ("written book", 1),
                                 ("custom painting", 1)))
         sb(self.c1 + Vec(2, -3, 1), materials._wall)
@@ -1076,12 +1083,12 @@ class SecretStudy(SecretRoom):
         writing_items = [(items.byName('written book'), 1, 1),
                          (items.byName('knowledge book'), 0.66, 1),
                          (items.byName('written book'), 0.33, 1),
-                         (items.byName('book'), 0.7, 5),
-                         (items.byName('paper'), 0.8, 10),
-                         (items.byName('ink sac'), 0.9, 5),
-                         (items.byName('feather'), 0.9, 10),
-                         (items.byName('leather'), 0.4, 5),
-                         (items.byName('apple'), 0.2, 1)]
+                         (items.byName('minecraft:book'), 0.7, 5),
+                         (items.byName('minecraft:paper'), 0.8, 10),
+                         (items.byName('minecraft:ink_sac'), 0.9, 5),
+                         (items.byName('minecraft:feather'), 0.9, 10),
+                         (items.byName('minecraft:leather'), 0.4, 5),
+                         (items.byName('minecraft:apple'), 0.2, 1)]
         # Generate desk loot and place chest
         deskloot = []
         for s in writing_items:
@@ -1160,21 +1167,21 @@ class SecretAlchemyLab(SecretRoom):
 
         # A chest in an alchemy lab should have brewing supplies :)
         # item, probability, max stack amount
-        writing_items = [(items.byName('glass bottle'), 1, 5),
-                         (items.byName('book'), 0.7, 5),
-                         (items.byName('paper'), 0.8, 10),
-                         (items.byName('nether wart'), 0.3, 5),
-                         (items.byName('glowstone dust'), 0.3, 5),
-                         (items.byName('redstone dust'), 0.3, 5),
-                         (items.byName('fermented spider eye'), 0.3, 5),
-                         (items.byName('magma cream'), 0.1, 2),
-                         (items.byName('sugar'), 0.2, 5),
-                         (items.byName('glistering melon slice'), 0.2, 2),
-                         (items.byName('spider eye'), 0.2, 5),
-                         (items.byName('ghast tear'), 0.2, 2),
-                         (items.byName('blaze powder'), 0.2, 1),
-                         (items.byName('gunpowder'), 0.4, 3),
-                         (items.byName('golden carrot'), 0.2, 1)]
+        writing_items = [(items.byName('minecraft:glass_bottle'), 1, 5),
+                         (items.byName('minecraft:book'), 0.7, 5),
+                         (items.byName('minecraft:paper'), 0.8, 10),
+                         (items.byName('minecraft:nether_wart'), 0.3, 5),
+                         (items.byName('minecraft:glowstone_dust'), 0.3, 5),
+                         (items.byName('minecraft:redstone'), 0.3, 5),
+                         (items.byName('minecraft:fermented_spider_eye'), 0.3, 5),
+                         (items.byName('minecraft:magma_cream'), 0.1, 2),
+                         (items.byName('minecraft:sugar'), 0.2, 5),
+                         (items.byName('minecraft:glistering_melon_slice'), 0.2, 2),
+                         (items.byName('minecraft:spider_eye'), 0.2, 5),
+                         (items.byName('minecraft:ghast_tear'), 0.2, 2),
+                         (items.byName('minecraft:blaze_powder'), 0.2, 1),
+                         (items.byName('minecraft:gunpowder'), 0.4, 3),
+                         (items.byName('minecraft:golden_carrot'), 0.2, 1)]
         # Generate desk loot and place chest
         deskloot = []
         for s in writing_items:
@@ -1242,7 +1249,7 @@ class SecretSepulchure(SecretRoom):
         # Loot for the sarcophagus.
         loota = []
         lootb = []
-        bone = items.byName('bone')
+        bone = items.byName('minecraft:bone')
         for slot in range(11, 15, 1):
             loota.append(loottable.Loot(slot, 1, bone.id))
             lootb.append(loottable.Loot(slot, 1, bone.id))
@@ -1252,30 +1259,30 @@ class SecretSepulchure(SecretRoom):
             lootb.append(loottable.Loot(slot, 1, bone.id))
 
         # Random stuff to be buried with. Like Crypt, but not as good.
-        lootc = [(items.byName('iron ingot'), 5),
+        lootc = [(items.byName('minecraft:iron_ingot'), 5),
                  (items.byName('written book'), 10),
                  (items.byName('knowledge book'), 10),
-                 (items.byName('bow'), 10),
-                 (items.byName('diamond'), 5),
-                 (items.byName('gold ingot'), 5),
-                 (items.byName('bowl'), 10),
-                 (items.byName('feather'), 10),
-                 (items.byName('golden apple'), 5),
-                 (items.byName('arrow'), 10),
-                 (items.byName('clock'), 10),
-                 (items.byName('compass'), 10),
-                 (items.byName('gold nugget'), 10),
-                 (items.byName('ghast tear'), 1),
-                 (items.byName('bottle o\' enchanting'), 10),
-                 (items.byName('glass bottle'), 10)]
+                 (items.byName('minecraft:bow'), 10),
+                 (items.byName('minecraft:diamond'), 5),
+                 (items.byName('minecraft:gold_ingot'), 5),
+                 (items.byName('minecraft:bowl'), 10),
+                 (items.byName('minecraft:feather'), 10),
+                 (items.byName('minecraft:golden_apple'), 5),
+                 (items.byName('minecraft:arrow'), 10),
+                 (items.byName('minecraft:clock'), 10),
+                 (items.byName('minecraft:compass'), 10),
+                 (items.byName('minecraft:gold_nugget'), 10),
+                 (items.byName('minecraft:ghast_tear'), 1),
+                 (items.byName('minecraft:experience_bottle'), 10),
+                 (items.byName('minecraft:glass_bottle'), 10)]
 
         # Chance of random head
-        loothead = [(items.byName('bone'), 100),
-                    (items.byName('skeleton skull'), 10),
-                    (items.byName('wither skeleton skull'), 1),
-                    (items.byName('zombie head'), 1),
-                    (items.byName('player head'), 1),
-                    (items.byName('creeper head'), 1)]
+        loothead = [(items.byName('minecraft:bone'), 100),
+                    (items.byName('minecraft:skeleton_skull'), 10),
+                    (items.byName('minecraft:wither_skeleton_skull'), 1),
+                    (items.byName('minecraft:zombie_head'), 1),
+                    (items.byName('minecraft:player_head'), 1),
+                    (items.byName('minecraft:creeper_head'), 1)]
 
         i = weighted_choice(lootc)
         loota[7].id = i.id
@@ -1352,8 +1359,8 @@ class SecretSepulchure(SecretRoom):
                    mats[template[y][z]][1])
 
         # Lootable gems for eyes
-        loot = weighted_choice((("emerald", 10),
-                                ("diamond", 1)))
+        loot = weighted_choice((("minecraft:emerald", 10),
+                                ("minecraft:diamond", 1)))
         for p in (Vec(1, -3, 5), Vec(8, -3, 5)):
             q = bl + rt * p.x + fw * p.z + Vec(0, 1, 0) * p.y
             if p.x <= 5:
@@ -1685,61 +1692,62 @@ class SecretArmory(SecretRoom):
             ("random leather tunic", 32),
             ("random leather pants", 32),
             ("random leather boots", 32),
-            ("chainmail helmet", 16),
-            ("chainmail chestplate", 16),
-            ("chainmail leggings", 16),
-            ("chainmail boots", 16),
-            ("iron helmet", 8),
-            ("iron chestplate", 8),
-            ("iron leggings", 8),
-            ("iron boots", 8),
-            ("iron horse armor", 8),
-            ("golden helmet", 4),
-            ("golden chestplate", 4),
-            ("golden leggings", 4),
-            ("golden boots", 4),
-            ("golden horse armor", 4),
-            ("diamond helmet", 2),
-            ("diamond chestplate", 2),
-            ("diamond leggings", 2),
-            ("diamond boots", 2),
-            ("diamond horse armor", 2),
-            ("bow", 32),
+            ("minecraft:chainmail_helmet", 16),
+            ("minecraft:chainmail_chestplate", 16),
+            ("minecraft:chainmail_leggings", 16),
+            ("minecraft:chainmail_boots", 16),
+            ("minecraft:iron_helmet", 8),
+            ("minecraft:iron_chestplate", 8),
+            ("minecraft:iron_leggings", 8),
+            ("minecraft:iron_boots", 8),
+            ("minecraft:iron_horse_armor", 8),
+            ("minecraft:golden_helmet", 4),
+            ("minecraft:golden_chestplate", 4),
+            ("minecraft:golden_leggings", 4),
+            ("minecraft:golden_boots", 4),
+            ("minecraft:golden_horse_armor", 4),
+            ("minecraft:diamond_helmet", 2),
+            ("minecraft:diamond_chestplate", 2),
+            ("minecraft:diamond_leggings", 2),
+            ("minecraft:diamond_boots", 2),
+            ("minecraft:diamond_horse_armor", 2),
+            ("minecraft:bow", 32),
             ("dungeon shield", 32),
-            ("iron sword", 16),
-            ("iron axe", 16),
-            ("golden sword", 8),
-            ("golden axe", 8),
-            ("diamond sword", 4),
-            ("diamond axe", 4),
-            ("fishing rod", 16),
-            ("carrot on a stick", 16),
-            ("shears", 16),
-            ("name tag", 16),
-            ("elytra", 1)
+            ("minecraft:iron_sword", 16),
+            ("minecraft:iron_axe", 16),
+            ("minecraft:golden_sword", 8),
+            ("minecraft:golden_axe", 8),
+            ("minecraft:diamond_sword", 4),
+            ("minecraft:diamond_axe", 4),
+            ("minecraft:fishing_rod", 16),
+            ("minecraft:carrot_on_a_stick", 16),
+            ("minecraft:shears", 16),
+            ("minecraft:name_tag", 16),
+            ("minecraft:elytra", 1)
         )
 
         for p in alcoves:
             item = weighted_choice(gear)
+            item_id = items.byName(item).id
 
-            if 'sword' in item:
+            if 'sword' in item_id:
                 ItemRotation = random.randint(0, 3)
-            elif 'axe' in item:
+            elif 'axe' in item_id:
                 ItemRotation = random.choice((0, 3))
             else:
                 ItemRotation = 0
 
             # Spice things up with some synonyms
-            if 'sword' in item:
+            if 'sword' in item_id:
                 item_name = random.choice(('sword', 'blade', 'claymore',
                                            'cutlass', 'sabre', 'scimitar'))
-            elif 'pickaxe' in item:
+            elif 'pickaxe' in item_id:
                 item_name = random.choice(('pickaxe', 'pickax', 'pick'))
-            elif 'axe' in item:
+            elif 'axe' in item_id:
                 item_name = random.choice(('ax', 'axe', 'hatchet'))
-            elif 'shears' in item:
+            elif 'shears' in item_id:
                 item_name = random.choice(('shears', 'clippers', 'scissors'))
-            elif 'fishing rod' in item:
+            elif 'fishing_rod' in item_id:
                 item_name = random.choice(
                     ('fishing rod', 'fishing pole', 'rod'))
             elif _armour_slot(item) == 'chest':
@@ -1750,16 +1758,16 @@ class SecretArmory(SecretRoom):
                     ('helmet', 'hat', 'helm', 'headgear'))
             elif _armour_slot(item) == 'feet':
                 item_name = random.choice(('boots', 'shoes'))
-            elif "name tag" in item:
+            elif "name_tag" in item_id:
                 item_name = random.choice(('name tag', 'tag', 'dog tags'))
-            elif "horse armor" in item:
+            elif "horse_armor" in item_id:
                 item_name = random.choice(('horse armor', 'barding'))
-            elif "shield" in item:
+            elif "shield" in item_id:
                 item_name = random.choice(('shield', 'buckler'))
-            elif "elytra" in item:
+            elif "elytra" in item_id:
                 item_name = random.choice(('elytra', 'wings', 'glider'))
             else:
-                item_name = item.split()[-1]
+                item_name = _gear_word(item)
 
             # Owner's name
             name = dungeon.namegen.genname()
@@ -1782,7 +1790,7 @@ class SecretArmory(SecretRoom):
                                 )
             # Name the item
             # Special case, tags should just have the name
-            if (item == 'name tag'):
+            if item_id == 'minecraft:name_tag':
                 displayname = name
             elif name.endswith("s"):
                 displayname = item_name.capitalize() + ' of ' + name
@@ -1821,7 +1829,7 @@ class SecretArmory(SecretRoom):
                 "...My guide, {name}, seems strangely calm in this horrible "
                 "place. As if he has been here before..."
             ])
-            words = words.format(name=name, item=item.split()[-1])
+            words = words.format(name=name, item=_gear_word(item))
             note = mctags.item(items.byName("written book").id, components={
                 'written_book_content': mctags.written_book(
                     "A torn page", "Unknown", [words])})
@@ -1875,9 +1883,9 @@ class SecretArmory(SecretRoom):
 
         # Centerpiece
         if name.endswith("s"):
-            displayname = item.split()[-1].capitalize() + ' of ' + name
+            displayname = _gear_word(item).capitalize() + ' of ' + name
         else:
-            displayname = name + "'s " + item.split()[-1]
+            displayname = name + "'s " + _gear_word(item)
 
         xplevel = (int(self.c1.y // dungeon.room_height) + 1) * 5
         tags = get_entity_item_tags("item",
@@ -2105,11 +2113,11 @@ class Forge(Blank):
                                   center.z - 2)
 
         # item, probability, max stack amount
-        supply_items = [(items.byName('charcoal'), .8, 10),
-                        (items.byName('coal'), .8, 10),
-                        (items.byName('iron ore'), .3, 5),
-                        (items.byName('gold ore'), .1, 1),
-                        (items.byName('iron sword'), .3, 1)]
+        supply_items = [(items.byName('minecraft:charcoal'), .8, 10),
+                        (items.byName('minecraft:coal'), .8, 10),
+                        (items.byName('minecraft:iron_ore'), .3, 5),
+                        (items.byName('minecraft:gold_ore'), .1, 1),
+                        (items.byName('minecraft:iron_sword'), .3, 1)]
         # Generate loot and place chest
         supplyloot = []
         for s in supply_items:
@@ -2752,24 +2760,24 @@ class ConstructionArea(Blank):
                 sb(p.down(1) + loc, materials._floor)
 
                 # item, probability, max stack amount
-                supply_items = [(items.byName('wooden pickaxe'), 1, 1),
-                                (items.byName('stone pickaxe'), .5, 1),
-                                (items.byName('iron pickaxe'), .1, 1),
-                                (items.byName('diamond pickaxe'), .02, 1),
-                                (items.byName('wooden axe'), .8, 1),
-                                (items.byName('stone axe'), .3, 1),
-                                (items.byName('iron axe'), .1, 1),
-                                (items.byName('diamond axe'), .02, 1),
-                                (items.byName('wooden shovel'), .8, 1),
-                                (items.byName('stone shovel'), .3, 1),
-                                (items.byName('iron shovel'), .1, 1),
-                                (items.byName('diamond shovel'), .02, 1),
-                                (items.byName('oak planks'), .5, 10),
-                                (items.byName('oak slab'), .5, 10),
-                                (items.byName('oak fence'), .5, 10),
-                                (items.byName('clock'), .1, 1),
-                                (items.byName('compass'), .1, 1),
-                                (items.byName('stone bricks'), 1, 10)]
+                supply_items = [(items.byName('minecraft:wooden_pickaxe'), 1, 1),
+                                (items.byName('minecraft:stone_pickaxe'), .5, 1),
+                                (items.byName('minecraft:iron_pickaxe'), .1, 1),
+                                (items.byName('minecraft:diamond_pickaxe'), .02, 1),
+                                (items.byName('minecraft:wooden_axe'), .8, 1),
+                                (items.byName('minecraft:stone_axe'), .3, 1),
+                                (items.byName('minecraft:iron_axe'), .1, 1),
+                                (items.byName('minecraft:diamond_axe'), .02, 1),
+                                (items.byName('minecraft:wooden_shovel'), .8, 1),
+                                (items.byName('minecraft:stone_shovel'), .3, 1),
+                                (items.byName('minecraft:iron_shovel'), .1, 1),
+                                (items.byName('minecraft:diamond_shovel'), .02, 1),
+                                (items.byName('minecraft:oak_planks'), .5, 10),
+                                (items.byName('minecraft:oak_slab'), .5, 10),
+                                (items.byName('minecraft:oak_fence'), .5, 10),
+                                (items.byName('minecraft:clock'), .1, 1),
+                                (items.byName('minecraft:compass'), .1, 1),
+                                (items.byName('minecraft:stone_bricks'), 1, 10)]
                 # Generate loot and place chest
                 supplyloot = []
                 for s in supply_items:

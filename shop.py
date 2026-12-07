@@ -11,7 +11,7 @@ from mcworld import game
 _shops = []
 
 class ShopInfo(object):
-    def __init__(self, name, profession = 'minecraft:nitwit', trades = [], free_sample = 'air',
+    def __init__(self, name, profession = 'minecraft:nitwit', trades = [], free_sample = 'minecraft:air',
                  promotext = ''):
         self.name = str(name)
         self.profession = game.check(profession, game.VILLAGER_PROFESSIONS,
