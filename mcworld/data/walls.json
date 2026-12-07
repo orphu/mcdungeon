@@ -1033,6 +1033,7 @@
   "minecraft:red_nether_brick_slab",
   "minecraft:red_nether_brick_stairs",
   "minecraft:red_nether_bricks",
+  "minecraft:red_poplar_leaves",
   "minecraft:red_sand",
   "minecraft:red_sandstone",
   "minecraft:red_sandstone_slab",
@@ -1231,8 +1232,8 @@
   "minecraft:yellow_wool_slab",
   "minecraft:yellow_wool_stairs"
  ],
- "data_version": 5134,
- "game_version": "26.4-rc-1",
+ "data_version": 5135,
+ "game_version": "26.4-rc-2",
  "raises_post": [
   "minecraft:acacia_fence",
   "minecraft:acacia_pressure_plate",

@@ -1,6 +1,6 @@
 {
- "data_version": 5134,
- "game_version": "26.4-rc-1",
+ "data_version": 5135,
+ "game_version": "26.4-rc-2",
  "blocks": {
   "minecraft:acacia_button": {"char": ".", "color": "GREY", "rgb": null},
   "minecraft:acacia_door": {"char": "D", "color": "BYELLOW", "rgb": "#d87f33"},

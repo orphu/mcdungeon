@@ -1,6 +1,6 @@
 {
- "data_version": 5134,
- "game_version": "26.4-rc-1",
+ "data_version": 5135,
+ "game_version": "26.4-rc-2",
  "blocks": {
   "minecraft:acacia_door": {"faces": ["west"], "states": [{"faces": ["north"], "when": {"facing": "east", "hinge": "left", "open": "true"}}, {"faces": ["south"], "when": {"facing": "east", "hinge": "right", "open": "true"}}, {"faces": ["south"], "when": {"facing": "north", "hinge": "left", "open": "false"}}, {"faces": ["south"], "when": {"facing": "north", "hinge": "right", "open": "false"}}, {"faces": ["east"], "when": {"facing": "north", "hinge": "right", "open": "true"}}, {"faces": ["north"], "when": {"facing": "south", "hinge": "left", "open": "false"}}, {"faces": ["east"], "when": {"facing": "south", "hinge": "left", "open": "true"}}, {"faces": ["north"], "when": {"facing": "south", "hinge": "right", "open": "false"}}, {"faces": ["east"], "when": {"facing": "west", "hinge": "left", "open": "false"}}, {"faces": ["south"], "when": {"facing": "west", "hinge": "left", "open": "true"}}, {"faces": ["east"], "when": {"facing": "west", "hinge": "right", "open": "false"}}, {"faces": ["north"], "when": {"facing": "west", "hinge": "right", "open": "true"}}]},
   "minecraft:acacia_leaves": {"faces": ["down", "east", "north", "south", "up", "west"]},
