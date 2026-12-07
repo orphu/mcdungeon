@@ -3,8 +3,8 @@
 Generated from the server jar by tools/gen_game_data.py into
 mcworld/data/game.json: items (with their English names), enchantments,
 potions, effects, entity types, villager professions and types, painting
-variants, banner patterns, recipes, and biomes with their tags. Ids are namespaced; ``qualify`` adds
-'minecraft:' when missing.
+variants, banner patterns, recipes with their types, and biomes with their
+tags. Ids are namespaced; ``qualify`` adds 'minecraft:' when missing.
 """
 
 import json
@@ -26,7 +26,13 @@ VILLAGER_PROFESSIONS = frozenset(_GAME['villager_professions'])
 VILLAGER_TYPES = frozenset(_GAME['villager_types'])
 PAINTING_VARIANTS = _GAME['painting_variants']   # id -> [width, height]
 BANNER_PATTERNS = frozenset(_GAME['banner_patterns'])
-RECIPES = frozenset(_GAME['recipes'])
+RECIPES = _GAME['recipes']          # id -> type
+# Recipe types made at a crafting table that a recipe book shows, so a
+# knowledge book can teach them.
+CRAFTING_RECIPE_TYPES = frozenset((
+    'minecraft:crafting_shaped', 'minecraft:crafting_shapeless',
+    'minecraft:crafting_transmute', 'minecraft:crafting_dye'))
+CRAFTING_RECIPES = tuple(sorted(r for r, t in RECIPES.items() if t in CRAFTING_RECIPE_TYPES))
 BIOMES = _GAME['biomes']            # id -> {temperature, precipitation}
 BIOME_TAGS = {t: frozenset(b) for t, b in _GAME['biome_tags'].items()}
 

@@ -11,6 +11,7 @@ import mctags
 from mctags import Byte, Compound, Int, List, String
 from utils import topheavy_random, converttoordinal, random_line_from_file
 from snbtfiles import tagsfromfile
+from mcworld import game
 
 # Components that HIDE_EFFECTS / HIDE_ALL hide from the tooltip, when present.
 _HIDEABLE = ('minecraft:enchantments', 'minecraft:stored_enchantments',
@@ -168,10 +169,9 @@ class new:
         # Flag: A specific map
         elif i.flag.startswith('MAP_ID:'):
             comps['map_id'] = Int(int(i.flag[7:]))
-        # Flag: Give random recipe from recipes.txt
-        elif i.flag == 'RECIPE':
-            r = random_line_from_file(cfg.file_recipes, "minecraft:crafting_table")
-            comps['recipes'] = List([String(r)])
+        # Flag: A random crafting recipe from the game
+        elif i.flag == 'CRAFTING_RECIPE':
+            comps['recipes'] = List([String(random.choice(game.CRAFTING_RECIPES))])
 
         # Flag for hiding additional text
         if i.flag in ('HIDE_EFFECTS', 'HIDE_ALL'):

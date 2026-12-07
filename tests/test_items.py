@@ -30,7 +30,7 @@ from mcworld import game, nbt  # noqa: E402
 GOLDEN = os.path.join(ROOT, 'tests', 'fixtures', 'legacy_items_26.3.nbt')
 
 # Items whose contents are random, so cannot match a fixed copy.
-RANDOM_FLAGS = ('DYED', 'FORTUNE', 'RECIPE', 'WRITTEN', 'PAINT')
+RANDOM_FLAGS = ('DYED', 'FORTUNE', 'CRAFTING_RECIPE', 'WRITTEN', 'PAINT')
 
 # 1.12 items the game upgrades to a different item than the name says
 # (1.12 kept these apart only by data value or block state, which the
@@ -251,7 +251,7 @@ def test_random_items_have_the_right_shape(inv, monkeypatch):
     content = book['components']['minecraft:written_book_content']
     assert len(content['pages']) > 0 and 'raw' in content['pages'][0]
     recipe = inv.buildItemTag(loottable.Loot.of(items.byName('knowledge book')))
-    assert str(recipe['components']['minecraft:recipes'][0]) in game.RECIPES
+    assert str(recipe['components']['minecraft:recipes'][0]) in game.CRAFTING_RECIPES
     for tag in (cookie, dyed, book, recipe):
         nbt.write(tag)
     # With no books to copy, a book and quill instead.

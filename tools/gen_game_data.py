@@ -8,7 +8,8 @@ Writes:
   enchantments (weight, levels, costs, which items they apply to, exclusive
   sets, table/treasure/curse flags) and the registries MCDungeon checks names
   against: potions, effects, entity types, villager professions and types,
-  painting variants, banner patterns and recipes; and biomes (temperature,
+  painting variants, banner patterns and recipes (with their types); and
+  biomes (temperature,
   precipitation) with the biome tags expanded.
 
 Everything comes from the game itself: the server's data reports and the
@@ -157,6 +158,12 @@ def enchantments_table(files):
     return out, mining
 
 
+def recipe_types(files):
+    '''Recipe -> its type (minecraft:crafting_shaped, minecraft:smelting...).'''
+    return {name: json.loads(files['recipe/%s.json' % name.split(':', 1)[1]])['type']
+            for name in names_in(files, 'recipe')}
+
+
 def painting_sizes(files):
     '''Painting variant -> [width, height] in blocks.'''
     out = {}
@@ -211,7 +218,7 @@ def main():
         'villager_types': registry('minecraft:villager_type'),
         'painting_variants': painting_sizes(files),
         'banner_patterns': names_in(files, 'banner_pattern'),
-        'recipes': names_in(files, 'recipe'),
+        'recipes': recipe_types(files),
         'biomes': biomes,
         'biome_tags': biome_tags,
     })

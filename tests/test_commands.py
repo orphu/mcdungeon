@@ -216,7 +216,8 @@ def triggered(tmp_path_factory):
     world = str(work / 'world')
     shutil.copytree(FIXTURE, world)
     config = _config(work, {'hall traps': {'ArrowTrap': 10, 'ExplodingArrowTrap': 10,
-                                           'LavaTrap': 10, 'Portcullis': 10}})
+                                           # Portcullis is the only trap that plays sounds.
+                                           'LavaTrap': 10, 'Portcullis': 30}})
     code, out = mcdungeon('add', world, '4', '4', '2', '-c', config, '--write',
                           '-s', 'commands', '--workers', '1')
     assert code == 0, out[-3000:]

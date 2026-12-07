@@ -15,7 +15,7 @@ class ItemInfo (object):
     ench       [(enchantment id, level), ...] always applied (magic items)
     p_effect   potion: either a potion id ('minecraft:strength') or a list of
                custom effects [(effect id, amplifier, duration), ...]
-    flag       special handling: DYED, ENCH_BOOK, FORTUNE, PAINT, RECIPE,
+    flag       special handling: DYED, ENCH_BOOK, FORTUNE, PAINT, CRAFTING_RECIPE,
                WRITTEN, DUNGEON_FLAG, HIDE_EFFECTS, HIDE_PARTICLES, HIDE_ALL
     file       SNBT file holding the complete item
     '''
