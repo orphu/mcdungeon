@@ -15,6 +15,17 @@ def _is_parent(value):
     return True
 
 
+def _less(a, b):
+    '''a < b as Python 2 compared the stored values: numbers (ranks) are
+    less than other objects (parents), which are not less than each
+    other.'''
+    a_num = isinstance(a, (int, float))
+    b_num = isinstance(b, (int, float))
+    if a_num and b_num:
+        return a < b
+    return a_num and not b_num
+
+
 class DisjointSet:
     size = 0
 
@@ -22,7 +33,7 @@ class DisjointSet:
         self.__items = {}
 
     def union(self, root1, root2):
-        if self.__items[root2] < self.__items[root1]:
+        if _less(self.__items[root2], self.__items[root1]):
             self.__items[root1] = root2
         else:
             if self.__items[root1] == self.__items[root2]:
