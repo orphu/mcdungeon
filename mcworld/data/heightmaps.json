@@ -1,6 +1,6 @@
 {
- "data_version": 5135,
- "game_version": "26.4-rc-2",
+ "data_version": 5136,
+ "game_version": "26.4",
  "types": ["MOTION_BLOCKING", "MOTION_BLOCKING_NO_LEAVES", "OCEAN_FLOOR", "WORLD_SURFACE"],
  "blocks": {
   "minecraft:acacia_button": {"types": ["WORLD_SURFACE"]},

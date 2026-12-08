@@ -191,6 +191,6 @@
   "minecraft:zombie_head": "minecraft:skull",
   "minecraft:zombie_wall_head": "minecraft:skull"
  },
- "data_version": 5135,
- "game_version": "26.4-rc-2"
+ "data_version": 5136,
+ "game_version": "26.4"
 }
