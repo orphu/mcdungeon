@@ -10,6 +10,10 @@ gives. So this places each block (in its default state), in a server:
 
 and reads back the walls' states from the saved world.
 
+Random ticks are off while it runs, so every block is measured as
+placed: otherwise leaves decay and ice melts (from a nearby
+lantern's light) at random moments, and the table changes from run to run.
+
 Usage:
     python tools/gen_wall_data.py [SERVER_JAR]
 """
@@ -52,6 +56,7 @@ def main():
                  'spawn-protection': '0'}
         print('Starting the Minecraft server...')
         with MinecraftServer(tmp, seed='walls', jar=jar, properties=props) as srv:
+            srv.command('gamerule random_tick_speed 0', expect=r'Game ?rule|set to|now')
             srv.command('forceload add -16 -16 %d %d' % (size + 16, depth + 16), timeout=300)
             for z0 in range(0, depth, 16):
                 srv.command('fill 0 %d %d %d %d %d minecraft:stone' % (

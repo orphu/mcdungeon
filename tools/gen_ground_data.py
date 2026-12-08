@@ -8,10 +8,14 @@ and the end, keeping only the features that replace terrain in place
 (ores, disks, geodes and the like, TERRAIN_FEATURES below) and dropping
 everything that adds to it: trees, plants, fire, springs, lakes. A world
 preset lays the overworld and nether biomes out in a checkerboard of one
-chunk each, so a small area holds every biome, and structures are off.
+chunk each, so a small area holds every biome, structures are off, and
+random ticks are off (so no water freezes and no grass spreads).
 The server generates an area of each dimension (the overworld with
 several seeds), and every block found there that is a full cube is
-ground.
+ground. The table lists just the blocks: how many of each the server
+generates varies a little from run to run (the game decorates chunks on
+several threads, and features at chunk edges overlap in whatever order
+the threads reach them).
 
 Needs mcworld/data/vines.json from tools/gen_block_traits.py (for which
 blocks are full cubes). Takes a few minutes.
@@ -146,6 +150,7 @@ def main():
                     '%s (%d)' % kv for kv in sorted(kept.items())))
             with MinecraftServer(work, level_name='world', seed=seed, jar=jar, memory='3G',
                                  properties={'generate-structures': 'false'}) as srv:
+                srv.command('gamerule random_tick_speed 0', expect=r'Game ?rule|set to|now')
                 for dim, tag, r, _ in dims:
                     area = (-r, -r, r, r)
                     areas[dim] = area
@@ -175,8 +180,7 @@ def main():
     head = {'game_version': TABLE_GAME_VERSION, 'data_version': TABLE_DATA_VERSION,
             'sampled': {'seeds': SEEDS, 'features': sorted(TERRAIN_FEATURES),
                         'areas': {d: list(a) for d, a in areas.items()}}}
-    write_table(os.path.join(DATA, 'ground.json'), head,
-                {b: {'seen': found[b]} for b in ground})
+    write_table(os.path.join(DATA, 'ground.json'), head, ground)
     print('Wrote ground.json.')
 
 

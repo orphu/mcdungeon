@@ -201,14 +201,20 @@ def char_for(name, info, tags):
 
 
 def write_table(path, head, blocks):
-    '''A table with one block to a line, so changes diff well.'''
+    '''A table with one block to a line, so changes diff well. ``blocks``
+    is {name: entry}, or a list of names.'''
     lines = ['{']
     for k in sorted(head):
         lines.append(' %s: %s,' % (json.dumps(k), json.dumps(head[k])))
-    lines.append(' "blocks": {')
-    lines.append(',\n'.join('  %s: %s' % (json.dumps(name), json.dumps(blocks[name], sort_keys=True))
-                            for name in sorted(blocks)))
-    lines.append(' }')
+    if isinstance(blocks, dict):
+        lines.append(' "blocks": {')
+        lines.append(',\n'.join('  %s: %s' % (json.dumps(name), json.dumps(blocks[name], sort_keys=True))
+                                for name in sorted(blocks)))
+        lines.append(' }')
+    else:
+        lines.append(' "blocks": [')
+        lines.append(',\n'.join('  %s' % json.dumps(name) for name in sorted(blocks)))
+        lines.append(' ]')
     lines.append('}')
     with open(path, 'w') as f:
         f.write('\n'.join(lines) + '\n')
