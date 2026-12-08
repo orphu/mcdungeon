@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
-from mcserver import NEWER_VERSION, newer_server_jar, server_jar  # noqa: E402
+from mcserver import RECOMMENDED_GAME_VERSION, newer_server_jar, server_jar  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'world-26.3')
 OVERWORLD = os.path.join('dimensions', 'minecraft', 'overworld')
@@ -55,8 +55,8 @@ def pytest_collection_modifyitems(config, items):
             reason='Minecraft server jar not available (run tools/fetch_server.py)')))
     if not newer_server_jar():
         skips.append(('newer_server', pytest.mark.skip(
-            reason='Minecraft %s server jar not available (run tools/fetch_server.py %s)'
-            % (NEWER_VERSION, NEWER_VERSION))))
+            reason='No Minecraft server newer than %s (run tools/fetch_server.py with a '
+            'newer version, or set MCDUNGEON_NEWER_SERVER_JAR)' % RECOMMENDED_GAME_VERSION)))
     for item in items:
         for marker, skip in skips:
             if marker in item.keywords:

@@ -210,9 +210,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    to use another copy. Java 25 or newer is required.
 
    A few tests also need the server of a version newer than the recommended
-   one (`NEWER_VERSION` in `tools/mcserver.py`, now 26.4-pre-3), to check
-   worlds it saved. Install it with `python3 tools/fetch_server.py
-   26.4-pre-3`, or set `MCDUNGEON_NEWER_SERVER_JAR`.
+   one, to check worlds it saved. They use the newest server in the cache
+   whose worlds are newer than the recommended version's: install one with
+   `python3 tools/fetch_server.py VERSION`, or set
+   `MCDUNGEON_NEWER_SERVER_JAR`. Until there is one, they are skipped.
 
    Other tools:
 

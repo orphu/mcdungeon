@@ -10,11 +10,12 @@ is controlled through its console (stdin/stdout). It is used to:
 The server jar is located through the MCDUNGEON_SERVER_JAR environment
 variable, defaulting to the recommended version's server (see
 mcworld.version) where tools/fetch_server.py downloads it.
-Tests of worlds newer than the recommended version use a second server,
-NEWER_VERSION, located through MCDUNGEON_NEWER_SERVER_JAR
-(tools/fetch_server.py NEWER_VERSION downloads it).
+Tests of worlds newer than the recommended version use a second server:
+the newest cached one whose worlds are newer than the recommended
+version's, or MCDUNGEON_NEWER_SERVER_JAR (see newer_server_jar).
 """
 
+import glob
 import json
 import os
 import queue
@@ -26,7 +27,7 @@ import threading
 import time
 import zipfile
 
-from mcworld.version import RECOMMENDED_GAME_VERSION
+from mcworld.version import RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION
 
 CACHE = os.path.expanduser('~/.cache/mcdungeon-dev')
 
@@ -42,10 +43,6 @@ DEFAULT_JAR = cached_jar(RECOMMENDED_GAME_VERSION)
 #: (online-mode=false), which problems() leaves out.
 OFFLINE_NOTICES = ('OFFLINE', 'online-mode', 'make no attempt', 'hackers', 'codename')
 
-#: A version newer than the recommended one (see mcworld.version).
-NEWER_VERSION = '26.4-pre-3'
-NEWER_JAR = cached_jar(NEWER_VERSION)
-
 
 def server_jar():
     """Path to the server jar, or None if it is not available."""
@@ -59,10 +56,23 @@ def jar_data_version(jar):
         return json.loads(z.read('version.json'))['world_version']
 
 
+def _newer(jar):
+    try:
+        return jar_data_version(jar) > RECOMMENDED_DATA_VERSION
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        return False
+
+
 def newer_server_jar():
-    """Path to the NEWER_VERSION server jar, or None if it is not available."""
-    jar = os.environ.get('MCDUNGEON_NEWER_SERVER_JAR', NEWER_JAR)
-    return jar if os.path.isfile(jar) else None
+    """Path to a server whose worlds are newer than the recommended
+    version's, or None if there is none: MCDUNGEON_NEWER_SERVER_JAR if it
+    is set, otherwise the newest such server in the cache (where
+    tools/fetch_server.py puts them)."""
+    jar = os.environ.get('MCDUNGEON_NEWER_SERVER_JAR')
+    if jar is not None:
+        return jar if os.path.isfile(jar) and _newer(jar) else None
+    newer = [j for j in glob.glob(os.path.join(CACHE, 'server-*', 'server.jar')) if _newer(j)]
+    return max(newer, key=jar_data_version) if newer else None
 
 
 def _free_port():

@@ -2,7 +2,7 @@
 versions saved files carry, and content too new for a world's version.
 
 The server tests need two servers: the recommended version's and a newer
-one's (NEWER_VERSION in tools/mcserver.py).
+one's (see newer_server_jar in tools/mcserver.py).
 """
 
 import json
@@ -15,7 +15,7 @@ import time
 import pytest
 
 from conftest import FIXTURE, ROOT, mcdungeon
-from mcserver import NEWER_VERSION, MinecraftServer, newer_server_jar
+from mcserver import MinecraftServer, jar_data_version, newer_server_jar
 from mcworld import (MIN_DATA_VERSION, RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION,
                      BlockState, World, WorldVersionError, compat, nbt, version)
 import gen_since_data
@@ -275,6 +275,35 @@ def test_mcworld_imports_while_tables_are_regenerated(data_copy):
     assert out.stdout.split() == ['99.1', '7']
 
 
+# --- test servers ---
+
+def test_newer_server_jar_picks_the_newest_newer_cached_server(tmp_path, monkeypatch):
+    import zipfile
+    import mcserver
+
+    def fake(version, dv):
+        jar = tmp_path / ('server-%s' % version) / 'server.jar'
+        jar.parent.mkdir()
+        with zipfile.ZipFile(jar, 'w') as z:
+            z.writestr('version.json', json.dumps({'id': version, 'world_version': dv}))
+        return str(jar)
+    monkeypatch.setattr(mcserver, 'CACHE', str(tmp_path))
+    monkeypatch.delenv('MCDUNGEON_NEWER_SERVER_JAR', raising=False)
+    fake('old', MIN_DATA_VERSION)
+    current = fake('current', RECOMMENDED_DATA_VERSION)
+    assert mcserver.newer_server_jar() is None
+    fake('next', RECOMMENDED_DATA_VERSION + 10)
+    newest = fake('later', RECOMMENDED_DATA_VERSION + 20)
+    (tmp_path / 'server-broken').mkdir()
+    (tmp_path / 'server-broken' / 'server.jar').write_text('not a jar')
+    assert mcserver.newer_server_jar() == newest
+    # The environment variable wins, if it names a newer server.
+    monkeypatch.setenv('MCDUNGEON_NEWER_SERVER_JAR', str(tmp_path / 'server-next' / 'server.jar'))
+    assert mcserver.newer_server_jar() == str(tmp_path / 'server-next' / 'server.jar')
+    monkeypatch.setenv('MCDUNGEON_NEWER_SERVER_JAR', current)
+    assert mcserver.newer_server_jar() is None
+
+
 # --- MCDungeon ---
 
 def test_untested_version_waits_for_a_key(world_copy):
@@ -361,7 +390,7 @@ def test_dungeon_in_newer_world(tmp_path):
                          extra_args=['--forceUpgrade']) as srv:
         srv.command('save-all flush', expect=r'Saved the game', timeout=300)
     with World(world, readonly=True) as w:
-        assert w.untested and w.game_version.startswith(NEWER_VERSION.split('-')[0])
+        assert w.untested and w.data_version == jar_data_version(newer_server_jar())
         newer = w.data_version
     out = add_dungeon(world)
     assert ('has not been tested with Minecraft versions newer than %s'
