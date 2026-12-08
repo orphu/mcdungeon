@@ -1,6 +1,6 @@
 {
- "data_version": 5135,
- "game_version": "26.4-rc-2",
+ "data_version": 5136,
+ "game_version": "26.4",
  "sampled": {"seeds": ["20261206", "1", "-7364829"], "features": ["minecraft:disk", "minecraft:geode", "minecraft:netherrack_replace_blobs", "minecraft:ore", "minecraft:scattered_ore", "minecraft:underwater_magma"], "areas": {"minecraft:overworld": [-16, -16, 16, 16], "minecraft:the_nether": [-12, -12, 12, 12], "minecraft:the_end": [-6, -6, 6, 6]}},
  "blocks": [
   "minecraft:amethyst_block",

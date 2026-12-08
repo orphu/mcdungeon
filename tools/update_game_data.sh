@@ -18,7 +18,7 @@ set -euo pipefail
 # The last one is the recommended version.
 VERSIONS=(
     26.3
-    26.4-rc-2
+    26.4
 )
 
 PYTHON=${PYTHON:-python3}
