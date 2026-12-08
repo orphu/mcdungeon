@@ -53,4 +53,4 @@ Examples:
     Potion of Healing                    # A potion from potions.txt
 
 An item is anything you would put in a loot table: a game item by its id,
-or a special item by its name. (See the loot tables in default.cfg.)
+or a special item by its name. (See the loot tables in configs/default.cfg.)

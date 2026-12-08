@@ -3,11 +3,11 @@
 An item is either a game item, by its id ('minecraft:iron_sword'), with the
 game's stack size, or a special item by name:
 
-* items.txt -- game items with a special flag (Fortune Cookie, Written
+* tables/items.txt -- game items with a special flag (Fortune Cookie, Written
   Book...), named in the file.
-* potions.txt, magic_items.txt, dye_colors.txt -- potions, enchanted items
+* tables/potions.txt, magic_items.txt, dye_colors.txt -- potions, enchanted items
   and dyed leather armour, built on a game item.
-* items/*.snbt -- complete items, as file_<file name>.
+* tables/items/*.snbt -- complete items, as file_<file name>.
 
 ``byName`` finds either kind. Special names never hold a colon, so they
 cannot be mistaken for ids.
@@ -20,6 +20,7 @@ import sys
 from mcworld import game
 import snbtfiles
 from snbtfiles import tagsfromfile
+from utils import TABLES
 
 _items = {}
 
@@ -98,7 +99,7 @@ def _special_name(name):
     return name
 
 
-def LoadItems(filename='items.txt'):
+def LoadItems(filename=os.path.join(TABLES, 'items.txt')):
     '''Item Name,Item ID,Special Flag'''
     items = 0
     for line in _lines(filename):
@@ -124,7 +125,7 @@ _MAGIC = re.compile(r'''
     (?::(?P<lore>.*))?$''', re.VERBOSE)
 
 
-def LoadMagicItems(filename='magic_items.txt'):
+def LoadMagicItems(filename=os.path.join(TABLES, 'magic_items.txt')):
     '''<name>:<base item name>,<enchantment>-<level>,...:<lore>:<lore>...'''
     items = 0
     for line in _lines(filename):
@@ -168,7 +169,7 @@ def parse_potion(fields):
     return effects
 
 
-def LoadPotions(filename='potions.txt'):
+def LoadPotions(filename=os.path.join(TABLES, 'potions.txt')):
     '''<name>,<effect>-<amplifier>-<duration>,...[,flag][,colour] or
     <name>,<potion id>[,flag]'''
     hexdigits = "abcdefABCDEF0123456789"
@@ -208,7 +209,7 @@ def LoadPotions(filename='potions.txt'):
     print('Loaded', items, 'custom potions.')
 
 
-def LoadDyedArmour(filename='dye_colors.txt'):
+def LoadDyedArmour(filename=os.path.join(TABLES, 'dye_colors.txt')):
     '''<colour name>:<hex colour>'''
     # leather armour, named as in the game
     arms = [('leather cap', 'minecraft:leather_helmet'),
@@ -230,7 +231,7 @@ def LoadDyedArmour(filename='dye_colors.txt'):
     print('Loaded', items, 'dye colors.')
 
 
-def LoadItemFiles(dirname='items'):
+def LoadItemFiles(dirname=os.path.join(TABLES, 'items')):
     '''Every .snbt file in dirname, as file_<name>.'''
     # Test which path to use. If the path can't be found
     # just don't load any items.

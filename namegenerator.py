@@ -1,7 +1,7 @@
 import os
 import sys
 import random
-from utils import weighted_choice
+from utils import TABLES, weighted_choice
 from namegen import namegen
 from mcworld import game
 
@@ -66,10 +66,11 @@ class namegenerator:
                            'Prefect', 'Consul', 'Magister']
 
         # Find name dictionaries
-        if os.path.isdir(os.path.join(sys.path[0], 'names')):
-            names_path = os.path.join(sys.path[0], 'names')
-        elif os.path.isdir('names'):
-            names_path = 'names'
+        names_dir = os.path.join(TABLES, 'names')
+        if os.path.isdir(os.path.join(sys.path[0], names_dir)):
+            names_path = os.path.join(sys.path[0], names_dir)
+        elif os.path.isdir(names_dir):
+            names_path = names_dir
         else:
             sys.exit("Error: Could not find the names folder!")
 

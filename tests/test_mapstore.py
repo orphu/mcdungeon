@@ -41,7 +41,7 @@ class _Dungeon:
 
 
 def _store(world):
-    return mapstore.new(world, os.path.join(ROOT, 'paintings'))
+    return mapstore.new(world, os.path.join(ROOT, 'tables', 'paintings'))
 
 
 def test_generate_map(tmp_path):
@@ -131,7 +131,7 @@ def test_game_continues_our_map_ids(tmp_path, world_copy):
 def test_paintings_are_locked_26_3_maps():
     '''The shipped paintings are 26.3 map files, and every painting
     MCDungeon places is a locked map, whatever file it came from.'''
-    folder = os.path.join(ROOT, 'paintings')
+    folder = os.path.join(ROOT, 'tables', 'paintings')
     names = sorted(f for f in os.listdir(folder) if f.endswith('.dat'))
     assert names
     for name in names:

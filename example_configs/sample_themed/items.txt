@@ -1,5 +1,5 @@
-# Items in this file are loaded in addition to those in the normal items.txt.
-# See items.txt for the format and the special flags.
+# Items in this file are loaded in addition to those in tables/items.txt.
+# See tables/items.txt for the format and the special flags.
 #
 # Format is:
 # Item Name,Item ID,Special Flag

@@ -8,7 +8,7 @@ import items
 import materials
 import shop
 import snbtfiles
-from utils import Vec
+from utils import TABLES, Vec
 cache_dir = 'mcdungeon_cache'
 
 loops = '0'
@@ -86,13 +86,13 @@ default_landmarks = []
 master_landmarks = {}
 
 file_extra_items = ''
-file_dyes = 'dye_colors.txt'
-file_potions = 'potions.txt'
-file_magic_items = 'magic_items.txt'
-file_fortunes = 'fortunes.txt'
-dir_paintings = 'paintings'
-dir_books = 'books'
-dir_shops = 'shops'
+file_dyes = os.path.join(TABLES, 'dye_colors.txt')
+file_potions = os.path.join(TABLES, 'potions.txt')
+file_magic_items = os.path.join(TABLES, 'magic_items.txt')
+file_fortunes = os.path.join(TABLES, 'fortunes.txt')
+dir_paintings = os.path.join(TABLES, 'paintings')
+dir_books = os.path.join(TABLES, 'books')
+dir_shops = os.path.join(TABLES, 'shops')
 dir_extra_spawners = ''
 dir_extra_items = ''
 
@@ -207,7 +207,7 @@ def isFile(file):
     return False
 
 
-def LoadSpawners(path='spawners'):
+def LoadSpawners(path=os.path.join(TABLES, 'spawners')):
     global custom_spawners
     try:
         if os.path.isdir(os.path.join(sys.path[0], path)):

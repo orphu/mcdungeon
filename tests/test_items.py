@@ -175,7 +175,7 @@ def test_items_match_the_game(inv, golden):
 
 
 def test_items_txt_holds_only_special_items():
-    with open(os.path.join(ROOT, 'items.txt')) as f:
+    with open(os.path.join(ROOT, 'tables', 'items.txt')) as f:
         entries = [[p.strip() for p in line.split(',')] for line in f
                    if line.strip() and not line.startswith('#')]
     assert len(entries) == 17
@@ -220,7 +220,7 @@ def _named_items():
                 for key in parser.options(section):
                     for name in key.split(','):
                         yield path, name.strip()
-    for path in sorted(glob.glob(os.path.join(ROOT, 'shops', '*.cfg'))):
+    for path in sorted(glob.glob(os.path.join(ROOT, 'tables', 'shops', '*.cfg'))):
         parser = configparser.RawConfigParser(strict=False)
         parser.read(path)
         for section in parser.sections():
@@ -228,7 +228,7 @@ def _named_items():
                 if parser.has_option(section, key):
                     for name in parser.get(section, key).split(',')[0].split('/'):
                         yield path, name.strip()
-    with open(os.path.join(ROOT, 'magic_items.txt')) as f:
+    with open(os.path.join(ROOT, 'tables', 'magic_items.txt')) as f:
         for line in f:
             if line.strip() and not line.startswith('#'):
                 yield 'magic_items.txt', items._MAGIC.match(line.strip()).group('base')
@@ -273,7 +273,8 @@ def test_every_item_id_is_known():
         assert it.id in game.ITEMS, (name, it.id)
 
 
-DATA_DIRS = ('items', 'spawners', os.path.join('example_configs', 'sample_themed', 'items'),
+DATA_DIRS = (os.path.join('tables', 'items'), os.path.join('tables', 'spawners'),
+             os.path.join('example_configs', 'sample_themed', 'items'),
              os.path.join('example_configs', 'sample_themed', 'spawners'))
 
 
@@ -307,7 +308,7 @@ def test_data_files_are_valid():
 
 
 def test_tagsfromfile_returns_a_fresh_copy():
-    path = os.path.join(ROOT, 'items', 'head_notch.snbt')
+    path = os.path.join(ROOT, 'tables', 'items', 'head_notch.snbt')
     a = snbtfiles.tagsfromfile(path)
     a['count'] = nbt.Int(9)
     b = snbtfiles.tagsfromfile(path)

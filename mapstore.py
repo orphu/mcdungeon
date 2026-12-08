@@ -25,7 +25,7 @@ from numpy import uint8, zeros
 import mctags
 from mcworld import RECOMMENDED_DATA_VERSION, level_data_version, nbt
 from mcworld.nbt import Byte, Compound, Int, String
-from utils import Vec
+from utils import TABLES, Vec
 import materials
 
 CACHE_NAME = 'mcdungeon_maps.json'
@@ -80,7 +80,7 @@ def painting_map(tag, data_version=RECOMMENDED_DATA_VERSION):
 
 class new:
 
-    def __init__(self, mapstore, dir_paintings='paintings'):
+    def __init__(self, mapstore, dir_paintings=os.path.join(TABLES, 'paintings')):
         self.mapstore = os.path.join(mapstore, MAPS_DIR)
         os.makedirs(self.mapstore, exist_ok=True)
         # New map files carry the data version of the world they are in.

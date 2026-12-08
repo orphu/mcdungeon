@@ -18,6 +18,9 @@ import mcworld.compat
 import mctags
 from mcworld import game
 
+# MCDungeon's own data tables (items, potions, shops, names...).
+TABLES = 'tables'
+
 # Bumped to 9 for Python 3 (older caches hold Python 2 pickles) and to 10
 # for Minecraft 26.3 (chunks are classified by biome name). Older caches are
 # rebuilt.

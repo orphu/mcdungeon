@@ -48,7 +48,7 @@ def test_bad_shop_file_says_why(tmp_path):
 
 
 def test_shops_load_from_the_folder_listed():
-    code, out = _run('import shop; shop.Load("shops"); print(len(shop._shops))')
+    code, out = _run('import shop; shop.Load("tables/shops"); print(len(shop._shops))')
     assert code == 0, out
     assert int(out.split()[-1]) > 0
 

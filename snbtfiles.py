@@ -1,4 +1,4 @@
-'''Read the SNBT files in items/ and spawners/.
+'''Read the SNBT files in tables/items/ and tables/spawners/.
 
 ``tagsfromfile`` returns a fresh mcworld.nbt Compound on every call, so
 callers can change what they get without affecting later loads.

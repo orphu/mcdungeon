@@ -113,7 +113,7 @@ def test_saved_files_keep_their_data_versions(world_copy):
 def test_map_files_get_the_worlds_data_version(world_copy):
     import mapstore
     set_level_version(world_copy, NEWER, '99.1')
-    store = mapstore.new(world_copy, os.path.join(ROOT, 'paintings'))
+    store = mapstore.new(world_copy, os.path.join(ROOT, 'tables', 'paintings'))
     assert store.data_version == NEWER
     assert int(store.idcounts['DataVersion']) == NEWER
     store.add_painting('adele_bloch_bauer')
