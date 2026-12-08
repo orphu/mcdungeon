@@ -426,8 +426,9 @@ class World:
     def save(self):
         """Write every modified chunk, entity chunk and level.dat.
 
-        Chunks whose blocks changed are written with their light cleared and
-        heightmaps removed; the game recomputes both when it loads them."""
+        Chunks whose blocks changed are written with their light cleared,
+        for the game to recompute when it loads them, and with heightmaps
+        computed from their blocks (see Chunk.to_nbt)."""
         self._check_writable()
         for (cx, cz), c in self._chunks.items():
             if c.dirty:

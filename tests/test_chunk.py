@@ -6,6 +6,7 @@ import pytest
 from conftest import FIXTURE, OVERWORLD
 from mcworld import AIR, BlockState, nbt, state_id
 from mcworld.chunk import Chunk, ChunkError
+from mcworld.traits import HEIGHTMAP_TYPES
 from mcworld.region import RegionFile, region_coords
 
 
@@ -166,13 +167,36 @@ def test_uniform_section_has_no_data():
     assert 'data' not in sec['block_states']
 
 
-def test_saving_changed_blocks_requests_relight_and_heightmaps():
+def test_saving_changed_blocks_requests_relight_and_writes_heightmaps():
     c = load(0, 0)
     c.set_block(0, 100, 0, BlockState('glowstone'))
     root = c.to_nbt()
     assert root['isLightOn'] == 0
     assert all('BlockLight' not in s and 'SkyLight' not in s for s in root['sections'])
-    assert len(root['Heightmaps']) == 0
+    assert sorted(root['Heightmaps']) == sorted(HEIGHTMAP_TYPES)
+    back = Chunk(nbt.read(nbt.write(root))[1])
+    for kind in HEIGHTMAP_TYPES:
+        assert (back.heightmap(kind) == back._computed_heightmap(kind)).all(), kind
+
+
+def test_saving_a_changed_proto_chunk_drops_its_heightmaps():
+    # The game keeps other heightmaps while it generates a chunk; it
+    # rebuilds them.
+    c = load(-16, -16)
+    assert c.status == 'minecraft:structure_starts'
+    c.set_block(0, 100, 0, BlockState('stone'))
+    assert len(c.to_nbt()['Heightmaps']) == 0
+
+
+def test_computed_heightmaps_match_the_games():
+    from mcworld import World
+    with World(FIXTURE, readonly=True) as w:
+        full = [w.get_chunk(cx, cz) for cx, cz in w.chunk_positions()]
+    full = [c for c in full if c.is_full]
+    assert len(full) > 50
+    for c in full:
+        for kind in HEIGHTMAP_TYPES:
+            assert (c.heightmap(kind) == c._computed_heightmap(kind)).all(), (c.cx, c.cz, kind)
 
 
 def test_replaced_blocks_lose_their_block_entities():
@@ -215,13 +239,12 @@ def test_add_block_entity():
                                          'y': nbt.Int(70), 'z': nbt.Int(5)}))
 
 
-def test_world_surface_available_after_edits():
+def test_heightmaps_after_edits():
     c = load(-2, 1)
     stored = c.heightmap('WORLD_SURFACE').copy()
     c.set_block(3, 300, 4, BlockState('stone'))
     c.set_block(7, c.surface_y(7, 9), 9, BlockState('air'))     # dig out a surface block
     nbt_root = c.to_nbt()
-    assert len(nbt_root['Heightmaps']) == 0
     back = Chunk(nbt.read(nbt.write(nbt_root))[1])
     for chunk in (c, back):
         hm = chunk.heightmap('WORLD_SURFACE')
@@ -231,5 +254,7 @@ def test_world_surface_available_after_edits():
         expected[4, 3] = 301
         expected[9, 7] = hm[9, 7]
         assert (hm == expected).all()
+        for kind in HEIGHTMAP_TYPES:
+            assert chunk.heightmap(kind)[4, 3] == 301
         with pytest.raises(KeyError):
-            chunk.heightmap('MOTION_BLOCKING')
+            chunk.heightmap('OCEAN_FLOOR_WG')       # only kept while generating

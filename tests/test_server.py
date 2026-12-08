@@ -13,6 +13,7 @@ import pytest
 from conftest import FIXTURE
 from mcserver import MinecraftServer, ServerError
 from mcworld import BlockState, World, WorldLockedError, nbt
+from mcworld.traits import HEIGHTMAP_TYPES
 
 pytestmark = pytest.mark.server
 
@@ -107,11 +108,15 @@ def test_server_loads_what_mcworld_writes(server_world):
     gx, gy, gz = GLOWSTONE
     assert block_light(world, gx, gy, gz) == 15
     assert block_light(world, gx + 1, gy, gz) == 14
-    # ... and rebuilt the heightmaps we dropped.
+    # ... and kept the heightmaps mcworld wrote: they are the game's own.
+    # (26.4 does not rebuild missing heightmaps in the chunks it upgrades.)
     with World(world, readonly=True) as w:
         c = w.get_chunk(PILLAR[0] >> 4, PILLAR[1] >> 4)
         assert c.root['isLightOn'] == 1
         assert c.surface_y(PILLAR[0] & 15, PILLAR[1] & 15) == 270
+        assert sorted(c.root['Heightmaps']) == sorted(HEIGHTMAP_TYPES)
+        for kind in HEIGHTMAP_TYPES:
+            assert (c.heightmap(kind) == c._computed_heightmap(kind)).all(), kind
         for x, y, z, s in BLOCKS:
             assert w.get_block(x, y, z) == BlockState.parse(s)
 

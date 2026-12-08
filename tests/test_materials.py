@@ -57,7 +57,7 @@ def test_tables_name_real_blocks_and_states():
     from mcworld.blocks import _BLOCKS, known_block
     # Every block has a style, and every listed state is a real one.
     assert set(traits._STYLES) == set(_BLOCKS)
-    for table in (traits._STYLES, traits._VINES):
+    for table in (traits._STYLES, traits._VINES, traits._HEIGHTMAPS):
         for name, entry in table.items():
             for alt in entry.get('states', ()):
                 BlockState(name, alt['when'])        # strict: raises if invalid
@@ -68,8 +68,32 @@ def test_tables_name_real_blocks_and_states():
     for name, entry in traits._VINES.items():
         for v in [entry] + entry.get('states', []):
             assert set(v['faces']) <= traits.FACES, name
+    for name, entry in traits._HEIGHTMAPS.items():
+        for v in [entry] + entry.get('states', []):
+            assert set(v['types']) <= set(traits.HEIGHTMAP_TYPES), name
     for name in traits.GROUND_BLOCKS:
         assert known_block(name), name
+
+
+def test_heightmap_types():
+    """The heightmaps a block counts in, by the game's rules."""
+    from mcworld.traits import HEIGHTMAP_TYPES, heightmap_types
+    assert set(HEIGHTMAP_TYPES) == {'WORLD_SURFACE', 'OCEAN_FLOOR', 'MOTION_BLOCKING',
+                                    'MOTION_BLOCKING_NO_LEAVES'}
+    every = set(HEIGHTMAP_TYPES)
+
+    def types(spec):
+        return heightmap_types(BlockState.parse(spec))
+    assert types('minecraft:air') == types('minecraft:cave_air') == set()
+    assert types('minecraft:stone') == types('minecraft:glass') == every
+    # Things you can walk through are only the surface.
+    for thin in ('minecraft:cobweb', 'minecraft:torch', 'minecraft:short_grass'):
+        assert types(thin) == {'WORLD_SURFACE'}, thin
+    # Water blocks motion for rain and mobs, but is not the ocean floor.
+    assert types('minecraft:water') == every - {'OCEAN_FLOOR'}
+    assert types('minecraft:kelp') == every - {'OCEAN_FLOOR'}
+    assert types('minecraft:oak_leaves[waterlogged=false]') == every - {'MOTION_BLOCKING_NO_LEAVES'}
+    assert types('minecraft:oak_leaves[waterlogged=true]') == every
 
 
 def test_ground():

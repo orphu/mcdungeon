@@ -85,7 +85,7 @@ def data_problems(data_dir=DATA_DIR):
         problems.append('blocks.json is for %s (data version %d), older than the minimum, %s (%d)'
                         % (want + (MIN_GAME_VERSION, MIN_DATA_VERSION)))
     for name in ('game.json', 'block_entities.json', 'walls.json', 'map_style.json',
-                 'ground.json', 'vines.json'):
+                 'ground.json', 'vines.json', 'heightmaps.json'):
         table = load(name)
         got = (table.get('game_version'), table.get('data_version'))
         if got != want:

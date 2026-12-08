@@ -18,6 +18,7 @@ import numpy
 
 from . import nbt, packing
 from .blocks import BlockState, state, state_id
+from .traits import HEIGHTMAP_TYPES, heightmap_types
 from .version import MIN_DATA_VERSION
 
 FULL = 'minecraft:full'
@@ -43,17 +44,8 @@ def needs_post_processing(sid):
             or not _NEIGHBOUR_PROPERTIES.isdisjoint(props))
 
 
-# Heightmaps the game keeps in saved, fully generated chunks.
-HEIGHTMAP_TYPES = ('MOTION_BLOCKING', 'MOTION_BLOCKING_NO_LEAVES', 'OCEAN_FLOOR', 'WORLD_SURFACE')
-
-
 class ChunkError(ValueError):
     pass
-
-
-def _air_ids():
-    return [state_id(BlockState(n)) for n in
-            ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air')]
 
 
 # --- palette entries ---
@@ -275,28 +267,36 @@ class Chunk:
         absolute y of the lowest air block above the column's highest
         matching block (so the surface block is at value - 1).
 
-        Chunks saved by mcworld after a block change have no heightmaps
-        until the game rebuilds them; WORLD_SURFACE is then computed from
-        the blocks. Other kinds raise KeyError when missing (they depend on
-        block physics mcworld does not model), as does any kind in a
-        proto-chunk."""
+        After a block change, or when the chunk has no stored heightmap of
+        the kind, the heightmaps the game keeps (HEIGHTMAP_TYPES) are
+        computed from the blocks, by the game's rules (see
+        mcworld.traits); any other kind raises KeyError."""
         hms = self.root.get('Heightmaps', {})
         if kind not in hms or self.blocks_dirty:
-            if kind == 'WORLD_SURFACE' and self.section_count:
-                return self._world_surface()
+            if kind in HEIGHTMAP_TYPES and self.section_count:
+                return self._computed_heightmap(kind)
             raise KeyError(kind)
         bits = packing.bits_for(self.height + 1)
         vals = packing.unpack(hms[kind], bits, 256).astype(numpy.int32) + self.min_y
         return vals.reshape(16, 16)
 
-    def _world_surface(self):
-        """WORLD_SURFACE heightmap computed from the blocks: one above the
-        highest block that is not air."""
-        solid = ~numpy.isin(self.blocks, _air_ids())
-        any_solid = solid.any(axis=0)
-        # Index of the highest solid block in each column.
-        top = self.height - 1 - numpy.argmax(solid[::-1], axis=0)
-        return numpy.where(any_solid, top + 1, 0).astype(numpy.int32) + self.min_y
+    def _computed_heightmap(self, kind):
+        """A heightmap computed from the blocks: one above the highest
+        block in each column that counts in it."""
+        ids = [int(i) for i in numpy.unique(self.blocks)]
+        counts = numpy.isin(self.blocks, [i for i in ids if kind in heightmap_types(state(i))])
+        # Index of the highest block that counts in each column.
+        top = self.height - 1 - numpy.argmax(counts[::-1], axis=0)
+        return numpy.where(counts.any(axis=0), top + 1, 0).astype(numpy.int32) + self.min_y
+
+    def _encode_heightmaps(self):
+        """The heightmaps the game keeps, computed from the blocks, as the
+        game stores them: heights above the chunk's bottom, packed."""
+        bits = packing.bits_for(self.height + 1)
+        return nbt.Compound({
+            kind: nbt.LongArray(packing.pack((self._computed_heightmap(kind) - self.min_y).reshape(-1),
+                                             bits))
+            for kind in HEIGHTMAP_TYPES})
 
     def surface_y(self, x, z, kind='WORLD_SURFACE'):
         """Absolute y of the highest matching block in column x, z (local)."""
@@ -397,12 +397,14 @@ class Chunk:
 
     # --- saving ---
 
-    def to_nbt(self, relight=True, drop_heightmaps=True):
+    def to_nbt(self, relight=True):
         """The chunk compound, with any changes encoded.
 
         When blocks changed, ``relight`` clears stored light and asks the game
-        to recompute it on load, and ``drop_heightmaps`` removes heightmaps so
-        the game rebuilds them."""
+        to recompute it on load, and the heightmaps are recomputed: written
+        for a finished chunk, removed from others (the game rebuilds those).
+        (Minecraft 26.4 does not rebuild missing heightmaps when it upgrades
+        a chunk saved by an older version.)"""
         root = self.root
         if self.blocks_dirty and self._blocks is not None:
             # A block entity can only exist on its own kind of block; drop
@@ -422,8 +424,8 @@ class Chunk:
                 # Light-only sections are now empty; drop them.
                 root['sections'] = nbt.List([sec for sec in root['sections'] if len(sec) > 1],
                                             subtype=nbt.Compound)
-            if drop_heightmaps:
-                root['Heightmaps'] = nbt.Compound()
+            root['Heightmaps'] = (self._encode_heightmaps() if self.status == FULL
+                                  else nbt.Compound())
             self.blocks_dirty = False
         if self._be_dirty:
             root['block_entities'] = nbt.List(list(self._block_entities.values()),

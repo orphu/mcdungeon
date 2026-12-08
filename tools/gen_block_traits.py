@@ -1,9 +1,13 @@
-"""Generate mcworld/data/map_style.json and vines.json from a Minecraft
-server jar, by asking the game's own code about every block state (see
+"""Generate mcworld/data/map_style.json, vines.json and heightmaps.json
+from a Minecraft server jar, by asking the game's own code about every block state (see
 tools/BlockProbe.java). Needs a JDK (javac), not only a Java runtime.
 
 * vines.json -- the faces of each block state vines can attach to, by the
   game's rule (MultifaceBlock.canAttachTo: the face must be full).
+* heightmaps.json -- the heightmaps of a finished chunk each block state
+  counts in (Heightmap.Types.isOpaque), so mcworld can write them for the
+  chunks it changes. A column's height is one above its highest block that
+  counts.
 * map_style.json -- the character and colour that stand for each block
   state on MCDungeon's maps. The colour is the one the game draws the block
   in on its own maps, as RGB for the HTML maps and as the nearest of the 16
@@ -11,7 +15,7 @@ tools/BlockProbe.java). Needs a JDK (javac), not only a Java runtime.
   against the block's name, the game's block tags and the block's Java
   class.
 
-Both tables list, for each block, the value most of its states have, and
+The tables list, for each block, the value most of its states have, and
 then the states that differ: ``{"when": {property: value}, ...}``, using
 as few properties as tell them apart.
 
@@ -219,7 +223,8 @@ def main():
         if rule[0] == 'tag':
             tags[rule[1]] = block_tags.expand('#' + rule[1])
 
-    styles, vines = {}, {}
+    styles, vines, heightmaps = {}, {}, {}
+    kept = set()
     for name in sorted(blocks):
         info = blocks[name]
         char, alt = char_for(name, info, tags)
@@ -244,11 +249,21 @@ def main():
                 entry['states'] = [{'when': w, 'faces': v} for w, v in alts]
             vines[name] = entry
 
+        kept.update(t for st in info['states'] for t in st['heightmaps'])
+        common, alts = by_state(info['states'], lambda s: sorted(s['heightmaps']))
+        if common or alts:
+            entry = {'types': common}
+            if alts:
+                entry['states'] = [{'when': w, 'types': v} for w, v in alts]
+            heightmaps[name] = entry
+
     from mcworld.blocks import TABLE_DATA_VERSION, TABLE_GAME_VERSION
     head = {'game_version': TABLE_GAME_VERSION, 'data_version': TABLE_DATA_VERSION}
-    for fname, body in (('map_style.json', styles), ('vines.json', vines)):
-        write_table(os.path.join(DATA, fname), head, body)
-    print('Wrote styles for %d blocks and vine faces for %d.' % (len(styles), len(vines)))
+    for fname, body, extra in (('map_style.json', styles, {}), ('vines.json', vines, {}),
+                               ('heightmaps.json', heightmaps, {'types': sorted(kept)})):
+        write_table(os.path.join(DATA, fname), dict(head, **extra), body)
+    print('Wrote styles for %d blocks, vine faces for %d and heightmaps for %d.'
+          % (len(styles), len(vines), len(heightmaps)))
 
 
 if __name__ == '__main__':

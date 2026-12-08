@@ -5,9 +5,14 @@
 //     java -cp SERVER_CLASSES BlockProbe.java OUTPUT.json
 //
 // For each block it writes the block's Java class, and for each state the
-// colour the game draws it on maps and the faces vines (and other multiface
+// colour the game draws it on maps, the faces vines (and other multiface
 // blocks such as glow lichen) can attach to, by the game's own rule
-// (MultifaceBlock.canAttachTo).
+// (MultifaceBlock.canAttachTo), and the heightmaps of a finished chunk the
+// state counts in (Heightmap.Types.isOpaque, for the types
+// ChunkStatus.FULL keeps).
+//
+// The vanilla data pack's tags are bound first, since some of the
+// game's rules test them (26.4's heightmaps test blocks_motion_in_heightmap).
 //
 // The server classes are not obfuscated from Minecraft 26.1, so this
 // compiles against them by name. If Mojang renames something it uses, it
@@ -20,18 +25,35 @@ import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
+import net.minecraft.tags.TagLoader;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public class BlockProbe {
     public static void main(String[] args) throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        // Bind the vanilla data pack's tags to the built-in registries, as
+        // the server does when it loads its data packs.
+        try (MultiPackResourceManager data = new MultiPackResourceManager(PackType.SERVER_DATA,
+                List.of(ServerPacksSource.createVanillaPackSource().fullResources()))) {
+            for (Registry.PendingTags<?> tags : TagLoader.loadTagsForExistingRegistries(
+                    data, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY))) {
+                tags.apply();
+            }
+        }
         try (PrintWriter out = new PrintWriter(args[0], "UTF-8")) {
             out.println("{");
             boolean firstBlock = true;
@@ -48,7 +70,8 @@ public class BlockProbe {
                     firstState = false;
                     out.print("\n  {\"properties\": {" + properties(s) + "}, \"map_color\": "
                               + s.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col
-                              + ", \"vine_faces\": [" + vineFaces(s) + "]}");
+                              + ", \"vine_faces\": [" + vineFaces(s) + "]"
+                              + ", \"heightmaps\": [" + heightmaps(s) + "]}");
                 }
                 out.print("]}");
             }
@@ -79,6 +102,18 @@ public class BlockProbe {
             }
         }
         return String.join(", ", faces);
+    }
+
+    // The heightmaps of a finished chunk this state counts in: the highest
+    // block of a column that counts is the column's height.
+    static String heightmaps(BlockState s) {
+        List<String> types = new ArrayList<>();
+        for (Heightmap.Types type : ChunkStatus.FULL.heightmapsAfter()) {
+            if (type.isOpaque().test(s)) {
+                types.add(str(type.getSerializationKey()));
+            }
+        }
+        return String.join(", ", types);
     }
 
     static String str(String s) {

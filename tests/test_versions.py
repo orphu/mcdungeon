@@ -249,7 +249,7 @@ def test_data_problems_finds_since_data_not_reaching_the_tables(data_copy):
     def newer(t):
         t.update(game_version='99.1', data_version=NEWER)
     for name in ('blocks.json', 'game.json', 'block_entities.json', 'walls.json',
-                 'map_style.json', 'ground.json', 'vines.json'):
+                 'map_style.json', 'ground.json', 'vines.json', 'heightmaps.json'):
         _edit_table(data_copy, name, newer)
     [problem] = version.data_problems(data_copy)
     assert problem.startswith('since.json covers') and problem.endswith('to 99.1')
@@ -270,9 +270,9 @@ def test_mcworld_imports_while_tables_are_regenerated(data_copy):
          'print(mcworld.RECOMMENDED_GAME_VERSION, len(mcworld.version.data_problems()))'],
         cwd=os.path.dirname(pkg), capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
-    # block_entities, walls, map_style, ground and vines are out of date,
-    # and since.json does not reach 99.1.
-    assert out.stdout.split() == ['99.1', '6']
+    # block_entities, walls, map_style, ground, vines and heightmaps are out
+    # of date, and since.json does not reach 99.1.
+    assert out.stdout.split() == ['99.1', '7']
 
 
 # --- MCDungeon ---
