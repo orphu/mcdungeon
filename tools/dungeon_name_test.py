@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-import random
+import os
 import sys
+
+# Run from anywhere: MCDungeon's modules, and the tables they read (found
+# next to sys.path[0]), are in the folder above.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import random
 
 import ruins
 import namegenerator
