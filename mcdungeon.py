@@ -70,10 +70,10 @@ def parseArgs():
     parser_inter.add_argument('--html',
                               dest='html',
                               metavar='HTMLPATH',
-                              help='Output html versions of the dungeon to the \
-                              specified path. You can optionally include the keyword \
-                              __DUNGEON__ which will be replaced with the dungeon \
-                              name.')
+                              help='Write an HTML map of the dungeon, all its levels, \
+                              to this file (.html is added if missing). You can include \
+                              the keyword __DUNGEON__, which is replaced with the \
+                              dungeon name.')
     parser_inter.add_argument('--debug',
                               action='store_true',
                               dest='debug',
@@ -81,7 +81,7 @@ def parseArgs():
     parser_inter.add_argument('--force',
                               action='store_true',
                               dest='force',
-                              help='Force overwriting of html output files')
+                              help='Force overwriting of the HTML map')
     parser_inter.add_argument('-s', '--seed',
                               dest='seed',
                               metavar='SEED',
@@ -236,10 +236,10 @@ def parseArgs():
     parser_add.add_argument('--html',
                             dest='html',
                             metavar='HTMLPATH',
-                            help='Output html versions of the dungeon to the \
-                            specified path. You can optionally include the keyword \
-                            __DUNGEON__ which will be replaced with the dungeon \
-                            name.')
+                            help='Write an HTML map of the dungeon, all its levels, \
+                            to this file (.html is added if missing). You can include \
+                            the keyword __DUNGEON__, which is replaced with the \
+                            dungeon name.')
     parser_add.add_argument('--debug',
                             action='store_true',
                             dest='debug',
@@ -247,7 +247,7 @@ def parseArgs():
     parser_add.add_argument('--force',
                             action='store_true',
                             dest='force',
-                            help='Force overwriting of html output files')
+                            help='Force overwriting of the HTML map')
     parser_add.add_argument('-s', '--seed',
                             dest='seed',
                             metavar='SEED',
@@ -429,14 +429,14 @@ def parseArgs():
     parser_regen.add_argument('--html',
                               dest='html',
                               metavar='HTMLPATH',
-                              help='Output html versions of the dungeon to the \
-                              specified path. You can optionally include the keyword \
-                              __DUNGEON__ which will be replaced with the dungeon \
-                              name.')
+                              help='Write an HTML map of the dungeon, all its levels, \
+                              to this file (.html is added if missing). You can include \
+                              the keyword __DUNGEON__, which is replaced with the \
+                              dungeon name.')
     parser_regen.add_argument('--force',
                               action='store_true',
                               dest='force',
-                              help='Force overwriting of html output files')
+                              help='Force overwriting of the HTML map')
     parser_regen.add_argument('-t',
                               '--term',
                               type=int,

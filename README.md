@@ -72,9 +72,7 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
    * Output floor maps to a terminal with color on ANSI systems.
 
-   * Output entire dungeon maps to HTML. The pages show tiles from the `d`
-     folder, so keep a copy of it next to them. Blocks without a tile are
-     shown with their terminal map character.
+   * Output dungeon maps to HTML. (mainly for debug)
 
 ## TODO
 

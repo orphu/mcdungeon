@@ -21,6 +21,9 @@ v26.4-1 -
 
   * Added tools to ease updates for future Minecraft versions.
 
+  * New HTML maps: one page per dungeon with a level control, drawn in the
+    game's map colours instead of tile images, and zoomable.
+
   * Converted all YAML files to SNBT. (removes nbt2yaml)
     (This will break any custom files. But they can be converted pretty easy)
 

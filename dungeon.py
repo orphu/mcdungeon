@@ -28,7 +28,7 @@ import numpy
 import blockprops
 import mcworld
 import mctags
-import tiles
+import htmlmap
 from mcworld import fitting, game
 from mcworld.blocks import BlockState, block_entity_type, known_block
 from snbtfiles import tagsfromfile
@@ -1883,86 +1883,17 @@ class Dungeon (object):
             print()
 
     def outputhtml(self):
-        '''Print all levels of the dungeon block buffer to html.
-        We "look-through" any air blocks to blocks underneath'''
+        '''Write the map of the dungeon, all its levels, to an HTML page
+        (see htmlmap).'''
         dungeon_name = self.dungeon_name.replace(' ', '_')
-        dungeon_name  = re.sub(r'[^a-zA-Z0-9_]', "", dungeon_name)
-        basename = self.args.html.replace('__DUNGEON__', dungeon_name)
-        force = self.args.force
-        # First search for existing files
-        if (force == False):
-            for floor in range(self.levels):
-                filename = basename + '-' + str(floor + 1) + '.html'
-                if (os.path.isfile(filename)):
-                    sys.exit('File %s exists. Use --force to overwrite.' %
-                             (filename))
-        # Construct headers and footers
-        header = '''
-        <html><head>
-        <script language="javascript" type="text/javascript">
-        <!--
-            function menu_goto( menuform )
-            {
-                selecteditem = menuform.newurl.selectedIndex ;
-                newurl = menuform.newurl.options[ selecteditem ].value ;
-                if (newurl.length != 0) {
-                    location.href = newurl ;
-                }
-            }
-        //-->
-        </script>''' + tiles.STYLE + '''</head><body>'''
-        footer = '''</body></html>'''
-        # Output each level file.
-        for floor in range(self.levels):
-            layer = floor * self.room_height
-            # Build the form.
-            form = '''
-            <form action="foo">
-            <select name="newurl" onchange="menu_goto(this.form)">
-            '''
-            for menufloor in range(self.levels):
-                path = basename + '-' + str(menufloor + 1) + '.html'
-                (head, tail) = os.path.split(path)
-                selected = ''
-                if (floor == menufloor):
-                    selected = ' selected="selected"'
-                form += '<option value="%s"%s>%s - Level %d</option>' % (
-                    tail, selected, self.dungeon_name, menufloor + 1)
-            form += '</select></form><br>'
-            # Write the floor file.
-            filename = basename + '-' + str(floor + 1) + '.html'
-            print('Writing:', filename)
-            f = open(filename, 'w')
-            f.write(header + form)
-            f.write('<table class="map" border=0 cellpadding=0 cellspacing=0>')
-            for z in range(self.zsize * self.room_size):
-                f.write('<tr>')
-                for x in range(self.xsize * self.room_size):
-                    y = layer
-                    while (Vec(x, y, z) in self.blocks and
-                            (self.blocks[Vec(x, y, z)].hide or
-                             self.blocks[Vec(x, y, z)].material ==
-                             materials.get('minecraft:air') or
-                             self.blocks[Vec(x, y, z)].material ==
-                             materials._ceiling)):
-                        y += 1
-                    if (Vec(x, y, z) in self.blocks):
-                        block = self.blocks[Vec(x, y, z)]
-                        mat = block.material
-                        if (mat._meta):
-                            mat.update(x, y, z,
-                                       self.xsize * self.room_size,
-                                       self.levels * self.room_height,
-                                       self.zsize * self.room_size)
-                        if block.blank:
-                            f.write(tiles.blank())
-                        else:
-                            f.write(tiles.cell(mat, mat.with_props(block.props)))
-                    else:
-                        f.write(tiles.blank())
-            f.write('</table>')
-            f.write(footer)
-            f.close()
+        dungeon_name = re.sub(r'[^a-zA-Z0-9_]', "", dungeon_name)
+        filename = self.args.html.replace('__DUNGEON__', dungeon_name)
+        if not filename.lower().endswith(('.html', '.htm')):
+            filename += '.html'
+        if os.path.isfile(filename) and not self.args.force:
+            sys.exit('File %s exists. Use --force to overwrite.' % filename)
+        print('Writing:', filename)
+        htmlmap.write(self, filename)
 
     def findsecretrooms(self):
         # Secret rooms must satisfy the following...
