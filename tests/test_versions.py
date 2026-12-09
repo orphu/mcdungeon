@@ -7,6 +7,7 @@ one's (see newer_server_jar in tools/mcserver.py).
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,7 +17,7 @@ import pytest
 
 from conftest import FIXTURE, ROOT, mcdungeon
 from mcserver import MinecraftServer, jar_data_version, newer_server_jar
-from mcworld import (MIN_DATA_VERSION, RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION,
+from mcworld import (MIN_DATA_VERSION, MIN_GAME_VERSION, RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION,
                      BlockState, World, WorldVersionError, compat, nbt, version)
 import gen_since_data
 
@@ -35,14 +36,15 @@ def set_level_version(world, data_version, name):
 
 def test_refuses_worlds_older_than_the_minimum(world_copy):
     set_level_version(world_copy, 1343, '1.12.2')
-    with pytest.raises(WorldVersionError, match=r'1\.12\.2.*needs Minecraft 26\.3.* or newer'):
+    with pytest.raises(WorldVersionError,
+                       match=r'1\.12\.2.*needs Minecraft %s.* or newer' % re.escape(MIN_GAME_VERSION)):
         World(world_copy, readonly=True)
 
 
 def test_opens_the_minimum_version():
     with World(FIXTURE, readonly=True) as w:
         assert w.data_version == MIN_DATA_VERSION
-        assert w.game_version == '26.3'
+        assert w.game_version == MIN_GAME_VERSION
         assert not w.untested
 
 
@@ -133,7 +135,7 @@ def newer_since(monkeypatch):
     property, and an item, an entity type and a data component."""
     dv = 6000
     monkeypatch.setattr(compat, 'RECOMMENDED_DATA_VERSION', dv)
-    monkeypatch.setattr(compat, 'VERSIONS', [('26.3', MIN_DATA_VERSION), ('99.1', dv)])
+    monkeypatch.setattr(compat, 'VERSIONS', [(MIN_GAME_VERSION, MIN_DATA_VERSION), ('99.1', dv)])
     monkeypatch.setattr(compat, 'BLOCKS', {'minecraft:sculk_shrieker': dv})
     monkeypatch.setattr(compat, 'BLOCK_PROPERTIES', {'minecraft:jukebox': {'has_record': dv}})
     monkeypatch.setattr(compat, 'BLOCK_VALUES',
@@ -192,7 +194,7 @@ def test_warning_lists_newer_content_once(world_copy, newer_since, capsys, monke
         w.set_block(1, 230, 0, BlockState('sculk_shrieker'))
         utils.warn_newer_content(w)
         out = capsys.readouterr().out
-        assert out.startswith('WARNING: This world was saved by Minecraft 26.3')
+        assert out.startswith('WARNING: This world was saved by Minecraft %s' % MIN_GAME_VERSION)
         assert 'Minecraft 99.1: minecraft:sculk_shrieker' in out
         utils.warn_newer_content(w)
         assert capsys.readouterr().out == ''

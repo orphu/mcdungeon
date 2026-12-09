@@ -1,4 +1,7 @@
-"""Build the test fixture world with a local vanilla server.
+"""Build the test fixture world with a local vanilla server of the minimum
+Minecraft version (mcworld.version.MIN_GAME_VERSION), downloaded if needed,
+so the tests check that MCDungeon reads and writes the oldest worlds it
+supports.
 
 Creates a seeded world, force-loads a 6x6 chunk area spanning negative and
 positive coordinates (so it contains fully generated chunks in four region
@@ -12,7 +15,7 @@ files), and places known content:
 * named entities in positive and negative chunks
 
 Every placement is confirmed by the server, and what was placed is recorded
-in tests/fixtures/world-26.3.json for the tests to assert against.
+in tests/fixtures/world-min.json for the tests to assert against.
 
 Usage:
     python tools/make_fixtures.py
@@ -29,12 +32,13 @@ ROOT = os.path.join(HERE, '..')
 sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
 
+from make_world import jar_for  # noqa: E402
 from mcserver import MinecraftServer, ServerError  # noqa: E402
-from mcworld import blocks  # noqa: E402
+from mcworld import MIN_GAME_VERSION, blocks  # noqa: E402
 
 SEED = 'mcdungeon-fixture'
-FIXTURE_DIR = os.path.join(ROOT, 'tests', 'fixtures', 'world-26.3')
-MANIFEST = os.path.join(ROOT, 'tests', 'fixtures', 'world-26.3.json')
+FIXTURE_DIR = os.path.join(ROOT, 'tests', 'fixtures', 'world-min')
+MANIFEST = os.path.join(ROOT, 'tests', 'fixtures', 'world-min.json')
 
 # Force-loaded area, in blocks: chunks -3..2 on both axes.
 AREA = (-48, -48, 47, 47)
@@ -134,7 +138,8 @@ def main():
     build = tempfile.mkdtemp(prefix='mcd_fixture_')
     manifest = {'seed': SEED, 'force_loaded_blocks': AREA, 'blocks': [],
                 'block_entities': [], 'entities': [], 'many_states': {}}
-    with MinecraftServer(build, level_name='fixture', seed=SEED) as srv:
+    jar = jar_for(MIN_GAME_VERSION)
+    with MinecraftServer(build, level_name='fixture', seed=SEED, jar=jar) as srv:
         for rule, value in (('spawn_mobs', 'false'), ('advance_time', 'false'),
                             ('advance_weather', 'false'), ('random_tick_speed', '0'),
                             ('mob_griefing', 'false')):

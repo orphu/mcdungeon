@@ -215,7 +215,8 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
    Other tools:
 
-   * `tools/make_fixtures.py` rebuilds the test world in `tests/fixtures/`.
+   * `tools/make_fixtures.py` rebuilds the test world in `tests/fixtures/`
+     (`world-min`) with the server of the minimum version.
    * `tools/make_terrain.py` builds a world of real terrain (deserts,
      jungles, snow, oceans, rivers and the deep caves under them) for the
      terrain tests. It is too big to commit, so the tests build it on first

@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 from mcserver import RECOMMENDED_GAME_VERSION, newer_server_jar, server_jar  # noqa: E402
 
-FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'world-26.3')
+# The test world: a world of the minimum version, made by tools/make_fixtures.py.
+FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'world-min')
 OVERWORLD = os.path.join('dimensions', 'minecraft', 'overworld')
 
 

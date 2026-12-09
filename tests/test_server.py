@@ -1,5 +1,6 @@
 """End-to-end checks against a real Minecraft server of the recommended
-version, loading a 26.3 world (the minimum version) that mcworld wrote to.
+version, loading a world of the minimum version (the fixture) that mcworld
+wrote to.
 
 mcworld writes a world, then the vanilla server loads it and confirms what
 it finds. Skipped when the server jar is not installed

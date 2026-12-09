@@ -1,4 +1,5 @@
-"""End-to-end: MCDungeon generates a dungeon into a Minecraft 26.3 world."""
+"""End-to-end: MCDungeon generates a dungeon into a world of the minimum
+Minecraft version (the fixture)."""
 
 import os
 import re
