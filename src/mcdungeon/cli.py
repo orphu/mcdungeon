@@ -52,7 +52,9 @@ def parseArgs():
                         help='Suppress progress messages')
     subparsers = parser.add_subparsers(
         description='See "COMMAND --help" for additional help.',
-        title='Available commands')
+        title='Available commands',
+        dest='command',
+        required=True)
 
     # Interactive subcommand parser
     parser_inter = subparsers.add_parser('interactive',

@@ -96,6 +96,13 @@ def test_version_is_minecraft_version_and_release():
     assert re.search(r'^mcdungeon\.py %s-[1-9]\d*$' % re.escape(RECOMMENDED_GAME_VERSION), out, re.M), out
 
 
+def test_no_command_prints_usage():
+    code, out = mcdungeon()
+    assert code == 2, out
+    assert 'usage:' in out and 'the following arguments are required: command' in out, out
+    assert 'Traceback' not in out
+
+
 def test_region_and_poi_output(generated, tmp_path):
     """WorldGuard regions cover the dungeon's chunks over the whole world
     height; the Overviewer POI list names it."""
