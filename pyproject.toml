@@ -19,6 +19,7 @@ dynamic = ["version"]
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "ruff",
 ]
 
 [project.scripts]
@@ -42,6 +43,13 @@ where = ["src"]
 
 [tool.setuptools.exclude-package-data]
 "*" = ["**/__pycache__/**", "**/*.pyc"]
+
+[tool.ruff.lint]
+# What is likely a bug: syntax errors, undefined names, bad format strings
+# and the like. Not the star imports (from mcdungeon.materials import *) or
+# the unused names much of the older code has.
+select = ["E9", "F"]
+ignore = ["F401", "F403", "F405", "F811", "F841"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -12,3 +12,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 .python-version
+
+# Packaging (pip install ., python -m build)
+build/
+dist/
+*.egg-info/
