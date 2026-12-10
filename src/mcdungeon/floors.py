@@ -1,11 +1,11 @@
 import sys
 import inspect
 
-import materials
+from mcdungeon import materials
 import random
-import perlin
-from utils import Vec, Vec2f
-import utils
+from mcdungeon import perlin
+from mcdungeon.utils import Vec, Vec2f
+from mcdungeon import utils
 
 
 class Blank(object):

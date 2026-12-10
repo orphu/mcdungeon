@@ -9,18 +9,18 @@ import shutil
 
 import pytest
 
-from conftest import FIXTURE, ROOT, mcdungeon
+from conftest import ENV, FIXTURE, PACKAGE, ROOT, mcdungeon
 from mcserver import MinecraftServer
 from mcworld import BlockState, World, game, nbt
 from mcworld.blocks import _BLOCKS
 
-import commands
-import hall_traps
-import materials
-from utils import Vec
+from mcdungeon import commands
+from mcdungeon import hall_traps
+from mcdungeon import materials
+from mcdungeon.utils import Vec
 
 CONFIGS = sorted(
-    [os.path.join('configs', f) for f in os.listdir(os.path.join(ROOT, 'configs'))
+    [os.path.join('src', 'mcdungeon', 'configs', f) for f in os.listdir(os.path.join(PACKAGE, 'configs'))
      if f.endswith('.cfg')] +
     [os.path.join('example_configs', f) for f in os.listdir(os.path.join(ROOT, 'example_configs'))
      if f.endswith('.cfg')])
@@ -63,7 +63,7 @@ class _Hall:
 
 
 def _trap_commands():
-    import cfg
+    from mcdungeon import cfg
     if not cfg.lookup_projectile_traps:
         # cfg.Load can only run once per process; other tests may have
         # loaded default.cfg already.
@@ -115,7 +115,7 @@ def test_projectile_ammo_is_valid(name):
 
 
 def test_unknown_projectiles_are_reported(tmp_path):
-    with open(os.path.join(ROOT, 'configs', 'default.cfg')) as f:
+    with open(os.path.join(PACKAGE, 'configs', 'default.cfg')) as f:
         text = f.read()
     text = text.replace('[projectile traps]\n',
                         '[projectile traps]\nRock: boulder,5,\nBroken: arrow\n', 1)
@@ -124,9 +124,9 @@ def test_unknown_projectiles_are_reported(tmp_path):
     import subprocess
     import sys
     out = subprocess.run(
-        [sys.executable, '-c', 'import cfg; cfg.Load(%r); '
+        [sys.executable, '-c', 'from mcdungeon import cfg; cfg.Load(%r); '
          'print(sorted(cfg.lookup_projectile_traps))' % str(cfg_path)],
-        cwd=ROOT, capture_output=True, text=True).stdout
+        cwd=ROOT, env=ENV, capture_output=True, text=True).stdout
     assert "Unknown entity 'minecraft:boulder' for projectile trap 'rock'" in out
     assert "Projectile trap 'broken' is not" in out
     loaded = out.strip().splitlines()[-1]
@@ -137,7 +137,7 @@ def test_unknown_projectiles_are_reported(tmp_path):
 
 def _config(tmp_path, sections):
     '''default.cfg with the given sections' contents replaced.'''
-    with open(os.path.join(ROOT, 'configs', 'default.cfg')) as f:
+    with open(os.path.join(PACKAGE, 'configs', 'default.cfg')) as f:
         lines = f.read().split('\n')
     out, section = [], None
     for line in lines:
@@ -276,7 +276,7 @@ def test_exit_portal_leads_out(triggered):
     assert len(gateways) == 6          # a 2 x 3 portal
     with World(world, readonly=True) as w:
         lib = None
-        import utils
+        from mcdungeon import utils
         for cx, cz in w.chunk_positions():
             for be in w.read_chunk(cx, cz).block_entities():
                 if be.get('CustomName') == 'MCDungeon Data Library':

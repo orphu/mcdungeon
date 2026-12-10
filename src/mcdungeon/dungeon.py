@@ -8,30 +8,30 @@ import random
 from random import *
 import logging
 
-import cfg
-import loottable
-import materials
-import rooms
-import terrain
-import halls
-import hall_traps
-import floors
-import features
-import ruins
-import pmeter
-import namegenerator
-import flaggenerator
-import inventory
-from utils import *
-from disjoint_set import DisjointSet
+from mcdungeon import cfg
+from mcdungeon import loottable
+from mcdungeon import materials
+from mcdungeon import rooms
+from mcdungeon import terrain
+from mcdungeon import halls
+from mcdungeon import hall_traps
+from mcdungeon import floors
+from mcdungeon import features
+from mcdungeon import ruins
+from mcdungeon import pmeter
+from mcdungeon import namegenerator
+from mcdungeon import flaggenerator
+from mcdungeon import inventory
+from mcdungeon.utils import *
+from mcdungeon.disjoint_set import DisjointSet
 import numpy
-import blockprops
+from mcdungeon import blockprops
 import mcworld
-import mctags
-import htmlmap
+from mcdungeon import mctags
+from mcdungeon import htmlmap
 from mcworld import fitting, game
 from mcworld.blocks import BlockState, block_entity_type, known_block
-from snbtfiles import tagsfromfile
+from mcdungeon.snbtfiles import tagsfromfile
 
 
 # Block entities that are chests

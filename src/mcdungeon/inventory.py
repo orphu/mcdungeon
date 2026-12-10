@@ -3,14 +3,15 @@ import sys
 import random
 import textwrap
 
-import cfg
-import mapstore
-import loottable
-import items
-import mctags
-from mctags import Byte, Compound, Int, List, String
-from utils import topheavy_random, converttoordinal, random_line_from_file
-from snbtfiles import tagsfromfile
+from mcdungeon import HOME
+from mcdungeon import cfg
+from mcdungeon import mapstore
+from mcdungeon import loottable
+from mcdungeon import items
+from mcdungeon import mctags
+from mcdungeon.mctags import Byte, Compound, Int, List, String
+from mcdungeon.utils import topheavy_random, converttoordinal, random_line_from_file
+from mcdungeon.snbtfiles import tagsfromfile
 from mcworld import game
 
 # Components that HIDE_EFFECTS / HIDE_ALL hide from the tooltip, when present.
@@ -27,8 +28,8 @@ class new:
         self.flag = {'base': 'white', 'patterns': []}
 
         # Make a list of all the txt files in the books directory
-        if os.path.isdir(os.path.join(sys.path[0], cfg.dir_books)):
-            self.book_path = os.path.join(sys.path[0], cfg.dir_books)
+        if os.path.isdir(os.path.join(HOME, cfg.dir_books)):
+            self.book_path = os.path.join(HOME, cfg.dir_books)
         elif os.path.isdir(cfg.dir_books):
             self.book_path = cfg.dir_books
         else:
@@ -43,8 +44,8 @@ class new:
         self.valid_characters = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~ "
 
         # Make a list of all paintings
-        if os.path.isdir(os.path.join(sys.path[0], cfg.dir_paintings)):
-            self.paint_path = os.path.join(sys.path[0], cfg.dir_paintings)
+        if os.path.isdir(os.path.join(HOME, cfg.dir_paintings)):
+            self.paint_path = os.path.join(HOME, cfg.dir_paintings)
         elif os.path.isdir(cfg.dir_paintings):
             self.paint_path = cfg.dir_paintings
         else:

@@ -2,8 +2,8 @@ from copy import copy
 import platform
 import random
 
-import mctags
-import perlin
+from mcdungeon import mctags
+from mcdungeon import perlin
 from mcworld.blocks import AIR, BlockState, known_block
 from mcworld.blocks import state as mcstate
 from mcworld.traits import GROUND_BLOCKS, map_style, vine_faces

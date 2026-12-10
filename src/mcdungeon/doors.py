@@ -1,4 +1,4 @@
-from utils import Vec
+from mcdungeon.utils import Vec
 
 
 class Door(object):

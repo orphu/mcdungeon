@@ -64,7 +64,7 @@ def test_block_entities_fit_their_blocks(generated):
 
 
 def test_block_entity_fits():
-    from dungeon import block_entity_fits
+    from mcdungeon.dungeon import block_entity_fits
     assert block_entity_fits('minecraft:chest', 'minecraft:chest') == 'minecraft:chest'
     assert block_entity_fits('minecraft:chest', 'minecraft:trapped_chest') == \
         'minecraft:trapped_chest'
@@ -119,7 +119,7 @@ def test_region_and_poi_output(generated, tmp_path):
     assert code == 0, out[-2000:]
     assert "{'id':'MCDungeon'," in out, out[-2000:]
     # The marker is where the exit portal leads
-    import utils
+    from mcdungeon import utils
     with World(world, readonly=True) as w:
         info = utils.decodeDungeonInfo(w.block_entity(x, y, z))
     px = info['position'].x + info['portal_exit'].x
@@ -189,7 +189,7 @@ def test_server_loads_generated_dungeon(generated):
     assert {k: (before[k], after[k]) for k in before if before[k] != after[k]} == {}
 
     # The data library still reads back after the game re-saved it.
-    import utils
+    from mcdungeon import utils
     with World(saved, readonly=True) as w:
         info = utils.decodeDungeonInfo(w.block_entity(*pos))
     assert info['levels'] == 2 and info['xsize'] == 4

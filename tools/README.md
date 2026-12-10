@@ -1,11 +1,11 @@
 # MCDungeon tools
 
 Scripts for developing MCDungeon: they fetch and drive Minecraft servers,
-build test worlds, regenerate the game data in `mcworld/data/`, and try out
+build test worlds, regenerate the game data in `src/mcworld/data/`, and try out
 parts of the generator. None of them are needed to run MCDungeon itself.
 
 Run them from the repository root, e.g. `python3 tools/make_world.py ...`.
-Anything that starts a server needs Java 25 or newer, and accepts Mojang's
+They use the code in `src/`, so MCDungeon needn't be installed. Anything that starts a server needs Java 25 or newer, and accepts Mojang's
 EULA (https://aka.ms/MinecraftEULA) for local, offline use. Servers and
 the worlds the tests build are kept in `~/.cache/mcdungeon-dev/`.
 
@@ -13,7 +13,7 @@ the worlds the tests build are kept in `~/.cache/mcdungeon-dev/`.
 
 | File | Purpose |
 |---|---|
-| `fetch_server.py` | Downloads a Minecraft server jar (by default the recommended version, see `mcworld/version.py`) into the cache, checking its SHA-1 against Mojang's version manifest. `python3 tools/fetch_server.py [VERSION]` |
+| `fetch_server.py` | Downloads a Minecraft server jar (by default the recommended version, see `src/mcworld/version.py`) into the cache, checking its SHA-1 against Mojang's version manifest. `python3 tools/fetch_server.py [VERSION]` |
 | `mcserver.py` | A library that runs a vanilla server offline on 127.0.0.1 in a scratch folder and drives it through its console. The tests and the other tools use it to build worlds and to check that the worlds mcworld writes load cleanly. Also finds the server jars: `MCDUNGEON_SERVER_JAR` (default: the recommended version's) and, for the tests of newer worlds, `MCDUNGEON_NEWER_SERVER_JAR` or the newest newer server in the cache. |
 
 ## Test worlds
@@ -26,13 +26,13 @@ the worlds the tests build are kept in `~/.cache/mcdungeon-dev/`.
 
 ## Game data
 
-These regenerate the tables in `mcworld/data/` from a server jar
+These regenerate the tables in `src/mcworld/data/` from a server jar
 (default: the recommended version's), so MCDungeon follows the game's own
 data and behaviour rather than hand-kept lists.
 
 | File | Purpose |
 |---|---|
-| `update_game_data.sh` | Runs all of the generators below for every version from the minimum up to the recommended one (the last in its `VERSIONS` list), which moves MCDungeon to that recommended version. Needs a JDK. See `mcworld/version.py` for the other steps of an update. Set `PYTHON` to choose the interpreter. |
+| `update_game_data.sh` | Runs all of the generators below for every version from the minimum up to the recommended one (the last in its `VERSIONS` list), which moves MCDungeon to that recommended version. Needs a JDK. See `src/mcworld/version.py` for the other steps of an update. Set `PYTHON` to choose the interpreter. |
 | `gen_game_data.py` | `blocks.json` (every block, its properties, values and default state) and `game.json` (items, enchantments, recipes, biomes and biome tags, and the registries MCDungeon checks names against: potions, effects, entities, villagers, paintings, banner patterns), from the server's data reports and the vanilla data pack. |
 | `gen_block_traits.py` | `map_style.json` (each block state's map colour and map character), `vines.json` (the faces vines can attach to) and `heightmaps.json` (the heightmaps each state counts in), by asking the server's own code about every block state through `BlockProbe.java`. Needs a JDK (`javac`). |
 | `BlockProbe.java` | The Java side of `gen_block_traits.py`: runs against the server's unobfuscated classes and writes, for every block state, its class, map colour, vine faces and heightmaps. If Mojang renames something it uses, it fails to compile rather than writing wrong data. |

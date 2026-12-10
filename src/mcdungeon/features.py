@@ -2,14 +2,14 @@ import sys
 import copy
 import inspect
 
-import materials
-import loottable
-import items
-import shop
-from utils import *
-import blockprops as bp
-import perlin
-import mctags
+from mcdungeon import materials
+from mcdungeon import loottable
+from mcdungeon import items
+from mcdungeon import shop
+from mcdungeon.utils import *
+from mcdungeon import blockprops as bp
+from mcdungeon import perlin
+from mcdungeon import mctags
 from mcworld import game
 
 

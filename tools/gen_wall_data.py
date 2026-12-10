@@ -25,15 +25,15 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
-sys.path[:0] = [HERE, ROOT]
+sys.path[:0] = [HERE, os.path.join(ROOT, 'src')]
 
-import pmeter  # noqa: E402
+from mcdungeon import pmeter  # noqa: E402
 from mcserver import MinecraftServer, server_jar  # noqa: E402
 
 from mcworld import World  # noqa: E402
 from mcworld.blocks import _BLOCKS, TABLE_DATA_VERSION, TABLE_GAME_VERSION  # noqa: E402
 
-OUT = os.path.join(ROOT, 'mcworld', 'data', 'walls.json')
+OUT = os.path.join(ROOT, 'src', 'mcworld', 'data', 'walls.json')
 WALL = 'minecraft:cobblestone_wall'
 Y = 200
 STEP = 4        # tests sit this far apart, so they can't touch

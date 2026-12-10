@@ -5,15 +5,15 @@
 import sys
 import inspect
 
-import materials
-import blockprops
-import loottable
-import items
-import cfg
+from mcdungeon import materials
+from mcdungeon import blockprops
+from mcdungeon import loottable
+from mcdungeon import items
+from mcdungeon import cfg
 import random
-from utils import *
-import perlin
-import mctags
+from mcdungeon.utils import *
+from mcdungeon import perlin
+from mcdungeon import mctags
 from mcworld import game
 
 # Biome groups landmarks adapt to

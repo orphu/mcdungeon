@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcdungeon"
+description = "Generates dungeons and treasure hunts in Minecraft (Java Edition) worlds"
+readme = "README.md"
+# MCDungeon is ISC; perlin.py is MIT and namegen LGPL 3 (see LICENSE.txt).
+license = "ISC AND MIT AND LGPL-3.0-or-later"
+license-files = ["LICENSE.txt", "src/mcdungeon/namegen/*gpl.txt"]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pyyaml>=5.1",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[project.scripts]
+mcdungeon = "mcdungeon.cli:run"
+
+[project.urls]
+Homepage = "https://github.com/orphu/mcdungeon"
+
+[tool.setuptools.dynamic]
+# <Minecraft version>-<release>, e.g. 26.4-1, which packaging writes as
+# 26.4.post1.
+version = {attr = "mcdungeon.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Everything in the packages' folders: MCDungeon's configs/ and tables/,
+# mcworld's data/.
+"*" = ["**/*"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["**/__pycache__/**", "**/*.pyc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Run against the code in src/ (no need to install it), and the helpers in tools/.
+pythonpath = ["src", "tools"]
+markers = [
+    "server: needs a local Minecraft server (tools/fetch_server.py); skipped otherwise",
+    "newer_server: also needs the server of a version newer than the recommended one (tools/fetch_server.py NEWER_VERSION, see tools/mcserver.py); skipped otherwise",
+]

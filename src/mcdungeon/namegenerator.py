@@ -1,8 +1,9 @@
 import os
 import sys
 import random
-from utils import TABLES, weighted_choice
-from namegen import namegen
+from mcdungeon import HOME
+from mcdungeon.utils import TABLES, weighted_choice
+from mcdungeon.namegen import namegen
 from mcworld import game
 
 # Name themes for biomes, first match wins
@@ -67,8 +68,8 @@ class namegenerator:
 
         # Find name dictionaries
         names_dir = os.path.join(TABLES, 'names')
-        if os.path.isdir(os.path.join(sys.path[0], names_dir)):
-            names_path = os.path.join(sys.path[0], names_dir)
+        if os.path.isdir(os.path.join(HOME, names_dir)):
+            names_path = os.path.join(HOME, names_dir)
         elif os.path.isdir(names_dir):
             names_path = names_dir
         else:

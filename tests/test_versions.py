@@ -15,7 +15,7 @@ import time
 
 import pytest
 
-from conftest import FIXTURE, ROOT, mcdungeon
+from conftest import FIXTURE, PACKAGE, ROOT, mcdungeon
 from mcserver import MinecraftServer, jar_data_version, newer_server_jar
 from mcworld import (MIN_DATA_VERSION, MIN_GAME_VERSION, RECOMMENDED_DATA_VERSION, RECOMMENDED_GAME_VERSION,
                      BlockState, World, WorldVersionError, compat, nbt, version)
@@ -113,9 +113,9 @@ def test_saved_files_keep_their_data_versions(world_copy):
 
 
 def test_map_files_get_the_worlds_data_version(world_copy):
-    import mapstore
+    from mcdungeon import mapstore
     set_level_version(world_copy, NEWER, '99.1')
-    store = mapstore.new(world_copy, os.path.join(ROOT, 'tables', 'paintings'))
+    store = mapstore.new(world_copy, os.path.join(PACKAGE, 'tables', 'paintings'))
     assert store.data_version == NEWER
     assert int(store.idcounts['DataVersion']) == NEWER
     store.add_painting('adele_bloch_bauer')
@@ -188,7 +188,7 @@ def test_newer_content_is_fine_in_newer_worlds(world_copy, newer_since):
 
 
 def test_warning_lists_newer_content_once(world_copy, newer_since, capsys, monkeypatch):
-    import utils
+    from mcdungeon import utils
     monkeypatch.setattr(utils, '_warned_content', set())
     with World(world_copy) as w:
         w.set_block(1, 230, 0, BlockState('sculk_shrieker'))
@@ -265,7 +265,7 @@ def test_mcworld_imports_while_tables_are_regenerated(data_copy):
         _edit_table(data_copy, name, newer)
     # Run a copy of mcworld that reads the edited tables.
     pkg = os.path.join(os.path.dirname(data_copy), 'mcworld')
-    shutil.copytree(os.path.join(ROOT, 'mcworld'), pkg, ignore=shutil.ignore_patterns('data'))
+    shutil.copytree(os.path.join(ROOT, 'src', 'mcworld'), pkg, ignore=shutil.ignore_patterns('data'))
     shutil.move(data_copy, os.path.join(pkg, 'data'))
     out = subprocess.run(
         [sys.executable, '-c', 'import mcworld, mcworld.compat, mcworld.fitting, mcworld.traits\n'

@@ -14,17 +14,17 @@ import random
 
 import pytest
 
-from conftest import ROOT
+from conftest import PACKAGE, ROOT
 
-os.chdir(ROOT)   # items.py and cfg.py find their data files from here
+os.chdir(ROOT)   # as when run from a clone
 
-import cfg  # noqa: E402
+from mcdungeon import cfg  # noqa: E402
 cfg.Load('default.cfg')
-import items  # noqa: E402
-import loottable  # noqa: E402
-import inventory  # noqa: E402
-import mctags  # noqa: E402
-import snbtfiles  # noqa: E402
+from mcdungeon import items  # noqa: E402
+from mcdungeon import loottable  # noqa: E402
+from mcdungeon import inventory  # noqa: E402
+from mcdungeon import mctags  # noqa: E402
+from mcdungeon import snbtfiles  # noqa: E402
 from mcworld import game, nbt  # noqa: E402
 
 GOLDEN = os.path.join(ROOT, 'tests', 'fixtures', 'legacy_items_26.3.nbt')
@@ -175,7 +175,7 @@ def test_items_match_the_game(inv, golden):
 
 
 def test_items_txt_holds_only_special_items():
-    with open(os.path.join(ROOT, 'tables', 'items.txt')) as f:
+    with open(os.path.join(PACKAGE, 'tables', 'items.txt')) as f:
         entries = [[p.strip() for p in line.split(',')] for line in f
                    if line.strip() and not line.startswith('#')]
     assert len(entries) == 17
@@ -212,7 +212,7 @@ def _named_items():
     import configparser
     import glob
     import re
-    for path in sorted(glob.glob(os.path.join(ROOT, 'configs', '*.cfg'))):
+    for path in sorted(glob.glob(os.path.join(PACKAGE, 'configs', '*.cfg'))):
         parser = cfg._Parser(strict=False, interpolation=None)
         parser.read(path)
         for section in parser.sections():
@@ -220,7 +220,7 @@ def _named_items():
                 for key in parser.options(section):
                     for name in key.split(','):
                         yield path, name.strip()
-    for path in sorted(glob.glob(os.path.join(ROOT, 'tables', 'shops', '*.cfg'))):
+    for path in sorted(glob.glob(os.path.join(PACKAGE, 'tables', 'shops', '*.cfg'))):
         parser = configparser.RawConfigParser(strict=False)
         parser.read(path)
         for section in parser.sections():
@@ -228,11 +228,11 @@ def _named_items():
                 if parser.has_option(section, key):
                     for name in parser.get(section, key).split(',')[0].split('/'):
                         yield path, name.strip()
-    with open(os.path.join(ROOT, 'tables', 'magic_items.txt')) as f:
+    with open(os.path.join(PACKAGE, 'tables', 'magic_items.txt')) as f:
         for line in f:
             if line.strip() and not line.startswith('#'):
                 yield 'magic_items.txt', items._MAGIC.match(line.strip()).group('base')
-    for path in sorted(glob.glob(os.path.join(ROOT, '*.py'))):
+    for path in sorted(glob.glob(os.path.join(PACKAGE, '*.py'))):
         with open(path) as f:
             text = f.read()
         for name in re.findall(r"""(?:byName|buildFrameItemTag)\((['"])((?:\\.|(?!\1).)*)\1""",
@@ -273,7 +273,8 @@ def test_every_item_id_is_known():
         assert it.id in game.ITEMS, (name, it.id)
 
 
-DATA_DIRS = (os.path.join('tables', 'items'), os.path.join('tables', 'spawners'),
+DATA_DIRS = (os.path.join('src', 'mcdungeon', 'tables', 'items'),
+             os.path.join('src', 'mcdungeon', 'tables', 'spawners'),
              os.path.join('example_configs', 'sample_themed', 'items'),
              os.path.join('example_configs', 'sample_themed', 'spawners'))
 
@@ -308,7 +309,7 @@ def test_data_files_are_valid():
 
 
 def test_tagsfromfile_returns_a_fresh_copy():
-    path = os.path.join(ROOT, 'tables', 'items', 'head_notch.snbt')
+    path = os.path.join(PACKAGE, 'tables', 'items', 'head_notch.snbt')
     a = snbtfiles.tagsfromfile(path)
     a['count'] = nbt.Int(9)
     b = snbtfiles.tagsfromfile(path)
@@ -373,7 +374,7 @@ def test_magic_items_have_their_enchantments():
 
 
 def test_shops_use_professions():
-    import shop
+    from mcdungeon import shop
     shop.Load(cfg.dir_shops)
     assert shop._shops
     for s in shop._shops:
@@ -443,7 +444,7 @@ def test_spawner():
 
 
 def test_entities_need_game_ids():
-    import utils
+    from mcdungeon import utils
     assert str(utils.get_entity_mob_tags('evoker')['id']) == 'minecraft:evoker'
     for old in ('evocation_illager', 'zombie_pigman', 'xp_orb'):
         with pytest.raises(game.UnknownName):
@@ -451,7 +452,7 @@ def test_entities_need_game_ids():
 
 
 def test_villager_professions_are_ids():
-    import utils
+    from mcdungeon import utils
     v = utils.get_entity_mob_tags('villager', Profession='cleric')
     assert str(v['VillagerData']['profession']) == 'minecraft:cleric'
     assert str(utils.get_entity_mob_tags('villager')['VillagerData']['profession']) == 'minecraft:farmer'
@@ -470,7 +471,7 @@ def test_banner_patterns():
 
 
 def test_flags_use_colour_names_and_pattern_ids():
-    import flaggenerator
+    from mcdungeon import flaggenerator
     random.seed(3)
     for _ in range(200):
         f = flaggenerator.generateflag()
@@ -493,7 +494,7 @@ class _Entrance:
 
 class _Dungeon:
     def __init__(self):
-        from utils import Vec
+        from mcdungeon.utils import Vec
         self.dinfo = {'dungeon_name': 'Pytest Keep', 'full_name': 'The Pytest Keep',
                       'portal_exit': Vec(1, 2, 3), 'nested': {'vec': [1, 2, 3]}}
         self.position = Vec(100, 64, -200)
@@ -503,8 +504,8 @@ class _Dungeon:
 
 
 def test_data_library_round_trip():
-    import utils
-    from utils import Vec
+    from mcdungeon import utils
+    from mcdungeon.utils import Vec
     d = _Dungeon()
     lib = utils.encodeDungeonInfo(d, '0.99')
     for k, v in (('x', 100), ('y', 64), ('z', -200)):
@@ -522,7 +523,7 @@ def test_data_library_round_trip():
 
 
 def test_data_library_is_not_pickle():
-    import utils
+    from mcdungeon import utils
     lib = utils.encodeDungeonInfo(_Dungeon(), '0.99')
     for book in lib['Items']:
         data = book['components']['minecraft:custom_data']
@@ -532,7 +533,7 @@ def test_data_library_is_not_pickle():
 
 
 def test_decode_rejects_other_chests():
-    import utils
+    from mcdungeon import utils
     with pytest.raises(SystemExit):
         utils.decodeDungeonInfo(nbt.Compound({'CustomName': nbt.String('Chest')}))
 
@@ -555,7 +556,7 @@ def test_dungeon_flag_items(inv):
 def test_configs_name_only_known_mobs(capsys):
     import configparser
     import glob
-    paths = glob.glob(os.path.join(ROOT, 'configs', '*.cfg'))
+    paths = glob.glob(os.path.join(PACKAGE, 'configs', '*.cfg'))
     paths += glob.glob(os.path.join(ROOT, 'example_configs', '*.cfg'))
     themed = os.path.join(ROOT, 'example_configs', 'sample_themed', 'spawners')
     saved = dict(cfg.custom_spawners)

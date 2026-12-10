@@ -19,8 +19,8 @@ blocks are always looked through.
 import html
 import json
 
-import materials
-from utils import Vec
+from mcdungeon import materials
+from mcdungeon.utils import Vec
 
 # How much darker each block down from the top of the level is drawn,
 # and the darkest a block gets.

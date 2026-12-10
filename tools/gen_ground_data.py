@@ -34,12 +34,12 @@ import zipfile
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'src')]
 from gen_block_traits import write_table  # noqa: E402
 from make_world import chunks_in, generate, tiles  # noqa: E402
 from mcserver import MinecraftServer, ServerError, server_jar  # noqa: E402
 
-DATA = os.path.join(HERE, '..', 'mcworld', 'data')
+DATA = os.path.join(HERE, '..', 'src', 'mcworld', 'data')
 
 # Feature types that only replace terrain blocks where they are.
 TERRAIN_FEATURES = {

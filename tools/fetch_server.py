@@ -18,7 +18,7 @@ import sys
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'src')]
 from mcserver import RECOMMENDED_GAME_VERSION, cached_jar  # noqa: E402
 
 MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'

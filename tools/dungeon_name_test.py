@@ -2,13 +2,12 @@
 import os
 import sys
 
-# Run from anywhere: MCDungeon's modules, and the tables they read (found
-# next to sys.path[0]), are in the folder above.
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+# Run from anywhere: MCDungeon is in src/, next to this folder.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'))
 import random
 
-import ruins
-import namegenerator
+from mcdungeon import ruins
+from mcdungeon import namegenerator
 from mcworld import game
 
 print()

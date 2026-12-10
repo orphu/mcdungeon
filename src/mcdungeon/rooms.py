@@ -1,20 +1,20 @@
 import sys
 import inspect
 
-import commands
-import materials
-import blockprops
-import halls
-import floors
-import features
-import cfg
-import items
-import loottable
-import mctags
-from utils import *
+from mcdungeon import commands
+from mcdungeon import materials
+from mcdungeon import blockprops
+from mcdungeon import halls
+from mcdungeon import floors
+from mcdungeon import features
+from mcdungeon import cfg
+from mcdungeon import items
+from mcdungeon import loottable
+from mcdungeon import mctags
+from mcdungeon.utils import *
 import random
-import perlin
-import cave_factory
+from mcdungeon import perlin
+from mcdungeon import cave_factory
 
 # Redstone wire carrying full power.
 POWER15 = {'power': '15'}

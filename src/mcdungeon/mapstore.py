@@ -22,11 +22,12 @@ import hashlib
 import numpy
 from numpy import uint8, zeros
 
-import mctags
+from mcdungeon import HOME
+from mcdungeon import mctags
 from mcworld import RECOMMENDED_DATA_VERSION, level_data_version, nbt
 from mcworld.nbt import Byte, Compound, Int, String
-from utils import TABLES, Vec
-import materials
+from mcdungeon.utils import TABLES, Vec
+from mcdungeon import materials
 
 CACHE_NAME = 'mcdungeon_maps.json'
 # Map colours are base colour * 4 + shade; 26.3 has 62 base colours.
@@ -124,8 +125,8 @@ class new:
                     self.maphash[hashlib.md5(f.read()).digest()] = int(stem)
 
         # Store paintings path
-        if os.path.isdir(os.path.join(sys.path[0], dir_paintings)):
-            self.painting_path = os.path.join(sys.path[0], dir_paintings)
+        if os.path.isdir(os.path.join(HOME, dir_paintings)):
+            self.painting_path = os.path.join(HOME, dir_paintings)
         elif os.path.isdir(dir_paintings):
             self.painting_path = dir_paintings
         else:

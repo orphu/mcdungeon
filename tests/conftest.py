@@ -6,9 +6,12 @@ import sys
 
 import pytest
 
+# src/ and tools/ are on sys.path (see pytest's pythonpath in pyproject.toml).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
+# The mcdungeon package: its configs/ and tables/.
+PACKAGE = os.path.join(ROOT, 'src', 'mcdungeon')
+# For Python run in a subprocess: finds the code in src/.
+ENV = dict(os.environ, PYTHONPATH=os.path.join(ROOT, 'src'))
 
 from mcserver import RECOMMENDED_GAME_VERSION, newer_server_jar, server_jar  # noqa: E402
 

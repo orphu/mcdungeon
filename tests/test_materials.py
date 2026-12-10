@@ -3,7 +3,7 @@ import random
 import pytest
 
 import conftest  # noqa: F401  (puts the repo on the path)
-import materials
+from mcdungeon import materials
 from mcworld import BlockState, state_id
 
 

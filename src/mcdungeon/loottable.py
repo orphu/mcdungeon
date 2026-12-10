@@ -2,10 +2,10 @@ import random
 import math
 import sys
 
-import cfg
-import items
-import mctags
-import utils
+from mcdungeon import cfg
+from mcdungeon import items
+from mcdungeon import mctags
+from mcdungeon import utils
 from mcworld import game
 
 # Enchantments come from the game's own definitions (mcworld/data/game.json):

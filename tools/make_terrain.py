@@ -26,7 +26,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, '..'))
+sys.path.insert(0, os.path.join(HERE, '..', 'src'))
 
 from mcserver import MinecraftServer, ServerError, full_chunks  # noqa: E402
 from mcworld import World, version  # noqa: E402

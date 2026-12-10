@@ -12,10 +12,11 @@ import yaml
 
 import numpy
 
-from materials import heightmap_solids
+from mcdungeon import HOME
+from mcdungeon.materials import heightmap_solids
 import mcworld
 import mcworld.compat
-import mctags
+from mcdungeon import mctags
 from mcworld import game
 
 # MCDungeon's own data tables (items, potions, shops, names...).
@@ -507,8 +508,8 @@ def weighted_shuffle(master_list):
 def random_line_from_file(filepath, default=''):
     """ Looks for text file at filepath and returns a random
     line from it."""
-    if os.path.isfile(os.path.join(sys.path[0], filepath)):
-        path = os.path.join(sys.path[0], filepath)
+    if os.path.isfile(os.path.join(HOME, filepath)):
+        path = os.path.join(HOME, filepath)
     elif os.path.isfile(filepath):
         path = filepath
     else:

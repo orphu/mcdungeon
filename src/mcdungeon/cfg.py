@@ -4,11 +4,12 @@ import os
 import re
 import sys
 
-import items
-import materials
-import shop
-import snbtfiles
-from utils import TABLES, Vec
+from mcdungeon import HOME
+from mcdungeon import items
+from mcdungeon import materials
+from mcdungeon import shop
+from mcdungeon import snbtfiles
+from mcdungeon.utils import TABLES, Vec
 cache_dir = 'mcdungeon_cache'
 
 loops = '0'
@@ -192,7 +193,7 @@ def str2bool(string):
 
 
 def isDir(folder):
-    if os.path.isdir(os.path.join(sys.path[0], folder)):
+    if os.path.isdir(os.path.join(HOME, folder)):
         return True
     elif os.path.isdir(folder):
         return True
@@ -200,7 +201,7 @@ def isDir(folder):
 
 
 def isFile(file):
-    if os.path.isfile(os.path.join(sys.path[0], file)):
+    if os.path.isfile(os.path.join(HOME, file)):
         return True
     elif os.path.isfile(file):
         return True
@@ -210,8 +211,8 @@ def isFile(file):
 def LoadSpawners(path=os.path.join(TABLES, 'spawners')):
     global custom_spawners
     try:
-        if os.path.isdir(os.path.join(sys.path[0], path)):
-            spawners_path = os.path.join(sys.path[0], path)
+        if os.path.isdir(os.path.join(HOME, path)):
+            spawners_path = os.path.join(HOME, path)
         else:
             spawners_path = path
         for file in os.listdir(spawners_path):
@@ -251,10 +252,10 @@ def Load(filename='default.cfg'):
         master_landmarks, default_landmarks, master_landmark_mobs, \
         th_locked, th_bonus, th_intermediate, th_spawners
 
-    # A name in the configs folder (next to mcdungeon.py, or under the
+    # A name in the configs folder (MCDungeon's own, or under the
     # current directory), or a path to a config file.
     tried = []
-    for path in (os.path.join(sys.path[0], 'configs', filename),
+    for path in (os.path.join(HOME, 'configs', filename),
                  os.path.join('configs', filename), filename):
         if path not in tried:
             tried.append(path)

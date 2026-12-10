@@ -1,10 +1,10 @@
 import sys
 import inspect
 
-import materials
-import doors
-import cfg
-from utils import *
+from mcdungeon import materials
+from mcdungeon import doors
+from mcdungeon import cfg
+from mcdungeon.utils import *
 from random import *
 
 

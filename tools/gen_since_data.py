@@ -18,11 +18,11 @@ import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'src')]
 from gen_game_data import names_in, run_reports, vanilla_data  # noqa: E402
-import pmeter  # noqa: E402
+from mcdungeon import pmeter  # noqa: E402
 
-OUT = os.path.join(HERE, '..', 'mcworld', 'data', 'since.json')
+OUT = os.path.join(HERE, '..', 'src', 'mcworld', 'data', 'since.json')
 
 # Registries whose ids NBT refers to (see mcworld.compat).
 REGISTRIES = ('minecraft:item', 'minecraft:entity_type', 'minecraft:block_entity_type',

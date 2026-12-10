@@ -27,23 +27,22 @@ import random
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# MCDungeon finds its tables next to sys.path[0], as when mcdungeon.py runs.
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'src'))
 os.chdir(ROOT)
 
-import cfg  # noqa: E402
-import features  # noqa: E402
-import floors  # noqa: E402
-import hall_traps  # noqa: E402
-import halls  # noqa: E402
-import landmarks  # noqa: E402
-import mcdungeon  # noqa: E402
-import rooms  # noqa: E402
-import ruins  # noqa: E402
-import shop  # noqa: E402
-import utils  # noqa: E402
-from dungeon import Dungeon  # noqa: E402
-from treasure_hunt import TreasureHunt  # noqa: E402
+from mcdungeon import cfg  # noqa: E402
+from mcdungeon import features  # noqa: E402
+from mcdungeon import floors  # noqa: E402
+from mcdungeon import hall_traps  # noqa: E402
+from mcdungeon import halls  # noqa: E402
+from mcdungeon import landmarks  # noqa: E402
+from mcdungeon import cli  # noqa: E402
+from mcdungeon import rooms  # noqa: E402
+from mcdungeon import ruins  # noqa: E402
+from mcdungeon import shop  # noqa: E402
+from mcdungeon import utils  # noqa: E402
+from mcdungeon.dungeon import Dungeon  # noqa: E402
+from mcdungeon.treasure_hunt import TreasureHunt  # noqa: E402
 
 REGISTRIES = {
     'rooms': rooms._rooms,
@@ -59,7 +58,7 @@ REGISTRIES = {
 # those named for it, and those the default config uses for it.
 def _default_entrances():
     parser = cfg._Parser()
-    parser.read(os.path.join(ROOT, 'configs', 'default.cfg'), encoding='utf-8')
+    parser.read(os.path.join(ROOT, 'src', 'mcdungeon', 'configs', 'default.cfg'), encoding='utf-8')
     return {name.lower() for s in parser.sections()
             if s == 'entrances' or s.startswith('entrances.')
             for name, _ in parser.items(s)}
@@ -103,7 +102,7 @@ def write_config(path):
     biome-specific entrances and landmarks removed so every biome uses
     them all. Secret rooms go wherever they fit."""
     parser = cfg._Parser()
-    parser.read(os.path.join(ROOT, 'configs', 'default.cfg'), encoding='utf-8')
+    parser.read(os.path.join(ROOT, 'src', 'mcdungeon', 'configs', 'default.cfg'), encoding='utf-8')
     for s in parser.sections():
         if s.startswith('entrances.') or s.startswith('landmarks.'):
             parser.remove_section(s)
@@ -264,18 +263,14 @@ def main(world, report):
         ['add', world, '4', '4', '4', '-n', '-1'],
         ['addth', world, '2', '6', '-n', '-1'],
     )
-    # What mcdungeon.py's command line start sets up for main().
-    import loottable, mapstore, materials, mcworld, pmeter
-    for mod in (cfg, loottable, utils, mapstore, ruins, materials, mcworld, pmeter):
-        setattr(mcdungeon, mod.__name__, mod)
-    mcdungeon.Dungeon, mcdungeon.TreasureHunt, mcdungeon.Vec = Dungeon, TreasureHunt, utils.Vec
+    cli.load()
     for run in runs:
         # cfg.Load falls back on its own module's values, which the last
         # load replaced: start each run from cfg's defaults.
         importlib.reload(cfg)
         sys.argv = ['mcdungeon.py'] + run + ['-c', config, '--write', '--workers', '1']
-        mcdungeon.args = mcdungeon.parseArgs()
-        mcdungeon.main()
+        cli.args = cli.parseArgs()
+        cli.main()
 
 
 if __name__ == '__main__':

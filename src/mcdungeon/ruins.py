@@ -4,16 +4,16 @@ import math
 import random
 import sys
 
-import blockprops
-from blockprops import NORTH, SOUTH, EAST, WEST, stairs
-import cave_factory
-import cfg
-import items
-import materials
-import perlin
-import mctags
+from mcdungeon import blockprops
+from mcdungeon.blockprops import NORTH, SOUTH, EAST, WEST, stairs
+from mcdungeon import cave_factory
+from mcdungeon import cfg
+from mcdungeon import items
+from mcdungeon import materials
+from mcdungeon import perlin
+from mcdungeon import mctags
 from mcworld import game
-from utils import (
+from mcdungeon.utils import (
     findChunkDepths,
     get_entity_mob_tags,
     get_entity_other_tags,

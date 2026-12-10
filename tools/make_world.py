@@ -26,10 +26,10 @@ import time
 import urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'src')]
 
 import fetch_server  # noqa: E402
-import pmeter  # noqa: E402
+from mcdungeon import pmeter  # noqa: E402
 from mcserver import MinecraftServer, ServerError, cached_jar, full_chunks  # noqa: E402
 from mcworld import World  # noqa: E402
 

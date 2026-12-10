@@ -2,10 +2,10 @@ import inspect
 import random
 import sys
 
-import cfg
-import commands
-import materials
-from utils import (
+from mcdungeon import cfg
+from mcdungeon import commands
+from mcdungeon import materials
+from mcdungeon.utils import (
     Vec,
     enum,
     iterate_cube,

@@ -28,10 +28,10 @@ import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'src')]
 from mcserver import server_jar  # noqa: E402
 
-DATA = os.path.join(HERE, '..', 'mcworld', 'data')
+DATA = os.path.join(HERE, '..', 'src', 'mcworld', 'data')
 
 
 def run_reports(jar, tmp):

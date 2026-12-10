@@ -1,7 +1,7 @@
 import pytest
 
-import blockprops as bp
-import materials
+from mcdungeon import blockprops as bp
+from mcdungeon import materials
 
 
 def test_facings():

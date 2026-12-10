@@ -14,7 +14,7 @@
 import sys
 from random import randrange, random, choice
 
-from disjoint_set import DisjointSet
+from mcdungeon.disjoint_set import DisjointSet
 
 FLOOR = 1
 WALL = 2

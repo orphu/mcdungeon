@@ -6,16 +6,16 @@ import shutil
 
 import pytest
 
-from conftest import ROOT
+from conftest import PACKAGE, ROOT
 
 os.chdir(ROOT)
 
-import mapstore  # noqa: E402
-import mctags  # noqa: E402
-import materials  # noqa: E402
+from mcdungeon import mapstore  # noqa: E402
+from mcdungeon import mctags  # noqa: E402
+from mcdungeon import materials  # noqa: E402
 from mcserver import MinecraftServer, jar_data_version, server_jar  # noqa: E402
 from mcworld import nbt, version  # noqa: E402
-from utils import Vec  # noqa: E402
+from mcdungeon.utils import Vec  # noqa: E402
 
 
 class _Block:
@@ -41,7 +41,7 @@ class _Dungeon:
 
 
 def _store(world):
-    return mapstore.new(world, os.path.join(ROOT, 'tables', 'paintings'))
+    return mapstore.new(world, os.path.join(PACKAGE, 'tables', 'paintings'))
 
 
 def test_generate_map(tmp_path):
@@ -131,7 +131,7 @@ def test_game_continues_our_map_ids(tmp_path, world_copy):
 def test_paintings_are_locked_26_3_maps():
     '''The shipped paintings are 26.3 map files, and every painting
     MCDungeon places is a locked map, whatever file it came from.'''
-    folder = os.path.join(ROOT, 'tables', 'paintings')
+    folder = os.path.join(PACKAGE, 'tables', 'paintings')
     names = sorted(f for f in os.listdir(folder) if f.endswith('.dat'))
     assert names
     for name in names:

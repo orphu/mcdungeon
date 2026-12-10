@@ -2,12 +2,11 @@
 import os
 import sys
 
-# Run from anywhere: MCDungeon's modules, and the tables they read (found
-# next to sys.path[0]), are in the folder above.
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+# Run from anywhere: MCDungeon is in src/, next to this folder.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'))
 from random import randrange
 
-import cave_factory
+from mcdungeon import cave_factory
 
 print('16x16 tile with exits on the East and West ends:')
 cave = cave_factory.new(16, 16)

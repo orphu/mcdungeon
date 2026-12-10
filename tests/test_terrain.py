@@ -17,16 +17,16 @@ import sys
 import numpy
 import pytest
 
-from conftest import ROOT, mcdungeon
+from conftest import ENV, PACKAGE, ROOT, mcdungeon
 
 os.chdir(ROOT)
 sys.argv = sys.argv[:1]
 
-import terrain  # noqa: E402
+from mcdungeon import terrain  # noqa: E402
 from mcserver import MinecraftServer  # noqa: E402
 from mcworld import World, game, state  # noqa: E402
 
-CONFIGS = sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'configs')) if f.endswith('.cfg'))
+CONFIGS = sorted(f[:-4] for f in os.listdir(os.path.join(PACKAGE, 'configs')) if f.endswith('.cfg'))
 CAVE_SPACE = ('minecraft:air', 'minecraft:cave_air', 'minecraft:water', 'minecraft:lava')
 DESERT_THEMES = {'egyptian', 'greek', 'roman'}
 
@@ -54,7 +54,7 @@ def test_snowy_biomes():
 
 
 def test_name_themes_follow_the_biome():
-    import namegenerator
+    from mcdungeon import namegenerator
     random.seed(4)
     assert {namegenerator.namegenerator('minecraft:desert').theme for _ in range(30)} <= DESERT_THEMES
     assert namegenerator.namegenerator('minecraft:mushroom_fields').theme == 'welsh'
@@ -69,7 +69,7 @@ def test_name_themes_follow_the_biome():
 _LOAD = '''
 import json, sys
 sys.argv = ['x']
-import cfg
+from mcdungeon import cfg
 cfg.Load(%r)
 print('RESULT ' + json.dumps({
     'river': sorted(cfg.river_biomes), 'ocean': sorted(cfg.ocean_biomes),
@@ -82,7 +82,7 @@ print('RESULT ' + json.dumps({
 def load_config(name):
     '''Load a config in a fresh interpreter (cfg keeps state between
     loads); returns (what it read, what it printed).'''
-    proc = subprocess.run([sys.executable, '-c', _LOAD % name], cwd=ROOT,
+    proc = subprocess.run([sys.executable, '-c', _LOAD % name], cwd=ROOT, env=ENV,
                           capture_output=True, text=True, timeout=120)
     out = proc.stdout + proc.stderr
     assert proc.returncode == 0, out
@@ -106,7 +106,7 @@ def test_shipped_configs_name_real_biomes(name):
 
 
 def test_unknown_biomes_are_reported(tmp_path):
-    with open(os.path.join(ROOT, 'configs', 'default.cfg')) as f:
+    with open(os.path.join(PACKAGE, 'configs', 'default.cfg')) as f:
         text = f.read()
     text = text.replace('river_biomes: #is_river', 'river_biomes: river, mud_flats')
     text = text.replace('ocean_biomes: #is_ocean', 'ocean_biomes:')
@@ -236,18 +236,19 @@ def test_biomes_match_the_server(terrain_world):
 
 
 def classify(world_path, chunks, config='default.cfg'):
-    '''mcdungeon.classifyChunk for each chunk: {chunk: (kind, biome, depth)}.'''
+    '''mcdungeon.cli.classifyChunk for each chunk: {chunk: (kind, biome, depth)}.'''
     code = '''
 import json, sys
 sys.argv = ['x']
-import cfg, materials, mcworld, mcdungeon
-cfg.Load(%r)
-mcdungeon.cfg, mcdungeon.materials, mcdungeon.mcworld = cfg, materials, mcworld
-mcdungeon.world = mcworld.World(%r, readonly=True)
-out = [mcdungeon.classifyChunk(c) for c in %r]
+import mcworld
+from mcdungeon import cli
+cli.load()
+cli.cfg.Load(%r)
+cli.world = mcworld.World(%r, readonly=True)
+out = [cli.classifyChunk(c) for c in %r]
 print('RESULT ' + json.dumps(out))
 ''' % (config, world_path, list(chunks))
-    proc = subprocess.run([sys.executable, '-c', code], cwd=ROOT, capture_output=True,
+    proc = subprocess.run([sys.executable, '-c', code], cwd=ROOT, env=ENV, capture_output=True,
                           text=True, timeout=300)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     line = [l for l in proc.stdout.splitlines() if l.startswith('RESULT ')][0]
@@ -304,7 +305,7 @@ def test_chunks_with_player_blocks_are_skipped(world_copy):
 def entrance_config(tmp_path, entrances):
     '''default.cfg with the entrances given as {section: entrance}; every
     other biome specific entrance list is dropped.'''
-    with open(os.path.join(ROOT, 'configs', 'default.cfg')) as f:
+    with open(os.path.join(PACKAGE, 'configs', 'default.cfg')) as f:
         lines = f.read().split('\n')
     out, section = [], None
     for line in lines:
@@ -480,7 +481,7 @@ def deep(terrain_world, tmp_path_factory):
     '''A 14 level dungeon with fill_caves in the plains: it reaches below
     y 0, into the deepslate.'''
     tmp = tmp_path_factory.mktemp('deep')
-    with open(os.path.join(ROOT, 'configs', 'default.cfg')) as f:
+    with open(os.path.join(PACKAGE, 'configs', 'default.cfg')) as f:
         text = f.read().replace('\nfill_caves: false', '\nfill_caves: True')
     config = tmp / 'fill.cfg'
     config.write_text(text)
@@ -566,7 +567,7 @@ def test_regenerate_rebuilds_the_rock(terrain_world, deep, tmp_path):
 def test_trapped_chests_keep_their_loot(terrain_world, tmp_path):
     """Chest traps put a trapped chest over a dispenser. Its block entity
     must be a trapped chest's too, or the game drops it with the loot."""
-    with open(os.path.join(ROOT, 'configs', 'default.cfg')) as f:
+    with open(os.path.join(PACKAGE, 'configs', 'default.cfg')) as f:
         text = f.read().replace('\nchest_traps: 3', '\nchest_traps: 100')
     config = tmp_path / 'traps.cfg'
     config.write_text(text)

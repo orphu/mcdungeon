@@ -6,18 +6,18 @@ import random
 from random import *
 import logging
 
-import cfg
-import loottable
-import materials
-import landmarks
-import pmeter
-import namegenerator
-import inventory
-from utils import *
-from disjoint_set import DisjointSet
-import mctags
+from mcdungeon import cfg
+from mcdungeon import loottable
+from mcdungeon import materials
+from mcdungeon import landmarks
+from mcdungeon import pmeter
+from mcdungeon import namegenerator
+from mcdungeon import inventory
+from mcdungeon.utils import *
+from mcdungeon.disjoint_set import DisjointSet
+from mcdungeon import mctags
 
-from dungeon import Dungeon, Block
+from mcdungeon.dungeon import Dungeon, Block
 
 # The Treasure Hunt class is a subclass of Dungeon and uses the same 
 # utility functions.  However, unlike Dungeon, self.position only holds the

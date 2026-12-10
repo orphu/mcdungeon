@@ -12,9 +12,9 @@ from conftest import FIXTURE, ROOT
 os.chdir(ROOT)
 sys.argv = sys.argv[:1]
 
-import mctags  # noqa: E402
-import utils  # noqa: E402
-from utils import Vec  # noqa: E402
+from mcdungeon import mctags  # noqa: E402
+from mcdungeon import utils  # noqa: E402
+from mcdungeon.utils import Vec  # noqa: E402
 from mcserver import MinecraftServer  # noqa: E402
 from mcworld import BlockState, World, game  # noqa: E402
 

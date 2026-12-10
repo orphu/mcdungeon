@@ -35,11 +35,11 @@ import zipfile
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'src')]
 from gen_game_data import Tags, vanilla_data  # noqa: E402
 from mcserver import server_jar  # noqa: E402
 
-DATA = os.path.join(HERE, '..', 'mcworld', 'data')
+DATA = os.path.join(HERE, '..', 'src', 'mcworld', 'data')
 
 ALL_FACES = {'down', 'up', 'north', 'south', 'west', 'east'}
 

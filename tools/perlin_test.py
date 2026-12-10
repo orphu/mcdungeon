@@ -2,13 +2,12 @@
 import os
 import sys
 
-# Run from anywhere: MCDungeon's modules, and the tables they read (found
-# next to sys.path[0]), are in the folder above.
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+# Run from anywhere: MCDungeon is in src/, next to this folder.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'))
 size = 16
 factor = float(size) * 0.25
 i = [' ', '.', ',', 'o', 'O', '@', '#']
-import perlin
+from mcdungeon import perlin
 pn = perlin.SimplexNoise(256)
 for y in range(size):
     for x in range(size):
