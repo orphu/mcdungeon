@@ -85,7 +85,7 @@ class TreasureHunt (Dungeon):
         # Find a landmark, if we can.
         # Manual landmark
         if cfg.offset != '':
-            print('Treasure hunt step: {1}'.format(self.steps))
+            print('Treasure hunt step: {0}'.format(self.steps))
 
             self.position = str2Vec(cfg.offset)
             self.position.x = self.position.x & ~15
