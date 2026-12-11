@@ -3,7 +3,7 @@ import sys
 import random
 import textwrap
 
-from mcdungeon import HOME
+from mcdungeon import find
 from mcdungeon import cfg
 from mcdungeon import mapstore
 from mcdungeon import loottable
@@ -28,11 +28,8 @@ class new:
         self.flag = {'base': 'white', 'patterns': []}
 
         # Make a list of all the txt files in the books directory
-        if os.path.isdir(os.path.join(HOME, cfg.dir_books)):
-            self.book_path = os.path.join(HOME, cfg.dir_books)
-        elif os.path.isdir(cfg.dir_books):
-            self.book_path = cfg.dir_books
-        else:
+        self.book_path = find(cfg.dir_books, os.path.isdir)
+        if not os.path.isdir(self.book_path):
             self.book_path = ''
         self.booklist = []
         if self.book_path != '':
@@ -43,11 +40,8 @@ class new:
         self.valid_characters = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~ "
 
         # Make a list of all paintings
-        if os.path.isdir(os.path.join(HOME, cfg.dir_paintings)):
-            self.paint_path = os.path.join(HOME, cfg.dir_paintings)
-        elif os.path.isdir(cfg.dir_paintings):
-            self.paint_path = cfg.dir_paintings
-        else:
+        self.paint_path = find(cfg.dir_paintings, os.path.isdir)
+        if not os.path.isdir(self.paint_path):
             self.paint_path = ''
         # Make a list of all the pairs of dat and txt files in the paintings
         # directory

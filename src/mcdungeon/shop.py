@@ -4,7 +4,7 @@ import sys
 import random
 from copy import copy
 
-from mcdungeon import HOME
+from mcdungeon import find
 from mcdungeon import items
 from mcdungeon import loottable
 from mcworld import game
@@ -116,11 +116,8 @@ def LoadShop(filename):
 
 def Load(dir_shops):
     # Make a list of all the cfg files in the books directory
-    if os.path.isdir(os.path.join(HOME, dir_shops)):
-        shop_path = os.path.join(HOME, dir_shops)
-    elif os.path.isdir(dir_shops):
-        shop_path = dir_shops
-    else:
+    shop_path = find(dir_shops, os.path.isdir)
+    if not os.path.isdir(shop_path):
         shop_path = ''
     shoplist = []
     if shop_path != '':

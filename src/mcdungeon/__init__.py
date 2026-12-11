@@ -6,11 +6,30 @@ Run it with ``mcdungeon`` (once installed), ``python -m mcdungeon``, or
 
 import json
 import os
+import sys
 
-#: The folder MCDungeon's own configs/ and tables/ are in. A file named
-#: relative to it (configs/default.cfg, tables/items.txt) is looked for
-#: here first, then in the current directory.
+#: The folder MCDungeon's own configs/ and tables/ are in.
 HOME = os.path.dirname(os.path.abspath(__file__))
+
+#: Where a file named relative to HOME (configs/default.cfg,
+#: tables/items.txt) is looked for, in order, before the current directory.
+#: In a PyInstaller build, HOME is inside the bundle, and files in the
+#: folder of the executable come first, so they override the built-in ones.
+if getattr(sys, 'frozen', False):
+    SEARCH = (os.path.dirname(os.path.abspath(sys.executable)), HOME)
+else:
+    SEARCH = (HOME,)
+
+
+def find(path, exists=os.path.isfile):
+    '''path in the first folder of SEARCH that has it (by the exists test:
+    os.path.isfile, or os.path.isdir for a folder), or else path itself,
+    relative to the current directory.'''
+    for folder in SEARCH:
+        found = os.path.join(folder, path)
+        if exists(found):
+            return found
+    return path
 
 #: Counts MCDungeon releases for one Minecraft version: bump it for each
 #: release, and reset it to 1 when moving to a new Minecraft version.

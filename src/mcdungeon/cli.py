@@ -27,7 +27,7 @@ def _fork_context():
 import mcworld
 from mcworld.version import data_problems
 
-from mcdungeon import HOME, __version__
+from mcdungeon import SEARCH, __version__
 
 _vstring = '%%(prog)s %s' % (__version__)
 
@@ -590,6 +590,23 @@ def checkDInfo(c):
     return key, None, None
 
 
+def configChoices():
+    '''The names of the configs in every configs folder: next to a built
+    executable, MCDungeon's own, and under the current directory. default
+    comes first.'''
+    folders = [os.path.join(folder, 'configs') for folder in SEARCH] + ['configs']
+    folders = [f for f in folders if os.path.isdir(f)]
+    if not folders:
+        sys.exit('\nI cannot find your configs directory! Aborting!')
+    names = set()
+    for folder in folders:
+        for file in os.listdir(folder):
+            if file.endswith('.cfg') and os.path.isfile(os.path.join(folder, file)):
+                names.add(file[:-4])
+    names.discard('default')
+    return ['default'] + sorted(names)
+
+
 def loadCaches(expand_fill_caves=False):
     '''Scan a world for dungeons and treasure hunts. Try to cache
     the results and only look at chunks that have changed since the
@@ -860,20 +877,7 @@ def main():
         if command == 'a':
             args.command = 'add'
             # Pick a config
-            configDir = os.path.join(HOME, 'configs')
-            if (os.path.isdir(configDir) is False):
-                configDir = 'configs'
-            if (os.path.isdir(configDir) is False):
-                sys.exit('\nI cannot find your configs directory! Aborting!')
-            choices = ['default']
-            for file in os.listdir(configDir):
-                file_path = os.path.join(configDir, file)
-                file = file.replace('.cfg', '')
-                if (
-                    os.path.isfile(file_path) and
-                    file_path.endswith('.cfg') and
-                    file != 'default'):
-                    choices.append(file)
+            choices = configChoices()
             print('\nConfigurations in your configs directory:\n')
             count = 1
             config = None
@@ -1001,20 +1005,7 @@ def main():
         elif command == 't':
             args.command = 'addth'
             # Pick a config
-            configDir = os.path.join(HOME, 'configs')
-            if (os.path.isdir(configDir) is False):
-                configDir = 'configs'
-            if (os.path.isdir(configDir) is False):
-                sys.exit('\nI cannot find your configs directory! Aborting!')
-            choices = ['default']
-            for file in os.listdir(configDir):
-                file_path = os.path.join(configDir, file)
-                file = file.replace('.cfg', '')
-                if (
-                    os.path.isfile(file_path) and
-                    file_path.endswith('.cfg') and
-                    file != 'default'):
-                    choices.append(file)
+            choices = configChoices()
             print('\nConfigurations in your configs directory:\n')
             count = 1
             config = None
@@ -1121,20 +1112,7 @@ def main():
         elif command == 'r':
             args.command = 'regenerate'
             # Pick a config
-            configDir = os.path.join(HOME, 'configs')
-            if (os.path.isdir(configDir) is False):
-                configDir = 'configs'
-            if (os.path.isdir(configDir) is False):
-                sys.exit('\nI cannot find your configs directory! Aborting!')
-            choices = ['default']
-            for file in os.listdir(configDir):
-                file_path = os.path.join(configDir, file)
-                file = file.replace('.cfg', '')
-                if (
-                    os.path.isfile(file_path) and
-                    file_path.endswith('.cfg') and
-                    file != 'default'):
-                    choices.append(file)
+            choices = configChoices()
             print('\nConfigurations in your configs directory:\n')
             count = 1
             config = None

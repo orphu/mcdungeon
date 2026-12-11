@@ -22,7 +22,7 @@ import hashlib
 import numpy
 from numpy import uint8, zeros
 
-from mcdungeon import HOME
+from mcdungeon import find
 from mcdungeon import mctags
 from mcworld import RECOMMENDED_DATA_VERSION, level_data_version, nbt
 from mcworld.nbt import Byte, Compound, Int, String
@@ -125,11 +125,8 @@ class new:
                     self.maphash[hashlib.md5(f.read()).digest()] = int(stem)
 
         # Store paintings path
-        if os.path.isdir(os.path.join(HOME, dir_paintings)):
-            self.painting_path = os.path.join(HOME, dir_paintings)
-        elif os.path.isdir(dir_paintings):
-            self.painting_path = dir_paintings
-        else:
+        self.painting_path = find(dir_paintings, os.path.isdir)
+        if not os.path.isdir(self.painting_path):
             sys.exit("Error: Could not find the paintings folder!")
 
     def _next_id(self):

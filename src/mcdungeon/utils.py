@@ -12,7 +12,7 @@ import yaml
 
 import numpy
 
-from mcdungeon import HOME
+from mcdungeon import find
 from mcdungeon.materials import heightmap_solids
 import mcworld
 import mcworld.compat
@@ -508,11 +508,8 @@ def weighted_shuffle(master_list):
 def random_line_from_file(filepath, default=''):
     """ Looks for text file at filepath and returns a random
     line from it."""
-    if os.path.isfile(os.path.join(HOME, filepath)):
-        path = os.path.join(HOME, filepath)
-    elif os.path.isfile(filepath):
-        path = filepath
-    else:
+    path = find(filepath)
+    if not os.path.isfile(path):
         return default  # File not found
 
     # Retrieve a random line from a file, reading through the file once

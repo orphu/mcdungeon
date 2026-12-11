@@ -4,7 +4,7 @@ import os
 import re
 import sys
 
-from mcdungeon import HOME
+from mcdungeon import SEARCH, find
 from mcdungeon import items
 from mcdungeon import materials
 from mcdungeon import shop
@@ -193,28 +193,17 @@ def str2bool(string):
 
 
 def isDir(folder):
-    if os.path.isdir(os.path.join(HOME, folder)):
-        return True
-    elif os.path.isdir(folder):
-        return True
-    return False
+    return os.path.isdir(find(folder, os.path.isdir))
 
 
 def isFile(file):
-    if os.path.isfile(os.path.join(HOME, file)):
-        return True
-    elif os.path.isfile(file):
-        return True
-    return False
+    return os.path.isfile(find(file))
 
 
 def LoadSpawners(path=os.path.join(TABLES, 'spawners')):
     global custom_spawners
     try:
-        if os.path.isdir(os.path.join(HOME, path)):
-            spawners_path = os.path.join(HOME, path)
-        else:
-            spawners_path = path
+        spawners_path = find(path, os.path.isdir)
         for file in os.listdir(spawners_path):
             stem, ext = os.path.splitext(file)
             if ext == snbtfiles.EXTENSION:
@@ -252,11 +241,11 @@ def Load(filename='default.cfg'):
         master_landmarks, default_landmarks, master_landmark_mobs, \
         th_locked, th_bonus, th_intermediate, th_spawners
 
-    # A name in the configs folder (MCDungeon's own, or under the
-    # current directory), or a path to a config file.
+    # A name in a configs folder (next to a built executable, MCDungeon's
+    # own, or under the current directory), or a path to a config file.
     tried = []
-    for path in (os.path.join(HOME, 'configs', filename),
-                 os.path.join('configs', filename), filename):
+    for path in ([os.path.join(folder, 'configs', filename) for folder in SEARCH] +
+                 [os.path.join('configs', filename), filename]):
         if path not in tried:
             tried.append(path)
     found = next((p for p in tried if os.path.isfile(p)), None)

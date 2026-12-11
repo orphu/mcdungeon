@@ -18,7 +18,7 @@ import re
 import sys
 
 from mcworld import game
-from mcdungeon import HOME
+from mcdungeon import find
 from mcdungeon import snbtfiles
 from mcdungeon.snbtfiles import tagsfromfile
 from mcdungeon.utils import TABLES
@@ -65,12 +65,10 @@ class ItemInfo (object):
 
 def _find(filename):
     '''Prefer MCDungeon's own files, then the working directory.'''
-    temp = os.path.join(HOME, filename)
-    if os.path.isfile(temp):
-        return temp
-    if not os.path.isfile(filename):
+    path = find(filename)
+    if not os.path.isfile(path):
         sys.exit('Cannot find %s' % filename)
-    return filename
+    return path
 
 
 def _lines(filename):
@@ -236,11 +234,8 @@ def LoadItemFiles(dirname=os.path.join(TABLES, 'items')):
     '''Every .snbt file in dirname, as file_<name>.'''
     # Test which path to use. If the path can't be found
     # just don't load any items.
-    if os.path.isdir(os.path.join(HOME, dirname)):
-        item_path = os.path.join(HOME, dirname)
-    elif os.path.isdir(dirname):
-        item_path = dirname
-    else:
+    item_path = find(dirname, os.path.isdir)
+    if not os.path.isdir(item_path):
         print('Could not find the items folder!')
         return
     items_count = 0

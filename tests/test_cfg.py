@@ -3,6 +3,8 @@
 import subprocess
 import sys
 
+import pathlib
+
 from conftest import ENV, PACKAGE, ROOT
 
 
@@ -86,3 +88,45 @@ def test_unknown_structure_block(tmp_path):
     assert 'Traceback' not in out
     assert "Bad block 'wall torch' in structures" in out
 
+
+
+FROZEN = '''import sys
+sys.frozen = True
+sys.executable = %r
+import mcdungeon
+'''
+
+
+def test_frozen_build_prefers_files_next_to_the_executable(tmp_path):
+    """In a PyInstaller build, configs and tables in the folder of the
+    executable override the built-in ones; the rest still come from the
+    bundle."""
+    package = pathlib.Path(PACKAGE)
+    (tmp_path / 'configs').mkdir()
+    (tmp_path / 'configs' / 'default.cfg').write_text(
+        (package / 'configs' / 'default.cfg').read_text())
+    (tmp_path / 'configs' / 'mine.cfg').write_text('[dungeon]\n')
+    (tmp_path / 'tables').mkdir()
+    (tmp_path / 'tables' / 'fortunes.txt').write_text('Only this fortune.\n')
+    exe = str(tmp_path / 'mcdungeon')
+    code, out = _run(FROZEN % exe + '''
+from mcdungeon import cfg, cli, find, utils
+print('SEARCH', mcdungeon.SEARCH)
+print('FORTUNE', utils.random_line_from_file('tables/fortunes.txt'))
+print('ITEMS', find('tables/items.txt'))
+print('CHOICES', cli.configChoices())
+cfg.Load('default.cfg')
+''')
+    assert code == 0, out
+    assert 'SEARCH (%r, %r)' % (str(tmp_path), str(package)) in out
+    assert 'FORTUNE Only this fortune.' in out
+    assert 'ITEMS %s' % (package / 'tables' / 'items.txt') in out
+    choices = eval(out.split('CHOICES ', 1)[1].splitlines()[0])
+    assert choices[0] == 'default' and 'mine' in choices and 'hard_mode' in choices
+    assert 'Reading config from %s' % (tmp_path / 'configs' / 'default.cfg') in out
+
+
+def test_unfrozen_search_is_the_package():
+    code, out = _run('import mcdungeon; print(mcdungeon.SEARCH)')
+    assert code == 0, out
+    assert out.strip() == repr((str(PACKAGE),))

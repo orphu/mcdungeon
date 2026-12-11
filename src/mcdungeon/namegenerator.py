@@ -1,7 +1,7 @@
 import os
 import sys
 import random
-from mcdungeon import HOME
+from mcdungeon import find
 from mcdungeon.utils import TABLES, weighted_choice
 from mcdungeon.namegen import namegen
 from mcworld import game
@@ -68,11 +68,8 @@ class namegenerator:
 
         # Find name dictionaries
         names_dir = os.path.join(TABLES, 'names')
-        if os.path.isdir(os.path.join(HOME, names_dir)):
-            names_path = os.path.join(HOME, names_dir)
-        elif os.path.isdir(names_dir):
-            names_path = names_dir
-        else:
+        names_path = find(names_dir, os.path.isdir)
+        if not os.path.isdir(names_path):
             sys.exit("Error: Could not find the names folder!")
 
         # Set up name generator
