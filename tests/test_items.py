@@ -282,7 +282,7 @@ DATA_DIRS = (os.path.join('src', 'mcdungeon', 'tables', 'items'),
 def _data_files():
     for d in DATA_DIRS:
         for fn in sorted(os.listdir(os.path.join(ROOT, d))):
-            if fn != 'README.txt':
+            if fn != 'README':
                 yield d, fn
 
 

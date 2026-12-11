@@ -37,8 +37,7 @@ class new:
         self.booklist = []
         if self.book_path != '':
             for file in os.listdir(self.book_path):
-                if (str(file.lower()).endswith(".txt") and
-                        file.lower() != "readme.txt"):
+                if str(file.lower()).endswith(".txt"):
                     self.booklist.append(file)
 
         self.valid_characters = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~ "

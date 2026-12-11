@@ -1,6 +1,6 @@
 # Special items: game items that MCDungeon changes when it puts them in loot.
 # See potions.txt, magic_items.txt and dye_colors.txt for other named items,
-# and README.txt in items for complete items from SNBT files.
+# and README in items for complete items from SNBT files.
 #
 # Item Name,Item ID,Special Flag
 #
@@ -11,8 +11,8 @@
 # Special flags:
 #   DYED             leather armour dyed a random colour
 #   FORTUNE          a random fortune as its name (see fortunes.txt)
-#   PAINT            a map of a random painting (see README.txt in paintings)
-#   WRITTEN          a random book (see README.txt in books)
+#   PAINT            a map of a random painting (see README in paintings)
+#   WRITTEN          a random book (see README in books)
 #   ENCH_BOOK        an enchanted book, enchanted at the loot's level
 #   DUNGEON_FLAG     a banner or shield with this dungeon's flag
 #   CRAFTING_RECIPE  a knowledge book with a random crafting recipe
@@ -37,10 +37,10 @@ Random Leather Boots,minecraft:leather_boots,DYED
 # A cookie with random fortune text. (See fortunes.txt)
 Fortune Cookie,minecraft:cookie,FORTUNE
 
-# A map with a random image. (See README.txt in paintings)
+# A map with a random image. (See README in paintings)
 Custom Painting,minecraft:filled_map,PAINT
 
-# A book with random text. (See README.txt in books)
+# A book with random text. (See README in books)
 Written Book,minecraft:written_book,WRITTEN
 
 # A book that can be given an enchatment level, like tools and armour
