@@ -6,9 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "mcdungeon"
 description = "Generates dungeons and treasure hunts in Minecraft (Java Edition) worlds"
 readme = "README.md"
-# MCDungeon is ISC; perlin.py is MIT and namegen LGPL 3 (see LICENSE.txt).
+# MCDungeon is ISC; perlin.py is MIT and namegen LGPL 3 (see LICENSE).
 license = "ISC AND MIT AND LGPL-3.0-or-later"
-license-files = ["LICENSE.txt", "src/mcdungeon/namegen/*gpl.txt"]
+license-files = ["LICENSE", "src/mcdungeon/namegen/*gpl.txt"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy",

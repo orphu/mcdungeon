@@ -1,5 +1,5 @@
 # Copyright (c) 2008, Casey Duncan (casey dot duncan at gmail dot com)
-# see LICENSE.txt for details
+# see LICENSE for details
 
 """Perlin noise -- pure python implementation"""
 
