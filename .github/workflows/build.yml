@@ -1,6 +1,7 @@
 # Builds the PyInstaller binaries of MCDungeon for Windows, macOS and
 # Linux, tries each on the test world (packaging/smoke_test.py), and
-# uploads each as an artifact named mcdungeon-NAME-PLATFORM. Called by
+# uploads each archive as an artifact of its own, as it is (not zipped
+# again): mcdungeon-NAME-PLATFORM.zip or .tar.gz. Called by
 # release.yml, nightly.yml and pr-build.yml; run it by hand from the
 # Actions tab to build any branch, tag or commit.
 name: build
@@ -82,9 +83,9 @@ jobs:
         run: echo "path=$(python packaging/archive.py dist/mcdungeon "$NAME" "$PLATFORM")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: mcdungeon-${{ steps.name.outputs.name }}-${{ matrix.platform }}
           path: ${{ steps.archive.outputs.path }}
-          # Already compressed.
-          compression-level: 0
+          # Upload the archive as it is, so a download is the archive, not
+          # a zip of it. The artifact is named after the file.
+          archive: false
           retention-days: ${{ inputs.retention-days }}
           if-no-files-found: error
