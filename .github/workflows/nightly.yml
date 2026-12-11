@@ -71,6 +71,8 @@ jobs:
           pattern: mcdungeon-*
           path: assets
           merge-multiple: true
+          # Keep the Windows .zip as it is, instead of unpacking it.
+          skip-decompress: true
       - name: Checksums
         working-directory: assets
         run: sha256sum mcdungeon-* > SHA256SUMS
