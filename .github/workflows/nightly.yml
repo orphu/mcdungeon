@@ -1,0 +1,96 @@
+# Every night, if the nightly branch has changed since the last nightly,
+# builds the binaries and puts them in the rolling "nightly" pre-release,
+# replacing the last ones (the tag "nightly" moves to the commit built).
+#
+# GitHub runs scheduled workflows from the default branch, so this file has
+# to be there too; it builds BRANCH whichever branch it runs from.
+name: nightly
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if the branch hasn't changed
+        type: boolean
+        default: false
+
+env:
+  BRANCH: experimental
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      sha: ${{ steps.check.outputs.sha }}
+      name: ${{ steps.check.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+      - id: check
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          last=$(git ls-remote origin refs/tags/nightly | cut -f1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "name=nightly-$(date -u +%Y%m%d)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          if [ "$sha" = "$last" ] && [ "$FORCE" != "true" ]; then
+            echo "$BRANCH is still at $sha, the last nightly: nothing to build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+      name: ${{ needs.check.outputs.name }}
+      retention-days: 3
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mcdungeon-*
+          path: assets
+          merge-multiple: true
+      - name: Checksums
+        working-directory: assets
+        run: sha256sum mcdungeon-* > SHA256SUMS
+      - name: Replace the nightly pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.check.outputs.sha }}
+          NAME: ${{ needs.check.outputs.name }}
+        run: |
+          cat > notes.md <<NOTES
+          An automatic build of the $BRANCH branch at $SHA, made $(date -u '+%Y-%m-%d %H:%M UTC').
+          It may be broken: back up your worlds first. Released versions are at
+          https://github.com/$GH_REPO/releases/latest.
+
+          The builds aren't signed: on macOS, run \`xattr -dr com.apple.quarantine\`
+          on the unpacked folder first; on Windows, choose More info, Run anyway.
+          NOTES
+          # Deleting the release and its tag, then making them again, moves
+          # the tag to the new commit and drops the old files.
+          gh release delete nightly --yes --cleanup-tag || true
+          gh release create nightly assets/* --prerelease --latest=false \
+            --target "$SHA" --title "Nightly build ($NAME)" --notes-file notes.md

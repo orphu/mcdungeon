@@ -1,0 +1,90 @@
+# Builds the PyInstaller binaries of MCDungeon for Windows, macOS and
+# Linux, tries each on the test world (packaging/smoke_test.py), and
+# uploads each as an artifact named mcdungeon-NAME-PLATFORM. Called by
+# release.yml, nightly.yml and pr-build.yml; run it by hand from the
+# Actions tab to build any branch, tag or commit.
+name: build
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build (default the one that triggered the run)
+        type: string
+        default: ''
+      name:
+        description: Names the archives, mcdungeon-NAME-PLATFORM (default the short commit hash)
+        type: string
+        default: ''
+      retention-days:
+        type: number
+        default: 7
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build (default the one chosen above)
+        type: string
+        default: ''
+      name:
+        description: Names the archives, mcdungeon-NAME-PLATFORM (default the short commit hash)
+        type: string
+        default: ''
+      retention-days:
+        description: Days to keep the artifacts
+        type: number
+        default: 7
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win-x64
+          - os: macos-latest
+            platform: macos-arm64
+          # The oldest supported Ubuntu, so the binary needs the oldest glibc
+          # and runs on more distributions.
+          - os: ubuntu-22.04
+            platform: linux-x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          check-latest: true
+      - name: Install
+        run: python -m pip install . -r packaging/requirements.txt
+      - name: Name
+        id: name
+        env:
+          NAME: ${{ inputs.name }}
+        run: echo "name=${NAME:-$(git rev-parse --short HEAD)}" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: pyinstaller --noconfirm --clean packaging/mcdungeon.spec
+      - name: Smoke test
+        run: python packaging/smoke_test.py dist/mcdungeon
+      - name: Archive
+        id: archive
+        env:
+          NAME: ${{ steps.name.outputs.name }}
+          PLATFORM: ${{ matrix.platform }}
+        run: echo "path=$(python packaging/archive.py dist/mcdungeon "$NAME" "$PLATFORM")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcdungeon-${{ steps.name.outputs.name }}-${{ matrix.platform }}
+          path: ${{ steps.archive.outputs.path }}
+          # Already compressed.
+          compression-level: 0
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: error
