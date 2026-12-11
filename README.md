@@ -200,10 +200,9 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 ## DEVELOPMENT
 
    The code is in `src/`: the `mcdungeon` package (with its `configs/` and
-   `tables/`) and `mcworld`, which reads and writes the worlds. The
-   scripts in `tools/` (see `tools/README.md`) and the tests run it from
-   there, so it needn't be installed. Install the development requirements
-   and run the tests:
+   `tables/`) and `mcworld`, which reads and writes the worlds. The tests
+   run it from there, so it needn't be installed. Install the development
+   requirements and run the tests:
 
    ```
    $ python3 -m pip install numpy pyyaml pytest
@@ -213,73 +212,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
    Or install MCDungeon in editable mode, with the test requirements:
    `python3 -m pip install -e '.[dev]'`.
 
-   Some tests start a real Minecraft server, of the recommended version, to
-   check that worlds written by `mcworld` load correctly. They are skipped
-   unless the server jar is installed. To install it (this accepts Mojang's
-   EULA,
-   https://aka.ms/MinecraftEULA, for local test use):
-
-   ```
-   $ python3 tools/fetch_server.py
-   ```
-
-   The jar is stored in `~/.cache/mcdungeon-dev/`; set `MCDUNGEON_SERVER_JAR`
-   to use another copy. Java 25 or newer is required.
-
-   A few tests also need the server of a version newer than the recommended
-   one, to check worlds it saved. They use the newest server in the cache
-   whose worlds are newer than the recommended version's: install one with
-   `python3 tools/fetch_server.py VERSION`, or set
-   `MCDUNGEON_NEWER_SERVER_JAR`. Until there is one, they are skipped.
-
-   Other tools:
-
-   * `tools/make_fixtures.py` rebuilds the test world in `tests/fixtures/`
-     (`world-min`) with the server of the minimum version.
-   * `tools/make_terrain.py` builds a world of real terrain (deserts,
-     jungles, snow, oceans, rivers and the deep caves under them) for the
-     terrain tests. It is too big to commit, so the tests build it on first
-     use and keep it in `~/.cache/mcdungeon-dev/`.
-   * `tools/make_world.py` generates a Minecraft world, with the
-     server of any Minecraft version, which it downloads into
-     `~/.cache/mcdungeon-dev/` if needed. It generates every chunk within X
-     chunks of the spawn chunk east and west and Z chunks north and south,
-     and writes the world to the path given, which must not exist. The seed
-     is random unless one is given; `--memory` sets the server's Java heap
-     (default 2G) for large areas. For example, a 21 x 21 chunk world:
-
-     ```
-     $ python3 tools/make_world.py 26.3 10 10 testworld [SEED]
-     ```
-
-   * `tools/update_game_data.sh` runs the generators below for every
-     version from the minimum up to the recommended one (the last in its
-     list), which moves MCDungeon to that recommended version. It needs a
-     JDK (Java 25 or newer with `javac`), not only a Java runtime. MCDungeon
-     refuses to start if the tables in `src/mcworld/data/` come from different
-     versions.
-   * `tools/gen_game_data.py` regenerates `src/mcworld/data/` (tables of blocks,
-     items, enchantments and other game registries) from the server jar.
-   * `tools/gen_wall_data.py` regenerates `src/mcworld/data/walls.json`, which
-     records how walls fit to the blocks around them, by testing every
-     block next to and above a wall in the server.
-   * `tools/gen_block_entity_data.py` regenerates
-     `src/mcworld/data/block_entities.json`, which records the block entity
-     type of each block, by placing every block in the server.
-   * `tools/gen_block_traits.py` regenerates `src/mcworld/data/map_style.json`,
-     `vines.json` and `heightmaps.json` by asking the server's own code
-     about every block state (`tools/BlockProbe.java`): the colour the game
-     draws each block on its maps, which faces vines can grow on, which
-     heightmaps the block counts in (so mcworld can write a changed chunk's
-     heightmaps), and the block's kind, from which it picks the character
-     for MCDungeon's maps.
-   * `tools/gen_ground_data.py` regenerates `src/mcworld/data/ground.json`, the
-     blocks that count as natural ground, by having the server generate
-     bare terrain (no trees, plants or structures) in every biome.
-   * `tools/gen_since_data.py` regenerates `src/mcworld/data/since.json`, which
-     records the Minecraft version each block, item, entity and so on first
-     appeared in, from the servers of every version from the minimum up to
-     the recommended one.
+   Some tests need a Minecraft server and are skipped until it is
+   installed. The scripts in `tools/` install the servers, build the test
+   worlds and regenerate the game data in `src/mcworld/data/`: see
+   [tools/README.md](tools/README.md).
 
 ## CREDITS
 

@@ -9,6 +9,23 @@ They use the code in `src/`, so MCDungeon needn't be installed. Anything that st
 EULA (https://aka.ms/MinecraftEULA) for local, offline use. Servers and
 the worlds the tests build are kept in `~/.cache/mcdungeon-dev/`.
 
+## Servers for the tests
+
+Some tests start a real Minecraft server, of the recommended version, to
+check that the worlds `mcworld` writes load correctly. They are skipped
+until its jar is installed:
+
+```
+$ python3 tools/fetch_server.py
+```
+
+Set `MCDUNGEON_SERVER_JAR` to use another copy. A few tests also need
+the server of a version newer than the recommended one, to check worlds
+it saved. They use the newest server in the cache whose worlds are newer
+than the recommended version's: install one with
+`python3 tools/fetch_server.py VERSION`, or set
+`MCDUNGEON_NEWER_SERVER_JAR`. Until there is one, they are skipped.
+
 ## Minecraft servers
 
 | File | Purpose |
@@ -22,7 +39,7 @@ the worlds the tests build are kept in `~/.cache/mcdungeon-dev/`.
 |---|---|
 | `make_fixtures.py` | Rebuilds the small test world, `tests/fixtures/world-min`, with the server of the minimum version (downloaded if needed), with known contents (block states, blocks at the build limits, a section with hundreds of states, block entities, named entities), and records what it placed in `tests/fixtures/world-min.json`. |
 | `make_terrain.py` | Builds a world of real terrain for the terrain tests: plains, desert, jungle, snow, ocean and river areas, with the caves and aquifers under them. It's too big to commit, so `tests/conftest.py` builds it on first use and keeps it in the cache. `python3 tools/make_terrain.py [DEST]` |
-| `make_world.py` | Generates a world with the server of any Minecraft version (downloaded if needed): every chunk within X chunks of spawn east and west, and Z north and south. `python3 tools/make_world.py VERSION X Z WORLD [SEED] [--memory 4G]` |
+| `make_world.py` | Generates a world with the server of any Minecraft version (downloaded if needed): every chunk within X chunks of the spawn chunk east and west, and Z north and south, written to WORLD, which must not exist. The seed is random unless one is given; `--memory` sets the server's Java heap (default 2G) for large areas. `python3 tools/make_world.py VERSION X Z WORLD [SEED] [--memory 4G]`, e.g. a 21 x 21 chunk world: `python3 tools/make_world.py 26.3 10 10 testworld` |
 
 ## Game data
 
@@ -32,7 +49,7 @@ data and behaviour rather than hand-kept lists.
 
 | File | Purpose |
 |---|---|
-| `update_game_data.sh` | Runs all of the generators below for every version from the minimum up to the recommended one (the last in its `VERSIONS` list), which moves MCDungeon to that recommended version. Needs a JDK. See `src/mcworld/version.py` for the other steps of an update. Set `PYTHON` to choose the interpreter. |
+| `update_game_data.sh` | Runs all of the generators below for every version from the minimum up to the recommended one (the last in its `VERSIONS` list), which moves MCDungeon to that recommended version. Needs a JDK (Java 25 or newer with `javac`), not only a Java runtime. MCDungeon refuses to start if the tables in `src/mcworld/data/` come from different versions, so regenerate them all together. See `src/mcworld/version.py` for the other steps of an update. Set `PYTHON` to choose the interpreter. |
 | `gen_game_data.py` | `blocks.json` (every block, its properties, values and default state) and `game.json` (items, enchantments, recipes, biomes and biome tags, and the registries MCDungeon checks names against: potions, effects, entities, villagers, paintings, banner patterns), from the server's data reports and the vanilla data pack. |
 | `gen_block_traits.py` | `map_style.json` (each block state's map colour and map character), `vines.json` (the faces vines can attach to) and `heightmaps.json` (the heightmaps each state counts in), by asking the server's own code about every block state through `BlockProbe.java`. Needs a JDK (`javac`). |
 | `BlockProbe.java` | The Java side of `gen_block_traits.py`: runs against the server's unobfuscated classes and writes, for every block state, its class, map colour, vine faces and heightmaps. If Mojang renames something it uses, it fails to compile rather than writing wrong data. |
