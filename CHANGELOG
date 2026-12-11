@@ -27,6 +27,9 @@ v26.4-1 -
   * Converted all YAML files to SNBT. (removes nbt2yaml)
     (This will break any custom files. But they can be converted pretty easy)
 
+  * Removed Minecraft Overviewer support: the genpoi command and the
+    overviewer_icons folder. Overviewer is no longer maintained.
+
 v0.18.0 - 08/15/2017
 
   !! NOTE: This version requires Minecraft 1.12 release or higher!

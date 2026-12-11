@@ -117,10 +117,6 @@ def parseArgs():
                               dest='mapstore',
                               metavar='PATH',
                               help='Provide an alternate world to store maps.')
-    parser_inter.add_argument('--outputdir',
-                            dest='outputdir',
-                            metavar='PATH',
-                            help='Give the location for the OverViewer output path.')
     parser_inter.add_argument('--regionfile',
                             dest='regionfile',
                             metavar='PATH',
@@ -308,29 +304,6 @@ def parseArgs():
                               dest='debug',
                               help='Provide additional debug info')
     parser_list.add_argument('--workers',
-                              dest='workers',
-                              type=int,
-                              metavar='WORKERS',
-                              help='Number of child processes to use for the \
-                              worker pool. Defaults to the number of reported \
-                              cores on your machine.')
-
-    # GenPOI subcommand parser
-    parser_genpoi = subparsers.add_parser('genpoi',
-                            help='Create OverViewer POI configuration for known dungeons in a map.')
-    parser_genpoi.set_defaults(command='genpoi')
-    parser_genpoi.add_argument('--debug',
-                              action='store_true',
-                              dest='debug',
-                              help='Provide additional debug info')
-    parser_genpoi.add_argument('world',
-                            metavar='SAVEDIR',
-                            help='Target world (path to save directory)')
-    parser_genpoi.add_argument('--outputdir',
-                            dest='outputdir',
-                            metavar='PATH',
-                            help='Give the location for the OverViewer output path.')
-    parser_genpoi.add_argument('--workers',
                               dest='workers',
                               type=int,
                               metavar='WORKERS',
@@ -617,7 +590,7 @@ def checkDInfo(c):
     return key, None, None
 
 
-def loadCaches(expand_fill_caves=False, genpoi=False):
+def loadCaches(expand_fill_caves=False):
     '''Scan a world for dungeons and treasure hunts. Try to cache
     the results and only look at chunks that have changed since the
     last run.'''
@@ -637,9 +610,8 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
     count = world.chunk_count
 
     # Pass 1 will prefilter the chunks for ones that might be interesting.
-    if genpoi is False:
-        print('Scanning world for existing dungeons and treasure hunts:')
-        pm.init(count, label='Pass 1:')
+    print('Scanning world for existing dungeons and treasure hunts:')
+    pm.init(count, label='Pass 1:')
 
     chunks = set()
     for c in world.chunk_positions():
@@ -650,14 +622,13 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
         if (cmtime > mtime or key in dungeonCacheOld or key in tHuntCacheOld):
             chunks.add(c)
         count -= 1
-        if genpoi is False and count%200 == 0:
+        if count%200 == 0:
             pm.update_left(count)
 
     # Pass 2 will evaluate the interesting chunks.
     count = world.chunk_count
-    if genpoi is False:
-        pm.set_complete()
-        pm.init(count, label='Pass 2:')
+    pm.set_complete()
+    pm.init(count, label='Pass 2:')
 
     # Handle this in the main thread if we aren't multiprocessing.
     if args.workers is not None and args.workers < 2:
@@ -672,7 +643,7 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
                     tHuntCache[key] = entity
 
             count -= 1
-            if genpoi is False and count%200 == 0:
+            if count%200 == 0:
                 pm.update_left(count)
     # Process chunks in parallel.
     else:
@@ -690,18 +661,16 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
                         tHuntCache[key] = entity
 
                 count -= 1
-                if genpoi is False and count%200 == 0:
+                if count%200 == 0:
                     pm.update_left(count)
 
-    if genpoi is False:
-        pm.set_complete()
+    pm.set_complete()
 
     # Save the caches
     utils.saveDungeonCache(cache_path, dungeonCache)
     utils.saveTHuntCache(cache_path, tHuntCache)
 
     output = ''
-    poiOutput = ''
 
     # Process the dungeons
     dungeons = []
@@ -744,58 +713,34 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
                          info["position"].x,
                          info["position"].y,
                          info["position"].z))
-        if  genpoi is True:
-            # If we have a 'new' format, with a defined portal_exit,
-            # then we use that.  Otherwise, identify the top of the
-            # entrance stairway and use that instead.
-            if ((info["portal_exit"] is None) or (info["portal_exit"].x==0 and info["portal_exit"].y==0 and info["portal_exit"].z==0)):
-                # use <<4 instead of room_size because we can't get that
-                px = info["position"].x + ( info["entrance_pos"].x << 4 ) + 8
-                py = info["position"].y + info["entrance_height"]
-                pz = info["position"].z + ( info["entrance_pos"].z << 4 ) + 8
-            else:
-                px = info["position"].x + info["portal_exit"].x
-                py = info["position"].y - info["portal_exit"].y # reversed!
-                pz = info["position"].z + info["portal_exit"].z
-            # Output the POI format for OverViewer
-            fn = info.get('full_name', 'Dungeon')
-            fn = fn.replace("'","\\'")
-            poiOutput += '\t\t{\'id\':\'MCDungeon\',\n\t\t\'x\':%d,\n\t\t\'y\':%d,\n\t\t\'z\':%d,\n\t\t\'name\':\'%s\',\n\t\t\'description\':\'%s\\n%d Levels, Size %dx%d\'},\n' % (
-                px,py,pz,
-                fn,
-                fn,levels,xsize,zsize
-            )
-        else:
-            output += '| %9s | %14s | %7s | %5s | %2d | %23s |\n' % (
+        output += '| %9s | %14s | %7s | %5s | %2d | %23s |\n' % (
 				'%d %d' % (info["position"].x, info["position"].z),
 				time.strftime('%x %H:%M', time.localtime(info['timestamp'])),
 				info['version'],
 				'%dx%d' % (xsize, zsize),
 				levels,
 				info.get('full_name', 'Dungeon')[:23]
-            )
+        )
 
-    if genpoi is False:
-        output += '+-----------+----------------+---------+-------+----+'\
-            '-------------------------+\n'
+    output += '+-----------+----------------+---------+-------+----+'\
+        '-------------------------+\n'
 
     # Process the treasure hunts
     tHunts = []
     output += '\n'
-    if genpoi is False:
-        output += "Known treasure hunts on this map:\n"
-        output += '+-----------+----------------+---------+-------+----+'\
-                  '-------------------------+\n'
-        output += '| %9s | %14s | %7s | %5s | %2s | %23s |\n' % (
-            'Pos',
-            'Date/Time',
-            'Ver',
-            'Range',
-            'St',
-            'Name'
-        )
-        output += '+-----------+----------------+---------+-------+----+'\
-                  '-------------------------+\n'
+    output += "Known treasure hunts on this map:\n"
+    output += '+-----------+----------------+---------+-------+----+'\
+              '-------------------------+\n'
+    output += '| %9s | %14s | %7s | %5s | %2s | %23s |\n' % (
+        'Pos',
+        'Date/Time',
+        'Ver',
+        'Range',
+        'St',
+        'Name'
+    )
+    output += '+-----------+----------------+---------+-------+----+'\
+              '-------------------------+\n'
 
     for tileEntity in list(tHuntCache.values()):
         info = utils.decodeTHuntInfo(tileEntity)
@@ -822,50 +767,19 @@ def loadCaches(expand_fill_caves=False, genpoi=False):
                          info["position"].x,
                          info["position"].y,
                          info["position"].z))
-        if genpoi is True :
-            fn = info.get('full_name', 'Treasure Hunt')
-            fn = fn.replace("'","\\'")
-            poiOutput += '\t\t{\'id\':\'MCDungeonTH\',\n\t\t\'x\':%d,\n\t\t\'y\':%d,\n\t\t\'z\':%d,\n\t\t\'name\':"%s",\n\t\t\'description\':"%s\\n%d Steps, Range %d - %d"},\n' % (
-                info["landmarks"][0].x+8,
-                info["landmarks"][0].y,
-                info["landmarks"][0].z+8,
-                fn,
-                fn, steps-1, minrange, maxrange
-            )
-            # Here, we should also iterate through the waypoints
-            i = 0
-            for l in info["landmarks"]:
-                i = i + 1
-                if i == 1:
-                    continue
-                if i == steps:
-                    stepname = "Final location"
-                else:
-                    stepname = "Waypoint %d" % (i-1)
-                poiOutput += '\t\t{\'id\':\'MCDungeonTHW\',\n\t\t\'x\':%d,\n\t\t\'y\':%d,\n\t\t\'z\':%d,\n\t\t\'name\':"%s (%s)",\n\t\t\'description\':"%s\\n%s\\n(%d steps)"},\n' % (
-                    l.x+8,
-                    l.y,
-                    l.z+8,
-                    fn, stepname,
-                    fn, stepname, steps-1
-                )
-        else:
-            output += '| %9s | %14s | %7s | %5s | %2d | %23s |\n' % (
-                '%d %d' % (info["position"].x, info["position"].z),
-                time.strftime('%x %H:%M', time.localtime(info['timestamp'])),
-                info['version'],
-                '%d-%d' % (minrange,maxrange),
-                steps,
-                info.get('full_name', 'Treasure')[:23]
-            )
+        output += '| %9s | %14s | %7s | %5s | %2d | %23s |\n' % (
+            '%d %d' % (info["position"].x, info["position"].z),
+            time.strftime('%x %H:%M', time.localtime(info['timestamp'])),
+            info['version'],
+            '%d-%d' % (minrange,maxrange),
+            steps,
+            info.get('full_name', 'Treasure')[:23]
+        )
 
-    if genpoi is False:
-        output += '+-----------+----------------+---------+-------+----+'\
-            '-------------------------+\n'
+    output += '+-----------+----------------+---------+-------+----+'\
+        '-------------------------+\n'
 
-    if genpoi is True:
-        print(poiOutput)
-    elif len(tHunts) > 0 or len(dungeons) > 0:
+    if len(tHunts) > 0 or len(dungeons) > 0:
         print(output)
     else:
         print('No dungeons or treasure hunts found!')
@@ -939,8 +853,6 @@ def main():
         print('\t[l] List dungeons and treasure hunts already in this map.')
         print('\t[d] Delete dungeons or treasure hunts from this map.')
         print('\t[r] Regenerate a dungeon or treasure hunt in this map.')
-        print('\t[p] Generate OverViewer POI file for dungeons and treasure hunts')
-        print('\t    already in this map.')
         print('\t[w] Generate a WorldGuard regions file for dungeons already in')
         print('\t    this map.')
         command = input('\nEnter choice or q to quit: ')
@@ -1283,8 +1195,6 @@ def main():
 
         elif command == 'l':
             args.command = 'list'
-        elif command == 'p':
-            args.command = 'genpoi'
         elif command == 'w':
             args.command = 'genreg'
         elif command == 'd':
@@ -1364,30 +1274,6 @@ def main():
         dungeons, tHunts = loadCaches()
         sys.exit()
 
-    # GenPOI mode
-    if (args.command == 'genpoi'):
-        # List the known dungeons in OverViewer POI format, and exit
-        args.quiet = True
-        if args.outputdir is None:
-            args.outputdir = 'C:\\overview'
-        output = '#\n# Cut from here into your OverViewer config.py and customise\n#\n\n'
-        output += 'worlds[\'%s\'] = "%s\\%s"\n' % ( args.world, utils.saves_dir(), args.world )
-        output += 'outputdir = "%s"\n\n' % ( args.outputdir )
-        output += 'def dungeonFilter(poi):\n\tif poi[\'id\'] == \'MCDungeon\':\n\t\ttry:\n\t\t\treturn (poi[\'name\'], poi[\'description\'])\n\t\texcept KeyError:\n\t\t\treturn poi[\'name\'] + \'\\n\'\n\n'
-        output += 'def tHuntFilter(poi):\n\tif poi[\'id\'] == \'MCDungeonTH\':\n\t\ttry:\n\t\t\treturn (poi[\'name\'], poi[\'description\'])\n\t\texcept KeyError:\n\t\t\treturn poi[\'name\'] + \'\\n\'\n\n'
-        output += 'def tHuntWPFilter(poi):\n\tif poi[\'id\'] == \'MCDungeonTHW\':\n\t\ttry:\n\t\t\treturn (poi[\'name\'], poi[\'description\'])\n\t\texcept KeyError:\n\t\t\treturn poi[\'name\'] + \'\\n\'\n\n'
-        output += 'renders["mcdungeon"] = {\n\t\'world\': \'%s\',\n\t\'title\': \'MCDungeon\',\n\t\'rendermode\': \'smooth_lighting\',\n\t\'manualpois\':[' % ( args.world )
-        print(output)
-
-        dungeons, tHunts = loadCaches(genpoi=True)
-        output = '\t],\n\t\'markers\': [\n'
-        output += '\t\tdict(name="Dungeons", filterFunction=dungeonFilter, icon="icons/marker_tower_red.png", checked=True),\n'
-        output += '\t\tdict(name="TreasureHunts", filterFunction=tHuntFilter, icon="icons/marker_chest_red.png", checked=True),\n'
-        output += '\t\tdict(name="Waypoints", filterFunction=tHuntWPFilter, icon="icons/marker_chest.png", checked=False),\n'
-        output += '\t]\n}\n'
-        print(output)
-        sys.exit()
-
     # Genregions mode
     if (args.command == 'genreg'):
 
@@ -1423,7 +1309,7 @@ def main():
 
         # load in the list of existing dungeons
         print('Loading in list of dungeons...')
-        dungeons, tHunts = loadCaches(genpoi=False)
+        dungeons, tHunts = loadCaches()
 
         # Build/update YAML
         print('Generating YAML...')

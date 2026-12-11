@@ -103,9 +103,9 @@ def test_no_command_prints_usage():
     assert 'Traceback' not in out
 
 
-def test_region_and_poi_output(generated, tmp_path):
+def test_region_output(generated, tmp_path):
     """WorldGuard regions cover the dungeon's chunks over the whole world
-    height; the Overviewer POI list names it."""
+    height."""
     import yaml
     _, world, _ = generated
     regions = str(tmp_path / 'regions.yml')
@@ -122,16 +122,11 @@ def test_region_and_poi_output(generated, tmp_path):
     assert region['min']['z'] <= z < region['max']['z']
     assert region['max']['x'] - region['min']['x'] == 4 * 16
 
-    code, out = mcdungeon('genpoi', world, '--workers', '1')
-    assert code == 0, out[-2000:]
-    assert "{'id':'MCDungeon'," in out, out[-2000:]
-    # The marker is where the exit portal leads
-    from mcdungeon import utils
-    with World(world, readonly=True) as w:
-        info = utils.decodeDungeonInfo(w.block_entity(x, y, z))
-    px = info['position'].x + info['portal_exit'].x
-    pz = info['position'].z + info['portal_exit'].z
-    assert "'x':%d," % px in out and "'z':%d," % pz in out
+
+def test_genpoi_is_gone():
+    code, out = mcdungeon('genpoi', 'world')
+    assert code == 2, out
+    assert "invalid choice: 'genpoi'" in out, out
 
 
 def edited_chunks(world):
