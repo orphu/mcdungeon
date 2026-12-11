@@ -1,5 +1,5 @@
 # Lint and run the tests that don't need a Minecraft server (those skip
-# without one: see README.md, DEVELOPMENT).
+# without one: see tools/README.md).
 name: tests
 
 on:

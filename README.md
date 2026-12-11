@@ -84,10 +84,21 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
    MCDungeon works with worlds from Minecraft 26.3 up.
 
-   The stand-alone versions for Windows and OS X, include a
-   "launcher" script that will run in interactive mode. For advanced
-   usage, run the mcdungeon executable from the command line like
-   the python version.
+   Stand-alone versions for Windows, macOS (Apple silicon) and Linux,
+   which don't need Python, are on the GitHub releases page; the
+   "nightly" pre-release there is built from the latest code. Unpack the
+   one for your system. On Windows and macOS, double-click the "launcher"
+   script to run in interactive mode. For advanced usage, run the
+   mcdungeon executable from the command line like the python version.
+
+   The stand-alone versions aren't signed. On macOS, run
+   `xattr -dr com.apple.quarantine` on the unpacked folder before the
+   first run; on Windows, choose "More info", then "Run anyway".
+
+   To change a built-in config in a stand-alone version, copy it from
+   `_internal/mcdungeon/configs/` into the `configs` folder next to the
+   executable and edit the copy: a config there is used instead of the
+   built-in one of the same name (see the README in that folder).
 
    List available subcommands and options:
 
@@ -211,6 +222,9 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
    Or install MCDungeon in editable mode, with the test requirements:
    `python3 -m pip install -e '.[dev]'`.
+
+   The stand-alone versions are built with PyInstaller by GitHub Actions:
+   see [packaging/README.md](packaging/README.md).
 
    Some tests need a Minecraft server and are skipped until it is
    installed. The scripts in `tools/` install the servers, build the test

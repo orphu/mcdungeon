@@ -1,0 +1,2 @@
+# The PyInstaller the binaries are built with (see build.yml).
+pyinstaller==6.22.3
