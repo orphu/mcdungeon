@@ -1,0 +1,20 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [
+        {
+          shape: "large_ball",
+          colors: [15790320, 15790320, 15790320, 2437522, 15790320, 15790320],
+          has_twinkle: 1b
+        }
+      ],
+      flight_duration: 3b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "The Classic Boom",
+    "minecraft:repair_cost": 2
+  }
+}

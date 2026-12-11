@@ -1,0 +1,50 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [1973019, 1973019, 11250603, 1973019, 11250603, 11250603]
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [1973019, 1973019, 11250603, 1973019, 11250603, 11250603]
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [1973019, 1973019, 11250603, 1973019, 11250603, 11250603]
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [1973019, 1973019, 11250603, 1973019, 11250603, 11250603]
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [1973019, 1973019, 11250603, 1973019, 11250603, 11250603]
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [1973019, 1973019, 11250603, 1973019, 11250603, 11250603]
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [1973019, 1973019, 11250603, 1973019, 11250603, 11250603]
+        }
+      ],
+      flight_duration: 1b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "Smokey Joe's Smoke Bomb",
+    "minecraft:repair_cost": 2
+  }
+}

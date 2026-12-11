@@ -1,0 +1,8 @@
+{
+  id: "minecraft:diamond_sword",
+  components: {
+    "minecraft:lore": ["A magically sharp sword"],
+    "minecraft:enchantments": {"minecraft:sharpness": 4},
+    "minecraft:custom_name": "§rSword of Sharpness"
+  }
+}

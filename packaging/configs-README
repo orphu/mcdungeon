@@ -1,0 +1,14 @@
+Your own MCDungeon configs go in this folder.
+
+A config here is used instead of the built-in config of the same name, so
+to change one of the built-in configs, copy it here from
+_internal/mcdungeon/configs/ and edit the copy. Run a config by its name:
+
+    mcdungeon add --config myconfig.cfg WORLD 4 4 3
+
+The same works for the tables: a file or folder in a tables/ folder next
+to the mcdungeon executable (tables/fortunes.txt, tables/books/) is used
+instead of the built-in one in _internal/mcdungeon/tables/. A folder
+replaces the whole built-in folder.
+
+See example_configs/ for examples.

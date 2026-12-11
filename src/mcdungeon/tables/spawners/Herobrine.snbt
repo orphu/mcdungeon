@@ -1,0 +1,59 @@
+{
+  MaxNearbyEntities: 1s,
+  RequiredPlayerRange: 16s,
+  SpawnCount: 1s,
+  SpawnData: {
+    entity: {
+      id: "minecraft:zombie",
+      drop_chances: {
+        head: 0.10000000149011612f,
+        mainhand: 0.0f,
+        feet: 0.0f,
+        chest: 0.0f,
+        legs: 0.0f,
+        offhand: 0.0f
+      },
+      active_effects: [
+        {id: "minecraft:speed", duration: 10000000, amplifier: 2b},
+        {id: "minecraft:strength", duration: 10000000, amplifier: 2b},
+        {id: "minecraft:jump_boost", duration: 10000000, amplifier: 2b},
+        {id: "minecraft:fire_resistance", duration: 10000000, amplifier: 1b}
+      ],
+      Equipment: [
+        {id: 276s, tag: {ench: [{id: 16s, lvl: 3s}]}, Count: 1b, Damage: 0s}
+      ],
+      Health: 60.0f,
+      ArmorItems: [
+        {},
+        {},
+        {},
+        {
+          id: "minecraft:player_head",
+          Count: 1b,
+          tag: {
+            SkullOwner: "MHF_Herobrine",
+            display: {Name: "{\"text\":\"Herobrine's Head\"}"}
+          }
+        }
+      ],
+      equipment: {
+        head: {
+          id: "minecraft:player_head",
+          components: {
+            "minecraft:custom_name": {text: "Herobrine's Head"},
+            "minecraft:profile": {name: "MHF_Herobrine"}
+          },
+          count: 1
+        }
+      },
+      attributes: [
+        {
+          id: "minecraft:knockback_resistance",
+          Amount: 0.8999999761581421f,
+          Operation: 0b
+        }
+      ],
+      HandItems: [{}, {}]
+    }
+  }
+}

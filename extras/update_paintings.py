@@ -3,12 +3,12 @@ import os
 import hashlib
 import shutil
 
-print "Quick and dirty tool to update paintings in an existing world."
+print("Quick and dirty tool to update paintings in an existing world.")
 
 if (len(sys.argv) != 2):
-    print 'Usage: update_paintings.py <path to world folder>'
-    print 'When using a multiverse setup remember to provide the primary world'
-    print "Always make a backup."
+    print('Usage: update_paintings.py <path to world folder>')
+    print('When using a multiverse setup remember to provide the primary world')
+    print("Always make a backup.")
     sys.exit()
 
 oldhash = {'\xee\xb5E\x94\xd0B7%j\xd1\x9a]\xd4\x9dT\x8e': 'Chess_King.dat',
@@ -47,6 +47,6 @@ for file in os.listdir(dir):
             src = os.path.join(paint_dir,oldhash[hash])
             dst = os.path.join(dir,file)
             shutil.copyfile(src, dst)
-            print file + " identified as " + oldhash[hash] + " and updated."
+            print(file + " identified as " + oldhash[hash] + " and updated.")
             
-print "All done!"
+print("All done!")

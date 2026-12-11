@@ -1,0 +1,26 @@
+# Lint and run the tests that don't need a Minecraft server (those skip
+# without one: see tools/README.md).
+name: tests
+
+on:
+  push:
+    branches: [master, development]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          # The newest patch release, not the one cached on the runner image.
+          check-latest: true
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff check .
+      - run: python -m pytest -q

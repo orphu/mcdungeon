@@ -1,0 +1,48 @@
+# Builds the binaries for a pull request on demand: add the "build" label
+# to the PR. While it has the label, each push builds again. The
+# archives are artifacts of the run, kept for 7 days; a comment on the PR
+# links to them.
+name: pr-build
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Only with the label, and not again when some other label is added.
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'build') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'build')
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+      name: pr${{ github.event.pull_request.number }}
+      retention-days: 7
+
+  comment:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    # A PR from a fork gets a read-only token, so the comment can fail; the
+    # artifacts are still on the run's page.
+    continue-on-error: true
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="Binaries of ${SHA:0:7} for Windows, macOS and Linux: see Artifacts at the bottom of $RUN (kept for 7 days)."
+          gh pr comment "$PR" --body "$body" --edit-last --create-if-none \
+            || gh pr comment "$PR" --body "$body"

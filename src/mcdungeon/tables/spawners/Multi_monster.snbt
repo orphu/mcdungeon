@@ -1,0 +1,20 @@
+{
+  SpawnData: {entity: {id: "minecraft:zombie"}},
+  Delay: -1s,
+  SpawnPotentials: [
+    {data: {entity: {id: "minecraft:zombie"}}, weight: 1},
+    {
+      data: {
+        entity: {
+          id: "minecraft:skeleton",
+          ArmorItems: [{}, {}, {}, {}],
+          equipment: {mainhand: {id: "minecraft:bow", count: 1}},
+          HandItems: [{id: "minecraft:bow", Count: 1b, tag: {Damage: 0}}, {}]
+        }
+      },
+      weight: 1
+    },
+    {data: {entity: {id: "minecraft:creeper"}}, weight: 1},
+    {data: {entity: {id: "minecraft:spider"}}, weight: 1}
+  ]
+}

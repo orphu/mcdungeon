@@ -1,0 +1,17 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      flight_duration: 1b,
+      explosions: [
+        {
+          shape: "large_ball",
+          colors: [I; 1973019, 1973019, 11250603, 1973019, 11250603, 11250603],
+          has_trail: 1b
+        }
+      ]
+    },
+    "minecraft:repair_cost": 2,
+    "minecraft:custom_name": "Broken Firework"
+  }
+}

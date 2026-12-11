@@ -1,0 +1,54 @@
+# Special items: game items that MCDungeon changes when it puts them in loot.
+# See potions.txt, magic_items.txt and dye_colors.txt for other named items,
+# and README in items for complete items from SNBT files.
+#
+# Item Name,Item ID,Special Flag
+#
+# Loot tables, shops and the other item lists use these names, or any game
+# item by its id (minecraft:iron_sword). Names cannot contain a colon. The
+# stack size is the game's for the item.
+#
+# Special flags:
+#   DYED             leather armour dyed a random colour
+#   FORTUNE          a random fortune as its name (see fortunes.txt)
+#   PAINT            a map of a random painting (see README in paintings)
+#   WRITTEN          a random book (see README in books)
+#   ENCH_BOOK        an enchanted book, enchanted at the loot's level
+#   DUNGEON_FLAG     a banner or shield with this dungeon's flag
+#   CRAFTING_RECIPE  a knowledge book with a random crafting recipe
+#   MAP_ID:<n>       map number n
+#
+# Do not modify unless you really know what you are doing.
+
+# Maps
+Map,minecraft:filled_map,MAP_ID:0
+Map0,minecraft:filled_map,MAP_ID:0
+Map1,minecraft:filled_map,MAP_ID:1
+Map2,minecraft:filled_map,MAP_ID:2
+Map3,minecraft:filled_map,MAP_ID:3
+Map4,minecraft:filled_map,MAP_ID:4
+
+# Various leather armours dyed a random colour
+Random Leather Cap,minecraft:leather_helmet,DYED
+Random Leather Tunic,minecraft:leather_chestplate,DYED
+Random Leather Pants,minecraft:leather_leggings,DYED
+Random Leather Boots,minecraft:leather_boots,DYED
+
+# A cookie with random fortune text. (See fortunes.txt)
+Fortune Cookie,minecraft:cookie,FORTUNE
+
+# A map with a random image. (See README in paintings)
+Custom Painting,minecraft:filled_map,PAINT
+
+# A book with random text. (See README in books)
+Written Book,minecraft:written_book,WRITTEN
+
+# A book that can be given an enchatment level, like tools and armour
+Enchanted Book,minecraft:enchanted_book,ENCH_BOOK
+
+# A banner and shield with this dungeon's random flag design.
+Dungeon Banner,minecraft:white_banner,DUNGEON_FLAG
+Dungeon Shield,minecraft:shield,DUNGEON_FLAG
+
+# Knowledge Book with a random crafting recipe from the game.
+Knowledge Book,minecraft:knowledge_book,CRAFTING_RECIPE

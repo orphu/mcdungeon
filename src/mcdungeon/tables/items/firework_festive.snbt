@@ -1,0 +1,18 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [
+        {shape: "star", colors: [15790320], has_twinkle: 1b},
+        {shape: "star", colors: [11743532], has_twinkle: 1b},
+        {has_trail: 1b, shape: "large_ball", colors: [3887386]}
+      ],
+      flight_duration: 2b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "Santa's Festive Treat",
+    "minecraft:repair_cost": 2
+  }
+}

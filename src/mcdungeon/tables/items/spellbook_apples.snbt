@@ -1,0 +1,34 @@
+{
+  id: "minecraft:written_book",
+  components: {
+    "minecraft:lore": [
+      "Contains the Summon Apple spell",
+      "Gives the caster an apple"
+    ],
+    "minecraft:written_book_content": {
+      pages: [
+        {
+          raw: {
+            color: "dark_aqua",
+            text: "This is a book of spells, by me, Rincewind.  Just cick on the spell to activate.",
+            bold: 1b
+          }
+        },
+        {
+          raw: {
+            click_event: {
+              action: "run_command",
+              command: "/give @p minecraft:apple 1"
+            },
+            color: "green",
+            text: "Summon Apple",
+            bold: 0b
+          }
+        }
+      ],
+      author: "Rincewind",
+      title: {raw: "Spells"}
+    },
+    "minecraft:custom_name": "§rSpellbook: Infinite Apples"
+  }
+}
