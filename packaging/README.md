@@ -30,8 +30,10 @@ as a whole.
 ## The workflows
 
 All of them build with `.github/workflows/build.yml`: build, smoke test,
-archive and upload each platform's archive as an artifact named
-`mcdungeon-NAME-PLATFORM`, with Python 3.15.
+archive and upload each platform's archive, with Python 3.15. Each
+archive is an artifact of its own, uploaded as it is rather than zipped
+again, and named after the file: `mcdungeon-NAME-PLATFORM.zip` or
+`.tar.gz`.
 
 | Workflow | When | Result |
 |---|---|---|
