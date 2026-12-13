@@ -36,8 +36,9 @@ world = None
 cache_path = None
 
 
-def parseArgs():
-    # Argument parsers
+def buildParser():
+    """The command line parser. docs/Command-Line-Options.md is made from it
+    (tools/gen_docs.py)."""
     parser = argparse.ArgumentParser(
         description='Generate a tile-based dungeon in a Minecraft map.')
     parser.add_argument('-v',
@@ -433,9 +434,11 @@ def parseArgs():
                               worker pool. Defaults to the number of reported \
                               cores on your machine.')
 
+    return parser
 
-    # Parse the args
-    args = parser.parse_args()
+
+def parseArgs():
+    args = buildParser().parse_args()
 
     # On Windows, we can't yet use multiprocessing.
     if platform.system() == 'Windows':

@@ -9,6 +9,7 @@ from mcdungeon import utils
 
 
 class Blank(object):
+    """Leaves the room's normal floor block unchanged."""
     _name = 'blank'
 
     def __init__(self, parent):
@@ -34,6 +35,7 @@ class Blank(object):
 
 
 class Cobble(Blank):
+    """Covers the floor in a patchy mix of cobblestone and mossy cobble."""
     _name = 'cobble'
     ruin = False
     mat = materials.meta_mossycobble
@@ -49,24 +51,40 @@ class Cobble(Blank):
 
 
 class BrokenCobble(Cobble):
+    """Like Cobble, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokencobble'
     ruin = True
     mat = materials.meta_mossycobble
 
 
 class StoneBrick(Cobble):
+    """Covers the floor in stone bricks.
+
+    Patches are mossy, and a few blocks are cracked or chiseled.
+    """
     _name = 'stonebrick'
     ruin = False
     mat = materials.meta_mossystonebrick
 
 
 class BrokenStoneBrick(Cobble):
+    """Like StoneBrick, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokenstonebrick'
     ruin = True
     mat = materials.meta_mossystonebrick
 
 
 class StoneTile(Blank):
+    """A checkerboard of a natural stone and its polished form.
+
+    The stone is granite, diorite or andesite, chosen per room.
+    """
     _name = 'stonetile'
     ruin = False
     stonetypes = (
@@ -91,11 +109,16 @@ class StoneTile(Blank):
 
 
 class BrokenStoneTile(StoneTile):
+    """Like StoneTile, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokenstonetile'
     ruin = True
 
 
 class WoodTile(Blank):
+    """A checkerboard of oak logs and oak planks."""
     _name = 'woodtile'
 
     def render(self):
@@ -112,6 +135,10 @@ class WoodTile(Blank):
 
 
 class MixedWoodTile(Blank):
+    """A checkerboard of two different kinds of wooden planks.
+
+    The two wood types are picked at random for each room.
+    """
     _name = 'mixedwoodtile'
     woodtypes = (
         materials.get('minecraft:oak_planks'),
@@ -135,6 +162,11 @@ class MixedWoodTile(Blank):
 
 
 class RadialRug(Blank):
+    """A wool rug in a random winding pattern, mirrored into four quarters.
+
+    Each room uses a set of two or three colours, such as red and white or
+    blue, red and white.
+    """
     _name = 'radialrug'
     ruin = False
     mat = materials.get('minecraft:white_wool')
@@ -231,22 +263,36 @@ class RadialRug(Blank):
 
 
 class BrokenRadialRug(RadialRug):
+    """Like RadialRug, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokenradialrug'
     ruin = True
 
 
 class RadialClay(RadialRug):
+    """Like RadialRug, but made of coloured terracotta instead of wool."""
     _name = 'radialclay'
     mat = materials.get('minecraft:white_terracotta')
 
 
 class BrokenRadialClay(RadialRug):
+    """Like RadialClay, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokenradialclay'
     mat = materials.get('minecraft:white_terracotta')
     ruin = True
 
 
 class CheckerRug(Blank):
+    """A checkerboard rug of two wool colours.
+
+    The colour pair, such as gray and light gray or orange and red, is
+    picked at random for each room.
+    """
     _name = 'checkerrug'
     ruin = False
     colors = (
@@ -280,22 +326,32 @@ class CheckerRug(Blank):
 
 
 class BrokenCheckerRug(CheckerRug):
+    """Like CheckerRug, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokencheckerrug'
     ruin = True
 
 
 class CheckerClay(CheckerRug):
+    """Like CheckerRug, but made of coloured terracotta instead of wool."""
     _name = 'checkerclay'
     mat = materials.get('minecraft:white_terracotta')
 
 
 class BrokenCheckerClay(CheckerRug):
+    """Like CheckerClay, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokencheckerclay'
     ruin = True
     mat = materials.get('minecraft:white_terracotta')
 
 
 class DoubleSlab(Blank):
+    """Covers the floor in smooth stone double slabs."""
     _name = 'doubleslab'
     ruin = False
 
@@ -311,6 +367,10 @@ class DoubleSlab(Blank):
 
 
 class BrokenDoubleSlab(DoubleSlab):
+    """Like DoubleSlab, but with patches of the plain floor showing through.
+
+    The gaps are more common towards the edges of the room.
+    """
     _name = 'brokendoubleslab'
     ruin = True
 
@@ -319,6 +379,11 @@ _FACINGS = {'N': 'north', 'E': 'east', 'S': 'south', 'W': 'west'}
 
 
 class Mosaic(Blank):
+    """Glazed terracotta tiles of one colour, turned to form a pattern.
+
+    The colour and the repeating pattern of tile directions are picked at
+    random for each room.
+    """
     _name = 'mosaic'
     ruin = False
     colours = (
@@ -375,11 +440,21 @@ class Mosaic(Blank):
 
 
 class BrokenMosaic(Mosaic):
+    """Like Mosaic, but with patches of the plain floor showing through.
+
+    More of the floor is missing than in the other broken floors, mostly
+    towards the edges of the room.
+    """
     _name = 'brokenmosaic'
     ruin = True
 
 
 class Mud(Blank):
+    """An irregular muddy patch spreading out from the middle of the room.
+
+    The wettest spots are pools of water, ringed by soul sand, farmland,
+    podzol and dirt; the edges keep the normal floor.
+    """
     _name = 'mud'
 
     def render(self):
@@ -408,6 +483,11 @@ class Mud(Blank):
 
 
 class Sand(Blank):
+    """An irregular patch of sand spreading out from the middle of the room.
+
+    Sand in the middle gives way to sandstone and then gravel; the edges
+    keep the normal floor.
+    """
     _name = 'sand'
 
     def render(self):
@@ -431,6 +511,12 @@ class Sand(Blank):
 
 
 class Bridges(Blank):
+    """Wooden slab walkways linking the room's hall entrances.
+
+    A path of slabs (one random wood type) runs from each hall into the
+    room and joins up with the others. Needs at least two halls. Not listed
+    in the default config.
+    """
     _name = 'bridges'
     sandpit = False
     slabtypes = (

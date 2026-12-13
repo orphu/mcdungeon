@@ -9,7 +9,7 @@ for another system.
 
 | File | Purpose |
 |---|---|
-| `mcdungeon.spec` | The PyInstaller spec. Builds `dist/mcdungeon/`: the `mcdungeon` executable and its `_internal/` folder (Python, numpy, and MCDungeon with its configs, tables and game data), and next to the executable the README, LICENSE, CHANGELOG, `example_configs/`, a `configs/` folder for the user's own configs, and on Windows and macOS a launcher. |
+| `mcdungeon.spec` | The PyInstaller spec. Builds `dist/mcdungeon/`: the `mcdungeon` executable and its `_internal/` folder (Python, numpy, and MCDungeon with its configs, tables and game data), and next to the executable the README, LICENSE, CHANGELOG, `docs/`, `example_configs/`, a `configs/` folder for the user's own configs, and on Windows and macOS a launcher. |
 | `entry.py` | The program PyInstaller builds: runs `mcdungeon.cli`. |
 | `smoke_test.py` | Tries a build: runs a copy of it on `tests/fixtures/world-min` (add a dungeon with its HTML map and a treasure hunt, list them), with a config next to the executable that has to be used instead of the built-in one. `python packaging/smoke_test.py dist/mcdungeon` |
 | `archive.py` | Packs a build as `dist/mcdungeon-NAME-PLATFORM.zip` (Windows) or `.tar.gz` (macOS, Linux, keeping the executable's permissions). |

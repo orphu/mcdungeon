@@ -22,6 +22,12 @@ DESERT_BIOMES = game.biomes('desert')
 WOODED_BIOMES = game.biomes('#is_forest, #is_jungle, #is_hill, swamp, mangrove_swamp')
 
 class Clearing(object):
+    """A flattened, cleared circle of ground about 12 blocks across.
+
+    The treasure is buried under the middle. Also the base the other
+    landmarks build on: for all of them a locked chest is a shulker box, so
+    breaking it doesn't spill the loot, and stone parts are weathered stone
+    brick, or sandstone in deserts."""
     _name = 'clearing'
 
     # pos is the corner of the chunk containing the location, ground level,
@@ -156,6 +162,11 @@ class Clearing(object):
 # An empty, flat circular area, with a circle of skulls on sticks
 # chest can be under the centre of the circle
 class CircleOfSkulls(Clearing):
+    """A cleared circle ringed by skulls on fence posts.
+
+    The ring is 6 to 10 blocks across. About a third of the posts are bare,
+    a rare skull is a wither skeleton skull or a player head, and a few
+    torches stand between them. The treasure is buried under the middle."""
     _name = 'circleofskulls'
 
     # Render relative to TreasureHunt position in y-reversed coords
@@ -204,6 +215,11 @@ class CircleOfSkulls(Clearing):
 
 # This class handles the cottage, either occupied, abandoned, or ruined        
 class SmallCottage(Clearing):
+    """A small, lived-in stone cottage with a spruce roof.
+
+    Inside are a bed, a table, a crafting table, a hearth and torches, and
+    a named farmer villager lives there. The treasure is hidden under the
+    hearth, the bed or the doorstep, or in the rafters."""
     _name = 'smallcottage'
     _ruined = False
     _abandoned = False
@@ -307,6 +323,9 @@ class SmallCottage(Clearing):
         return Vec( 9, -1, 5 )
 		
 class AbandonedCottage(SmallCottage):
+    """Like SmallCottage, but abandoned and full of cobwebs.
+
+    There is no villager and there are no torches."""
     _name = 'abandonedcottage'
     _abandoned = True
 
@@ -314,6 +333,9 @@ class AbandonedCottage(SmallCottage):
         return Vec( 7, -1, 9 )
 
 class RuinedCottage(SmallCottage):
+    """Like SmallCottage, but roofless: only the walls, bed and chimney remain.
+
+    The treasure can't be in the rafters."""
     _name = 'ruinedcottage'
     _abandoned = True
     _ruined = True
@@ -322,6 +344,10 @@ class RuinedCottage(SmallCottage):
         return Vec( 7, -1, 9 )
 
 class SignPost(Clearing):
+    """A lone sign from the dungeon's owner: "- was here - Keep away!"
+
+    The treasure is buried nearby, usually a few steps away in directions
+    the clue spells out, occasionally right below the sign."""
     _name = 'signpost'
     
     def render (self):
@@ -371,6 +397,10 @@ class SignPost(Clearing):
         self.placechest(self.cluechest, tier, name, locked, loot=items, soft=False)
 
 class Monolith(Clearing):
+    """A single stone pillar, 8 to 15 blocks tall, on a stepped base.
+
+    Topped with a cobblestone wall post. The treasure is buried below it or
+    two blocks to one side."""
     _name = 'monolith'
     
     def render (self):
@@ -422,6 +452,11 @@ class Monolith(Clearing):
 
 
 class Memorial(Clearing):
+    """A small stone memorial with a framed picture and an "In memory of" sign.
+
+    The picture is one of the custom map paintings, and the sign names it
+    and the dungeon's owner. The treasure is buried behind, in front of, or
+    to one side of it."""
     _name = 'memorial'
     description = 'a memorial'
 
@@ -492,6 +527,10 @@ class Memorial(Clearing):
 # An empty, flat circular area, with a circle of mushrooms
 # chest can be under the centre of the circle
 class FairyRing(Clearing):
+    """A cleared circle ringed by red and brown mushrooms.
+
+    The ring is 6 to 10 blocks across, with a few gaps. The treasure is
+    buried under the middle."""
     _name = 'fairyring'
 
     # Render relative to TreasureHunt position in y-reversed coords
@@ -521,6 +560,11 @@ class FairyRing(Clearing):
         return "a fairy ring"
 
 class FlowerGarden(Clearing):
+    """A round garden, 10 to 14 blocks across, thick with flowers.
+
+    Mostly tall flowers (sunflowers, lilacs, rose bushes and peonies), with
+    dandelions, poppies, tulips and the odd mushroom. The treasure is
+    buried under the middle."""
     _name = 'flowergarden'
 
     # Render relative to TreasureHunt position in y-reversed coords
@@ -563,6 +607,11 @@ class FlowerGarden(Clearing):
         return "a flower garden"
 
 class Well(Clearing):
+    """A stone well with a little spruce roof, hiding a secret room.
+
+    Partway down the water-filled shaft, wall signs hold back the water
+    from a small torch-lit chamber beside it. The treasure may be in that
+    room, in the roof, at the bottom of the well, or buried nearby."""
     _name = 'well'	
     _description = "a well"    
     # The well has a hidden secret room down under the water, using wallsigns 
@@ -647,6 +696,11 @@ class Well(Clearing):
 
         
 class Forge(Clearing):
+    """A blacksmith's stone forge with a spruce roof and a fenced yard.
+
+    It has a lava-filled forge, an anvil, a crafting table and torches, and
+    a named armorer villager works there. The treasure is hidden under the
+    anvil, the forge or the crafting table, or in the rafters."""
     # This is similar to the Cottage
     _name = 'forge'
     _ruined = False
@@ -755,6 +809,9 @@ class Forge(Clearing):
         return Vec( 9, -1, 5 )
 
 class AbandonedForge(Forge):
+    """Like Forge, but abandoned: no villager or torches, and cobwebs inside.
+
+    The forge holds obsidian instead of lava, and the anvil is chipped."""
     _name = 'abandonedforge'
     _ruined = False
     _abandoned = True
@@ -763,6 +820,10 @@ class AbandonedForge(Forge):
         return Vec( 7, -1, 9 )
 
 class RuinedForge(Forge):
+    """Like Forge, but roofless and stripped bare.
+
+    Only the walls, a cold obsidian forge and a damaged anvil remain, so
+    the treasure can't be in the rafters."""
     _name = 'ruinedforge'
     _ruined = True
     _abandoned = True
@@ -771,6 +832,12 @@ class RuinedForge(Forge):
         return Vec( 7, -1, 9 )
 
 class Graveyard(Clearing):
+    """A fenced graveyard of about ten graves.
+
+    Each grave has a headstone of stone, quartz, obsidian or wood, a coffin
+    under gravel (red sand in deserts) and often a potted flower; most have
+    a "Here lies" sign with a name. A few plots are empty or dug open. The
+    treasure lies in one of the named graves."""
     _name = 'graveyard'
     _graves = []
     # We build several graves.  Use the 1.8 json-style sign labels to
@@ -903,6 +970,10 @@ class Graveyard(Clearing):
         return Vec( 8, -1, 8 )
         
 class BigTree(Clearing):
+    """Open ground planted with four saplings that grow into a giant tree.
+
+    The tree is a dark oak, or a spruce in forests, jungles, hills and
+    swamps so that it stands out. The treasure is buried among the roots."""
     _name = 'bigtree'
     _treetype = ""
     

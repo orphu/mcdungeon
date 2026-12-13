@@ -15,7 +15,8 @@ dungeons with quite a bit of variety.
 
 Website: http://mcdungeon.bubblemod.org
 
-Documentation: http://mcdungeon-docs.bubblemod.org
+Documentation: the [wiki](https://github.com/orphu/mcdungeon/wiki), made
+from [docs/](docs/), which is also in each download.
 
 ## CURRENT FEATURES:
 
@@ -225,6 +226,10 @@ Documentation: http://mcdungeon-docs.bubblemod.org
 
    The stand-alone versions are built with PyInstaller by GitHub Actions:
    see [packaging/README.md](packaging/README.md).
+
+   The documentation is in `docs/`. Some of its pages are generated from
+   the code by `tools/gen_docs.py`, and the tests fail if they're out of
+   date: see [tools/README.md](tools/README.md#documentation).
 
    Some tests need a Minecraft server and are skipped until it is
    installed. The scripts in `tools/` install the servers, build the test

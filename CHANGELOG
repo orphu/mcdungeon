@@ -30,6 +30,10 @@ v26.4-1 -
   * Removed Minecraft Overviewer support: the genpoi command and the
     overviewer_icons folder. Overviewer is no longer maintained.
 
+  * Documentation moved to the GitHub wiki, made from docs/ (also in
+    each download). The command-line options, config reference and
+    feature types pages are generated from the code.
+
 v0.18.0 - 08/15/2017
 
   !! NOTE: This version requires Minecraft 1.12 release or higher!

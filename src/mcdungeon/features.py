@@ -46,6 +46,10 @@ _PLANT_UPPER = {'half': 'upper'}
 
 
 class Blank(object):
+    """An empty room with no feature added.
+
+    Also used internally for rooms that must stay clear, such as the room
+    above a stairwell and the treasure room."""
     _name = 'blank'
     _is_stairwell = False
     _is_secret = False
@@ -61,6 +65,11 @@ class Blank(object):
 
 
 class Entrance(Blank):
+    """The spiral staircase in the dungeon's entrance room.
+
+    A walled shaft with openings on all four sides and a spiral of stone
+    slabs climbing towards the surface. Placed automatically in the entrance
+    room on the top level; it is not picked from the config."""
     _name = 'entrance'
 
     def placed(self):
@@ -110,6 +119,10 @@ class Entrance(Blank):
 
 
 class Stairwell(Blank):
+    """A straight staircase up to the level above.
+
+    Six steps of cobblestone, oak or stone brick stairs, each resting on a
+    matching block (mossy cobblestone, oak logs or stone brick)."""
     _name = 'stairwell'
     _is_stairwell = True
 
@@ -149,6 +162,11 @@ class Stairwell(Blank):
 
 
 class TripleStairs(Stairwell):
+    """A stone brick staircase in three flights up to the level above.
+
+    A central flight between two side flights, lit by wall torches, with a
+    matching pair of decorations at the top: cauldrons of water, torches,
+    flower pots with dead bushes, or stone slabs."""
     _name = 'triplestairs'
     _is_stairwell = True
 
@@ -251,6 +269,10 @@ class TripleStairs(Stairwell):
 
 
 class TowerWithLadder(Stairwell):
+    """A stone brick tower with a ladder up to the level above.
+
+    The ladder runs up the inside of an open stone brick frame, with iron
+    bars on one side."""
     _name = 'towerwithladder'
     _is_stairwell = True
 
@@ -310,6 +332,10 @@ class TowerWithLadder(Stairwell):
 
 
 class Scaffolding(Stairwell):
+    """A wooden scaffold up to the level above.
+
+    Oak fence posts hold up landings of oak slabs joined by flights of oak
+    stairs that zigzag up to the next floor."""
     _name = 'scaffolding'
     _is_stairwell = True
 
@@ -390,6 +416,10 @@ class Scaffolding(Stairwell):
 
 
 class Chasm(Blank):
+    """A rift that cuts diagonally across the whole room.
+
+    The floor is opened up into a jagged trench a few blocks deep. Needs a
+    room at least 4 blocks wide and long."""
     _name = 'chasm'
     material = materials.get('minecraft:air')
     depth = 2
@@ -427,18 +457,26 @@ class Chasm(Blank):
 
 
 class LavaChasm(Chasm):
+    """Like Chasm, but the rift is a shallow channel of lava in the floor."""
     _name = 'lavachasm'
     material = materials.get('minecraft:lava')
     depth = 0
 
 
 class River(Chasm):
+    """Like Chasm, but the rift is a shallow channel of water in the floor."""
     _name = 'river'
     material = materials.get('minecraft:water')
     depth = 0
 
 
 class Columns(Blank):
+    """Rows of pillars from floor to ceiling.
+
+    Pillars stand in a symmetrical pattern around the centre of the room,
+    all made of one randomly chosen material: stone, logs, sandstone,
+    obsidian, stone brick, iron bars, fences, nether brick, glowstone or
+    prismarine. Needs a room at least 6 blocks wide and long."""
     _name = 'columns'
 
     mats = (
@@ -494,6 +532,11 @@ class Columns(Blank):
 
 
 class Arcane(Blank):
+    """Mysterious redstone dust patterns drawn on the floor.
+
+    One of three designs: a cross inside a square, concentric circles, or a
+    scattered grid of small squares. Needs a room at least 8 blocks wide and
+    long."""
     _name = 'arcane'
 
     def render(self):
@@ -558,6 +601,10 @@ class Arcane(Blank):
 
 
 class Mushrooms(Blank):
+    """Red and brown mushrooms growing on the floor.
+
+    Either scattered clumps across the room or a fairy ring around the
+    centre."""
     _name = 'mushrooms'
 
     def render(self):
@@ -607,6 +654,12 @@ class Mushrooms(Blank):
 
 
 class MessHall(Blank):
+    """Dining tables with seats.
+
+    Each section of the room gets a table of fences topped with pressure
+    plates, with oak stairs for seats. Rooms bigger than one section also
+    get a fire pit of burning netherrack behind iron bars in the middle.
+    Needs a room at least 8 blocks wide and long."""
     _name = 'messhall'
 
     def render(self):
@@ -657,6 +710,11 @@ class MessHall(Blank):
 
 
 class Dais(Blank):
+    """A raised platform in the middle of the room.
+
+    A square or round platform of stone, stone brick or mossy stone,
+    edged with slab steps, sometimes with a torch on a fence post at each
+    corner. Needs a room at least 8 blocks wide and long."""
     _name = 'dais'
 
     def render(self):
@@ -700,6 +758,12 @@ class Dais(Blank):
 
 
 class SecretRoom(Blank):
+    """A plain hidden room behind a secret door.
+
+    Secret rooms replace small dead-end rooms with a single hallway. The way
+    in is a hidden piston door opened by a stone button, and the room is
+    hidden from maps and gets no random chests or spawners. The other
+    secret room types build on this one."""
     _name = 'secretroom'
     _is_secret = True
 
@@ -1006,6 +1070,11 @@ class SecretRoom(Blank):
 
 
 class SecretStudy(SecretRoom):
+    """A hidden study with bookshelves and a desk.
+
+    The desk has a crafting table, a cake, flower pot or torch, and a chest
+    of writing supplies: written books, books, paper, ink sacs and
+    feathers. An item frame holds a clock, a book or a painting."""
     _name = 'secretstudy'
 
     def renderSecretPost(self):
@@ -1106,6 +1175,11 @@ class SecretStudy(SecretRoom):
         self.hideRoom()
 
 class SecretAlchemyLab(SecretRoom):
+    """A hidden alchemy lab with bookshelves and a desk.
+
+    The desk holds a brewing stand, a skull (rarely a wither skeleton skull)
+    and a chest of brewing supplies such as glass bottles, nether wart,
+    glowstone, redstone, blaze powder and ghast tears."""
     _name = 'secretalchemylab'
 
     def renderSecretPost(self):
@@ -1199,6 +1273,12 @@ class SecretAlchemyLab(SecretRoom):
         self.hideRoom()
 
 class SecretSepulchure(SecretRoom):
+    """A hidden tomb with a sandstone sarcophagus.
+
+    The sarcophagus holds two chests of bones and a few grave goods, one
+    labelled with the name of whoever lies there. Sandstone snake statues line the walls
+    with emeralds (rarely diamonds) for eyes in item frames. Vines and
+    cobwebs hang from the ceiling."""
     _name = 'secretsepulchure'
 
     def renderSecretPost(self):
@@ -1385,6 +1465,12 @@ class SecretSepulchure(SecretRoom):
         self.hideRoom()
 
 class SecretShop(SecretRoom):
+    """A hidden shop run by a villager shopkeeper.
+
+    The shopkeeper is a named master villager with a fixed set of trades.
+    The room has a counter, an ender chest, a free sample in an item frame,
+    and banners and decor to match the shopkeeper's trade. Shop flyers
+    pointing to the shop are left elsewhere in the dungeon."""
     _name = 'secretshop'
 
     def renderSecretPost(self):
@@ -1632,6 +1718,13 @@ class SecretShop(SecretRoom):
 
 
 class SecretArmory(SecretRoom):
+    """A hidden armory with named gear on display.
+
+    Each wall alcove holds a weapon, armour piece or tool in an item frame,
+    with a sign naming its former owner. A named, often enchanted,
+    centrepiece item lies in the room, usually guarded by a named skeleton
+    or wither skeleton in armour, with a torn page about it left elsewhere
+    in the dungeon."""
     _name = 'secretarmory'
 
     def renderSecretPost(self):
@@ -1907,6 +2000,11 @@ class SecretArmory(SecretRoom):
 
 
 class SecretEnchantingLibrary(SecretRoom):
+    """A hidden library with an enchanting table.
+
+    The table sits on a patterned wool floor among bookshelves; there are
+    more bookshelves on deeper levels. Two loot chests, an ender chest and
+    a named witch are inside."""
     _name = 'secretenchantinglibrary'
 
     def renderSecretPost(self):
@@ -2059,6 +2157,12 @@ class SecretEnchantingLibrary(SecretRoom):
 
 
 class Forge(Blank):
+    """A blacksmith's forge.
+
+    Furnaces, a lava pit and a water trough, a crafting table, an anvil,
+    cauldron or furnace, and a chest of coal, charcoal, ore and sometimes an
+    iron sword. Rooms with low ceilings also get a stone hood above it.
+    Needs a room at least 8 blocks wide and long."""
     _name = 'forge'
 
     def render(self):
@@ -2159,6 +2263,9 @@ class Forge(Blank):
 
 
 class Pool(Blank):
+    """A round pool of water edged with slabs.
+
+    Needs a room at least 8 blocks wide and long."""
     _name = 'pool'
 
     def render(self):
@@ -2186,6 +2293,11 @@ class Pool(Blank):
 
 
 class CircleOfSkulls(Blank):
+    """A ring of fence posts topped with mob heads.
+
+    Most posts carry a skull or head (mostly skeleton skulls, sometimes
+    zombie, player, creeper or wither skeleton heads), with torches between
+    them. Needs a room at least 8 blocks wide and long."""
     _name = 'circleofskulls'
 
     def render(self):
@@ -2256,6 +2368,11 @@ class CircleOfSkulls(Blank):
 
 
 class Cell(Blank):
+    """Prison cells.
+
+    Each cell is a small roofed enclosure whose sides are open, barred with
+    iron bars, or walled. Bigger rooms get several cells. Needs a room at
+    least 8 blocks wide and long."""
     _name = 'cell'
 
     def render(self):
@@ -2332,6 +2449,11 @@ class Cell(Blank):
 
 
 class Farm(Blank):
+    """Fenced underground garden plots.
+
+    Each plot has a fence with gates and holds one crop: dead bushes, ferns,
+    grass, mushrooms, or nether wart on soul sand. Bigger rooms get several
+    plots. Needs a room at least 8 blocks wide and long."""
     _name = 'farm'
 
     def render(self):
@@ -2445,6 +2567,12 @@ class Farm(Blank):
 
 
 class WildGrowth(Farm):
+    """Like Farm, but the plots are overgrown and unfenced.
+
+    They are full of grass, ferns, dead bushes and the odd flower. Vines
+    grow over the room, and there is often a rabbit, which may be the
+    Killer Rabbit (in which case a Holy Hand Grenade is left in the chest on
+    the surface)."""
     _name = 'wildgrowth'
 
     grassPercentage = 15
@@ -2529,6 +2657,7 @@ class WildGrowth(Farm):
 
 
 class WildGarden(WildGrowth):
+    """Like WildGrowth, but with many more flowers and grass blocks."""
     _name = 'wildgarden'
 
     grassPercentage = 45
@@ -2557,6 +2686,12 @@ class WildGarden(WildGrowth):
 
 
 class Chapel(Blank):
+    """A chapel with rows of pews and an altar.
+
+    Oak stair pews face an altar, with a carpet down the aisle in a random
+    colour. The altar is flanked by a pair of cauldrons of water, redstone
+    blocks, banners or chests. Needs a room at least 8 blocks wide and
+    long."""
     _name = 'chapel'
 
     decos = ((materials.get('minecraft:water_cauldron'), {'level': '2'}),
@@ -2680,6 +2815,13 @@ class Chapel(Blank):
 
 
 class ConstructionArea(Blank):
+    """A room still under construction.
+
+    Parts of the walls are replaced with wooden fence "rebar", wall torches
+    are removed, and the floor is scattered with crafting tables, piles of
+    stone, logs, wooden scaffolds and chests of tools and building
+    supplies, with the odd damaged anvil. Needs a room at least 6 blocks
+    wide and long."""
     _name = 'constructionarea'
 
     def render(self):

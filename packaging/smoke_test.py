@@ -51,6 +51,9 @@ def main():
         out = run(exe, '--version')
         expect(__version__, out)
 
+        if not os.path.isfile(os.path.join(app, 'docs', 'Home.md')):
+            sys.exit('FAILED: docs/ is missing from the build')
+
         # A config next to the executable overrides the built-in one.
         builtin = os.path.join(app, '_internal', 'mcdungeon', 'configs', 'default.cfg')
         override = os.path.join(app, 'configs', 'default.cfg')

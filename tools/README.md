@@ -58,6 +58,50 @@ data and behaviour rather than hand-kept lists.
 | `gen_ground_data.py` | `ground.json`: the blocks that count as natural ground, found by having the server generate bare terrain (no trees, plants or structures) in every biome. Needs `vines.json` first. Takes a few minutes. |
 | `gen_since_data.py` | `since.json`: the version each block, property, item, entity and so on first appeared in, from the servers of every version from the minimum up to the recommended one. `python3 tools/gen_since_data.py [--out FILE] JAR [JAR ...]` |
 
+## Documentation
+
+The pages in `docs/` are published to the GitHub wiki and shipped in
+the stand-alone downloads. Some are written by hand; the rest are generated
+by `gen_docs.py`, and start with a comment saying so:
+
+| Page | Made from |
+|---|---|
+| `Command-Line-Options.md` | The command line parser, `mcdungeon.cli.buildParser()`: its help texts. |
+| `Config-Reference.md` | `src/mcdungeon/configs/default.cfg` and its comments. |
+| `Feature-Types.md` | An index of the pages below. |
+| `Rooms.md`, `Treasure-Rooms.md`, `Halls.md`, `Hall-Traps.md`, `Floors.md`, `Features.md`, `Stairwells.md`, `Secret-Rooms.md`, `Ruins.md`, `Entrances.md`, `Landmarks.md` | One page for each config section of types: the docstrings of their classes, in alphabetical order, and their weights in `default.cfg`. A class without a docstring gets a placeholder. |
+| `Other-Types.md` | The same for the classes that aren't in `default.cfg`. |
+
+So to change one of them, change its source (a help text, a comment in
+`default.cfg`, a docstring) and run:
+
+```
+$ python3 tools/gen_docs.py
+```
+
+`python3 tools/gen_docs.py --check` fails if a generated page is out of
+date, or one it no longer makes is still there; CI runs it, and so does
+`tests/test_docs.py`. A new category of types needs an entry in
+`CATEGORIES` in `gen_docs.py`.
+
+The wiki's sidebar, `docs/_Sidebar.md`, is written by hand: add new
+pages to it.
+
+Comments in `default.cfg` become Markdown like this: an empty comment
+line separates paragraphs; a paragraph whose first line is indented, a
+`key: value` line, or an indented line after one ending in a colon is
+shown as code; lines starting with `* ` are list items, and indented
+lines continue the line above. A comment directly above an option or a
+`[section]` describes it.
+
+The `wiki` workflow (`.github/workflows/wiki.yml`) makes the wiki an
+exact copy of `docs/` whenever `docs/` changes on `master`. Run by hand
+(Actions, wiki, Run workflow), it publishes the `docs/` of the branch,
+tag or commit typed in, `master` by default. The wiki's
+own editor shouldn't be used: the next publish overwrites it. Links
+between pages are written as `[Config reference](Config-Reference.md)`,
+which work in the repository; the copy for the wiki drops the `.md`.
+
 ## Demos
 
 Small scripts that print samples of one part of the generator, to see

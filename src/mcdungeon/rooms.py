@@ -21,6 +21,11 @@ POWER15 = {'power': '15'}
 
 
 class Blank(object):
+    """An empty map cell; nothing is built here.
+
+    Used by other room types to fill the extra tiles of multi-tile rooms, and as
+    the fallback when a room name is not recognised.
+    """
     _name = 'blank'
     _min_size = Vec(1, 1, 1)
     _max_size = Vec(1, 1, 1)
@@ -118,15 +123,31 @@ class Blank(object):
 
 
 class CBlank(Blank):
+    """An empty filler tile used by the cavern room types.
+
+    Like Blank, but fills the extra tiles of the large caverns and DiamondCavern,
+    and keeps secret rooms from being attached to them. Used by other room types.
+    """
     _name = 'cblank'
 
 
 class BlankStairwell(Blank):
+    """An empty filler tile that can hold the stairs down to the next level.
+
+    Like Blank, but a stairwell may be placed in it. Used for the lower storey of
+    two-level rooms such as Basic2x2x2 and GreatHallNS.
+    """
     _name = 'blankstairwell'
     _is_stairwell = True
 
 
 class Basic(Blank):
+    """A plain square room filling one tile.
+
+    Walls, floor and ceiling use the dungeon's materials, with halls possible on
+    all four sides. Can be the entrance room or hold stairs, and is the fallback
+    when no other room fits.
+    """
     _name = 'basic'
     _is_entrance = True
     _is_stairwell = True
@@ -185,6 +206,10 @@ class Basic(Blank):
 
 
 class Basic2x2(Basic):
+    """Like Basic, but one large square room covering 2x2 tiles.
+
+    Can be the entrance room or hold stairs.
+    """
     _name = 'basic2x2'
     _min_size = Vec(2, 1, 2)
     _max_size = Vec(2, 1, 2)
@@ -247,6 +272,12 @@ class Basic2x2(Basic):
 
 
 class Basic2x2x2(Basic):
+    """Like Basic2x2, but two levels tall.
+
+    One 2x2-tile room with a double-height ceiling; halls can join it on both
+    levels. Cannot be the entrance room or hold stairs.
+    Not enabled in the shipped configs.
+    """
     _name = 'basic2x2x2'
     _min_size = Vec(2, 2, 2)
     _max_size = Vec(2, 2, 2)
@@ -352,6 +383,12 @@ class Basic2x2x2(Basic):
 
 
 class GreatHallNS(Basic):
+    """A tall pillared hall, one tile wide and two long, running north-south.
+
+    It spans two levels, with halls joining on both, and has a balcony around
+    the walls at the upper level, two rows of columns, hanging chandeliers, and
+    sometimes vines and cobwebs.
+    """
     _name = 'greathallns'
     _min_size = Vec(1, 2, 2)
     _max_size = Vec(1, 2, 2)
@@ -595,6 +632,7 @@ class GreatHallNS(Basic):
 
 
 class GreatHallEW(GreatHallNS):
+    """Like GreatHallNS, but runs east-west."""
     _name = 'greathallew'
     _min_size = Vec(2, 2, 1)
     _max_size = Vec(2, 2, 1)
@@ -653,6 +691,13 @@ class GreatHallEW(GreatHallNS):
 
 
 class CellBlock(Basic2x2):
+    """A 2x2-tile prison with a ring of locked cells around a central dais.
+
+    The cells have iron doors and may hold chests or spawners. The doors are
+    opened by a pressure-plate combination lock on the dais: a sign shows the
+    combination as a number, and a book with the plate pattern is hidden in the
+    dungeon.
+    """
     _name = 'cellblock'
     _is_entrance = False
     _is_stairwell = False
@@ -947,6 +992,13 @@ class CellBlock(Basic2x2):
 
 
 class ThroneRoom(Basic):
+    """Treasure room: a long throne hall, one tile wide and two long.
+
+    Halls join only the front half, where stairs lead down past columns and a
+    balcony to a throne with the treasure chests behind it. Spawners with the
+    toughest mobs are set along both side walls, and an exit portal sits by
+    the entrance.
+    """
     _name = 'throneroom'
     _is_entrance = False
     _is_stairwell = False
@@ -1279,6 +1331,12 @@ class ThroneRoom(Basic):
 
 
 class SpiderLair(Basic):
+    """Treasure room: two linked caves, one tile wide and two long.
+
+    Halls lead into the outer cave; the inner cave holds a deep, cobweb-covered
+    pit with lava at the bottom and the treasure chest in the webs. Five cave
+    spider spawners are hidden in the walls. Includes an exit portal.
+    """
     _name = 'spiderlair'
     _is_entrance = False
     _is_stairwell = False
@@ -1479,6 +1537,11 @@ class SpiderLair(Basic):
 
 
 class SpiderLairEasy(SpiderLair):
+    """Like SpiderLair, but easier.
+
+    Instead of cave spider spawners hidden in the walls, three ordinary spider
+    spawners sit in the webs over the pit.
+    """
     _name = 'spiderlaireasy'
     _is_entrance = False
     _is_stairwell = False
@@ -1490,6 +1553,13 @@ class SpiderLairEasy(SpiderLair):
 
 
 class PitWithArchers(Basic2x2):
+    """Treasure room: a 2x2-tile pit with skeleton archers in the corners.
+
+    A wooden walkway runs around the edge of a deep pit with lava at the bottom
+    and rocky islands rising from it. The treasure and an exit portal are on a
+    central pillar, and each corner has a skeleton spawner on a fenced balcony.
+    Used when no other treasure room fits.
+    """
     _name = 'pitwitharchers'
     _is_entrance = False
     _is_stairwell = False
@@ -1586,6 +1656,12 @@ class PitWithArchers(Basic2x2):
 
 
 class EndPortal(Basic2x2):
+    """Treasure room: a round 2x2-tile chamber around an End portal frame.
+
+    The frame stands on stepped stone-brick platforms over a lava pool, and a
+    few frames may already hold an Eye of Ender. Has a treasure chest, an exit
+    portal, iron-bar candelabras, and two spawners with the toughest mobs.
+    """
     _name = 'endportal'
     _is_entrance = False
     _is_stairwell = False
@@ -1843,6 +1919,12 @@ class EndPortal(Basic2x2):
 
 
 class Arena(Basic2x2):
+    """Treasure room: a 2x2-tile arena with a sunken ring of stone tiers.
+
+    The treasure chests sit at the centre between two blaze spawners, on a sandy
+    floor over a deep shaft to lava. Corner spawners stand on fenced posts, and
+    a balcony with stairs, wool banners and an exit portal line the walls.
+    """
     _name = 'arena'
     _is_entrance = False
     _is_stairwell = False
@@ -2010,6 +2092,12 @@ class Arena(Basic2x2):
 
 
 class Crypt(Basic):
+    """Treasure room: a burial hall, one tile wide and two long.
+
+    Rows of small sarcophagi hold chests of bones and odd grave goods, and
+    some have skeleton or wither skeleton spawners. The treasure is in a large
+    sarcophagus on a dais between two statues. Includes an exit portal.
+    """
     _name = 'crypt'
     _is_entrance = False
     _is_stairwell = False
@@ -2386,6 +2474,12 @@ class Crypt(Basic):
 
 
 class IllagerLibrary(Basic):
+    """Treasure room: an illager-guarded library, one tile wide and two long.
+
+    Bookshelves with ladders line the walls under a wooden balcony. An evoker
+    waits in the middle, and two vindicator spawners flank the treasure chests
+    at the far end. Includes an exit portal.
+    """
     _name = 'illagerlibrary'
     _is_entrance = False
     _is_stairwell = False
@@ -2607,6 +2701,13 @@ class IllagerLibrary(Basic):
 
 
 class DiamondCavern(Blank):
+    """A 2x2-tile silverfish cave veined with diamond and emerald ore.
+
+    It holds the Rabbit of Caerbannog and a dead prospector's chest with a
+    note; an item to deal with the rabbit is hidden elsewhere in the dungeon.
+    It is a treasure room type but has no top-tier chest or exit portal. Not
+    enabled in the shipped configs.
+    """
     _name = 'diamondcavern'
     _is_entrance = False
     _is_stairwell = False
@@ -2976,6 +3077,12 @@ class DiamondCavern(Blank):
 
 
 class DeepOnes(Basic):
+    """A flooded prismarine chamber, one tile wide and two long.
+
+    The entrance end is a dry platform with a pool and a glass wall looking into
+    the water-filled rest of the room. It is a treasure room type with an exit
+    portal but no chests or spawners. Not enabled in the shipped configs.
+    """
     _name = 'deepones'
     _is_entrance = False
     _is_stairwell = False
@@ -3085,6 +3192,10 @@ class DeepOnes(Basic):
 
 
 class SandstoneCavern(Blank):
+    """A one-tile, irregularly shaped cave with sandstone walls and ceiling.
+
+    The floor is sand. Room features are not placed in caverns.
+    """
     _name = 'sandstonecavern'
     _walls = materials.get('minecraft:sandstone')
     _floor = materials._floor
@@ -3184,6 +3295,11 @@ class SandstoneCavern(Blank):
 
 
 class SandstoneCavernLarge(SandstoneCavern):
+    """Like SandstoneCavern, but covers 2x2 tiles.
+
+    Each of the eight tiles next to it has a 30% chance of becoming a connected
+    small SandstoneCavern.
+    """
     _name = 'sandstonecavernlarge'
     _min_size = Vec(2, 1, 2)
     _max_size = Vec(2, 1, 2)
@@ -3373,6 +3489,10 @@ class SandstoneCavernLarge(SandstoneCavern):
 
 
 class Cavern(SandstoneCavern):
+    """Like SandstoneCavern, but built from the dungeon's own materials.
+
+    Uses the dungeon's wall and floor blocks instead of sandstone and sand.
+    """
     _name = 'cavern'
     _walls = materials._wall
     _floor = materials._floor
@@ -3381,6 +3501,11 @@ class Cavern(SandstoneCavern):
 
 
 class CavernLarge(SandstoneCavernLarge):
+    """Like SandstoneCavernLarge, but built from the dungeon's own materials.
+
+    Uses the dungeon's wall and floor blocks; the extra small caves are Cavern
+    rooms.
+    """
     _name = 'cavernlarge'
     _walls = materials._wall
     _floor = materials._floor
@@ -3390,6 +3515,11 @@ class CavernLarge(SandstoneCavernLarge):
 
 
 class NaturalCavern(SandstoneCavern):
+    """Like SandstoneCavern, but looks like a natural cave.
+
+    Its walls, floor and ceiling are left as whatever blocks the surrounding
+    world already has there.
+    """
     _name = 'naturalcavern'
     _walls = materials._natural
     _floor = materials._natural
@@ -3398,6 +3528,11 @@ class NaturalCavern(SandstoneCavern):
 
 
 class NaturalCavernLarge(SandstoneCavernLarge):
+    """Like SandstoneCavernLarge, but looks like a natural cave.
+
+    Its walls, floor and ceiling are left as whatever blocks the surrounding
+    world already has there; the extra small caves are NaturalCavern rooms.
+    """
     _name = 'naturalcavernlarge'
     _walls = materials._natural
     _floor = materials._natural
@@ -3407,6 +3542,10 @@ class NaturalCavernLarge(SandstoneCavernLarge):
 
 
 class Diamond(Blank):
+    """An eight-sided room filling one tile, with narrow halls on all four sides.
+
+    Can be the entrance room or hold stairs.
+    """
     _name = 'diamond'
     _is_entrance = True
     _is_stairwell = True
@@ -3477,6 +3616,11 @@ class Diamond(Blank):
 
 
 class Alcove(Diamond):
+    """A one-tile room with one tapered end leading to a narrow hall.
+
+    The other three sides take wide halls, and the room is turned to face a
+    random direction. Can be the entrance room or hold stairs.
+    """
     _name = 'alcove'
     _is_entrance = True
     _is_stairwell = True
@@ -3546,6 +3690,10 @@ class Alcove(Diamond):
 
 
 class Circular(Basic):
+    """Like Basic, but round.
+
+    Can be the entrance room or hold stairs.
+    """
     _name = 'circular'
     _is_entrance = True
     _is_stairwell = True
@@ -3582,6 +3730,12 @@ class Circular(Basic):
 
 
 class Pit(Blank):
+    """A square room with a hole dropping one or more levels down.
+
+    If the pit stays on one level it becomes a lava pool with stepping stones;
+    deeper pits get wooden bridges and may be disguised as a sand floor that
+    collapses (sand_traps setting). PitMid and PitBottom form the lower levels.
+    """
     _name = 'pit'
     _min_size = Vec(1, 1, 1)
     _max_size = Vec(1, 18, 1)
@@ -3775,6 +3929,10 @@ class Pit(Blank):
 
 
 class CircularPit(Pit):
+    """Like Pit, but round.
+
+    The lower levels use CircularPitMid and CircularPitBottom.
+    """
     _name = 'circularpit'
 
     def setData(self):
@@ -3816,6 +3974,10 @@ class CircularPit(Pit):
 
 
 class PitMid(Blank):
+    """A middle level of a Pit: the open shaft with wooden bridges across it.
+
+    Used by Pit; not meant to be picked from a config.
+    """
     _name = 'pitmid'
 
     def setData(self):
@@ -3900,6 +4062,11 @@ class PitMid(Blank):
 
 
 class CircularPitMid(PitMid):
+    """Like PitMid, but round, for CircularPit.
+
+    Where two neighbouring sides have halls it may add a skeleton spawner on a
+    fenced corner balcony (skeleton_balconies setting). Used by CircularPit.
+    """
     _name = 'circularpitmid'
 
     def setData(self):
@@ -3938,6 +4105,11 @@ class CircularPitMid(PitMid):
 
 
 class PitBottom(Blank):
+    """The bottom level of a Pit.
+
+    Its floor is plain, a lava pool with stepping stones, or a sand floor with
+    cactus spikes. Used by Pit; not meant to be picked from a config.
+    """
     _name = 'pitbottom'
 
     def setData(self):
@@ -4091,6 +4263,10 @@ class PitBottom(Blank):
 
 
 class CircularPitBottom(PitBottom):
+    """Like PitBottom, but round, for CircularPit.
+
+    Used by CircularPit; not meant to be picked from a config.
+    """
     _name = 'circularpitbottom'
 
     def setData(self):
@@ -4126,6 +4302,11 @@ class CircularPitBottom(PitBottom):
 
 
 class Corridor(Blank):
+    """A small space that just joins the halls meeting in its tile.
+
+    Its size follows the halls; with only one hall it is a dead end blocked by
+    a cave-in of rubble and ore.
+    """
     _name = 'corridor'
 
     def setData(self):

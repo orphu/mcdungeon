@@ -23,6 +23,11 @@ dirs = enum('N', 'E', 'S', 'W')
 
 
 class Blank(object):
+    """No trap: the hall is left as it is.
+
+    Also used whenever no other trap fits a hall. Traps are never put in
+    halls that lead to secret rooms.
+    """
     _name = 'blank'
     _min_width = 0
     _max_width = 32
@@ -112,6 +117,13 @@ class Blank(object):
 
 
 class ArrowTrap(Blank):
+    """Pressure plates in the hall fire projectiles out of the walls.
+
+    About half the floor blocks get a stone pressure plate. Stepping on one
+    makes hidden command blocks shoot across the hall from chiseled stone
+    bricks in both walls. The projectile is picked from the projectile traps
+    in the config. Fits halls of any width.
+    """
     _name = 'arrowtrap'
     _min_width = 3
     _min_length = 3
@@ -195,6 +207,12 @@ class ArrowTrap(Blank):
 
 
 class ExplodingArrowTrap(ArrowTrap):
+    """Like ArrowTrap, but the pressure plates set off hidden TNT instead.
+
+    Nothing is fired from the walls; instead about one block in ten of the
+    wiring under the floor is TNT, which explodes when a nearby plate is
+    stepped on.
+    """
     _name = 'explodingarrowtrap'
     _explosions = True
 
@@ -203,6 +221,13 @@ class ExplodingArrowTrap(ArrowTrap):
 
 
 class LavaTrap(Blank):
+    """A stretch of floor that pulls away to drop the player into lava.
+
+    A pressure plate at each end of the trap triggers sticky pistons hidden
+    in the walls, which pull the floor blocks aside over a lava pit; the
+    floor closes again afterwards. Only fits Single and Double halls at
+    least 9 blocks long.
+    """
     _name = 'lavatrap'
     _min_width = 3
     _max_width = 4
@@ -305,6 +330,13 @@ class LavaTrap(Blank):
 
 
 class Portcullis(Blank):
+    """A gate across the hall that opens briefly with a button.
+
+    The gate is a row of oak fence, nether brick fence, iron bars or
+    cobblestone wall from floor to ceiling. Wooden buttons on the walls on
+    either side lift it with a piston sound, and it drops shut again
+    shortly after. Only fits halls at least three blocks wide and 7 long.
+    """
     _name = 'portcullis'
     _min_width = 5
     _min_length = 7

@@ -1,5 +1,6 @@
-# Lint and run the tests that don't need a Minecraft server (those skip
-# without one: see tools/README.md).
+# Lint, check docs/ is up to date (tools/gen_docs.py), and run the tests
+# that don't need a Minecraft server (those skip without one: see
+# tools/README.md).
 name: tests
 
 on:
@@ -23,4 +24,6 @@ jobs:
           check-latest: true
       - run: python -m pip install -e '.[dev]'
       - run: ruff check .
+      - name: Check the generated pages in docs/ are up to date
+        run: python tools/gen_docs.py --check
       - run: python -m pytest -q

@@ -9,6 +9,11 @@ from random import *
 
 
 class Blank(object):
+    """No hall: the rooms on this side are not connected.
+
+    Used internally for sides with no passage; it is not listed in the
+    default config.
+    """
     _name = 'blank'
     size = 0
 
@@ -22,6 +27,10 @@ class Blank(object):
 
 
 class Single(Blank):
+    """A hall one block wide, with walls, floor and ceiling.
+
+    The end of the hall can get a single door and torches.
+    """
     _name = 'single'
     size = 3
 
@@ -30,6 +39,10 @@ class Single(Blank):
 
 
 class Double(Blank):
+    """A hall two blocks wide, with walls, floor and ceiling.
+
+    The end of the hall can get a double door and torches.
+    """
     _name = 'double'
     size = 4
 
@@ -38,6 +51,10 @@ class Double(Blank):
 
 
 class Triple(Blank):
+    """A hall three blocks wide, with walls, floor and ceiling.
+
+    Too wide for a door; the end of the hall can get torches.
+    """
     _name = 'triple'
     size = 5
 
@@ -46,6 +63,10 @@ class Triple(Blank):
 
 
 class Four(Blank):
+    """A hall four blocks wide, with walls, floor and ceiling.
+
+    Too wide for a door; the end of the hall can get torches.
+    """
     _name = 'four'
     size = 6
 
@@ -54,6 +75,10 @@ class Four(Blank):
 
 
 class Ten(Blank):
+    """A wide hall, ten blocks across, with walls, floor and ceiling.
+
+    Too wide for a door; the end of the hall can get torches.
+    """
     _name = 'ten'
     size = 12
 

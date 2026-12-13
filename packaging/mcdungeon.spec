@@ -45,6 +45,7 @@ for name in ('README.md', 'LICENSE', 'CHANGELOG'):
     shutil.copy2(os.path.join(ROOT, name), dest)
 shutil.copytree(os.path.join(ROOT, 'example_configs'), os.path.join(dest, 'example_configs'),
                 ignore=shutil.ignore_patterns('__pycache__'))
+shutil.copytree(os.path.join(ROOT, 'docs'), os.path.join(dest, 'docs'))
 os.makedirs(os.path.join(dest, 'configs'), exist_ok=True)
 shutil.copy2(os.path.join(SPECPATH, 'configs-README'), os.path.join(dest, 'configs', 'README'))
 if sys.platform == 'win32':

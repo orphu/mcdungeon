@@ -37,6 +37,9 @@ _swamp_jungle_biomes = game.biomes('swamp, mangrove_swamp, #is_jungle')
 
 
 class Blank(object):
+    """Nothing is built: the surface over this room is left as it is.
+
+    Also the internal base that every other ruin and entrance builds on."""
     _name = 'blank'
     _dnamesA = (
         ('', 10),
@@ -178,6 +181,12 @@ class Blank(object):
 
 
 class EvilRunestones(Blank):
+    """A blighted patch of netherrack and soul sand ringed by obsidian stones.
+
+    Netherrack (sometimes burning) and soul sand creep out across the 16x16
+    area, and obsidian arches stand along its edges; their height scales
+    with the tower setting. The stairwell opens in the middle and a supply
+    chest sits near one corner."""
     _name = 'evilrunestones'
     _dnamesB = (
         ('{A}Gates', 2),
@@ -281,6 +290,12 @@ class EvilRunestones(Blank):
 
 
 class StepPyramid(Blank):
+    """A huge stepped pyramid, 4x4 chunks wide and about 30 blocks high.
+
+    Stairs climb all four faces to doorways into the hollow interior, which
+    hides a chest or spawner or two; a supply chest waits at the summit.
+    Glass-capped sandstone in deserts, red sandstone in badlands, ice in
+    snowy biomes, a Maya-style temple in swamps and jungles."""
     _name = 'steppyramid'
     _dnamesB = (
         ('{A}Catacombs', 3),
@@ -811,6 +826,12 @@ class StepPyramid(Blank):
 
 
 class RoundTowerEntrance(Blank):
+    """A round stone tower over the entrance, with battlements at two levels.
+
+    A 14-block drum with arched doorways rises one floor to a battlemented
+    roof holding the supply chest; a narrower tower climbs to a second ring
+    of battlements, as tall as the tower setting makes it. Mossy stone
+    brick, or sandstone, ice, terracotta or cobblestone by biome."""
     _name = 'roundtowerentrance'
     _ruin = False
     _mat = materials.meta_mossystonebrick
@@ -1027,6 +1048,12 @@ class RoundTowerEntrance(Blank):
 
 
 class SquareTowerEntrance(Blank):
+    """A square stone tower over the entrance, with battlements at two levels.
+
+    A thick-walled base rises one floor to a 10x10 battlemented platform
+    holding the supply chest; a narrower tower climbs to a second
+    battlemented top, as tall as the tower setting makes it. Materials
+    follow the biome as for RoundTowerEntrance."""
     _name = 'squaretowerentrance'
     _ruin = False
     _mat = materials.meta_mossystonebrick
@@ -1270,11 +1297,15 @@ class SquareTowerEntrance(Blank):
 
 # Square tower variants
 class RuinedSquareTowerEntrance(SquareTowerEntrance):
+    """Like SquareTowerEntrance, but the top of the tower has crumbled away.
+
+    No crumbling happens if ruin_ruins is off."""
     _name = 'ruinedsquaretowerentrance'
     _ruin = True
 
 
 class SquareTowerEntranceStoneBrick(SquareTowerEntrance):
+    """Like SquareTowerEntrance, but always mossy stone brick."""
     _name = 'squaretowerentrancestonebrick'
     _ruin = False
     _mat = materials.meta_mossystonebrick
@@ -1283,6 +1314,7 @@ class SquareTowerEntranceStoneBrick(SquareTowerEntrance):
 
 
 class RuinedSquareTowerEntranceStoneBrick(SquareTowerEntrance):
+    """Like RuinedSquareTowerEntrance, but always mossy stone brick."""
     _name = 'ruinedsquaretowerentrancestonebrick'
     _ruin = True
     _mat = materials.meta_mossystonebrick
@@ -1291,6 +1323,7 @@ class RuinedSquareTowerEntranceStoneBrick(SquareTowerEntrance):
 
 
 class SquareTowerEntranceCobble(SquareTowerEntrance):
+    """Like SquareTowerEntrance, but always mossy cobblestone."""
     _name = 'squaretowerentrancecobble'
     _ruin = False
     _mat = materials.meta_mossycobble
@@ -1299,6 +1332,7 @@ class SquareTowerEntranceCobble(SquareTowerEntrance):
 
 
 class RuinedSquareTowerEntranceCobble(SquareTowerEntrance):
+    """Like RuinedSquareTowerEntrance, but always mossy cobblestone."""
     _name = 'ruinedsquaretowerentrancecobble'
     _ruin = True
     _mat = materials.meta_mossycobble
@@ -1308,11 +1342,15 @@ class RuinedSquareTowerEntranceCobble(SquareTowerEntrance):
 
 # Round tower variants
 class RuinedRoundTowerEntrance(RoundTowerEntrance):
+    """Like RoundTowerEntrance, but the top of the tower has crumbled away.
+
+    No crumbling happens if ruin_ruins is off."""
     _name = 'ruinedroundtowerentrance'
     _ruin = True
 
 
 class RoundTowerEntranceCobble(RoundTowerEntrance):
+    """Like RoundTowerEntrance, but always mossy cobblestone."""
     _name = 'roundtowerentrancecobble'
     _ruin = False
     _mat = materials.meta_mossycobble
@@ -1321,6 +1359,7 @@ class RoundTowerEntranceCobble(RoundTowerEntrance):
 
 
 class RuinedRoundTowerEntranceCobble(RoundTowerEntrance):
+    """Like RuinedRoundTowerEntrance, but always mossy cobblestone."""
     _name = 'ruinedroundtowerentrancecobble'
     _ruin = True
     _mat = materials.meta_mossycobble
@@ -1329,6 +1368,7 @@ class RuinedRoundTowerEntranceCobble(RoundTowerEntrance):
 
 
 class RoundTowerEntranceStoneBrick(RoundTowerEntrance):
+    """Like RoundTowerEntrance, but always mossy stone brick."""
     _name = 'roundtowerentrancestonebrick'
     _ruin = False
     _mat = materials.meta_mossystonebrick
@@ -1337,6 +1377,7 @@ class RoundTowerEntranceStoneBrick(RoundTowerEntrance):
 
 
 class RuinedRoundTowerEntranceStoneBrick(RoundTowerEntrance):
+    """Like RuinedRoundTowerEntrance, but always mossy stone brick."""
     _name = 'ruinedroundtowerentrancestonebrick'
     _ruin = True
     _mat = materials.meta_mossystonebrick
@@ -1345,6 +1386,13 @@ class RuinedRoundTowerEntranceStoneBrick(RoundTowerEntrance):
 
 
 class RuinedFane(Blank):
+    """A ruined Gothic church, 2x3 chunks, built over the entrance.
+
+    A tall nave with pews and a raised altar, flanked by low wings and four
+    buttressed corner towers about 30 blocks high that may be crumbled. A
+    double supply chest sits on the altar, sometimes with a cleric villager
+    nearby. Sandstone, ice and snow, or terracotta in desert, snowy and
+    badlands biomes."""
     _name = 'ruinedfane'
     _dnamesB = (
         ('{A}Catacombs', 3),
@@ -1806,6 +1854,12 @@ class RuinedFane(Blank):
 
 
 class Barrow(Blank):
+    """A grassy burial mound, 2x2 chunks, ringed by standing stones.
+
+    A vine-hung shaft leads into the hollow mound, lined with stone-brick
+    burial niches holding name signs and armour-stand corpses in leather
+    armour. A supply chest sits on top. Sandstone, terracotta, or snow and
+    quartz in desert, badlands and snowy biomes."""
     _name = 'barrow'
     _earth = materials.get('minecraft:dirt')
     _grass = materials.get('minecraft:grass_block')
@@ -2277,6 +2331,11 @@ class Barrow(Blank):
 
 
 class Oasis(Blank):
+    """A desert oasis, 3x3 chunks: an irregular pond ringed by grassy banks.
+
+    Sugar cane, ferns and dead bushes grow at the water's edge, palm trees
+    (some with a parrot) stand further back, and a small terracotta
+    pavilion covers the stairwell. A supply chest is left on the bank."""
     _name = 'oasis'
     _dnamesB = (
         ('Oasis', 1),
@@ -2466,6 +2525,12 @@ class Oasis(Blank):
 # Other ruins
 
 class CircularTower(Blank):
+    """The broken shell of a round stone tower, 7 to 15 blocks across.
+
+    A hollow ring of wall about 9 blocks high at a random spot in the
+    chunk, crumbled from the top. Mossy stone brick, or sandstone,
+    terracotta, packed ice or mossy cobblestone in desert, badlands, snowy
+    and swamp/jungle biomes."""
     _name = 'circulartower'
 
     def setData(self):
@@ -2506,6 +2571,7 @@ class CircularTower(Blank):
 
 
 class SquareTower(CircularTower):
+    """Like CircularTower, but with square walls."""
     _name = 'squaretower'
 
     def setData(self):
@@ -2513,6 +2579,12 @@ class SquareTower(CircularTower):
 
 
 class Arches(Blank):
+    """Four stone archways in a 2x2 grid, filling one chunk.
+
+    Columns about 12 blocks tall carry stepped arches topped with slabs,
+    and about half the arches are crumbled. Mossy stone brick, or
+    sandstone, packed ice or terracotta in desert, snowy and badlands
+    biomes."""
     _name = 'arches'
 
     def render(self):
@@ -2612,6 +2684,12 @@ class Arches(Blank):
 
 
 class HouseFrame(Blank):
+    """The stone shell of a small house: a floor, a gable end and a side wall.
+
+    The floor is 8x8. The gable has two tall windows or one big arch, a
+    lone post marks the far corner, and now and then a couple of flower
+    pots are left behind. About half are crumbled further. Materials follow
+    the biome as for CircularTower."""
     _name = 'houseframe'
 
     def render(self):
@@ -2722,10 +2800,12 @@ class HouseFrame(Blank):
 
 
 class MazeEntrance(Blank):
+    """A stone labyrinth around the entrance, usually 3x3 chunks.
 
-    '''
-    Maze-like entrance to a dungeon.
-    '''
+    One chunk instead when the entrance is at the dungeon's edge. Walls
+    rise towards an open courtyard in the middle holding the stairwell and
+    a supply chest, with a way in on each side. Stone brick, or sandstone,
+    ice or terracotta in desert, snowy and badlands biomes."""
     _name = 'mazeentrance'
     _biome = True
     _mats = {
