@@ -114,7 +114,7 @@ python3 mcdungeon.py add Dungeon 5 4 3 --term 1
 # Add five dungeons, from 4x4x5 to 6x6x8 rooms, and save them.
 python3 mcdungeon.py add Dungeon 4-6 4-6 5-8 -n 5 --write
 
-# List the dungeons in a world named `Dungeon`
+# List the dungeons in a world named "Dungeon"
 python3 mcdungeon.py list Dungeon
 
 # Add a 8x4x5 dungeon and create an html map
