@@ -1,0 +1,70 @@
+# Publishes docs/ to the GitHub wiki: the wiki becomes an exact copy of
+# docs/ (tools/gen_docs.py --wiki), so pages are edited in docs/, never in
+# the wiki. Runs when docs/ changes on master, or by hand (Actions, wiki,
+# Run workflow), publishing the docs/ of the branch, tag or commit given
+# (master by default), e.g. to preview experimental's docs; the next push
+# to master's docs/ puts master's back.
+#
+# This file has to be on master for either to work. Run by hand, it runs
+# master's copy of this file whatever branch it publishes, so the branch
+# needn't have it.
+name: wiki
+
+on:
+  push:
+    branches: [master]
+    paths: ['docs/**']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit whose docs/ to publish
+        default: master
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # On a push, the commit pushed.
+          ref: ${{ inputs.ref || github.sha }}
+          path: src
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Check docs/ is up to date
+        working-directory: src
+        run: |
+          python -m pip install -e .
+          python tools/gen_docs.py --check
+      - name: Check out the wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+      - name: Copy docs/ into the wiki
+        run: python src/tools/gen_docs.py --wiki wiki
+      - name: Push
+        working-directory: wiki
+        env:
+          REF: ${{ inputs.ref || github.ref_name }}
+        run: |
+          sha=$(git -C ../src rev-parse --short HEAD)
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is already up to date."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "docs/ from ${REF} at ${sha}"
+          git push
+          git log --stat -1
