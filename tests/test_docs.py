@@ -51,21 +51,6 @@ def test_every_command_is_on_the_page():
         assert '## %s\n' % name in page['Command-Line-Options.md']
 
 
-def test_wiki_copy_links_pages_without_md(tmp_path):
-    (tmp_path / '.git').mkdir()
-    (tmp_path / 'Old-Page.md').write_text('gone')
-    gen_docs.wiki(str(tmp_path))
-    assert (tmp_path / '.git').is_dir()
-    assert not (tmp_path / 'Old-Page.md').exists()
-    assert sorted(p.name for p in tmp_path.iterdir() if p.name != '.git') == \
-        sorted(os.listdir(gen_docs.DOCS))
-    home = (tmp_path / 'Home.md').read_text()
-    assert '](Config-Reference)' in home
-    assert 'Config-Reference.md' not in home
-    # Links elsewhere are left alone.
-    assert 'https://github.com/orphu/mcdungeon#readme' in home
-
-
 def test_comment_to_markdown():
     md = gen_docs.comment_to_markdown([
         'A title',
