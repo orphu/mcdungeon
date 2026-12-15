@@ -2,7 +2,7 @@
 
 # Config reference
 
-Every section and option of `default.cfg`, the config MCDungeon uses unless given another with `--config`, with its default value. The descriptions are the comments in `default.cfg`. A config file of your own has to have all the sections; start from a copy of `default.cfg`.
+Every section and option of `default.cfg`, the config MCDungeon uses unless given another with `--config`. Each option is shown as it is in `default.cfg`, with its default value (`loops: 5`). The descriptions are the comments in `default.cfg`. A config file of your own has to have all the sections; start from a copy of `default.cfg`.
 
 Remember that Minecraft measures coordinates like this:
 
@@ -13,36 +13,62 @@ Y = Down-Up (-64=bottom of the world, 319=limit of the sky)
 Z = East-West (positive Z is West)
 ```
 
-### `[dungeon]`
+## `[dungeon]`
 
-#### `loops`
+| Option | Default | Description |
+|---|---|---|
+| [`loops`](#loops-5) | `5` | This is the percentage of loops in the dungeon. |
+| [`min_dist`](#min_dist-0) | `0` | Minimum distance (in chunks) from the spawn chunk for the automatic placement algorithm. |
+| [`max_dist`](#max_dist-19) | `19` | Maximum distance (in chunks) from the spawn chunk. |
+| [`maximize_distance`](#maximize_distance-true) | `True` | This will attempt to place multiple dungeons as far away from each other as possible given the min/max values above. |
+| [`offset`](#offset-force_bury-false)<br>[`force_bury`](#offset-force_bury-false) | *empty*<br>`False` | World coordinates of the NW corner of the most NW room (x,y,z) |
+| [`tower`](#tower-20) | `2.0` | Tower height factor. |
+| [`ruin_ruins`](#ruin_ruins-true) | `True` | Setting this to False will turn off any attempt to ruin towers and surface buildings. |
+| [`doors`](#doors-25) | `25` | Percentage of doors to be placed. 0=none, 100=all |
+| [`torches_top`](#torches_top-80-torches_bottom-10)<br>[`torches_bottom`](#torches_top-80-torches_bottom-10) | `80`<br>`10` | Percentage of torches to be placed on a level. |
+| [`torches_position`](#torches_position-3) | `3` | Position of torches on the walls. 1=low, 2=middle, 3=high |
+| [`chests`](#chests-05) | `0.5` | This is the density of chests per 10 rooms per level, rounded up. |
+| [`double_treasure`](#double_treasure-false) | `False` | When set to True, places two max tier chests in treasure rooms, instead of one. |
+| [`enchant_system`](#enchant_system-tablebook) | `table+book` | The enchant system decides which kind of enchantments can appear on which kind of items. |
+| [`spawners`](#spawners-10) | `1.0` | Density of random monster spawners placed per level. |
+| [`hidden_spawners`](#hidden_spawners-false) | `false` | Hide spawners behind walls. |
+| [`fill_caves`](#fill_caves-false) | `false` | Fill caves will fill in caves under and around the dungeon in an attempt to concentrate random monster spawns inside the dungeon. |
+| [`exit_portal`](#exit_portal-true) | `true` | Exit portal. |
+| [`structures`](#structures) | [*long, see below*](#structures) | Player structure detection |
+| [`river_biomes`](#river_biomes-is_river-ocean_biomes-is_ocean)<br>[`ocean_biomes`](#river_biomes-is_river-ocean_biomes-is_ocean) | `#is_river`<br>`#is_ocean` | Restricted biomes |
+| [`use_incomplete_chunks`](#use_incomplete_chunks-false) | `False` | Force use of incomplete chunks |
+| [`secret_rooms`](#secret_rooms-75) | `75` | Secret rooms. |
+| [`maps`](#maps-80) | `80` | Maps. |
+| [`mapstore`](#mapstore) | *empty* | mapstore will provide an alternate world in which to store your dungeon maps. |
+| **Materials** |  |  |
+| [`wall`](#wall-meta_stonedungeon) | `meta_stonedungeon` | Material to use for the walls |
+| [`secret_door`](#secret_door-meta_stonedungeon) | `meta_stonedungeon` | Material to use for the secret doors |
+| [`ceiling`](#ceiling-meta_mossycobble) | `meta_mossycobble` | Material to use for the ceiling |
+| [`floor`](#floor-minecraftstone) | `minecraft:stone` | Material to use for the default floor |
+| [`subfloor`](#subfloor-minecraftbedrock) | `minecraft:bedrock` | Material to use for the default subfloor |
+| **Trap settings** |  |  |
+| [`chest_traps`](#chest_traps-3) | `3` | Percent chance chest will be trapped. |
+| [`skeleton_balconies`](#skeleton_balconies-65) | `65` | Skeleton balconies. |
+| [`sand_traps`](#sand_traps-60) | `60` | This is the chance certain pit rooms will be rigged with falling sand traps. |
+| [`silverfish`](#silverfish-35) | `35` | Silverfish. |
 
-Default: `5`
+### `loops: 5`
 
 This is the percentage of loops in the dungeon. At 0%, each level of the dungeon will be nearly linear, with a few branches, but never any loops. At 100% you will basically get a grid with every room connected all of its neighbors. For best results, keep this &lt; 30%. Note that certain room types (rooms larger than 1 tile) will also affect the number of possible loops in a level.
 
-#### `min_dist`
-
-Default: `0`
+### `min_dist: 0`
 
 Minimum distance (in chunks) from the spawn chunk for the automatic placement algorithm.
 
-#### `max_dist`
-
-Default: `19`
+### `max_dist: 19`
 
 Maximum distance (in chunks) from the spawn chunk. The actual max distance will be the minimum of this value or the edge of the world.
 
-#### `maximize_distance`
-
-Default: `True`
+### `maximize_distance: True`
 
 This will attempt to place multiple dungeons as far away from each other as possible given the min/max values above. Setting this to False will ignore distances between dungeons when selecting a location, and give a higher probability of two dungeons appearing right next to each other.
 
-#### `offset`, `force_bury`
-
-- `offset`: empty
-- `force_bury`: `False`
+### `offset:`, `force_bury: False`
 
 **World coordinates of the NW corner of the most NW room (x,y,z)**
 
@@ -58,52 +84,35 @@ Set force_bury to True to have MCDungeon calculate how far down to bury the dung
 Example: offset: (-72,55,158)
 ```
 
-#### `tower`
-
-Default: `2.0`
+### `tower: 2.0`
 
 Tower height factor. Some entry towers will be scaled by this amount. This should be a positive number. 1.0 = the height of a single floor. Make the tower taller so it's easier to find.
 
-#### `ruin_ruins`
-
-Default: `True`
+### `ruin_ruins: True`
 
 Setting this to False will turn off any attempt to ruin towers and surface buildings. Useful if you want to run a tool like Commander Keen's Teeth of Time tool. http://www.minecraftforum.net/topic/269176-
 
-#### `doors`
-
-Default: `25`
+### `doors: 25`
 
 Percentage of doors to be placed. 0=none, 100=all
 
-#### `torches_top`, `torches_bottom`
-
-- `torches_top`: `80`
-- `torches_bottom`: `10`
+### `torches_top: 80`, `torches_bottom: 10`
 
 Percentage of torches to be placed on a level. The frequency of torches will be scaled between these two values from the top of the dungeon to the bottom.
 
-#### `torches_position`
-
-Default: `3`
+### `torches_position: 3`
 
 Position of torches on the walls. 1=low, 2=middle, 3=high
 
-#### `chests`
-
-Default: `0.5`
+### `chests: 0.5`
 
 This is the density of chests per 10 rooms per level, rounded up. For example, a value of 2 will place five chests per level in a 5x5 dungeon. (25 rooms, 2 chests per 10 = 5 chests) 1 would place three chests per level in a 5x5 dungeon.
 
-#### `double_treasure`
-
-Default: `False`
+### `double_treasure: False`
 
 When set to True, places two max tier chests in treasure rooms, instead of one. Good for harder dungeons being raided by a group of adventurers.
 
-#### `enchant_system`
-
-Default: `table+book`
+### `enchant_system: table+book`
 
 The enchant system decides which kind of enchantments can appear on which kind of items. (tables/magic_items.txt excluded.) Possible values are:
 
@@ -113,15 +122,11 @@ The enchant system decides which kind of enchantments can appear on which kind o
 - zistonian: As Extended, but weapon enchantments can appear on any item that is not normally enchantable. e.g. Signs. This allows the creation of "Zistonian Battle Sign" type items. WARNING: Because these do not lose durability when you attack, this is considered extremely overpowered.
 - anything: Complete madness: any enchantment can appear on any item. You probably don't want to use this value.
 
-#### `spawners`
-
-Default: `1.0`
+### `spawners: 1.0`
 
 Density of random monster spawners placed per level.
 
-#### `hidden_spawners`
-
-Default: `false`
+### `hidden_spawners: false`
 
 Hide spawners behind walls. This will not affect any extra spawners placed by room features or treasure rooms.
 
@@ -145,23 +150,23 @@ treasure_SpawnMaxDelay: 600
 treasure_SpawnRequiredPlayerRange: 20
 ```
 
-#### `fill_caves`
-
-Default: `false`
+### `fill_caves: false`
 
 Fill caves will fill in caves under and around the dungeon in an attempt to concentrate random monster spawns inside the dungeon. In most cases this will result in many more mobs in the dungeon during the daytime. Caves below the lowest ground are filled, water and lava included, with stone, or deepslate below y 0 as in the rest of the world.
 
-#### `exit_portal`
-
-Default: `true`
+### `exit_portal: true`
 
 Exit portal. Setting this to true will create a teleporter in the treasure room that will teleport a player to the surface. Works in vanilla Minecraft with command blocks.
 
 NOTE: You must have command blocks turned on for this to work!
 
-#### `structures`
+### `structures:`
 
-Default: `minecraft:torch, minecraft:wall_torch, minecraft:glass, minecraft:oak_door, minecraft:redstone_torch, minecraft:redstone_wall_torch, minecraft:glowstone, minecraft:lantern, minecraft:sea_lantern, minecraft:nether_portal, minecraft:powered_rail, minecraft:spruce_door, minecraft:birch_door, minecraft:jungle_door, minecraft:acacia_door, minecraft:dark_oak_door, minecraft:jack_o_lantern, minecraft:farmland`
+Default:
+
+```
+structures: minecraft:torch, minecraft:wall_torch, minecraft:glass, minecraft:oak_door, minecraft:redstone_torch, minecraft:redstone_wall_torch, minecraft:glowstone, minecraft:lantern, minecraft:sea_lantern, minecraft:nether_portal, minecraft:powered_rail, minecraft:spruce_door, minecraft:birch_door, minecraft:jungle_door, minecraft:acacia_door, minecraft:dark_oak_door, minecraft:jack_o_lantern, minecraft:farmland
+```
 
 **Player structure detection**
 
@@ -173,10 +178,7 @@ These are Minecraft block ids. Torches on walls are separate blocks from torches
 
 NOTE: If you change this, you probably want to delete the chunk cache. delete the "mcdungeon_cache" in your world folder if it exists.
 
-#### `river_biomes`, `ocean_biomes`
-
-- `river_biomes`: `#is_river`
-- `ocean_biomes`: `#is_ocean`
+### `river_biomes: #is_river`, `ocean_biomes: #is_ocean`
 
 **Restricted biomes**
 
@@ -186,33 +188,25 @@ Biomes are Minecraft biome names (desert, minecraft:frozen_river) or biome tags 
 
 WARNING: If you change this, you MUST delete the mcdungeon_cache directory in your map folder. Otherwise you will get unexpected results!
 
-#### `use_incomplete_chunks`
-
-Default: `False`
+### `use_incomplete_chunks: False`
 
 **Force use of incomplete chunks**
 
 Change this option to True to force mcdungeon include incomplete chunks in dungeon placement. These chunks are normally excluded because they can cause unexpected results, even crashing MCDungeon. It is included as an option because some map generation methods may not properly mark chunks as complete. Use only as a last resort. If you change this, you probably want to delete the chunk cache. Delete "mcdungeon_cache" in your world folder if it exists.
 
-#### `secret_rooms`
-
-Default: `75`
+### `secret_rooms: 75`
 
 Secret rooms. Secret rooms have quite a few restrictions, so set this high if you want to see them. In general they will only appear in 1x1x1 rooms that have one hallway connected. If you set loops high, you'll get fewer secret rooms because you will have fewer rooms with only one hallway.
 
-#### `maps`
-
-Default: `80`
+### `maps: 80`
 
 Maps. This is the percent chance a map will be generated for a level. The map will be placed in a random chest on an upper level (if one exists)
 
-#### `mapstore`
-
-Default: empty
+### `mapstore:`
 
 mapstore will provide an alternate world in which to store your dungeon maps. If you're playing vanilla, don't worry about this. If you're using Multiverse set this to the name of your primary world. This can also be set on the command line, or in interactive mode.
 
-## Materials
+**Materials**
 
 Set the materials to use for walls, secret doors, ceilings, floors and subfloors here. You can choose any Minecraft block state, such as minecraft:stone_bricks or minecraft:oak_slab[type=top] (properties left out take the block's default values). You can also choose from a variety of "meta materials" that change according to position and depth.
 
@@ -228,83 +222,61 @@ meta_decoratedredsandstone: As above, but using the red sandstone variant.
 
 meta_decoratedprismarine: Prismarine in a grid of prismarine bricks.
 
-### `[dungeon]` (continued)
-
-#### `wall`
-
-Default: `meta_stonedungeon`
+### `wall: meta_stonedungeon`
 
 Material to use for the walls
 
-#### `secret_door`
-
-Default: `meta_stonedungeon`
+### `secret_door: meta_stonedungeon`
 
 Material to use for the secret doors
 
-#### `ceiling`
-
-Default: `meta_mossycobble`
+### `ceiling: meta_mossycobble`
 
 Material to use for the ceiling
 
-#### `floor`
-
-Default: `minecraft:stone`
+### `floor: minecraft:stone`
 
 Material to use for the default floor
 
-#### `subfloor`
-
-Default: `minecraft:bedrock`
+### `subfloor: minecraft:bedrock`
 
 Material to use for the default subfloor
 
-## Trap settings
+**Trap settings**
 
-### `[dungeon]` (continued)
-
-#### `chest_traps`
-
-Default: `3`
+### `chest_traps: 3`
 
 Percent chance chest will be trapped.
 
-#### `skeleton_balconies`
-
-Default: `65`
+### `skeleton_balconies: 65`
 
 Skeleton balconies. Skeleton balconies appear in tall circular pit rooms. This is the percent chance a balcony will appear if the conditions are right. These only appear in pit rooms that are >= 3 deep and have exactly two adjacent halls. If your dungeon is less than FOUR levels, you will not see these.
 
-#### `sand_traps`
-
-Default: `60`
+### `sand_traps: 60`
 
 This is the chance certain pit rooms will be rigged with falling sand traps. There are a number of restrictions on which rooms can contain these, so setting this fairly high will still result in relatively few rooms depending on your config file. To contain a sand trap a pit room must be > 1 level high, and only the top most level in a pit can contain a sand trap.
 
-#### `silverfish`
-
-Default: `35`
+### `silverfish: 35`
 
 Silverfish. This is the percent chance any stone, cobblestone, or stone brick block will be replaced with a silverfish equivalent. You can use this to discourage tunneling through walls and floors (if your walls and floors are mode of stone, cobblestone, or brick)
 
-## Feature Lists
+# Feature lists
 
 The following sections control the probability of a particular feature showing up in the algorithm. Each name is followed by a weight that determines the probability that feature will be chosen relative to the others in the list. These numbers do NOT need to add up to 100. They are only relative to each other. For example, a weight of 40 is twice as likely to be chosen as a weight of 20. These numbers are also not hard, they simply weight the probability of the randomizer. A very low weight may still occasionally be chosen more than a high weight, it's just unlikely. A weight of zero means that feature will never be chosen.
 
-### `[rooms]`
+## `[rooms]`
 
 Room types. Basic room shape.
 
 The types, what each one is, and their weights in `default.cfg`: [Rooms](Rooms.md).
 
-### `[halls]`
+## `[halls]`
 
 Hall types. Halls connect rooms.
 
 The types, what each one is, and their weights in `default.cfg`: [Halls](Halls.md).
 
-### `[hall traps]`
+## `[hall traps]`
 
 **Hall traps**
 
@@ -312,65 +284,49 @@ NOTE: You must have command blocks turned on for traps to work!
 
 The types, what each one is, and their weights in `default.cfg`: [Hall traps](Hall-Traps.md).
 
-### `[floors]`
+## `[floors]`
 
 Floor types. Floors modify the flooring of a room. Blank leaves the floor as the floor block.
 
 The types, what each one is, and their weights in `default.cfg`: [Floors](Floors.md).
 
-### `[features]`
+## `[features]`
 
 Feature types. Features fill or modify a room. Blank is an empty room.
 
 The types, what each one is, and their weights in `default.cfg`: [Features](Features.md).
 
-### `[stairwells]`
+## `[stairwells]`
 
 Stairwells. Stairwells connect floors.
 
 The types, what each one is, and their weights in `default.cfg`: [Stairwells](Stairwells.md).
 
-### `[secret rooms]`
+## `[secret rooms]`
 
 Secret room types. Secret rooms are hidden rooms with awesome stuff.
 
 The types, what each one is, and their weights in `default.cfg`: [Secret rooms](Secret-Rooms.md).
 
-### `[ruins]`
+## `[ruins]`
 
 Ruin types. Ruins are created on the surface. To disable ruins, just make "Blank" 1 and the rest zero.
 
 The types, what each one is, and their weights in `default.cfg`: [Ruins](Ruins.md).
 
-### `[entrances]`
+## `[entrances]`
 
 Entrances. These are placed on the surface over the entrance room. This first block is the deafult set. If no biome specific version exists below, this is the list that is used. Biome specific sets are named [entrances.&lt;biomes>], where &lt;biomes> is a comma-separated list of biome names and #tags, as for river_biomes above. If a biome is in more than one list, the last one wins.
 
 The types, what each one is, and their weights in `default.cfg`: [Entrances](Entrances.md).
 
-### `[entrances.desert]`
-
-Desert
-
-### `[entrances.#is_jungle]`
-
-Jungle
-
-### `[entrances.#is_badlands]`
-
-Mesas
-
-### `[entrances.#is_hill,#is_mountain,grove,savanna_plateau,windswept_savanna]`
-
-"Hills" biomes
-
-### `[treasure rooms]`
+## `[treasure rooms]`
 
 Treasure rooms. A unique room at the bottom of the dungeon, usually containing the top tier treasure.
 
 The types, what each one is, and their weights in `default.cfg`: [Treasure rooms](Treasure-Rooms.md).
 
-### `[mobs.0]`
+## `[mobs.N]`
 
 Mobs for monster spawners.
 
@@ -384,75 +340,9 @@ Also supplied are some custom spawners. See README in the tables/spawners direct
 
 This does not affect what critters will spawn naturally within dark areas of the dungeon.
 
-| Name | Value |
-|---|---|
-| `bat` | `10` |
-| `spider` | `10` |
-| `zombie` | `10` |
+`default.cfg` has 5 tiers: `[mobs.0]` to `[mobs.4]`.
 
-### `[mobs.1]`
-
-| Name | Value |
-|---|---|
-| `skeleton` | `10` |
-| `spider` | `10` |
-| `zombie` | `7` |
-| `vindicator` | `3` |
-| `file_Catling` | `5` |
-
-### `[mobs.2]`
-
-| Name | Value |
-|---|---|
-| `skeleton` | `25` |
-| `spider` | `30` |
-| `zombie` | `25` |
-| `vindicator` | `5` |
-| `Creeper` | `10` |
-| `cave_spider` | `10` |
-| `file_Catling` | `1` |
-
-### `[mobs.3]`
-
-| Name | Value |
-|---|---|
-| `creeper` | `20` |
-| `silverfish` | `1` |
-| `skeleton` | `33` |
-| `spider` | `40` |
-| `cave_spider` | `20` |
-| `magma_cube` | `20` |
-| `wither_skeleton` | `10` |
-| `file_Zombie_Strong` | `10` |
-| `file_Zombie_Fast` | `10` |
-| `zombie_villager` | `10` |
-| `file_Chargedcreeper` | `1` |
-| `zombie` | `33` |
-| `vindicator` | `7` |
-| `file_Skeleton_Armored_Axe_Iron` | `10` |
-| `file_Skeleton_Armored_Sword_Iron` | `10` |
-| `file_Skeleton_Armored_Sword_Leather` | `10` |
-| `file_Skeleton_Tipped_Arrows` | `10` |
-
-### `[mobs.4]`
-
-| Name | Value |
-|---|---|
-| `file_Zombie_Strong` | `10` |
-| `file_Zombie_Fast` | `10` |
-| `wither_skeleton` | `10` |
-| `file_CustomKnight` | `10` |
-| `file_Chargedcreeper` | `1` |
-| `file_Angrypig` | `10` |
-| `skeleton` | `10` |
-| `blaze` | `10` |
-| `silverfish` | `10` |
-| `file_Skeleton_Armored_Axe_Iron` | `10` |
-| `file_Skeleton_Armored_Sword_Iron` | `10` |
-| `file_Skeleton_Armored_Sword_Leather` | `10` |
-| `file_Skeleton_Tipped_Arrows` | `10` |
-
-### `[projectile traps]`
+## `[projectile traps]`
 
 **Ammo for projectile traps. (Used for Arrow hall traps)**
 
@@ -485,7 +375,7 @@ Entity Name = A projectile entity, such as arrow, spectral_arrow, fireball,
 | `Lingering Potion of Harming` | `lingering_potion,5,Item:{id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:harming"}}}` |
 | `Lingering Potion of Harming II` | `lingering_potion,1,Item:{id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:strong_harming"}}}` |
 
-### `[chest_traps]`
+## `[chest_traps]`
 
 **Ammo for chest traps**
 
@@ -506,7 +396,7 @@ Items are named as in the loot tables below.
 | `Splash Extended Potion of Slowness` | `1,1` |
 | `Splash Potion of Harming II` | `1,1` |
 
-## Loot Tables
+# Loot tables
 
 There are an arbitrary number of loot "tiers". Tier zero is used for any chests located above the ceiling of the topmost dungeon level. (like the tower) The highest numbered tier is used for a single chest located at the bottom of the dungeon. All other chests are picked from tier 1 to (n-1) depending on the level depth.
 
@@ -556,266 +446,42 @@ minecraft:stone_pickaxe: 20,1,level*3.5
 Fortune Cookie: 10,1
 ```
 
-### `[tier0]`
+`default.cfg` has 5 tiers: `[tier0]` to `[tier4]`.
 
-| Name | Value |
-|---|---|
-| `minecraft:torch` | `100,5-20,0` |
-| `minecraft:arrow` | `100,5-30,0` |
-| `minecraft:compass` | `25,1-1,0` |
-| `minecraft:bowl` | `90,1-2,0` |
-| `minecraft:wheat` | `20,3-9,0` |
-| `minecraft:brown_mushroom` | `50,1-3,0` |
-| `minecraft:red_mushroom` | `50,1-3,0` |
-| `minecraft:bread` | `100,1-3,0` |
-| `minecraft:bow` | `35,1,0` |
-| `minecraft:stone_sword` | `90,1-2,0` |
-| `minecraft:stone_shovel` | `50,1,0` |
-| `minecraft:stone_pickaxe` | `80,1,0` |
-| `minecraft:stone_axe` | `50,1,0` |
-| `minecraft:leather_helmet` | `50,1-2,0` |
-| `minecraft:leather_chestplate` | `50,1-2,0` |
-| `minecraft:leather_leggings` | `50,1-2,0` |
-| `minecraft:leather_boots` | `50,1-2,0` |
-| `minecraft:bow,minecraft:wooden_sword,minecraft:stone_sword,minecraft:wooden_axe,minecraft:stone_axe,minecraft:wooden_pickaxe,minecraft:stone_pickaxe` | `20,1,1-5` |
-| `minecraft:leather_helmet,minecraft:leather_chestplate,minecraft:leather_leggings,minecraft:leather_boots` | `20,1,1-5` |
+# Treasure hunts
 
-### `[tier1]`
+## `[treasure hunt]`
 
-| Name | Value |
-|---|---|
-| `minecraft:torch` | `100,5-20,0` |
-| `minecraft:arrow` | `100,5-30,0` |
-| `minecraft:compass` | `20,1-1,0` |
-| `minecraft:wheat` | `50,3-9,0` |
-| `minecraft:brown_mushroom` | `50,1-3,0` |
-| `minecraft:red_mushroom` | `50,1-3,0` |
-| `minecraft:cooked_cod` | `20,1-2,0` |
-| `minecraft:bow` | `10,1-1,0` |
-| `minecraft:bread` | `25,1-1,0` |
-| `minecraft:apple` | `25,1-2,0` |
-| `minecraft:pumpkin_pie` | `10,1-1,0` |
-| `minecraft:stone_sword` | `50,1-1,0` |
-| `minecraft:stone_shovel` | `50,1-1,0` |
-| `minecraft:stone_pickaxe` | `50,1-1,0` |
-| `minecraft:stone_axe` | `50,1-1,0` |
-| `minecraft:leather_helmet` | `50,1-1,0` |
-| `minecraft:leather_chestplate` | `50,1-1,0` |
-| `minecraft:leather_leggings` | `50,1-1,0` |
-| `minecraft:leather_boots` | `50,1-1,0` |
-| `minecraft:experience_bottle` | `10,1-5,0` |
-| `minecraft:iron_nugget` | `20,1-4,0` |
+| Option | Default | Description |
+|---|---|---|
+| [`locked`](#locked-false) | `False` | lock the final chest? |
+| [`bonus`](#bonus-10) | `10` | percent chance of bonus chests |
+| [`intermediate`](#intermediate-10) | `10` | add intermediate hidden chests - percentage chance |
+| [`spawners`](#spawners-true) | `True` | Have mobs at the waypoints to defend treasure |
 
-### `[tier2]`
-
-| Name | Value |
-|---|---|
-| `minecraft:torch` | `100,15-40,0` |
-| `minecraft:arrow` | `100,15-40,0` |
-| `minecraft:wheat` | `50,3-9,0` |
-| `minecraft:brown_mushroom` | `50,1-3,0` |
-| `minecraft:red_mushroom` | `50,1-3,0` |
-| `minecraft:cooked_cod` | `20,1-2,0` |
-| `minecraft:apple` | `25,1-1,0` |
-| `minecraft:pumpkin_pie` | `10,1-1,0` |
-| `minecraft:string` | `30,1-10,0` |
-| `minecraft:feather` | `30,1-10,0` |
-| `minecraft:gunpowder` | `20,1-10,0` |
-| `minecraft:fishing_rod` | `20,1-1,0` |
-| `minecraft:bow` | `10,1-1,0` |
-| `minecraft:iron_ingot` | `30,1-10,0` |
-| `minecraft:flint` | `30,1-10,0` |
-| `minecraft:red_dye` | `10,1-5,0` |
-| `minecraft:green_dye` | `10,1-5,0` |
-| `minecraft:pink_dye` | `10,1-5,0` |
-| `minecraft:lime_dye` | `10,1-5,0` |
-| `minecraft:yellow_dye` | `10,1-5,0` |
-| `minecraft:bone_meal` | `10,1-5,0` |
-| `minecraft:chainmail_helmet` | `30,1-1,0` |
-| `minecraft:chainmail_chestplate` | `30,1-1,0` |
-| `minecraft:chainmail_leggings` | `30,1-1,0` |
-| `minecraft:chainmail_boots` | `30,1-1,0` |
-| `minecraft:experience_bottle` | `20,1-5,0` |
-| `minecraft:emerald` | `10,1-5,0` |
-
-### `[tier3]`
-
-| Name | Value |
-|---|---|
-| `minecraft:torch` | `100,15-40,0` |
-| `minecraft:arrow` | `100,15-40,0` |
-| `minecraft:wheat` | `50,3-9,0` |
-| `minecraft:brown_mushroom` | `50,1-3,0` |
-| `minecraft:red_mushroom` | `50,1-3,0` |
-| `minecraft:cooked_cod` | `20,1-2,0` |
-| `minecraft:apple` | `25,1-1,0` |
-| `minecraft:pumpkin_pie` | `10,1-1,0` |
-| `minecraft:beetroot` | `10,1-4,0` |
-| `minecraft:golden_apple` | `5,1-1,0` |
-| `minecraft:string` | `30,1-10,0` |
-| `minecraft:feather` | `30,1-10,0` |
-| `minecraft:pumpkin_seeds` | `15,1-1,0` |
-| `minecraft:melon_seeds` | `15,1-1,0` |
-| `minecraft:carrot` | `10,1-2,0` |
-| `minecraft:potato` | `10,1-2,0` |
-| `minecraft:gunpowder` | `20,1-10,0` |
-| `minecraft:bow` | `10,1-1,0` |
-| `minecraft:fishing_rod` | `20,1-1,0` |
-| `minecraft:iron_ingot` | `30,1-10,0` |
-| `minecraft:flint` | `30,1-10,0` |
-| `minecraft:ink_sac` | `10,1-5,0` |
-| `minecraft:red_dye` | `10,1-5,0` |
-| `minecraft:green_dye` | `10,1-5,0` |
-| `minecraft:light_gray_dye` | `10,1-5,0` |
-| `minecraft:gray_dye` | `10,1-5,0` |
-| `minecraft:pink_dye` | `10,1-5,0` |
-| `minecraft:lime_dye` | `10,1-5,0` |
-| `minecraft:yellow_dye` | `10,1-5,0` |
-| `minecraft:magenta_dye` | `10,1-5,0` |
-| `minecraft:orange_dye` | `10,1-5,0` |
-| `minecraft:bone_meal` | `10,1-5,0` |
-| `minecraft:iron_sword` | `10,1-1,0` |
-| `minecraft:iron_shovel` | `10,1-1,0` |
-| `minecraft:iron_pickaxe` | `10,1-1,0` |
-| `minecraft:iron_axe` | `10,1-1,0` |
-| `minecraft:iron_helmet` | `10,1-1,0` |
-| `minecraft:iron_chestplate` | `10,1-1,0` |
-| `minecraft:iron_leggings` | `10,1-1,0` |
-| `minecraft:iron_boots` | `10,1-1,0` |
-| `minecraft:experience_bottle` | `25,1-5,0` |
-| `minecraft:emerald` | `20,1-5,0` |
-| `minecraft:prismarine_shard` | `20,5-10,0` |
-| `Potion of Haste,Potion of Dullness,Potion of Resistance,Potion of Blindness,Potion of Hunger,Potion of Decay,Potion of Boosting,Potion of Absorption,Potion of Satiation,Potion of Glowing,Potion of Levitation,Potion of Bad Luck,Potion of Night Vision,Potion of Invisibility,Potion of Leaping,Potion of Fire Resistance,Potion of Swiftness,Potion of Slowness,Potion of Water Breathing,Potion of Healing,Potion of Harming,Potion of Poison,Potion of Regeneration,Potion of Strength,Potion of Weakness,Potion of Luck` | `10, 1,0` |
-| `Potion of Dullness arrow,Potion of Blindness arrow,Potion of Hunger arrow,Potion of Decay arrow,Potion of Levitation arrow,Potion of Bad Luck arrow,Potion of Slowness arrow,Potion of Harming arrow,Potion of Poison II arrow,Potion of Weakness arrow` | `5, 1-5, 0` |
-| `minecraft:iron_horse_armor,minecraft:golden_horse_armor` | `10, 1-1,0` |
-| `minecraft:name_tag` | `10, 1-2,0` |
-
-### `[tier4]`
-
-| Name | Value |
-|---|---|
-| `minecraft:music_disc_13,minecraft:music_disc_cat,minecraft:music_disc_blocks,minecraft:music_disc_chirp,minecraft:music_disc_far,minecraft:music_disc_mall,minecraft:music_disc_mellohi,minecraft:music_disc_stal,minecraft:music_disc_strad,minecraft:music_disc_ward,minecraft:music_disc_11,minecraft:music_disc_wait` | `10,1-1,0` |
-| `minecraft:music_disc_cat,minecraft:music_disc_blocks,minecraft:music_disc_chirp,minecraft:music_disc_far,minecraft:music_disc_mall,minecraft:music_disc_mellohi,minecraft:music_disc_stal,minecraft:music_disc_strad,minecraft:music_disc_ward,minecraft:music_disc_11,minecraft:music_disc_wait,minecraft:music_disc_13` | `10,1-1,0` |
-| `minecraft:golden_apple` | `25,1-2,0` |
-| `minecraft:enchanted_golden_apple` | `5,1-1,0` |
-| `minecraft:glistering_melon_slice,minecraft:golden_carrot` | `10,1-5,0` |
-| `minecraft:diamond` | `40,1-10,0` |
-| `minecraft:pumpkin_seeds` | `15,1-1,0` |
-| `minecraft:melon_seeds` | `15,1-1,0` |
-| `minecraft:beetroot_seeds` | `15,1-1,0` |
-| `minecraft:carrot` | `20,1-5,0` |
-| `minecraft:potato` | `20,1-5,0` |
-| `minecraft:gold_ingot` | `40,1-10,0` |
-| `minecraft:iron_ingot` | `40,1-10,0` |
-| `minecraft:brick` | `40,1-20,0` |
-| `minecraft:saddle` | `25,1-1,0` |
-| `minecraft:clock` | `25,1-1,0` |
-| `minecraft:ink_sac` | `10,1-10,0` |
-| `minecraft:red_dye` | `10,1-10,0` |
-| `minecraft:green_dye` | `10,1-10,0` |
-| `minecraft:cocoa_beans` | `10,1-10,0` |
-| `minecraft:lapis_lazuli` | `10,1-10,0` |
-| `minecraft:purple_dye` | `10,1-10,0` |
-| `minecraft:cyan_dye` | `10,1-10,0` |
-| `minecraft:light_gray_dye` | `10,1-10,0` |
-| `minecraft:gray_dye` | `10,1-10,0` |
-| `minecraft:pink_dye` | `10,1-10,0` |
-| `minecraft:lime_dye` | `10,1-10,0` |
-| `minecraft:yellow_dye` | `10,1-10,0` |
-| `minecraft:light_blue_dye` | `10,1-10,0` |
-| `minecraft:magenta_dye` | `10,1-10,0` |
-| `minecraft:orange_dye` | `10,1-10,0` |
-| `minecraft:bone_meal` | `10,1-10,0` |
-| `minecraft:ender_pearl` | `25,1-2,0` |
-| `minecraft:diamond_sword` | `25,1-1,0` |
-| `minecraft:diamond_shovel` | `25,1-1,0` |
-| `minecraft:diamond_pickaxe` | `25,1-1,0` |
-| `minecraft:diamond_axe` | `25,1-1,0` |
-| `minecraft:diamond_helmet` | `25,1-1,0` |
-| `minecraft:diamond_chestplate` | `25,1-1,0` |
-| `minecraft:diamond_leggings` | `25,1-1,0` |
-| `minecraft:diamond_boots` | `25,1-1,0` |
-| `Enchanted Book,minecraft:bow,minecraft:iron_sword,minecraft:diamond_sword,minecraft:golden_sword,minecraft:iron_axe,minecraft:diamond_axe,minecraft:golden_axe,minecraft:iron_pickaxe,minecraft:diamond_pickaxe,minecraft:golden_pickaxe,minecraft:iron_shovel,minecraft:diamond_shovel,minecraft:golden_shovel` | `75,1,level*4` |
-| `minecraft:iron_helmet,minecraft:diamond_helmet,minecraft:golden_helmet,minecraft:iron_chestplate,minecraft:diamond_chestplate,minecraft:golden_chestplate,minecraft:iron_leggings,minecraft:diamond_leggings,minecraft:golden_leggings,minecraft:iron_boots,minecraft:diamond_boots,minecraft:golden_boots` | `75,1,level*4` |
-| `minecraft:bat_spawn_egg,minecraft:chicken_spawn_egg,minecraft:cow_spawn_egg,minecraft:donkey_spawn_egg,minecraft:horse_spawn_egg,minecraft:llama_spawn_egg,minecraft:mooshroom_spawn_egg,minecraft:mule_spawn_egg,minecraft:ocelot_spawn_egg,minecraft:zombified_piglin_spawn_egg,minecraft:pig_spawn_egg,minecraft:polar_bear_spawn_egg,minecraft:rabbit_spawn_egg,minecraft:sheep_spawn_egg,minecraft:skeleton_horse_spawn_egg,minecraft:squid_spawn_egg,minecraft:villager_spawn_egg,minecraft:wolf_spawn_egg,minecraft:zombie_horse_spawn_egg` | `33,1-2,0` |
-| `minecraft:blaze_spawn_egg,minecraft:cave_spider_spawn_egg,minecraft:creeper_spawn_egg,minecraft:elder_guardian_spawn_egg,minecraft:enderman_spawn_egg,minecraft:endermite_spawn_egg,minecraft:evoker_spawn_egg,minecraft:ghast_spawn_egg,minecraft:guardian_spawn_egg,minecraft:husk_spawn_egg,minecraft:magma_cube_spawn_egg,minecraft:shulker_spawn_egg,minecraft:silverfish_spawn_egg,minecraft:skeleton_spawn_egg,minecraft:slime_spawn_egg,minecraft:spider_spawn_egg,minecraft:stray_spawn_egg,minecraft:vex_spawn_egg,minecraft:vindicator_spawn_egg,minecraft:witch_spawn_egg,minecraft:wither_skeleton_spawn_egg,minecraft:zombie_villager_spawn_egg,minecraft:zombie_spawn_egg` | `33,1-2,0` |
-| `minecraft:bat_spawn_egg,minecraft:chicken_spawn_egg,minecraft:cow_spawn_egg,minecraft:donkey_spawn_egg,minecraft:horse_spawn_egg,minecraft:llama_spawn_egg,minecraft:mooshroom_spawn_egg,minecraft:mule_spawn_egg,minecraft:ocelot_spawn_egg,minecraft:zombified_piglin_spawn_egg,minecraft:pig_spawn_egg,minecraft:polar_bear_spawn_egg,minecraft:rabbit_spawn_egg,minecraft:sheep_spawn_egg,minecraft:skeleton_horse_spawn_egg,minecraft:squid_spawn_egg,minecraft:villager_spawn_egg,minecraft:wolf_spawn_egg,minecraft:zombie_horse_spawn_egg,minecraft:blaze_spawn_egg,minecraft:cave_spider_spawn_egg,minecraft:creeper_spawn_egg,minecraft:elder_guardian_spawn_egg,minecraft:enderman_spawn_egg,minecraft:endermite_spawn_egg,minecraft:evoker_spawn_egg,minecraft:ghast_spawn_egg,minecraft:guardian_spawn_egg,minecraft:husk_spawn_egg,minecraft:magma_cube_spawn_egg,minecraft:shulker_spawn_egg,minecraft:silverfish_spawn_egg,minecraft:skeleton_spawn_egg,minecraft:slime_spawn_egg,minecraft:spider_spawn_egg,minecraft:stray_spawn_egg,minecraft:vex_spawn_egg,minecraft:vindicator_spawn_egg,minecraft:witch_spawn_egg,minecraft:wither_skeleton_spawn_egg,minecraft:zombie_villager_spawn_egg,minecraft:zombie_spawn_egg` | `75,1-2,0` |
-| `minecraft:experience_bottle` | `30,1-5,0` |
-| `minecraft:emerald` | `30,1-5,0` |
-| `minecraft:prismarine_shard` | `30,5-10,0` |
-| `minecraft:prismarine_crystals` | `30,1-5,0` |
-| `Fortune Cookie` | `10,1-2,0` |
-| `magic_Smitten,magic_Ulfberht,magic_Durendal,magic_Caladbolg,magic_Dyrnwyn,magic_Excalibur,magic_Fragarach,magic_Gram,magic_Harpe,magic_Kusanagi,magic_Skofnung,magic_Tyrfing` | `20,1,0` |
-| `magic_Marlin Saber` | `1,1,0` |
-| `magic_Flame Armour` | `1,1,0` |
-| `Splash Potion of Haste II,Splash Potion of Dullness II,Splash Potion of Resistance II,Splash Potion of Blindness II,Splash Potion of Hunger II,Splash Potion of Decay II,Splash Potion of Boosting II,Splash Potion of Absorption II,Splash Potion of Satiation II,Splash Potion of Glowing II,Splash Potion of Levitation II,Splash Extended Potion of Night Vision,Splash Extended Potion of Invisibility,Splash Potion of Leaping II,Splash Extended Potion of Leaping,Splash Extended Potion of Fire Resistance,Splash Potion of Swiftness II,Splash Extended Potion of Swiftness,Splash Extended Potion of Slowness,Splash Extended Potion of Water Breathing,Splash Potion of Healing II,Splash Potion of Harming II,Splash Potion of Poison II,Splash Extended Potion of Poison,Splash Potion of Regeneration II,Splash Extended Potion of Regeneration,Splash Potion of Strength II,Splash Extended Potion of Strength,Splash Extended Potion of Weakness,Splash Potion of Luck,Lingering Potion of Haste II,Lingering Potion of Dullness II,Lingering Potion of Resistance II,Lingering Potion of Blindness II,Lingering Potion of Hunger II,Lingering Potion of Decay II,Lingering Potion of Boosting II,Lingering Potion of Absorption II,Lingering Potion of Satiation II,Lingering Potion of Glowing II,Lingering Potion of Levitation II,Lingering Extended Potion of Night Vision,Lingering Extended Potion of Invisibility,Lingering Potion of Leaping II,Lingering Extended Potion of Leaping,Lingering Extended Potion of Fire Resistance,Lingering Potion of Swiftness II,Lingering Extended Potion of Swiftness,Lingering Extended Potion of Slowness,Lingering Extended Potion of Water Breathing,Lingering Potion of Healing II,Lingering Potion of Harming II,Lingering Potion of Poison II,Lingering Extended Potion of Poison,Lingering Potion of Regeneration II,Lingering Extended Potion of Regeneration,Lingering Potion of Strength II,Lingering Extended Potion of Strength,Lingering Extended Potion of Weakness,Lingering Potion of Luck` | `25,1,0` |
-| `Potion of Haste II,Potion of Dullness II,Potion of Resistance II,Potion of Blindness II,Potion of Hunger II,Potion of Decay II,Potion of Boosting II,Potion of Absorption II,Potion of Satiation II,Potion of Glowing II,Potion of Levitation II,Extended Potion of Night Vision,Extended Potion of Invisibility,Potion of Leaping II,Extended Potion of Leaping,Extended Potion of Fire Resistance,Potion of Swiftness II,Extended Potion of Swiftness,Extended Potion of Slowness,Extended Potion of Water Breathing,Potion of Healing II,Potion of Harming II,Potion of Poison II,Extended Potion of Poison,Potion of Regeneration II,Extended Potion of Regeneration,Potion of Strength II,Extended Potion of Strength,Extended Potion of Weakness,Potion of Luck` | `50,1-3,0` |
-| `Potion of Dullness II arrow,Potion of Blindness II arrow,Potion of Hunger II arrow,Potion of Decay II arrow,Potion of Levitation II arrow,Extended Potion of Slowness arrow,Potion of Harming II arrow,Potion of Poison II arrow,Extended Potion of Weakness arrow` | `10, 5-15, 0` |
-| `minecraft:dragon_breath` | `10,1-2,0` |
-| `Written Book` | `30,1-2,0` |
-| `magic_Book of The High Priestess,magic_Book of The Fool,magic_Book of The Chariot,magic_Book of The Fates,magic_Book of Temperance,magic_Book of The Empress,magic_Book of The Emperor,magic_Book of Justice,magic_Book of Death,magic_Book of The Hierophant,magic_Book of The Moon,magic_Book of Strength,magic_Book of The Devil,magic_Book of The Hanged Man,magic_Book of The Hermit,magic_Book of The Lovers,magic_Book of The Star,magic_Book of The Sun,magic_Book of The Tower,magic_Book of Judgement,magic_Book of The Magician,magic_Book of The World,magic_Book of Eternity,magic_Book of Fish Stories Vol 1,magic_Book of Fish Stories Vol 2,magic_Book of Fish Stories Vol 3,magic_Book of Fish Stories Vol 4,magic_Book of Obsession,magic_Book of Forfeiture,magic_The Sword Master's Guide` | `35,1,0` |
-| `file_firework_classic,file_firework_creeper,file_firework_festive,file_firework_golden,file_firework_patriot,file_firework_pineapple,file_firework_princess,file_firework_shower,file_firework_smoke` | `25,5-15,0` |
-| `Custom Painting` | `10,1,0` |
-| `minecraft:iron_horse_armor,minecraft:golden_horse_armor` | `25, 1-1,0` |
-| `minecraft:diamond_horse_armor` | `10, 1-1,0` |
-| `minecraft:name_tag` | `25, 1-2,0` |
-| `file_head_blaze,file_head_block_cactus,file_head_block_chest,file_head_block_melon,file_head_block_oaklog,file_head_block_pumpkin,file_head_block_tnt,file_head_cavespider,file_head_chicken,file_head_cow,file_head_enderman,file_head_ghast,file_head_irongolem,file_head_magmacube,file_head_mooshroom,file_head_ocelot,file_head_pig,file_head_sheep,file_head_sign_arrowdown,file_head_sign_arrowleft,file_head_sign_arrowright,file_head_sign_arrowup,file_head_sign_exclamation,file_head_sign_question,file_head_slime,file_head_spider,file_head_squid,file_head_villager,file_head_zombiepigman,file_head_alex,file_head_block_cake,file_head_block_coconut_brown,file_head_block_coconut_green,file_head_golem` | `10,1,0` |
-| `minecraft:elytra` | `1,1,0` |
-| `minecraft:shulker_shell` | `20,1-2,0` |
-| `minecraft:totem_of_undying` | `10,1,0` |
-| `Knowledge Book` | `10,1-2,0` |
-
-TREASURE HUNTS
-
-### `[treasure hunt]`
-
-#### `locked`
-
-Default: `False`
+### `locked: False`
 
 lock the final chest?
 
-#### `bonus`
-
-Default: `10`
+### `bonus: 10`
 
 percent chance of bonus chests
 
-#### `intermediate`
-
-Default: `10`
+### `intermediate: 10`
 
 add intermediate hidden chests - percentage chance
 
-#### `spawners`
-
-Default: `True`
+### `spawners: True`
 
 Have mobs at the waypoints to defend treasure
 
-### `[landmarks]`
+## `[landmarks]`
 
 Landmarks for treasure hunts. Biome specific sets are named [landmarks.&lt;biomes>], like the entrances above.
 
 The types, what each one is, and their weights in `default.cfg`: [Landmarks](Landmarks.md).
 
-### `[landmarks.desert]`
-
-Desert
-
-### `[landmarks.#is_jungle]`
-
-Jungle
-
-### `[landmarks.#is_badlands]`
-
-Mesas
-
-### `[landmarks.#is_hill,#is_mountain,grove,savanna_plateau,windswept_savanna]`
-
-"Hills" biomes
-
-### `[landmark_mobs]`
+## `[landmark_mobs]`
 
 **Spawning chances for treasure hunt steps**
 

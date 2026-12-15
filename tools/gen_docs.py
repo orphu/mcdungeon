@@ -333,55 +333,186 @@ def command_line_options():
 
 # Config-Reference.md -------------------------------------------------------
 
+SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[A-Z(])')
+
+
+def summary(lines):
+    """The first sentence of a comment (or its title), for a summary table."""
+    para = []
+    for line in lines:
+        if not line.strip():
+            if para:
+                break
+            continue
+        para.append(line)
+    if not para or para[0][:1].isspace() or CONFIG_LINE.match(para[0]):
+        return ''
+    if (len(para) > 1 and UNFINISHED.search(para[0])
+            and para[1][:1].isupper()):
+        return para[0].strip()
+    text = ' '.join(' '.join(para).split())
+    return SENTENCE_END.split(text, 1)[0]
+
+
+def group_title(text):
+    return text[:1].upper() + text[1:].lower()
+
+
+def config_groups(cfg):
+    """default.cfg's items arranged for the page: a list of groups
+    {'title', 'prose', 'sections'}, each section {'name', 'intro', 'parts'}.
+
+    A "### Heading" banner followed by a section starts a group (the first
+    group, before any banner, has no title). One followed by options is a
+    subheading inside the current section: a ('sub', title) part. The other
+    parts are ('options', [(key, value)], lines) and ('prose', lines).
+    """
+    groups = [{'title': None, 'prose': [], 'sections': []}]
+    section = None
+    items = cfg.items
+    for i, item in enumerate(items):
+        kind = item[0]
+        if kind == 'heading':
+            following = next((it[0] for it in items[i + 1:] if it[0] != 'prose'), 'section')
+            if following == 'section':
+                groups.append({'title': group_title(item[1]), 'prose': [], 'sections': []})
+                section = None
+            else:
+                section['parts'].append(('sub', group_title(item[1])))
+        elif kind == 'prose':
+            if not any(line.strip() for line in item[1]):
+                continue
+            if section is None:
+                groups[-1]['prose'].append(item[1])
+            elif not section_category(section['name']):
+                section['parts'].append(('prose', item[1]))
+        elif kind == 'section':
+            section = {'name': item[1], 'intro': item[2], 'parts': []}
+            groups[-1]['sections'].append(section)
+        else:
+            section['parts'].append(('options', item[2], item[3]))
+    return groups
+
+
+# A default longer than this is shown under its option's heading, not in it.
+LONG_VALUE = 40
+
+
+def option_heading(keys):
+    return ', '.join(code('%s: %s' % (k, v) if v and len(v) <= LONG_VALUE else '%s:' % k)
+                     for k, v in keys)
+
+
+# A tier of a section numbered by tier: [mobs.0], [tier0].
+TIER = re.compile(r'^(\D+?)(\.?)(\d+)$')
+
+
+def fold_sections(groups):
+    """Leaves out what the page doesn't list one by one: a section's biome
+    versions ([entrances.desert], described by [entrances]), and the tiers
+    of a numbered section ([mobs.0], [mobs.1]... become one section with
+    'tiers', the names of them all)."""
+    for group in groups:
+        kept = []
+        for section in group['sections']:
+            name = section['name']
+            if any(name.split('.')[0] == s['name'] for s in kept):
+                continue
+            m = TIER.match(name)
+            last = kept[-1] if kept else None
+            if m and last and last.get('stem') == m.group(1, 2):
+                last['tiers'].append(name)
+                continue
+            if m:
+                section['stem'] = m.group(1, 2)
+                section['tiers'] = [name]
+            kept.append(section)
+        group['sections'] = kept
+
+
 def config_reference(cfg):
+    groups = config_groups(cfg)
+    fold_sections(groups)
+    anchors = Anchors()
+    # Every heading's anchor, in page order.
+    anchors('Config reference')
+    for group in groups:
+        if group['title']:
+            group['anchor'] = anchors(group['title'])
+        for section in group['sections']:
+            if 'tiers' in section:
+                if section['intro']:
+                    anchors(code('[%s%sN]' % section['stem']))
+                continue
+            section['documented'] = cfg.documented(section['name'])
+            if section['documented']:
+                section['anchors'] = [anchors(option_heading(part[1]))
+                                      for part in section['parts'] if part[0] == 'options']
+
     out = [banner('src/mcdungeon/configs/default.cfg'), '\n']
     out.append('# Config reference\n\n')
     out.append('Every section and option of `default.cfg`, the config MCDungeon '
-               'uses unless given another with `--config`, with its default value. '
-               'The descriptions are the comments in `default.cfg`. A config file '
-               'of your own has to have all the sections; start from a copy of '
-               '`default.cfg`.\n\n')
-    section = None
-    interrupted = False      # a heading came after the section started
-    for item in cfg.items:
-        kind = item[0]
-        if kind == 'heading':
-            out.append('## %s\n\n' % escape(item[1]))
-            interrupted = True
-        elif kind == 'prose':
-            if not (section and section_category(section)):
-                out.append(comment_to_markdown(item[1]))
-        elif kind == 'section':
-            section = item[1]
-            interrupted = False
-            out.append('### %s\n\n' % code('[%s]' % section))
-            out.append(comment_to_markdown(item[2]))
-            category = section_category(section)
-            if category and '.' in section:
-                pass          # a biome version: the page is linked above
-            elif category:
+               'uses unless given another with `--config`. Each option is shown '
+               'as it is in `default.cfg`, with its default value '
+               '(`loops: 5`). The descriptions are the comments in '
+               '`default.cfg`. A config file of your own has to have all the '
+               'sections; start from a copy of `default.cfg`.\n\n')
+    for lines in groups[0]['prose']:
+        out.append(comment_to_markdown(lines))
+
+    for group in groups:
+        if group['title']:
+            out.append('# %s\n\n' % escape(group['title']))
+            for lines in group['prose']:
+                out.append(comment_to_markdown(lines))
+        for section in group['sections']:
+            name = section['name']
+            if 'tiers' in section:
+                # One heading for all the tiers, if they have a description
+                # of their own (a group's may describe them instead).
+                if section['intro']:
+                    out.append('## %s\n\n' % code('[%s%sN]' % section['stem']))
+                    out.append(comment_to_markdown(section['intro']))
+                tiers = section['tiers']
+                out.append('`default.cfg` has %d tiers: %s to %s.\n\n'
+                           % (len(tiers), code('[%s]' % tiers[0]), code('[%s]' % tiers[-1])))
+                continue
+            out.append('## %s\n\n' % code('[%s]' % name))
+            out.append(comment_to_markdown(section['intro']))
+            category = section_category(name)
+            if category:
                 # The types and their default weights are on its page.
                 out.append('The types, what each one is, and their weights in '
                            '`default.cfg`: [%s](%s).\n\n' % category)
-            elif not cfg.documented(section):
-                rows = [[code(k), code(v) if v else ''] for k, v in cfg.sections[section]]
+            elif not section['documented']:
+                rows = [[code(k), code(v) if v else ''] for k, v in cfg.sections[name]]
                 out.append(table(['Name', 'Value'], rows) + '\n')
-        elif kind == 'options':
-            if not cfg.documented(section):
-                continue      # in the section's table
-            if interrupted:
-                out.append('### %s (continued)\n\n' % code('[%s]' % section))
-                interrupted = False
-            keys = item[2]
-            out.append('#### %s\n\n' % ', '.join(code(k) for k, _ in keys))
-            for k, v in keys:
-                default = code(v) if v else 'empty'
-                if len(keys) > 1:
-                    out.append('- %s: %s\n' % (code(k), default))
-                else:
-                    out.append('Default: %s\n' % default)
-            out.append('\n')
-            out.append(comment_to_markdown(item[3]))
+            else:
+                rows = []
+                links = iter(section['anchors'])
+                for part in section['parts']:
+                    if part[0] == 'sub':
+                        rows.append(['**%s**' % cell(part[1]), '', ''])
+                    elif part[0] == 'options':
+                        link = next(links)
+                        rows.append([
+                            '<br>'.join('[%s](#%s)' % (code(k), link) for k, _ in part[1]),
+                            '<br>'.join(('[*long, see below*](#%s)' % link
+                                         if len(v) > LONG_VALUE else code(v))
+                                        if v else '*empty*' for _, v in part[1]),
+                            cell(summary(part[2]))])
+                out.append(table(['Option', 'Default', 'Description'], rows) + '\n')
+                for part in section['parts']:
+                    if part[0] == 'sub':
+                        out.append('**%s**\n\n' % escape(part[1]))
+                    elif part[0] == 'options':
+                        out.append('### %s\n\n' % option_heading(part[1]))
+                        for k, v in part[1]:
+                            if len(v) > LONG_VALUE:
+                                out.append('Default:\n\n```\n%s: %s\n```\n\n' % (k, v))
+                        out.append(comment_to_markdown(part[2]))
+                    else:
+                        out.append(comment_to_markdown(part[1]))
     return ''.join(out).rstrip('\n') + '\n'
 
 
