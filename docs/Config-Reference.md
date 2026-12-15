@@ -8,9 +8,9 @@ Remember that Minecraft measures coordinates like this:
 
 ```
 (X, Y, Z)
-X = North-South (positive X is South)
+X = West-East (positive X is East)
 Y = Down-Up (-64=bottom of the world, 319=limit of the sky)
-Z = East-West (positive Z is West)
+Z = North-South (positive Z is South)
 ```
 
 ## `[dungeon]`

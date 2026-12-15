@@ -466,6 +466,20 @@ class Dungeon (object):
             lock=False,
             soft=False,
             blank=False):
+        '''Put the block material at loc in the dungeon.
+
+        Nothing is written to the world yet: the dungeon keeps its blocks until
+        it is saved, and a later setblock at the same place replaces an
+        earlier one. material is a Material, from materials.get() (such as
+        materials.get('minecraft:oak_stairs[facing=east]')) or one of the meta
+        materials (materials.meta_mossycobble). None removes the block from the
+        dungeon, leaving the world's block there.
+
+        - props: block state properties to set over the material's own, as a dict: {'facing': 'north'}.
+        - hide: leave the block off the dungeon's maps.
+        - lock: no later setblock can replace this block, unless it has lock too.
+        - soft: only place the block if the world has air there, as for plants or decorations that shouldn't cut into the rock.
+        - blank: show the block as empty on the maps.'''
         # If material is None, remove this block
         if material is None:
             if loc in self.blocks:
@@ -507,10 +521,14 @@ class Dungeon (object):
         self.blocks[loc].blank = blank
 
     def delblock(self, loc):
+        '''Remove the block at loc from the dungeon, so the world's block stays there.
+
+        The same as setblock(loc, None).'''
         if loc in self.blocks:
             del self.blocks[loc]
 
     def getblock(self, loc):
+        '''The Material placed at loc, or False if the dungeon has no block there.'''
         if loc in self.blocks:
             return self.blocks[loc].material
         return False
@@ -871,9 +889,18 @@ class Dungeon (object):
         return root_tag
 
     def addsign(self, loc, text1, text2, text3, text4):
+        '''Write four lines of text on the sign at loc.
+
+        Put a sign block there with setblock first.'''
         self.tile_ents[loc] = mctags.sign((loc.x, loc.y, loc.z), [text1, text2, text3, text4])
 
     def addspawner(self, loc, entity='', tier=-1):
+        '''Set up the monster spawner at loc.
+
+        Put a minecraft:spawner block there with setblock first. entity is the
+        mob to spawn: a mob id or one of the custom spawners. Without one, a
+        mob is picked from the config's [mobs.N] tiers: tier, or else the tier
+        for the spawner's depth.'''
         if (entity == ''):
             level = loc.y // self.room_height
             if (cfg.max_mob_tier == 0 or level < 0):
@@ -903,6 +930,14 @@ class Dungeon (object):
             self.setblock(loc, materials.get('minecraft:note_block'), {'note': str(clicks % 25)})
 
     def addchest(self, loc, tier=-1, loot=[], name=None, lock=None, eid='chest'):
+        '''Fill the chest (or other container) at loc with loot.
+
+        Put the chest block there with setblock first. Without loot, the items
+        are rolled from a loot tier: tier, or else the tier for the chest's
+        depth. loot is a list of loot items to use instead; None leaves the
+        chest empty. name is the container's name and lock the name an item
+        needs to open it. eid is the block entity's id: chest, trapped_chest,
+        barrel, dispenser and so on.'''
         level = loc.y // self.room_height
         if (tier < 0):
             if (self.levels > 1):
@@ -955,11 +990,20 @@ class Dungeon (object):
         return True
 
     def addchesttrap(self, loc, name=None, count=None):
+        '''Load the dispenser at loc with a random trap from the config's [chest_traps].
+
+        Put the dispenser block there with setblock first. name and count are
+        ignored: the trap and its count always come from the config.'''
         name = weighted_choice(cfg.master_chest_traps)
         count = int(cfg.lookup_chest_traps[name][1])
         self.addtrap(loc, name=name, count=count)
 
     def addtrap(self, loc, name=None, count=None):
+        '''Load the dispenser at loc with count of the item name.
+
+        Put the dispenser block there with setblock first. Without a name, a
+        random trap from the config's [chest_traps] is used; without a count,
+        the config's count for it.'''
         if name is None:
             name = weighted_choice(cfg.master_chest_traps)
         if count is None:
@@ -990,9 +1034,13 @@ class Dungeon (object):
         self.addtileentity(get_tile_entity_tags(eid='banner', Pos=loc, Patterns=patterns))
 
     def adddungeonbanner(self, loc):
+        '''Colour the banner block at loc with this dungeon's own flag design.'''
         self.addbanner(loc, self.flagdesign['base'], self.flagdesign['patterns'])
 
     def addendgateway(self, loc, exitloc):
+        '''Make the end gateway block at loc send players to exitloc.
+
+        Put a minecraft:end_gateway block there with setblock first.'''
         root_tag = get_tile_entity_tags(eid="end_gateway",Pos=loc,ExitPos=exitloc,ExactTeleport=1)
         self.addtileentity(root_tag)
 
@@ -1014,9 +1062,17 @@ class Dungeon (object):
             self.setblock(loc, pot)
 
     def addentity(self, root_tag):
+        '''Add an entity (a mob, an item frame and so on), given as its NBT.
+
+        The tags come from utils.get_entity_mob_tags, get_entity_other_tags and
+        the like.'''
         self.ents.append(root_tag)
 
     def addtileentity(self, root_tag):
+        '''Add a block entity, given as its NBT, at the x, y and z in its tags.
+
+        For block entities the add functions don't cover. The block itself
+        still has to be placed with setblock.'''
         loc = Vec(int(root_tag['x']), int(root_tag['y']), int(root_tag['z']))
         self.tile_ents[loc] = root_tag
 
@@ -2044,6 +2100,12 @@ class Dungeon (object):
             self.addplaceditem(m, max_lev=level)
 
     def addplaceditem(self, item_tags, min_lev=-100, max_lev=100):
+        '''Put an item (as NBT) in a random container in the dungeon.
+
+        The container is picked once the whole dungeon is built, from those
+        on levels min_lev to max_lev (1 is the top level), so the item can
+        end up in a chest another feature placed. Used for clues and maps
+        that should turn up somewhere in the dungeon.'''
         self.placed_items.append({
             'item': item_tags,
             'min_lev': min_lev,

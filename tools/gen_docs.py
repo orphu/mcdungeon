@@ -24,6 +24,7 @@ other pages changed from Page.md to Page, as the wiki wants them.
 """
 
 import argparse
+import inspect
 import os
 import re
 import shutil
@@ -682,6 +683,66 @@ def feature_types(cfg):
     return pages, sorted(missing)
 
 
+# Function-Reference.md ----------------------------------------------------
+
+def source_order(members):
+    """(name, function) pairs sorted by where they are in their file."""
+    return sorted(members, key=lambda m: inspect.unwrap(m[1]).__code__.co_firstlineno)
+
+
+def function_groups():
+    """[(title, intro, prefix, module, [(name, function)])] for the
+    function reference. The iterators are utils' iterate_* functions and
+    their polygon helpers; the dungeon's are its block methods and its add*
+    methods, in the order they're in the code, so new ones turn up here."""
+    from mcdungeon import dungeon, utils
+    funcs = [(n, f) for n, f in inspect.getmembers(utils, inspect.isfunction)
+             if f.__module__ == utils.__name__
+             and (n.startswith('iterate_') or n.endswith('_inside_flat_poly'))]
+    methods = inspect.getmembers(dungeon.Dungeon, inspect.isfunction)
+    blocks = [(n, f) for n, f in methods if n in ('setblock', 'delblock', 'getblock', 'getstate')]
+    adds = [(n, f) for n, f in methods if n.startswith('add')]
+    return [
+        ('Iterators', 'In `mcdungeon.utils`. Each gives `Vec` points, to pass to '
+         '`setblock`. Corners can be given in any order unless it says otherwise.',
+         '', utils, source_order(funcs)),
+        ('Blocks', 'Methods of the dungeon (`self.parent.parent` in a feature).',
+         'dungeon.', dungeon, source_order(blocks)),
+        ('Block entities and entities', 'Methods of the dungeon. Most set up a block '
+         'that `setblock` has already placed: place the chest, then fill it.',
+         'dungeon.', dungeon, source_order(adds)),
+    ]
+
+
+def signature(func):
+    params = list(inspect.signature(func).parameters.values())
+    if params and params[0].name == 'self':
+        params = params[1:]
+    return '(%s)' % ', '.join(str(p) for p in params)
+
+
+def function_reference():
+    """The page's text, and the functions without a docstring."""
+    out = [banner('the docstrings in src/mcdungeon/utils.py and dungeon.py'), '\n']
+    out.append('# Function reference\n\n')
+    out.append('The functions features use to build. See [Building features]'
+               '(Building-Features.md) for how they fit together.\n\n')
+    missing = []
+    for title, intro, prefix, module, funcs in function_groups():
+        out.append('## %s\n\n%s\n\n' % (title, intro))
+        for name, func in funcs:
+            out.append('### %s\n\n' % code(prefix + name + signature(func)))
+            doc = func.__doc__
+            if doc:
+                out.append(comment_to_markdown(inspect.cleandoc(doc).split('\n')))
+            else:
+                missing.append(prefix + name)
+                out.append('*No description yet: add a docstring to `%s` in '
+                           '`src/mcdungeon/%s.py`.*\n\n'
+                           % (name, module.__name__.rsplit('.', 1)[1]))
+    return ''.join(out).rstrip('\n') + '\n', missing
+
+
 # Driver --------------------------------------------------------------------
 
 def generate():
@@ -689,12 +750,14 @@ def generate():
     names of the classes still without a docstring."""
     cfg = Cfg()
     types, missing = feature_types(cfg)
+    reference, undocumented = function_reference()
     pages = {
         'Command-Line-Options.md': command_line_options(),
         'Config-Reference.md': config_reference(cfg),
+        'Function-Reference.md': reference,
     }
     pages.update(types)
-    return pages, missing
+    return pages, missing + undocumented
 
 
 def generated_files():
@@ -782,7 +845,8 @@ def main():
             f.write(text)
         print('Wrote docs/%s' % name)
     if missing:
-        print('%d types have no docstring: %s' % (len(missing), ', '.join(missing)))
+        print('%d types and functions have no docstring: %s'
+              % (len(missing), ', '.join(missing)))
     return 0
 
 

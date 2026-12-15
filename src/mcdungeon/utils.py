@@ -312,6 +312,11 @@ class Box(object):
 
 
 def iterate_plane(loc1, loc2):
+    '''Every point of the box with corners loc1 and loc2, both included.
+
+    The same as iterate_cube with two points. Make one of the sizes zero
+    (the same x, y or z in both corners) for a flat plane: a floor, a
+    ceiling or a wall.'''
     for x in range(min(loc1.x, loc2.x), max(loc1.x, loc2.x) + 1):
         for y in range(min(loc1.y, loc2.y), max(loc1.y, loc2.y) + 1):
             for z in range(min(loc1.z, loc2.z), max(loc1.z, loc2.z) + 1):
@@ -319,6 +324,10 @@ def iterate_plane(loc1, loc2):
 
 
 def iterate_cube(*points):
+    '''Every point of the smallest box holding all the points, edges included.
+
+    Give two opposite corners, in any order, for a solid block of points.
+    More points work too: the box grows to hold them all.'''
     for x in range(min([p.x for p in points]),
                     max([p.x for p in points]) + 1):
         for y in range(min([p.y for p in points]),
@@ -329,6 +338,10 @@ def iterate_cube(*points):
 
 
 def iterate_hollow_cube(near, far):
+    '''The points on the six faces of the box with corners near and far.
+
+    Only the shell: the points inside aren't given. Points on the edges and
+    corners come more than once.'''
     for b in iterate_cube(near, Vec(near.x, far.y, far.z)):
         yield b
     for b in iterate_cube(near, Vec(far.x, near.y, far.z)):
@@ -344,6 +357,12 @@ def iterate_hollow_cube(near, far):
 
 
 def iterate_four_walls(corner1, corner3, height):
+    '''The points of four walls around a rectangle, like a room's walls.
+
+    corner1 and corner3 are opposite corners of the rectangle, at the
+    bottom of the walls: give them the same y. The walls go up from there,
+    height + 1 blocks tall. No floor or ceiling. The corner columns come
+    more than once.'''
     corner2 = Vec(corner3.x, corner1.y, corner1.z)
     corner4 = Vec(corner1.x, corner1.y, corner3.z)
     for b in iterate_cube(corner1, corner2, corner1.up(height)):
@@ -357,6 +376,13 @@ def iterate_four_walls(corner1, corner3, height):
 
 
 def iterate_flat_poly(*poly_points):
+    '''The outline of a flat convex polygon.
+
+    The polygon's corners are the points given, as Vec or Vec2f, in order
+    clockwise as seen from above (east, then south, then west...): in the
+    other order, nothing comes out. It's drawn at the smallest y of the
+    corners, the highest. Gives the points inside the polygon that are next
+    to a point outside it.'''
     min_x = floor(min([p.x for p in poly_points]))
     max_x = ceil(max([p.x for p in poly_points]))
     min_z = floor(min([p.z for p in poly_points]))
@@ -400,6 +426,9 @@ def iterate_flat_poly(*poly_points):
 
 
 def iterate_points_inside_flat_poly(*poly_points):
+    '''Every point inside a flat convex polygon, its outline included.
+
+    The corners are given as for iterate_flat_poly.'''
     min_x = floor(min([p.x for p in poly_points]))
     max_x = ceil(max([p.x for p in poly_points]))
     min_z = floor(min([p.z for p in poly_points]))
@@ -435,10 +464,12 @@ def iterate_points_inside_flat_poly(*poly_points):
 
 
 def sum_points_inside_flat_poly(*poly_points):
+    '''The number of points inside a flat convex polygon (see iterate_points_inside_flat_poly).'''
     return sum(1 for p in iterate_points_inside_flat_poly(*poly_points))
 
 
 def random_point_inside_flat_poly(*poly_points):
+    '''A random point inside a flat convex polygon (see iterate_points_inside_flat_poly).'''
     points = {}
     for p in iterate_points_inside_flat_poly(*poly_points):
         points[p] = True
@@ -446,12 +477,19 @@ def random_point_inside_flat_poly(*poly_points):
 
 
 def iterate_points_surrounding_box(box):
+    '''The points of the shell one block outside a Box, touching it on every side.'''
     near = box.loc.trans(-1, -1, -1)
     far = box.loc.trans(box.w + 1, box.h + 1, box.d + 1)
     return iterate_hollow_cube(near, far)
 
 
 def iterate_spiral(p1, p2, height):
+    '''A spiral staircase's steps: one point per block of height, going up.
+
+    Starts at p1 and goes clockwise round the edge of the rectangle from p1
+    towards p2 (the far corner, with larger x and z, which is just outside
+    it), one block up with each step, for height steps. Used for the
+    entrance stairs.'''
     p = p1
     box = Box(p1.trans(0, -height, 0), p2.x - p1.x, height, p2.z - p1.z)
     step = Vec(1, -1, 0)
@@ -544,12 +582,22 @@ def str2Vec(string):
 
 
 def iterate_tube(e0, e1, height):
+    '''The walls of an upright tube with an elliptical cross-section.
+
+    e0 and e1 are opposite corners of the rectangle the ellipse fits in, at
+    the tube's bottom. The tube goes up from there: height + 1 rings of
+    iterate_ellipse. Hollow, with no ends.'''
     for y in range(height + 1):
         for p in iterate_ellipse(e0.up(y), e1.up(y)):
             yield p
 
 
 def iterate_cylinder(*points):
+    '''Every point of a solid upright cylinder with an elliptical cross-section.
+
+    The cylinder fills the box holding all the points: give two opposite
+    corners. Each layer is a filled iterate_disc. Some points come more than
+    once.'''
     xmin = min([p.x for p in points])
     xmax = max([p.x for p in points])
     ymin = min([p.y for p in points])
@@ -565,6 +613,10 @@ def iterate_cylinder(*points):
 
 
 def iterate_disc(e0, e1):
+    '''Every point of a flat filled ellipse.
+
+    e0 and e1 are opposite corners of the rectangle it fits in; it's at the
+    smaller y of the two. Some points come more than once.'''
     for (p0, p1) in zip(*[iter(iterate_ellipse(e0, e1))] * 2):
         # A little wasteful. We get a few points more than once,
         # but oh well.
@@ -573,9 +625,14 @@ def iterate_disc(e0, e1):
 
 
 def iterate_ellipse(p0, p1):
-    '''Ellipse function based on Bresenham's. This is ported from C and
-    probably horribly inefficient here in python, but we are dealing with
-    tiny spaces, so it probably won't matter much.'''
+    '''The outline of a flat ellipse.
+
+    p0 and p1 are opposite corners of the rectangle the ellipse fits in;
+    it's drawn at the smaller y of the two. Small ellipses come out as
+    circles. Some points come more than once.'''
+    # Based on Bresenham's. This is ported from C and probably horribly
+    # inefficient here in python, but we are dealing with tiny spaces, so it
+    # probably won't matter much.
     z = min(p0.y, p1.y)
     x0 = p0.x
     x1 = p1.x
