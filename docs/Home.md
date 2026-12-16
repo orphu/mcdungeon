@@ -1,8 +1,5 @@
 ![MCDungeon](images/mcdungeon_logo_600x96.png)
 
-> [!IMPORTANT]
-> This wiki is currently for the EXPERIMENTAL branch only!
-
 MCDungeon generates dungeons and treasure hunts in Minecraft (Java
 Edition) worlds. 
 

@@ -1,12 +1,3 @@
-> [!IMPORTANT]
-> This is an *experimental* version of MCDungeon. It addresses a lot of tech
-> debt to make it work with Minecraft 26.3+.
-
-> [!WARNING]
-> *AI was used in this effort.* If you have qualms about that, I suggest you
-> do not use this branch. This is an experiment. It's existence is not an
-> indicator of any current or future work on this project.
-
 # MCDungeon
 
 MCDungeon will create a procedurally generated dungeon in a preexisting

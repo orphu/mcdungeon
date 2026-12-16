@@ -39,12 +39,12 @@ again, and named after the file: `mcdungeon-NAME-PLATFORM.zip` or
 |---|---|---|
 | `build.yml` | By hand (Actions, build, Run workflow), on any branch, tag or commit | Artifacts, kept for 7 days (or as chosen) |
 | `release.yml` | A tag `vVERSION` is pushed; the tag must match `mcdungeon.__version__` (`v26.4-1`) | A draft GitHub Release with the archives, `SHA256SUMS`, and the version's section of the CHANGELOG as its notes. Check it and publish it. |
-| `nightly.yml` | Every night at 06:17 UTC, if `experimental` has changed since the last nightly; or by hand (with "force" to build anyway) | The rolling `nightly` pre-release, replaced each time; the `nightly` tag moves to the commit built |
+| `nightly.yml` | Every night at 06:17 UTC, if `development` has changed since the last nightly; or by hand (with "force" to build anyway) | The rolling `nightly` pre-release, replaced each time; the `nightly` tag moves to the commit built |
 | `pr-build.yml` | A pull request has the `build` label: when it is added, and on each push while it stays | Artifacts, kept for 7 days, and a comment on the PR linking to them |
 
 GitHub runs scheduled workflows only from the default branch, so
 `nightly.yml` has to be on `master` for the nightly builds to run (it
-builds `experimental` either way). GitHub also turns schedules off in a
+builds `development` either way). GitHub also turns schedules off in a
 public repository with no activity for 60 days.
 
 To release: set `RELEASE` in `src/mcdungeon/__init__.py` (and the date
