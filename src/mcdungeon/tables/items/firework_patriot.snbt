@@ -1,0 +1,18 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [
+        {has_trail: 1b, shape: "small_ball", colors: [2437522]},
+        {shape: "star", colors: [15790320]},
+        {shape: "large_ball", colors: [11743532]}
+      ],
+      flight_duration: 2b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "The Patriot: Blue, White & Red",
+    "minecraft:repair_cost": 2
+  }
+}

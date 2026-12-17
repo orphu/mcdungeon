@@ -1,0 +1,33 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [
+        {
+          has_trail: 1b,
+          shape: "burst",
+          colors: [2437522, 11743532, 14188952],
+          has_twinkle: 1b
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [12801229, 11743532, 15435844],
+          has_twinkle: 1b
+        },
+        {
+          has_trail: 1b,
+          shape: "large_ball",
+          colors: [12801229, 8073150],
+          has_twinkle: 1b
+        }
+      ],
+      flight_duration: 3b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "The Princess' Sparkler",
+    "minecraft:repair_cost": 2
+  }
+}

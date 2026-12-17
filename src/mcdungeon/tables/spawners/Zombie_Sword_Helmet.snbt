@@ -1,0 +1,34 @@
+{
+  SpawnData: {
+    entity: {
+      id: "minecraft:zombie",
+      drop_chances: {
+        head: 0.0f,
+        mainhand: 0.0f,
+        feet: 0.0f,
+        chest: 0.0f,
+        legs: 0.0f,
+        offhand: 0.0f
+      },
+      active_effects: [
+        {id: "minecraft:strength", duration: 10000000, amplifier: 1b}
+      ],
+      CustomName: {text: "Zombie Warrior"},
+      Health: 16.0f,
+      ArmorItems: [
+        {},
+        {},
+        {},
+        {id: "minecraft:iron_helmet", Count: 1b, tag: {Damage: 0}}
+      ],
+      equipment: {
+        head: {id: "minecraft:iron_helmet", count: 1},
+        mainhand: {id: "minecraft:iron_sword", count: 1}
+      },
+      HandItems: [
+        {id: "minecraft:iron_sword", Count: 1b, tag: {Damage: 0}},
+        {}
+      ]
+    }
+  }
+}

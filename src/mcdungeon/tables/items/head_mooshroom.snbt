@@ -1,0 +1,7 @@
+{
+  id: "minecraft:player_head",
+  components: {
+    "minecraft:custom_name": "§rMooshroom Head",
+    "minecraft:profile": {name: "MHF_MushroomCow"}
+  }
+}

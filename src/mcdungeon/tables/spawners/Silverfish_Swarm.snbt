@@ -1,0 +1,6 @@
+{
+  MaxNearbyEntities: 6s,
+  RequiredPlayerRange: 12s,
+  SpawnCount: 5s,
+  SpawnData: {entity: {id: "minecraft:silverfish"}}
+}

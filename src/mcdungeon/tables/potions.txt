@@ -1,0 +1,120 @@
+# Potions
+# 
+# These are potions with custom effects that can be referenced in loot tables.
+#
+# =======
+#
+# The format for potions with multiple effects is:
+# <name>,<effect>-<amplifier>-<duration>,<effect>-<amplifier>-<duration>...<,flag (optional)><,color (optional)>
+# 
+# The format for 'basic' potions, which are the game's own potions, is:
+# <name>,<potion><,flag (optional)>
+#
+# When providing potion effects, groups of three values are required: the
+# effect name (e.g. regeneration or minecraft:regeneration), the amplifier
+# (0 is level I) and the duration in game ticks (20 ticks = 1 second,
+# 1200 ticks = 1 minute). Effect names are listed on the Minecraft wiki:
+# * https://minecraft.wiki/w/Effect#Effect_list
+#
+# For a basic potion use the game's potion name, e.g. strong_healing or
+# long_night_vision: https://minecraft.wiki/w/Potion#Item_data
+#
+# Effect and potion names are checked against the game's lists when
+# MCDungeon starts.
+#
+# The flag can be omitted. Use HIDE_EFFECTS to hide the potion effects
+# in-game, HIDE_PARTICLES to hide the player particles after drinking, or
+# HIDE_ALL to hide both. HIDE_PARTICLES does not work with 'basic' potions.
+#
+# The color can be omitted. Otherwise use a hex color code that will determine
+# the color of the potion/arrow etc.
+#
+# For each entry in this file, FOUR items will be created that can be
+# referenced in loot tables. 1) The potion itself, 2) The splash version of
+# the potion, prefixed by 'splash', 3) The tipped arrow version, with the
+# suffix 'arrow' and 4) The lingering version, prefixed by 'lingering'.
+# For example, "Potion of XXX" would also produce:
+#  - Splash Potion of XXX
+#  - Potion of XXX arrow
+#  - Lingering Potion of XXX
+#
+# Examples:
+Potion of Wonder,jump_boost-0-1200,fire_resistance-1-2400,haste-2-600,HIDE_EFFECTS,28C3CC
+Potion of Raw Chaos,instant_damage-22-1
+
+# Basic potions that are normally unobtainable
+Potion of Haste,haste-0-3600
+Potion of Dullness,mining_fatigue-0-1800
+Potion of Resistance,resistance-0-3600
+Potion of Blindness,blindness-0-1800
+Potion of Hunger,hunger-0-1800
+Potion of Decay,wither-0-1800
+Potion of Boosting,health_boost-0-900
+Potion of Absorption,absorption-0-900
+Potion of Satiation,saturation-0-40
+Potion of Glowing,glowing-0-1800
+Potion of Levitation,levitation-0-100
+Potion of Bad Luck,unluck-0-6000
+
+# Level II versions
+Potion of Haste II,haste-1-1800
+Potion of Dullness II,mining_fatigue-1-900
+Potion of Resistance II,resistance-1-1800
+Potion of Blindness II,blindness-1-900
+Potion of Hunger II,hunger-1-900
+Potion of Decay II,wither-1-900
+Potion of Boosting II,health_boost-1-450
+Potion of Absorption II,absorption-1-450
+Potion of Satiation II,saturation-1-20
+Potion of Glowing II,glowing-0-3600
+Potion of Levitation II,levitation-1-50
+
+# Booze
+Bottle of Egg Nog,nausea-0-150,saturation-1-1,resistance-0-300,HIDE_ALL,FFFFFF
+Bottle of Cider,nausea-0-200,saturation-1-1,resistance-0-400,HIDE_ALL,FEC504
+Bottle of Mulled Wine,nausea-0-250,saturation-1-1,resistance-0-500,HIDE_ALL,4B031B
+Bottle of Mead,nausea-0-300,saturation-1-1,resistance-0-600,HIDE_ALL,BC7002
+Bottle of Dwarven Ale,nausea-0-350,saturation-1-1,resistance-0-700,HIDE_ALL,9F7845
+Bottle of Vintage Wine,nausea-0-400,saturation-1-1,resistance-0-800,HIDE_ALL,BE5858
+Bottle of Whisky,nausea-0-450,saturation-1-1,resistance-0-900,HIDE_ALL,FFA320
+Bottle of Grog,nausea-0-500,saturation-1-1,resistance-0-1000,blindness-0-60,HIDE_ALL,9CB204
+Bottle of Elven Brew,nausea-0-550,saturation-1-1,resistance-0-1100,blindness-0-80,HIDE_ALL,0000FF
+Bottle of Absinthe,nausea-0-600,saturation-1-1,resistance-0-1200,blindness-0-100,HIDE_ALL,00CC00
+
+
+# Basic Potions
+Mundane Potion,minecraft:mundane
+Thick Potion,minecraft:thick
+Awkward Potion,minecraft:awkward
+Potion of Night Vision,minecraft:night_vision
+Extended Potion of Night Vision,minecraft:long_night_vision
+Potion of Invisibility,minecraft:invisibility
+Extended Potion of Invisibility,minecraft:long_invisibility
+Potion of Leaping,minecraft:leaping
+Potion of Leaping II,minecraft:strong_leaping
+Extended Potion of Leaping,minecraft:long_leaping
+Potion of Fire Resistance,minecraft:fire_resistance
+Extended Potion of Fire Resistance,minecraft:long_fire_resistance
+Potion of Swiftness,minecraft:swiftness
+Potion of Swiftness II,minecraft:strong_swiftness
+Extended Potion of Swiftness,minecraft:long_swiftness
+Potion of Slowness,minecraft:slowness
+Extended Potion of Slowness,minecraft:long_slowness
+Potion of Water Breathing,minecraft:water_breathing
+Extended Potion of Water Breathing,minecraft:long_water_breathing
+Potion of Healing,minecraft:healing
+Potion of Healing II,minecraft:strong_healing
+Potion of Harming,minecraft:harming
+Potion of Harming II,minecraft:strong_harming
+Potion of Poison,minecraft:poison
+Potion of Poison II,minecraft:strong_poison
+Extended Potion of Poison,minecraft:long_poison
+Potion of Regeneration,minecraft:regeneration
+Potion of Regeneration II,minecraft:strong_regeneration
+Extended Potion of Regeneration,minecraft:long_regeneration
+Potion of Strength,minecraft:strength
+Potion of Strength II,minecraft:strong_strength
+Extended Potion of Strength,minecraft:long_strength
+Potion of Weakness,minecraft:weakness
+Extended Potion of Weakness,minecraft:long_weakness
+Potion of Luck,minecraft:luck

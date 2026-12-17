@@ -1,0 +1,90 @@
+# On a version tag (v26.4-1), builds the binaries and makes a draft GitHub
+# Release with them, their SHA-256 sums and the tag's CHANGELOG section.
+# Check the draft, then publish it.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: The tag matches mcdungeon.__version__
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(PYTHONPATH=src python -c 'import mcdungeon; print(mcdungeon.__version__)')
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG doesn't match mcdungeon.__version__ ($version): expected v$version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.ref }}
+      name: ${{ needs.check.outputs.version }}
+      retention-days: 7
+
+  release:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mcdungeon-*
+          path: assets
+          merge-multiple: true
+          # Keep the Windows .zip as it is, instead of unpacking it.
+          skip-decompress: true
+      - name: Checksums
+        working-directory: assets
+        run: sha256sum mcdungeon-* > SHA256SUMS
+      - name: Release notes
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          # The CHANGELOG section for this version: from its "vVERSION" line
+          # to the next version's line.
+          awk -v v="v$VERSION" '
+            $1 == v { on = 1; next }
+            on && /^v[0-9]/ { exit }
+            on { print }
+          ' CHANGELOG > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ---
+          Downloads: unpack the archive for your system and run `mcdungeon` (or
+          `launcher.bat` / `launcher.command` for interactive mode). The builds
+          aren't signed: on macOS, run `xattr -dr com.apple.quarantine` on the
+          unpacked folder first; on Windows, choose More info, Run anyway.
+          NOTES
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" assets/* --clobber
+          else
+            gh release create "$TAG" assets/* --draft --verify-tag \
+              --title "MCDungeon $VERSION" --notes-file notes.md
+          fi

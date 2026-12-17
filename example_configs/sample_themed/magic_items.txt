@@ -3,4 +3,4 @@
 # Format is:
 # <name>:<base item name>,<enchant>-<level>,<enchant>-<level>...:<lore>:<lore>...
 
-Quantum Gemerald:Emerald,51-1:A valuable jewel from the year 3000.
+Quantum Gemerald:minecraft:emerald,infinity-1:A valuable jewel from the year 3000.

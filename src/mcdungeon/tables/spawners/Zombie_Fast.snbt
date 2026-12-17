@@ -1,0 +1,12 @@
+{
+  SpawnData: {
+    entity: {
+      id: "minecraft:zombie",
+      active_effects: [
+        {id: "minecraft:speed", duration: 10000000, amplifier: 2b}
+      ],
+      CustomName: {text: "Rage Zombie"},
+      Health: 16.0f
+    }
+  }
+}

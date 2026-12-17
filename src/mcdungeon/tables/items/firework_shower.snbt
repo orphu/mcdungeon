@@ -1,0 +1,16 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [
+        {has_trail: 1b, shape: "burst", colors: [15790320], has_twinkle: 1b}
+      ],
+      flight_duration: 1b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "Simple Simon's Shower",
+    "minecraft:repair_cost": 2
+  }
+}

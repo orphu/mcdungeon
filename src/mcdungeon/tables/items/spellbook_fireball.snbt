@@ -1,0 +1,68 @@
+{
+  id: "minecraft:written_book",
+  components: {
+    "minecraft:lore": [
+      "Contains the Fireball spell",
+      "Fires a Fireball North"
+    ],
+    "minecraft:written_book_content": {
+      pages: [
+        {
+          raw: {
+            color: "dark_aqua",
+            text: "This is a book of spells, by me, Rincewind.  Just cick on the spell to activate.",
+            bold: 1b
+          }
+        },
+        {
+          raw: {
+            color: "dark_red",
+            extra: [
+              {
+                click_event: {
+                  action: "run_command",
+                  command: "/summon minecraft:fireball ~ ~2 ~-1 {ExplosionPower:5b,Motion:[0.0d,0.0d,-1.0d]}"
+                },
+                color: "dark_red",
+                text: "- North -",
+                bold: 0b
+              },
+              {
+                click_event: {
+                  action: "run_command",
+                  command: "/summon minecraft:fireball ~ ~2 ~1 {ExplosionPower:5b,Motion:[0.0d,0.0d,1.0d]}"
+                },
+                color: "dark_red",
+                text: "- South -",
+                bold: 0b
+              },
+              {
+                click_event: {
+                  action: "run_command",
+                  command: "/summon minecraft:fireball ~1 ~2 ~ {ExplosionPower:5b,Motion:[1.0d,0.0d,0.0d]}"
+                },
+                color: "dark_red",
+                text: "- East -",
+                bold: 0b
+              },
+              {
+                click_event: {
+                  action: "run_command",
+                  command: "/summon minecraft:fireball ~-1 ~2 ~ {ExplosionPower:5b,Motion:[-1.0d,0.0d,0.0d]}"
+                },
+                color: "dark_red",
+                text: "- West -",
+                bold: 0b
+              }
+            ],
+            text: "Fireball ",
+            bold: 1b
+          }
+        }
+      ],
+      author: "Rincewind",
+      title: {raw: "Spells"}
+    },
+    "minecraft:custom_name": "§rSpellbook: Fireball"
+  }
+}

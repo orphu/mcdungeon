@@ -1,0 +1,7 @@
+{
+  Delay: -1s,
+  SpawnPotentials: [
+    {data: {entity: {id: "minecraft:creeper"}}, weight: 4},
+    {data: {entity: {id: "minecraft:creeper", powered: 1b}}, weight: 1}
+  ]
+}

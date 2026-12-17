@@ -1,0 +1,12 @@
+{
+  SpawnData: {
+    entity: {
+      id: "minecraft:zombie",
+      active_effects: [
+        {id: "minecraft:strength", duration: 10000000, amplifier: 1b}
+      ],
+      CustomName: {text: "Muscular Zombie"},
+      Health: 16.0f
+    }
+  }
+}

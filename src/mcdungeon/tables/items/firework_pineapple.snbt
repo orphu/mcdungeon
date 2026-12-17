@@ -1,0 +1,18 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [
+        {shape: "burst", colors: [11743532, 14602026, 15435844]},
+        {shape: "small_ball", colors: [4312372]},
+        {shape: "burst", colors: [11743532, 14602026, 15435844]}
+      ],
+      flight_duration: 2b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "The Pineapple Punch",
+    "minecraft:repair_cost": 2
+  }
+}

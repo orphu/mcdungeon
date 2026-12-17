@@ -1,0 +1,508 @@
+{
+  Delay: -1s,
+  SpawnPotentials: [
+    {
+      data: {
+        entity: {
+          id: "minecraft:skeleton",
+          drop_chances: {
+            head: 0.05000000074505806f,
+            mainhand: 0.0f,
+            feet: 0.0f,
+            chest: 0.0f,
+            legs: 0.0f,
+            offhand: 0.0f
+          },
+          active_effects: [
+            {
+              id: "minecraft:invisibility",
+              duration: 10000000,
+              amplifier: 0b,
+              show_particles: 0b
+            }
+          ],
+          CustomName: {text: "a catling"},
+          ArmorItems: [
+            {
+              id: "minecraft:leather_boots",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_leggings",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_chestplate",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:player_head",
+              Count: 1b,
+              tag: {
+                SkullOwner: "MHF_Ocelot",
+                display: {Name: "{\"text\":\"Catling Head\"}"}
+              }
+            }
+          ],
+          equipment: {
+            head: {
+              id: "minecraft:player_head",
+              components: {
+                "minecraft:custom_name": {text: "Catling Head"},
+                "minecraft:profile": {name: "MHF_Ocelot"}
+              },
+              count: 1
+            },
+            mainhand: {id: "minecraft:bow", count: 1},
+            feet: {
+              id: "minecraft:leather_boots",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            chest: {
+              id: "minecraft:leather_chestplate",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            legs: {
+              id: "minecraft:leather_leggings",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            offhand: {
+              id: "minecraft:tipped_arrow",
+              components: {
+                "minecraft:potion_contents": {
+                  custom_effects: [
+                    {id: "minecraft:haste", duration: 2400, amplifier: 0b}
+                  ]
+                }
+              },
+              count: 16
+            }
+          },
+          HandItems: [
+            {id: "minecraft:bow", Count: 1b, tag: {Damage: 0}},
+            {
+              id: "minecraft:tipped_arrow",
+              Count: 16b,
+              tag: {
+                CustomPotionEffects: [{Duration: 2400, Id: 3b, Amplifier: 0b}]
+              }
+            }
+          ]
+        }
+      },
+      weight: 1
+    },
+    {
+      data: {
+        entity: {
+          id: "minecraft:skeleton",
+          drop_chances: {
+            head: 0.05000000074505806f,
+            mainhand: 0.0f,
+            feet: 0.0f,
+            chest: 0.0f,
+            legs: 0.0f,
+            offhand: 0.0f
+          },
+          active_effects: [
+            {
+              id: "minecraft:invisibility",
+              duration: 10000000,
+              amplifier: 0b,
+              show_particles: 0b
+            }
+          ],
+          CustomName: {text: "a catling"},
+          ArmorItems: [
+            {
+              id: "minecraft:leather_boots",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_leggings",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_chestplate",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:player_head",
+              Count: 1b,
+              tag: {
+                SkullOwner: "MHF_Ocelot",
+                display: {Name: "{\"text\":\"Catling Head\"}"}
+              }
+            }
+          ],
+          equipment: {
+            head: {
+              id: "minecraft:player_head",
+              components: {
+                "minecraft:custom_name": {text: "Catling Head"},
+                "minecraft:profile": {name: "MHF_Ocelot"}
+              },
+              count: 1
+            },
+            mainhand: {id: "minecraft:bow", count: 1},
+            feet: {
+              id: "minecraft:leather_boots",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            chest: {
+              id: "minecraft:leather_chestplate",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            legs: {
+              id: "minecraft:leather_leggings",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            offhand: {
+              id: "minecraft:tipped_arrow",
+              components: {
+                "minecraft:potion_contents": {
+                  custom_effects: [
+                    {
+                      id: "minecraft:jump_boost",
+                      duration: 2400,
+                      amplifier: 0b
+                    }
+                  ]
+                }
+              },
+              count: 16
+            }
+          },
+          HandItems: [
+            {id: "minecraft:bow", Count: 1b, tag: {Damage: 0}},
+            {
+              id: "minecraft:tipped_arrow",
+              Count: 16b,
+              tag: {
+                CustomPotionEffects: [{Duration: 2400, Id: 8b, Amplifier: 0b}]
+              }
+            }
+          ]
+        }
+      },
+      weight: 1
+    },
+    {
+      data: {
+        entity: {
+          id: "minecraft:skeleton",
+          drop_chances: {
+            head: 0.05000000074505806f,
+            mainhand: 0.0f,
+            feet: 0.0f,
+            chest: 0.0f,
+            legs: 0.0f,
+            offhand: 0.0f
+          },
+          active_effects: [
+            {
+              id: "minecraft:invisibility",
+              duration: 10000000,
+              amplifier: 0b,
+              show_particles: 0b
+            }
+          ],
+          CustomName: {text: "a catling"},
+          ArmorItems: [
+            {
+              id: "minecraft:leather_boots",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_leggings",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_chestplate",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:player_head",
+              Count: 1b,
+              tag: {
+                SkullOwner: "MHF_Ocelot",
+                display: {Name: "{\"text\":\"Catling Head\"}"}
+              }
+            }
+          ],
+          equipment: {
+            head: {
+              id: "minecraft:player_head",
+              components: {
+                "minecraft:custom_name": {text: "Catling Head"},
+                "minecraft:profile": {name: "MHF_Ocelot"}
+              },
+              count: 1
+            },
+            mainhand: {id: "minecraft:bow", count: 1},
+            feet: {
+              id: "minecraft:leather_boots",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            chest: {
+              id: "minecraft:leather_chestplate",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            legs: {
+              id: "minecraft:leather_leggings",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            offhand: {
+              id: "minecraft:tipped_arrow",
+              components: {
+                "minecraft:potion_contents": {
+                  custom_effects: [
+                    {
+                      id: "minecraft:invisibility",
+                      duration: 2400,
+                      amplifier: 0b
+                    }
+                  ]
+                }
+              },
+              count: 16
+            }
+          },
+          HandItems: [
+            {id: "minecraft:bow", Count: 1b, tag: {Damage: 0}},
+            {
+              id: "minecraft:tipped_arrow",
+              Count: 16b,
+              tag: {
+                CustomPotionEffects: [
+                  {Duration: 2400, Id: 14b, Amplifier: 0b}
+                ]
+              }
+            }
+          ]
+        }
+      },
+      weight: 1
+    },
+    {
+      data: {
+        entity: {
+          id: "minecraft:skeleton",
+          drop_chances: {
+            head: 0.05000000074505806f,
+            mainhand: 0.0f,
+            feet: 0.0f,
+            chest: 0.0f,
+            legs: 0.0f,
+            offhand: 0.0f
+          },
+          active_effects: [
+            {
+              id: "minecraft:invisibility",
+              duration: 10000000,
+              amplifier: 0b,
+              show_particles: 0b
+            }
+          ],
+          CustomName: {text: "a catling"},
+          ArmorItems: [
+            {
+              id: "minecraft:leather_boots",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_leggings",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_chestplate",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:player_head",
+              Count: 1b,
+              tag: {
+                SkullOwner: "MHF_Ocelot",
+                display: {Name: "{\"text\":\"Catling Head\"}"}
+              }
+            }
+          ],
+          equipment: {
+            head: {
+              id: "minecraft:player_head",
+              components: {
+                "minecraft:custom_name": {text: "Catling Head"},
+                "minecraft:profile": {name: "MHF_Ocelot"}
+              },
+              count: 1
+            },
+            mainhand: {id: "minecraft:bow", count: 1},
+            feet: {
+              id: "minecraft:leather_boots",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            chest: {
+              id: "minecraft:leather_chestplate",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            legs: {
+              id: "minecraft:leather_leggings",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            offhand: {
+              id: "minecraft:tipped_arrow",
+              components: {
+                "minecraft:potion_contents": {
+                  custom_effects: [
+                    {
+                      id: "minecraft:night_vision",
+                      duration: 2400,
+                      amplifier: 0b
+                    }
+                  ]
+                }
+              },
+              count: 16
+            }
+          },
+          HandItems: [
+            {id: "minecraft:bow", Count: 1b, tag: {Damage: 0}},
+            {
+              id: "minecraft:tipped_arrow",
+              Count: 16b,
+              tag: {
+                CustomPotionEffects: [
+                  {Duration: 2400, Id: 16b, Amplifier: 0b}
+                ]
+              }
+            }
+          ]
+        }
+      },
+      weight: 1
+    },
+    {
+      data: {
+        entity: {
+          id: "minecraft:skeleton",
+          drop_chances: {
+            head: 0.05000000074505806f,
+            mainhand: 0.0f,
+            feet: 0.0f,
+            chest: 0.0f,
+            legs: 0.0f,
+            offhand: 0.0f
+          },
+          active_effects: [
+            {
+              id: "minecraft:invisibility",
+              duration: 10000000,
+              amplifier: 0b,
+              show_particles: 0b
+            }
+          ],
+          CustomName: {text: "a catling"},
+          ArmorItems: [
+            {
+              id: "minecraft:leather_boots",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_leggings",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:leather_chestplate",
+              Count: 1b,
+              tag: {display: {color: 11571024}, Damage: 0}
+            },
+            {
+              id: "minecraft:player_head",
+              Count: 1b,
+              tag: {
+                SkullOwner: "MHF_Ocelot",
+                display: {Name: "{\"text\":\"Catling Head\"}"}
+              }
+            }
+          ],
+          equipment: {
+            head: {
+              id: "minecraft:player_head",
+              components: {
+                "minecraft:custom_name": {text: "Catling Head"},
+                "minecraft:profile": {name: "MHF_Ocelot"}
+              },
+              count: 1
+            },
+            mainhand: {id: "minecraft:bow", count: 1},
+            feet: {
+              id: "minecraft:leather_boots",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            chest: {
+              id: "minecraft:leather_chestplate",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            legs: {
+              id: "minecraft:leather_leggings",
+              components: {"minecraft:dyed_color": 11571024},
+              count: 1
+            },
+            offhand: {
+              id: "minecraft:tipped_arrow",
+              components: {
+                "minecraft:potion_contents": {
+                  custom_effects: [
+                    {id: "minecraft:luck", duration: 2400, amplifier: 0b}
+                  ]
+                }
+              },
+              count: 16
+            }
+          },
+          HandItems: [
+            {id: "minecraft:bow", Count: 1b, tag: {Damage: 0}},
+            {
+              id: "minecraft:tipped_arrow",
+              Count: 16b,
+              tag: {
+                CustomPotionEffects: [
+                  {Duration: 2400, Id: 26b, Amplifier: 0b}
+                ]
+              }
+            }
+          ]
+        }
+      },
+      weight: 1
+    }
+  ]
+}

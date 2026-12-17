@@ -1,5 +1,19 @@
 *.pyc
 *~
 
+# Mac .DS_Store
+**/.DS_Store
+
 # Windows image thumbnail file
 Thumbs.db
+
+# Python 3 / local environments
+__pycache__/
+.venv/
+.pytest_cache/
+.python-version
+
+# Packaging (pip install ., python -m build)
+build/
+dist/
+*.egg-info/

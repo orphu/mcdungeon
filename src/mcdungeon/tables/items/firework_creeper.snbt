@@ -1,0 +1,14 @@
+{
+  id: "minecraft:firework_rocket",
+  components: {
+    "minecraft:fireworks": {
+      explosions: [{shape: "creeper", colors: [4312372, 3887386]}],
+      flight_duration: 3b
+    },
+    "minecraft:tooltip_display": {
+      hidden_components: ["minecraft:fireworks", "minecraft:enchantments"]
+    },
+    "minecraft:custom_name": "Mr. Creeper's Suprise",
+    "minecraft:repair_cost": 2
+  }
+}
