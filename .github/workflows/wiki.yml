@@ -1,13 +1,4 @@
-# Publishes docs/ to the GitHub wiki: the wiki becomes an exact copy of
-# docs/ (tools/gen_docs.py --wiki), so pages are edited in docs/, never in
-# the wiki. Runs when docs/ changes on master, or by hand (Actions, wiki,
-# Run workflow), publishing the docs/ of the branch, tag or commit given
-# (master by default), e.g. to preview experimental's docs; the next push
-# to master's docs/ puts master's back.
-#
-# This file has to be on master for either to work. Run by hand, it runs
-# master's copy of this file whatever branch it publishes, so the branch
-# needn't have it.
+# Publishes docs/ to the GitHub wiki.
 name: wiki
 
 on:

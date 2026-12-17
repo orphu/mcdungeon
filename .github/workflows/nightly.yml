@@ -17,7 +17,7 @@ on:
         default: false
 
 env:
-  BRANCH: experimental
+  BRANCH: development
 
 permissions:
   contents: read
