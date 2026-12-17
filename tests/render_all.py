@@ -113,8 +113,16 @@ def write_config(path):
         for n in names:
             parser.set(section, n, '1')
     parser.set('dungeon', 'secret_rooms', '100')
+    # Written by hand: ConfigParser.write refuses keys with a colon in them
+    # (item ids, as in the loot tables) from Python 3.14. _Parser reads
+    # "key: value" back, splitting at the first ": ".
     with open(path, 'w', encoding='utf-8') as f:
-        parser.write(f)
+        for section in parser.sections():
+            f.write('[%s]\n' % section)
+            for key in parser.options(section):
+                value = parser.get(section, key, raw=True)
+                f.write('%s: %s\n' % (key, value.replace('\n', '\n\t')))
+            f.write('\n')
 
 
 def missing():
