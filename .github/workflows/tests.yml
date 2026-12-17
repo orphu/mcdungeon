@@ -5,7 +5,7 @@ name: tests
 
 on:
   push:
-    branches: [master, development]
+    branches: [master]
   pull_request:
 
 jobs:
