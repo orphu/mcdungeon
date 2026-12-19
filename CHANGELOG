@@ -1,6 +1,10 @@
-v26.4-2
+v26.4.1-1
 
   !! NOTE: This version requires Minecraft 26.4 or newer!
+
+  * Fixed a depth check bug.
+
+  * Support for Minecraft 26.4.1
 
 v26.4-1
 
