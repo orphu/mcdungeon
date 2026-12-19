@@ -225,7 +225,7 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     for fn, payload in (('blocks.json', dict(stamp, blocks=blocks)), ('game.json', game)):
         with open(os.path.join(DATA, fn), 'w') as f:
-            json.dump(payload, f, separators=(',', ':'), sort_keys=True)
+            json.dump(payload, f, indent=1, sort_keys=True)
             f.write('\n')
     print('Wrote %d blocks, %d items, %d enchantments, %d recipes for %s (data version %d)'
           % (len(blocks), len(items), len(enchantments), len(game['recipes']),
