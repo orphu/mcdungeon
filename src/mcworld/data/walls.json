@@ -1245,8 +1245,8 @@
   "minecraft:yellow_wool_slab",
   "minecraft:yellow_wool_stairs"
  ],
- "data_version": 5136,
- "game_version": "26.4",
+ "data_version": 5141,
+ "game_version": "26.4.1",
  "raises_post": [
   "minecraft:acacia_fence",
   "minecraft:acacia_pressure_plate",

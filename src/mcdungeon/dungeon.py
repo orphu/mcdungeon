@@ -547,7 +547,9 @@ class Dungeon (object):
         if self.args.debug:
             print('Filtering for depth...')
         for key, value in self.good_chunks.items():
-            if value >= (self.levels + 1) * self.room_height:
+            # value is the ground's absolute y: the dungeon needs room
+            # between it and the world's bottom, which is below y 0.
+            if value - self.world.min_y >= (self.levels + 1) * self.room_height:
                 positions[key] = value
 
         if (cfg.maximize_distance and len(self.dungeon_cache) > 0):
