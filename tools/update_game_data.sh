@@ -19,6 +19,7 @@ set -euo pipefail
 VERSIONS=(
     26.3
     26.4
+    26.4.1
 )
 
 PYTHON=${PYTHON:-python3}
