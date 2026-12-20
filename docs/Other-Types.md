@@ -104,6 +104,12 @@ Secret rooms replace small dead-end rooms with a single hallway. The way in is a
 
 ## Ruins
 
+### CastleEntrance
+
+A tall castle tower over the entrance.
+
+Arched doorways lead to stair that climb the castle tower.
+
 ### RoundTowerEntranceCobble
 
 Like RoundTowerEntrance, but always mossy cobblestone.

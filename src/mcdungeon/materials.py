@@ -253,6 +253,23 @@ class meta_class_mossycobblewall(MetaMaterial):
             self._use(get('minecraft:cobblestone_wall[up=false]'))
 
 
+class meta_class_castlewall(MetaMaterial):
+    name = 'meta_castlewall'
+    state = get('minecraft:stone').state
+    c = get('minecraft:stone').c
+
+    def update(self, x, y, z, maxx, maxy, maxz):
+        r = random.randint(1, 100)
+        if r < 10:
+            self._use(get('minecraft:stone_bricks'))
+            return
+        elif r < 55:
+            self._use(get('minecraft:stone'))
+            return
+        else:
+            self._use(get('minecraft:andesite'))
+
+
 class meta_class_mossystonebrick(MetaMaterial):
     name = 'meta_mossystonebrick'
     state = get('minecraft:stone_bricks').state
@@ -375,6 +392,7 @@ class meta_class_stonedungeon(MetaMaterial):
 
 meta_mossycobble = meta_class_mossycobble()
 meta_mossycobblewall = meta_class_mossycobblewall()
+meta_castlewall = meta_class_castlewall()
 meta_mossystonebrick = meta_class_mossystonebrick()
 meta_stonedungeon = meta_class_stonedungeon()
 meta_decoratedsandstone = meta_class_decoratedsandstone()
