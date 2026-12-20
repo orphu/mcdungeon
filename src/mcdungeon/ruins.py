@@ -1495,14 +1495,14 @@ class CastleEntrance(Blank):
             at(2, glev-rheight*5-1, 8),
             at(2, glev-rheight*6, 8)
         ):
-            sb(p, materials.get(f'minecraft:ladder[facing=south]'))
-        sb(at(2, glev-rheight*6-1, 8), materials.get(f'minecraft:spruce_trapdoor[facing=south]'))
+            sb(p, materials.get('minecraft:ladder[facing=south]'))
+        sb(at(2, glev-rheight*6-1, 8), materials.get('minecraft:spruce_trapdoor[facing=south]'))
         for p in iterate_cube(
             at(2, glev-rheight*6-1, 12),
             at(2, glev-rheight*8, 12)
         ):
-            sb(p, materials.get(f'minecraft:ladder[facing=north]'))
-        sb(at(2, glev-rheight*8-1, 12), materials.get(f'minecraft:spruce_trapdoor'))
+            sb(p, materials.get('minecraft:ladder[facing=north]'))
+        sb(at(2, glev-rheight*8-1, 12), materials.get('minecraft:spruce_trapdoor'))
 
         # Bring the entrance up to the first floor level
         dungeon.entrance.height = abs(glev - 3)
@@ -1626,27 +1626,18 @@ class CastleEntrance(Blank):
             else:  # Normal window
                 place_window(window[0], window[1])
 
+
+        # Hanging lantern
+        for p in range(1, 8):
+            sb(at(7, glev-rheight*2+p, 7), materials.get('minecraft:iron_chain'))
+        sb(at(7, glev-rheight*2+1, 7), materials.get('minecraft:brick_wall'))
+        sb(at(7, glev-rheight*2+8, 7), materials.get('minecraft:shroomlight'))
+        sb(at(6, glev-rheight*2+8, 7), materials.get('minecraft:bamboo_trapdoor[open=true,facing=west]'))
+        sb(at(8, glev-rheight*2+8, 7), materials.get('minecraft:bamboo_trapdoor[open=true,facing=east]'))
+        sb(at(7, glev-rheight*2+8, 6), materials.get('minecraft:bamboo_trapdoor[open=true,facing=north]'))
+        sb(at(7, glev-rheight*2+8, 8), materials.get('minecraft:bamboo_trapdoor[open=true,facing=south]'))
+
         return
-        # Windows on the upper floors: slits two blocks high, staggered
-        # from floor to floor and side to side, each with a shutter beside
-        # it and an awning over both.
-        for n, f in enumerate(floors[1:]):
-            for s, (face, lo, hi, xz) in enumerate(sides):
-                cols = (5, 10) if (n + s) % 2 == 0 else (4, 11)
-                for a in cols:
-                    if f - 4 <= rlev + 6:
-                        continue
-                    sb(side(xz, a, 0, f - 2), air)
-                    sb(side(xz, a, 0, f - 3), air)
-                    sb(side(xz, a, 1, f - 4), trapdoor, blockprops.trapdoor(face))
-                    sb(
-                        side(xz, a, 1, f - 3),
-                        materials.get("minecraft:spruce_fence_gate"),
-                        {
-                            'facing': blockprops.opposite(face),
-                            'open': 'true',
-                        }
-                    )
 
         # Flagpole, fenced at its foot, flying the dungeon's banner.
         pole = at(7, rlev, 11)
