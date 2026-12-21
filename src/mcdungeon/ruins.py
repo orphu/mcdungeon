@@ -1401,15 +1401,18 @@ class CastleEntrance(Blank):
             if draw_base:
                 sb(start-vf*2+vd*4+vo, materials.get('minecraft:deepslate_tiles'))
                 sb(start+vf*2+vd*4+vo, materials.get('minecraft:deepslate_tiles'))
-                sb(start-vf+vd*4+vo, materials.get('minecraft:deepslate_tile_stairs'), {'facing':stair_face_base})
-                sb(start+vf+vd*4+vo, materials.get('minecraft:deepslate_tile_stairs'), {'facing':stair_face_base})
-                sb(start+vd*4+vo, materials.get('minecraft:deepslate_tile_stairs'), {'facing':stair_face_base})
+                sb(start-vf+vd*4+vo, materials.get('minecraft:mud_brick_stairs'), {'facing':stair_face_base})
+                sb(start+vf+vd*4+vo, materials.get('minecraft:mud_brick_stairs'), {'facing':stair_face_base})
+                sb(start+vd*4+vo, materials.get('minecraft:mud_brick_stairs'), {'facing':stair_face_base})
+                sb(start-vf+vd*4, materials.get('minecraft:mud_bricks'))
+                sb(start+vf+vd*4, materials.get('minecraft:mud_bricks'))
+                sb(start+vd*4, materials.get('minecraft:mud_bricks'))
 
         # Arches and doors on each floor
         gate(at(7, glev - 5, 1), NORTH)
         gate(at(10, glev - 5, 13), SOUTH)
         gate(at(13, glev - 5, 7), EAST)
-        #gate(at(1, glev - 5, 7), WEST) # Stairwell goes here
+        gate(at(1, glev - 5, 4), WEST)
         gate(at(4, glev - height1 - 5, 7), NORTH, draw_base=False)
         gate(at(7, glev - height1 - 5, 4), WEST, draw_base=False)
         gate(at(10, glev - height2 - 5, 7), NORTH, draw_base=False)
@@ -1558,7 +1561,7 @@ class CastleEntrance(Blank):
             (at(13, glev-2, 11), EAST),
             (at(3, glev-2, 13), SOUTH),
             (at(6, glev-2, 13), SOUTH),
-            (at(1, glev-2, 3), WEST),
+            (at(1, glev-2, 8), WEST),
             (at(1, glev-2, 11), WEST),
             # floor 2
             (at(3, glev-rheight-2, 1), NORTH),
@@ -1610,8 +1613,8 @@ class CastleEntrance(Blank):
             (at(1, glev-rheight*7-2, 10), WEST),
         )
         for window in windows:
-            # 25% chance no window
-            if random.randint(1, 100) <= 25:
+            # 30% chance no window
+            if random.randint(1, 100) <= 30:
                 continue
             # First floor windows are all iron bars
             if window[0].y > glev-rheight:
@@ -1637,6 +1640,57 @@ class CastleEntrance(Blank):
         sb(at(7, glev-rheight*2+8, 6), materials.get('minecraft:bamboo_trapdoor[open=true,facing=north]'))
         sb(at(7, glev-rheight*2+8, 8), materials.get('minecraft:bamboo_trapdoor[open=true,facing=south]'))
 
+        # Sandbar/grass island
+        island_mat = materials.get('minecraft:grass_block')
+        if (dungeon.entrance.inwater is True):
+            island_mat = materials._sandbar
+        d = 2
+        s1 = at(-4, glev + 1, -4)
+        s3 = at(19, glev + 1, 19)
+        for y in range(abs(glev)):
+            for p in iterate_disc(s1.trans(-d, y, -d),
+                                  s3.trans(d, y, d)):
+                if (p not in dungeon.blocks):
+                    sb(p, island_mat)
+            d += 1
+
+        # Entry roads
+        if self.pos.x > 0:
+            print("\nWest road")
+            for p in iterate_cube(
+                at(-4, glev+1, 3),
+                at(-1, glev+1, 5),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
+        if self.pos.x < self.parent.parent.xsize-1:
+            print("\nEast road")
+            for p in iterate_cube(
+                at(15, glev+1, 6),
+                at(18, glev+1, 8),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
+        if self.pos.z > 0:
+            print("\nNorth road")
+            for p in iterate_cube(
+                at(6, glev+1, -4),
+                at(8, glev+1, -1),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
+        if self.pos.z < self.parent.parent.zsize-1:
+            print("\nSouth road")
+            for p in iterate_cube(
+                at(9, glev+1, 15),
+                at(11, glev+1, 18),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
         return
 
         # Flagpole, fenced at its foot, flying the dungeon's banner.
@@ -1677,23 +1731,6 @@ class CastleEntrance(Blank):
                                 (room_floor - rlev) * 2 + 2):
             sb(Vec(p.x, p.y // 2, p.z), mat,
                blockprops.slab('top' if (p.y & 1) == 0 else 'bottom'))
-
-        # Ruin
-        if self._ruin is True:
-            ruinBlocks(at(1, rlev - 4, 1), at(14, rlev - 4, 14),
-                       rheight, dungeon)
-        # Sandbar island
-        if (dungeon.entrance.inwater is False):
-            return
-        d = 2
-        s1 = at(2, glev + 1, 2)
-        s3 = at(13, glev + 1, 13)
-        for y in range(rheight):
-            for p in iterate_disc(s1.trans(-d, y, -d),
-                                  s3.trans(d, y, d)):
-                if (p not in dungeon.blocks):
-                    sb(p, materials._sandbar)
-            d += 1
 
 
 class SquareTowerEntrance(Blank):
