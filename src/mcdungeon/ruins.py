@@ -1656,7 +1656,6 @@ class CastleEntrance(Blank):
 
         # Entry roads
         if self.pos.x > 0:
-            print("\nWest road")
             for p in iterate_cube(
                 at(-4, glev+1, 3),
                 at(-1, glev+1, 5),
@@ -1665,7 +1664,6 @@ class CastleEntrance(Blank):
                 sb(p.up(1), air)
                 sb(p.up(2), air)
         if self.pos.x < self.parent.parent.xsize-1:
-            print("\nEast road")
             for p in iterate_cube(
                 at(15, glev+1, 6),
                 at(18, glev+1, 8),
@@ -1674,7 +1672,6 @@ class CastleEntrance(Blank):
                 sb(p.up(1), air)
                 sb(p.up(2), air)
         if self.pos.z > 0:
-            print("\nNorth road")
             for p in iterate_cube(
                 at(6, glev+1, -4),
                 at(8, glev+1, -1),
@@ -1683,7 +1680,6 @@ class CastleEntrance(Blank):
                 sb(p.up(1), air)
                 sb(p.up(2), air)
         if self.pos.z < self.parent.parent.zsize-1:
-            print("\nSouth road")
             for p in iterate_cube(
                 at(9, glev+1, 15),
                 at(11, glev+1, 18),
