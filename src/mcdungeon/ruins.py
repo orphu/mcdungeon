@@ -1086,7 +1086,6 @@ class CastleEntrance(Blank):
         dungeon = self.parent.parent
         sb = dungeon.setblock
         air = materials.get('minecraft:air')
-        planks = materials.get('minecraft:spruce_planks')
         trapdoor = materials.get('minecraft:spruce_trapdoor')
         lantern = random.choice((
             materials.get('minecraft:lantern'),
@@ -1613,8 +1612,8 @@ class CastleEntrance(Blank):
             (at(1, glev-rheight*7-2, 10), WEST),
         )
         for window in windows:
-            # 30% chance no window
-            if random.randint(1, 100) <= 30:
+            # 40% chance no window
+            if random.randint(1, 100) <= 0:
                 continue
             # First floor windows are all iron bars
             if window[0].y > glev-rheight:
@@ -1654,6 +1653,50 @@ class CastleEntrance(Blank):
                     sb(p, island_mat)
             d += 1
 
+        # Entry bases
+        def entry_base(start, direction):
+            stairs = (
+                materials.get("minecraft:andesite_stairs[half=top]"),
+                materials.get("minecraft:stone_stairs[half=top]"),
+                materials.get("minecraft:stone_brick_stairs[half=top]"),
+            )
+            # defautl is NORTH
+            vo = Vec(0, 0, -1)
+            vs = Vec(1, 0, 0)
+            face_side = WEST
+            if direction is SOUTH:
+                vo = Vec(0, 0, 1)
+                vs = Vec(-1, 0, 0)
+                face_side = EAST
+            if direction is WEST:
+                vo = Vec(-1, 0, 0)
+                vs = Vec(0, 0, -1)
+                face_side = SOUTH
+            if direction is EAST:
+                vo = Vec(1, 0, 0)
+                vs = Vec(0, 0, 1)
+                face_side = NORTH
+
+            sb(start.up(6)+vs*2+vo, self._mat)
+            sb(start.up(6)-vs*2+vo, self._mat)
+            sb(start.up(6)+vs*2+vo*5, self._mat)
+            sb(start.up(6)-vs*2+vo*5, self._mat)
+            for p in range(3):
+                sb(start.up(6)+vs*2+vo*2+vo*p, random.choice(stairs), {'facing':face_side})
+                sb(start.up(6)-vs*2+vo*2+vo*p, random.choice(stairs), {'facing':blockprops.opposite(face_side)})
+                sb(start.up(6)+vs-vs*p+vo*5, random.choice(stairs), {'facing':blockprops.opposite(direction)})
+            sb(start.up(5)+vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
+            sb(start.up(5)-vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
+            for p in range(4):
+                sb(start.up(p+1)+vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
+                sb(start.up(p+1)-vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
+            sb(start+vs*2+vo*5, materials.get('minecraft:tuff_wall'))
+            sb(start-vs*2+vo*5, materials.get('minecraft:tuff_wall'))
+            for p in range(-1, 2):
+                for q in range(1, 5):
+                    sb(start.up(6)+vs*p+vo*q, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+
         # Entry roads
         if self.pos.x > 0:
             for p in iterate_cube(
@@ -1663,6 +1706,7 @@ class CastleEntrance(Blank):
                 sb(p, materials.get('minecraft:mud_bricks'))
                 sb(p.up(1), air)
                 sb(p.up(2), air)
+            entry_base(at(1, glev, 4), WEST)
         if self.pos.x < self.parent.parent.xsize-1:
             for p in iterate_cube(
                 at(15, glev+1, 6),
@@ -1671,6 +1715,7 @@ class CastleEntrance(Blank):
                 sb(p, materials.get('minecraft:mud_bricks'))
                 sb(p.up(1), air)
                 sb(p.up(2), air)
+            entry_base(at(13, glev, 7), EAST)
         if self.pos.z > 0:
             for p in iterate_cube(
                 at(6, glev+1, -4),
@@ -1679,6 +1724,7 @@ class CastleEntrance(Blank):
                 sb(p, materials.get('minecraft:mud_bricks'))
                 sb(p.up(1), air)
                 sb(p.up(2), air)
+            entry_base(at(7, glev, 1), NORTH)
         if self.pos.z < self.parent.parent.zsize-1:
             for p in iterate_cube(
                 at(9, glev+1, 15),
@@ -1687,6 +1733,7 @@ class CastleEntrance(Blank):
                 sb(p, materials.get('minecraft:mud_bricks'))
                 sb(p.up(1), air)
                 sb(p.up(2), air)
+            entry_base(at(10, glev, 13), SOUTH)
         return
 
         # Flagpole, fenced at its foot, flying the dungeon's banner.
