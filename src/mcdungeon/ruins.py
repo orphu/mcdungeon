@@ -1341,7 +1341,8 @@ class CastleEntrance(Blank):
             door_face = 'south'
             door_type = materials.get('minecraft:spruce_door')
             trap_door_type = materials.get('minecraft:dark_oak_trapdoor[open=true]')
-            if not draw_base:
+            # Gates above ground level are light weight
+            if start.y < glev-5:
                 door_type = materials.get('minecraft:oak_door')
                 trap_door_type = materials.get('minecraft:spruce_trapdoor[open=true]')
 
@@ -1677,6 +1678,7 @@ class CastleEntrance(Blank):
                 vs = Vec(0, 0, 1)
                 face_side = NORTH
 
+            # Top frame is the same on all
             sb(start.up(6)+vs*2+vo, self._mat)
             sb(start.up(6)-vs*2+vo, self._mat)
             sb(start.up(6)+vs*2+vo*5, self._mat)
@@ -1685,16 +1687,83 @@ class CastleEntrance(Blank):
                 sb(start.up(6)+vs*2+vo*2+vo*p, random.choice(stairs), {'facing':face_side})
                 sb(start.up(6)-vs*2+vo*2+vo*p, random.choice(stairs), {'facing':blockprops.opposite(face_side)})
                 sb(start.up(6)+vs-vs*p+vo*5, random.choice(stairs), {'facing':blockprops.opposite(direction)})
-            sb(start.up(5)+vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
-            sb(start.up(5)-vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
-            for p in range(4):
-                sb(start.up(p+1)+vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
-                sb(start.up(p+1)-vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
-            sb(start+vs*2+vo*5, materials.get('minecraft:tuff_wall'))
-            sb(start-vs*2+vo*5, materials.get('minecraft:tuff_wall'))
+            button = materials.get('minecraft:stone_button')
+            sb(start.up(6)-vs*3+vo, button, {'facing':face_side})
+            sb(start.up(6)+vs*3+vo, button,  {'facing':blockprops.opposite(face_side)})
+            sb(start.up(6)-vs*3+vo*5, button, {'facing':face_side})
+            sb(start.up(6)+vs*3+vo*5, button,  {'facing':blockprops.opposite(face_side)})
+            sb(start.up(6)-vs*2+vo*6, button, {'facing':direction})
+            sb(start.up(6)+vs*2+vo*6, button, {'facing':direction})
             for p in range(-1, 2):
                 for q in range(1, 5):
                     sb(start.up(6)+vs*p+vo*q, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+            # Exterior frames
+            r = random.randint(1, 100)
+            # Enclosed frame
+            if r <= 50:
+                for p in iterate_four_walls(
+                    start+vs*2,
+                    start-vs*2+vo*5,
+                    5
+                ):
+                    sb(p, self._mat)
+                for p in iterate_cube(
+                    start.up(1)+vs-vo,
+                    start.up(5)-vs
+                ):
+                    sb(p, air)
+                sb(start, materials.get('minecraft:mud_bricks'))
+                sb(start-vs, materials.get('minecraft:mud_bricks'))
+                sb(start+vs, materials.get('minecraft:mud_bricks'))
+                for p in range(3):
+                    sb(start.up(p)+vs*3+vo*2, self._mat)
+                    sb(start.up(p)-vs*3+vo*2, self._mat)
+                    sb(start.up(p)+vs*3+vo*4, self._mat)
+                    sb(start.up(p)-vs*3+vo*4, self._mat)
+                sb(start.up(3)+vs*3+vo*2, random.choice(stairs), {'half':'bottom','facing':face_side})
+                sb(start.up(3)+vs*3+vo*4, random.choice(stairs), {'half':'bottom','facing':face_side})
+                sb(start.up(3)-vs*3+vo*2, random.choice(stairs), {'half':'bottom','facing':blockprops.opposite(face_side)})
+                sb(start.up(3)-vs*3+vo*4, random.choice(stairs), {'half':'bottom','facing':blockprops.opposite(face_side)})
+
+                # Add a gate, or make the end open
+                r = random.randint(1, 100)
+                if r <= 75:
+                    gate(start.up(4)+vo*5,direction, draw_base=False)
+                else:
+                    # Open end
+                    for p in iterate_cube(
+                        start+vo*5+vs,
+                        start.up(4)+vo*5-vs
+                    ):
+                        sb(p, air)
+                    for p in iterate_cube(
+                        start.down(1)+vo*6+vs,
+                        start.down(1)+vo*8-vs
+                    ):
+                        sb(p, materials.get('minecraft:mud_bricks'))
+                        sb(p.up(1), air)
+                        sb(p.up(2), air)
+                    m = materials.get('minecraft:deepslate_tile_slab')
+                    for p in range(5):
+                        sb(start.up(4)-vs*2+vo*8+vs*p, m)
+                        sb(start.up(4)-vs*2+vo*7+vs*p, m, {'type':'top'})
+                        sb(start.up(5)-vs*2+vo*6+vs*p, m)
+                    for p in range(3):
+                        sb(start.up(p+1)+vs*2+vo*8, materials.get('minecraft:tuff_brick_wall'))
+                        sb(start.up(p+1)-vs*2+vo*8, materials.get('minecraft:tuff_brick_wall'))
+                    sb(start+vs*2+vo*8, materials.get('minecraft:tuff_wall'))
+                    sb(start-vs*2+vo*8, materials.get('minecraft:tuff_wall'))
+
+            # Open frame
+            else:
+                sb(start.up(5)+vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
+                sb(start.up(5)-vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
+                for p in range(4):
+                    sb(start.up(p+1)+vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
+                    sb(start.up(p+1)-vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
+                sb(start+vs*2+vo*5, materials.get('minecraft:tuff_wall'))
+                sb(start-vs*2+vo*5, materials.get('minecraft:tuff_wall'))
 
 
         # Entry roads
