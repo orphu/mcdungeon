@@ -1569,8 +1569,8 @@ class CastleEntrance(Blank):
             (at(13, glev-rheight-2, 3), EAST),
             (at(13, glev-rheight-2, 11), EAST),
             (at(3, glev-rheight-2, 13), SOUTH),
-            # (at(11, glev-rheight-2, 13), SOUTH), # This one has a room
-            (at(1, glev-rheight-2, 3), WEST),
+            # (at(11, glev-rheight-2, 13), SOUTH), #  This one has a room
+            # (at(1, glev-rheight-2, 3), WEST),  # This one has a room
             (at(1, glev-rheight-2, 11), WEST),
             # Floor 3 
             (at(10, glev-rheight*2-2, 1), NORTH),
@@ -1754,6 +1754,21 @@ class CastleEntrance(Blank):
                         sb(start.up(p+1)-vs*2+vo*8, materials.get('minecraft:tuff_brick_wall'))
                     sb(start+vs*2+vo*8, materials.get('minecraft:tuff_wall'))
                     sb(start-vs*2+vo*8, materials.get('minecraft:tuff_wall'))
+                    # Decos
+                    m = materials.get('minecraft:barrel')
+                    sb(start-vs+vo*5, m, {'facing':face_side})
+                    sb(start-vs+vo*6, m, {'facing':direction})
+                    sb(start.up(1)-vs+vo*6, m, {'facing':direction})
+                    sb(start.up(2)-vs+vo*6, lantern)
+                    m = materials.get('minecraft:hay_block[axis=x]')
+                    sb(start+vs+vo*5, m)
+                    sb(start+vs+vo*4, m, {'axis':'z'})
+                    sb(start+vs+vo*3, m)
+                    sb(start+vs+vo*2, m, {'axis':'z'})
+                    sb(start.up(1)+vs+vo*4, m)
+                    sb(start.up(1)+vs+vo*3, m, {'axis':'z'})
+                    sb(start.up(1)+vs+vo*2, m)
+                    sb(start.up(2)+vs+vo*3, m)
 
             # Open frame
             else:
@@ -1764,7 +1779,6 @@ class CastleEntrance(Blank):
                     sb(start.up(p+1)-vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
                 sb(start+vs*2+vo*5, materials.get('minecraft:tuff_wall'))
                 sb(start-vs*2+vo*5, materials.get('minecraft:tuff_wall'))
-
 
         # Entry roads
         if self.pos.x > 0:
