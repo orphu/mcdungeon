@@ -1645,6 +1645,7 @@ class CastleEntrance(Blank):
         if (dungeon.entrance.inwater is True):
             island_mat = materials._sandbar
         d = 2
+        chance = 100
         s1 = at(-4, glev + 1, -4)
         s3 = at(19, glev + 1, 19)
         for y in range(abs(glev)):
@@ -1652,7 +1653,9 @@ class CastleEntrance(Blank):
                                   s3.trans(d, y, d)):
                 if (p not in dungeon.blocks):
                     sb(p, island_mat)
-            d += 1
+            if random.randint(1, 100) <- chance:
+                d += 1
+                chance = chance * .80
 
         # Entry bases
         def entry_base(start, direction):
