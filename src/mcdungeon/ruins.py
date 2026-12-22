@@ -1653,9 +1653,9 @@ class CastleEntrance(Blank):
                                   s3.trans(d, y, d)):
                 if (p not in dungeon.blocks):
                     sb(p, island_mat)
-            if random.randint(1, 100) <- chance:
+            if random.randint(1, 100) <= chance:
                 d += 1
-                chance = chance * .80
+                chance = chance * .90
 
         # Entry bases
         def entry_base(start, direction):
