@@ -1570,7 +1570,7 @@ class CastleEntrance(Blank):
             (at(13, glev-rheight-2, 11), EAST),
             (at(3, glev-rheight-2, 13), SOUTH),
             # (at(11, glev-rheight-2, 13), SOUTH), #  This one has a room
-            # (at(1, glev-rheight-2, 3), WEST),  # This one has a room
+            (at(1, glev-rheight-2, 8), WEST),
             (at(1, glev-rheight-2, 11), WEST),
             # Floor 3 
             (at(10, glev-rheight*2-2, 1), NORTH),
@@ -1614,7 +1614,7 @@ class CastleEntrance(Blank):
         )
         for window in windows:
             # 40% chance no window
-            if random.randint(1, 100) <= 0:
+            if random.randint(1, 100) <= 40:
                 continue
             # First floor windows are all iron bars
             if window[0].y > glev-rheight:
@@ -1661,7 +1661,7 @@ class CastleEntrance(Blank):
                 materials.get("minecraft:stone_stairs[half=top]"),
                 materials.get("minecraft:stone_brick_stairs[half=top]"),
             )
-            # defautl is NORTH
+            # default is NORTH
             vo = Vec(0, 0, -1)
             vs = Vec(1, 0, 0)
             face_side = WEST
@@ -1780,6 +1780,110 @@ class CastleEntrance(Blank):
                 sb(start+vs*2+vo*5, materials.get('minecraft:tuff_wall'))
                 sb(start-vs*2+vo*5, materials.get('minecraft:tuff_wall'))
 
+        # Entry tops
+        def entry_top(start, direction):
+            barrel = materials.get('minecraft:barrel[facing=up]')
+            column = materials.get(f'minecraft:stripped_{wood}_log[axis=y]')
+            planks = materials.get(f'minecraft:{wood}_planks')
+            stairs = materials.get(f'minecraft:{wood}_stairs')
+            fence = materials.get(f'minecraft:{wood}_fence')
+            roof = (
+                materials.get('minecraft:deepslate_tile_stairs'),
+                materials.get('minecraft:polished_deepslate_stairs'),
+                materials.get('minecraft:cobbled_deepslate_stairs'),
+                materials.get('minecraft:deepslate_brick_stairs'),
+            )
+            tiles = (
+                materials.get('minecraft:deepslate_tile_slab'),
+                materials.get('minecraft:polished_deepslate_slab'),
+                materials.get('minecraft:cobbled_deepslate_slab'),
+                materials.get('minecraft:deepslate_brick_slab'),
+            )
+
+            # default is NORTH
+            vo = Vec(0, 0, -1)
+            vs = Vec(1, 0, 0)
+            face_side = WEST
+            if direction is SOUTH:
+                vo = Vec(0, 0, 1)
+                vs = Vec(-1, 0, 0)
+                face_side = EAST
+            if direction is WEST:
+                vo = Vec(-1, 0, 0)
+                vs = Vec(0, 0, -1)
+                face_side = SOUTH
+            if direction is EAST:
+                vo = Vec(1, 0, 0)
+                vs = Vec(0, 0, 1)
+                face_side = NORTH
+            oface_side = blockprops.opposite(face_side)
+
+            sb(start+vo+vs*2, barrel)
+            sb(start+vo-vs*2, barrel)
+            sb(start+vo*5+vs*2, barrel)
+            sb(start+vo*5-vs*2, barrel)
+            sb(start.up(1)+vo+vs*2, column)
+            sb(start.up(1)+vo-vs*2, column)
+            sb(start.up(1)+vo*5+vs*2, column)
+            sb(start.up(1)+vo*5-vs*2, column)
+            sb(start.up(2)+vo+vs*2, column)
+            sb(start.up(2)+vo-vs*2, column)
+            sb(start.up(2)+vo*5+vs*2, column)
+            sb(start.up(2)+vo*5-vs*2, column)
+            sb(start.up(3)+vo+vs*2, barrel)
+            sb(start.up(3)+vo-vs*2, barrel)
+            sb(start.up(3)+vo*5+vs*2, barrel)
+            sb(start.up(3)+vo*5-vs*2, barrel)
+
+            for p in range(4):
+                sb(start.up(p)+vo*5+vs, planks)
+                sb(start.up(p)+vo*5-vs, planks)
+                sb(start.up(p)+vo*2+vs*2, planks)
+                sb(start.up(p)+vo*2-vs*2, planks)
+                sb(start.up(p)+vo*4+vs*2, planks)
+                sb(start.up(p)+vo*4-vs*2, planks)
+
+            sb(start+vo*5, stairs, {'facing': blockprops.opposite(direction)})
+            sb(start+vo*3-vs*2, stairs, {'facing': oface_side})
+            sb(start+vo*3+vs*2, stairs, {'facing': face_side})
+            sb(start.up(3)+vo*5, stairs, {'half':'top','facing': blockprops.opposite(direction)})
+            sb(start.up(3)+vo*3-vs*2, stairs, {'half':'top','facing': oface_side})
+            sb(start.up(3)+vo*3+vs*2, stairs, {'half':'top','facing': face_side})
+            window = materials.get('minecraft:oak_trapdoor[open=true]')
+            sb(start.up(1)+vo*5, window, {'facing': direction})
+            sb(start.up(1)+vo*3-vs*2, window, {'facing': face_side})
+            sb(start.up(1)+vo*3+vs*2, window, {'facing': oface_side})
+            window = materials.get('minecraft:oak_trapdoor[half=top,open=true]')
+            sb(start.up(2)+vo*5, window, {'facing': direction})
+            sb(start.up(2)+vo*3-vs*2, window, {'facing': face_side})
+            sb(start.up(2)+vo*3+vs*2, window, {'facing': oface_side})
+
+            # roofs
+            for p in range(1, 7):
+                sb(start.up(4)+vs*3+vo*p, random.choice(roof), {'facing':face_side})
+                sb(start.up(4)-vs*3+vo*p, random.choice(roof), {'facing':oface_side})
+                sb(start.up(5)+vs*2+vo*p, random.choice(roof), {'facing':face_side})
+                sb(start.up(5)-vs*2+vo*p, random.choice(roof), {'facing':oface_side})
+                sb(start.up(6)+vs*1+vo*p, random.choice(roof), {'facing':face_side})
+                sb(start.up(6)-vs*1+vo*p, random.choice(roof), {'facing':oface_side})
+                sb(start.up(7)+vo*p, random.choice(tiles))
+            sb(start.up(7)+vo*6, random.choice(roof), {'facing':direction})
+            sb(start.up(4)+vo*5-vs*2, fence)
+            sb(start.up(4)+vo*5-vs*1, fence)
+            sb(start.up(4)+vo*5-vs*0, fence)
+            sb(start.up(4)+vo*5+vs*1, fence)
+            sb(start.up(4)+vo*5+vs*2, fence)
+            sb(start.up(5)+vo*5-vs*1, fence)
+            sb(start.up(5)+vo*5-vs*0, fence)
+            sb(start.up(5)+vo*5+vs*1, fence)
+            sb(start.up(6)+vo*5-vs*0, fence)
+            sb(start.up(3), lantern)
+            sb(start.up(3)-vs, materials.get(f'minecraft:stone_stairs[half=top,facing={face_side}]'))
+            sb(start.up(3)+vs, materials.get(f'minecraft:stone_stairs[half=top,facing={oface_side}]'))
+            for p in range(-1,2):
+                for q in range(3):
+                    sb(start.up(q)+vs*p, air)
+
         # Entry roads
         if self.pos.x > 0:
             for p in iterate_cube(
@@ -1790,6 +1894,7 @@ class CastleEntrance(Blank):
                 sb(p.up(1), air)
                 sb(p.up(2), air)
             entry_base(at(1, glev, 4), WEST)
+            entry_top(at(1, glev-7, 4), WEST)
         if self.pos.x < self.parent.parent.xsize-1:
             for p in iterate_cube(
                 at(15, glev+1, 6),
@@ -1799,6 +1904,7 @@ class CastleEntrance(Blank):
                 sb(p.up(1), air)
                 sb(p.up(2), air)
             entry_base(at(13, glev, 7), EAST)
+            entry_top(at(13, glev-7, 7), EAST)
         if self.pos.z > 0:
             for p in iterate_cube(
                 at(6, glev+1, -4),
@@ -1808,6 +1914,7 @@ class CastleEntrance(Blank):
                 sb(p.up(1), air)
                 sb(p.up(2), air)
             entry_base(at(7, glev, 1), NORTH)
+            entry_top(at(7, glev-7, 1), NORTH)
         if self.pos.z < self.parent.parent.zsize-1:
             for p in iterate_cube(
                 at(9, glev+1, 15),
@@ -1817,6 +1924,7 @@ class CastleEntrance(Blank):
                 sb(p.up(1), air)
                 sb(p.up(2), air)
             entry_base(at(10, glev, 13), SOUTH)
+            entry_top(at(10, glev-7, 13), SOUTH)
         return
 
         # Flagpole, fenced at its foot, flying the dungeon's banner.
