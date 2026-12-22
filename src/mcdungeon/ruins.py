@@ -1394,6 +1394,9 @@ class CastleEntrance(Blank):
             sb(start - vf, materials.get('minecraft:stone_brick_stairs[half=top]'), {'facing':blockprops.opposite(stair_face)})
             for p in range(1, 4):
                 sb(start+vo-vf*2+vd*p, materials.get('minecraft:deepslate_brick_wall'))
+                sb(start+vo-vf*1+vd*p, air)
+                sb(start+vo-vf*0+vd*p, air)
+                sb(start+vo+vf*1+vd*p, air)
                 sb(start+vo+vf*2+vd*p, materials.get('minecraft:deepslate_brick_wall'))
                 sb(start-vf*1+vd*p, air)
                 sb(start+vf*1+vd*p, air)
@@ -1680,6 +1683,13 @@ class CastleEntrance(Blank):
                 vo = Vec(1, 0, 0)
                 vs = Vec(0, 0, 1)
                 face_side = NORTH
+
+            # Clear the area
+            for p in iterate_cube(
+                start.up(1)-vs*2+vo*2,
+                start.up(13)+vs*2+vo*5
+            ):
+                sb(p, air)
 
             # Top frame is the same on all
             sb(start.up(6)+vs*2+vo, self._mat)
