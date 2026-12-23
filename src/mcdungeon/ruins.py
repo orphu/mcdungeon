@@ -1954,7 +1954,7 @@ class CastleEntrance(Blank):
                     'itemframe',
                 )
             )
-            if room_style is 'bedroom':
+            if room_style == 'bedroom':
                 if random.randint(1, 100) <= 50:
                     sb(start+vo*3, bed_foot)
                     sb(start+vo*4, bed_head)
