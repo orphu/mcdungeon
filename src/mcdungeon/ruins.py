@@ -1120,6 +1120,16 @@ class CastleEntrance(Blank):
                 'straw',
                 )
         )
+        # Translate local room points to dungeon points
+        L = self.parent.loc
+        def at(x, y, z):
+            return Vec(L.x + x, y, L.z + z)
+
+        # Used to make sure we have solid ground.
+        # We use Y as radius
+        island_discs = [
+            at(7, 9, 7),
+        ]
 
         # The room floor Y location
         room_floor = self.parent.loc.y + dungeon.room_height - 3
@@ -1134,11 +1144,6 @@ class CastleEntrance(Blank):
         rlev = glev - rheight * 2 * cfg.tower
         top = dungeon.position.y - dungeon.world.max_y
         rlev = int(max(rlev, top + 6))
-
-        # Translate local room points to dungeon points
-        L = self.parent.loc
-        def at(x, y, z):
-            return Vec(L.x + x, y, L.z + z)
 
         # The castle consists of four spires with adjoined walls.
         # Two walls per side.
@@ -1663,23 +1668,6 @@ class CastleEntrance(Blank):
         sb(at(7, glev-rheight*2+8, 6), materials.get('minecraft:bamboo_trapdoor[open=true,facing=north]'))
         sb(at(7, glev-rheight*2+8, 8), materials.get('minecraft:bamboo_trapdoor[open=true,facing=south]'))
 
-        # Sandbar/grass island
-        island_mat = materials.get('minecraft:grass_block')
-        if (dungeon.entrance.inwater is True):
-            island_mat = materials._sandbar
-        d = 4
-        chance = 100
-        s1 = at(-4, glev + 1, -4)
-        s3 = at(19, glev + 1, 19)
-        for y in range(abs(glev)):
-            for p in iterate_disc(s1.trans(-d, y, -d),
-                                  s3.trans(d, y, d)):
-                if (p not in dungeon.blocks):
-                    sb(p, island_mat)
-            if random.randint(1, 100) <= chance:
-                d += 1
-                chance = chance * .90
-
         # Entry bases
         def entry_base(start, direction):
             stairs = (
@@ -1710,6 +1698,12 @@ class CastleEntrance(Blank):
                 start.up(13)+vs*2+vo*5
             ):
                 sb(p, air)
+
+            # Ground support
+            t = start+vo*3
+            island_discs.append(
+                Vec(t.x, 3, t.z)
+            )
 
             # Top frame is the same on all
             sb(start.up(6)+vs*2+vo, self._mat)
@@ -1763,8 +1757,18 @@ class CastleEntrance(Blank):
                 r = random.randint(1, 100)
                 if r <= 75:
                     gate(start.up(4)+vo*5,direction, draw_base=False)
+                    # Ground support
+                    t = start+vo*4
+                    island_discs.append(
+                        Vec(t.x, 3, t.z)
+                    )
                 else:
                     # Open end
+                    # Ground support
+                    t = start+vo*5
+                    island_discs.append(
+                        Vec(t.x, 4, t.z)
+                    )
                     for p in iterate_cube(
                         start+vo*5+vs,
                         start.up(4)+vo*8-vs
@@ -1995,8 +1999,27 @@ class CastleEntrance(Blank):
                 sb(p.up(2), air)
             entry_base(at(10, glev, 13), SOUTH)
             entry_top(at(10, glev-7, 13), SOUTH)
-        return
 
+        # Sandbar/grass island
+        # We have a list of discs that were added above based on the shape of
+        # the castle
+        island_mat = materials.get('minecraft:grass_block')
+        if (dungeon.entrance.inwater is True):
+            island_mat = materials._sandbar
+        d = 0
+        grow_chance = 100
+        for y in range(abs(glev)):
+            for disc in island_discs:
+                s1 = Vec(disc.x-disc.y-d, glev+1+y, disc.z-disc.y-d)
+                s2 = Vec(disc.x+disc.y+d, glev+1+y, disc.z+disc.y+d)
+                for p in iterate_disc(s1, s2):
+                    if (p not in dungeon.blocks):
+                        sb(p, island_mat)
+            if random.randint(1, 100) <= grow_chance:
+                d += 1
+                grow_chance *= .85
+
+        return
         # Flagpole, fenced at its foot, flying the dungeon's banner.
         pole = at(7, rlev, 11)
         bamboo = materials.get('minecraft:bamboo_fence')
