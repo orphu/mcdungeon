@@ -2051,6 +2051,20 @@ class CastleEntrance(Blank):
                 d += 1
                 grow_chance *= .85
 
+        # Supply chest 
+        pos = at(12, glev - height2 - 1, 11)
+        sb(pos, materials.get('minecraft:chest'), {'facing': WEST})
+        dungeon.addchest(pos, 0)
+
+        # some barrels
+        p = 4
+        q = 1
+        while p > 0:
+            for x in range(p):
+                sb(at(12-x, glev - height2 - q, 12), materials.get('minecraft:barrel'))
+            q += 1
+            p -= random.randint(1, 2)
+
         return
         # Flagpole, fenced at its foot, flying the dungeon's banner.
         pole = at(7, rlev, 11)
@@ -2072,13 +2086,6 @@ class CastleEntrance(Blank):
         sb(flag, materials.get('minecraft:white_wall_banner'),
            {'facing': SOUTH})
         dungeon.adddungeonbanner(flag)
-
-        # Supply chest on the roof
-        pos = at(3, rlev - 1, 3)
-        sb(pos, materials.get('minecraft:chest'), {'facing': SOUTH})
-        dungeon.addchest(pos, 0)
-        # Portal exit point
-        dungeon.dinfo['portal_exit'] = at(4, rlev - 1, 4)
 
         # (re)draw the staircase, from the entrance room up to the roof.
         dungeon.entrance.height = abs(room_floor - elev - 1)
