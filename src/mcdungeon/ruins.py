@@ -1106,6 +1106,20 @@ class CastleEntrance(Blank):
             'poplar',
             'spruce',
         ))
+        bed_style = random.choice(
+            (
+                'black',
+                'blue',
+                'brown',
+                'gray',
+                'green',
+                'magenta',
+                'orange',
+                'purple',
+                'red',
+                'straw',
+                )
+        )
 
         # The room floor Y location
         room_floor = self.parent.loc.y + dungeon.room_height - 3
@@ -1892,32 +1906,19 @@ class CastleEntrance(Blank):
             sb(start.up(5)+vo*5-vs*0, fence)
             sb(start.up(5)+vo*5+vs*1, fence)
             sb(start.up(6)+vo*5-vs*0, fence)
+            for p in range(-1,2):
+                for q in range(4):
+                    sb(start.up(q)+vs*p, air)
+                    sb(start.up(q)+vs*p+vo, air)
             sb(start.up(3), lantern, {'hanging':'true'})
             sb(start.up(3)-vs, materials.get(f'minecraft:stone_stairs[half=top,facing={face_side}]'))
             sb(start.up(3)+vs, materials.get(f'minecraft:stone_stairs[half=top,facing={oface_side}]'))
-            for p in range(-1,2):
-                for q in range(3):
-                    sb(start.up(q)+vs*p, air)
 
             # Room decorations
             room_style = weighted_choice(
                 (
                     ('bedroom', 6),
                     ('library', 1),
-                )
-            )
-            bed_style = random.choice(
-                (
-                    'black',
-                    'blue',
-                    'brown',
-                    'gray',
-                    'green',
-                    'magenta',
-                    'orange',
-                    'purple',
-                    'red',
-                    'straw',
                 )
             )
             bed_head = materials.get(f'{bed_style}_bed[facing={direction},part=head]')
