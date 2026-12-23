@@ -1039,7 +1039,9 @@ class RoundTowerEntrance(Blank):
         d = 2
         s1 = Vec(wstart.x - 3, glev + 1, wstart.z - 3)
         s3 = Vec(wstart.x + 8, glev + 1, wstart.z + 8)
-        for y in range(rheight):
+        # Down to the dungeon's top: sandbar replaces only water, so the
+        # island reaches the bed however deep the water is.
+        for y in range(abs(glev)):
             for p in iterate_disc(s1.trans(-d, y, -d),
                                   s3.trans(d, y, d)):
                 if (p not in self.parent.parent.blocks):
@@ -2220,7 +2222,9 @@ class SquareTowerEntrance(Blank):
         d = 2
         s1 = Vec(wstart.x - 3, glev + 1, wstart.z - 3)
         s3 = Vec(wstart.x + 8, glev + 1, wstart.z + 8)
-        for y in range(rheight):
+        # Down to the dungeon's top: sandbar replaces only water, so the
+        # island reaches the bed however deep the water is.
+        for y in range(abs(glev)):
             for p in iterate_disc(s1.trans(-d, y, -d),
                                   s3.trans(d, y, d)):
                 if (p not in self.parent.parent.blocks):
@@ -3988,7 +3992,9 @@ class MazeEntrance(Blank):
             s3 = Vec(gstart.x + self._size * 3 + 3,
                      glev + 1,
                      start.z + self._size * 3 + 3)
-            for y in range(rheight):
+            # Down to the dungeon's top: sandbar replaces only water, so the
+            # island reaches the bed however deep the water is.
+            for y in range(abs(glev)):
                 for p in iterate_disc(s1.trans(-d, y, -d),
                                       s3.trans(d, y, d)):
                     if (p not in self.parent.parent.blocks):

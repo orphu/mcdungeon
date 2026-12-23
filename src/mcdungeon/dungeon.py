@@ -56,9 +56,12 @@ def block_entity_fits(be_id, block):
         return want
     return None
 
-# Blocks that put an entrance in water
+# Blocks that put an entrance in water. Kelp and seagrass hold water
+# themselves: a kelp stalk can reach the surface with no water block in it.
 _WET = ('minecraft:water', 'minecraft:ice', 'minecraft:packed_ice',
-        'minecraft:blue_ice', 'minecraft:bubble_column')
+        'minecraft:blue_ice', 'minecraft:bubble_column',
+        'minecraft:kelp', 'minecraft:kelp_plant',
+        'minecraft:seagrass', 'minecraft:tall_seagrass')
 
 # Biomes where vines grow down into the dungeon's top level
 VINE_BIOMES = game.biomes('#is_jungle, swamp, mangrove_swamp')
@@ -2066,16 +2069,18 @@ class Dungeon (object):
                 xInChunk = x & 0xf
                 zInChunk = z & 0xf
                 # Heightmap is a good starting place, but I need to look
-                # down through foliage.
+                # down through foliage. Water and ice stop the search: the
+                # entrance stands on the water's surface (the ruins pile a
+                # sandbar under it), not on the bed below.
                 y = int(surface[zInChunk, xInChunk]) - 1
                 while (
                     y > chunk.min_y and
                     int(chunk.blocks[y - chunk.min_y, zInChunk, xInChunk])
                     not in materials.heightmap_solids
                 ):
-                    # Water or ice over the ground
                     if chunk.get_block(xInChunk, y, zInChunk).name in _WET:
                         self.entrance.inwater = True
+                        break
                     y -= 1
                 high_height = max(y, high_height)
                 low_height = min(y, low_height)
