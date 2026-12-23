@@ -1651,8 +1651,12 @@ class CastleEntrance(Blank):
 
         # Hanging lantern
         for p in range(1, 8):
-            sb(at(7, glev-rheight*2+p, 7), materials.get('minecraft:iron_chain'))
-        sb(at(7, glev-rheight*2+1, 7), materials.get('minecraft:brick_wall'))
+            if random.randint(1, 100) <= 80:
+                sb(at(7, glev-rheight*2+p, 7), materials.get('minecraft:iron_chain'))
+            else:
+                sb(at(7, glev-rheight*2+p, 7), materials.get('minecraft:lantern'), {'hanging':'true'})
+        sb(at(7, glev-rheight*2+1, 7), materials.get('minecraft:tuff_brick_wall'))
+        sb(at(7, glev-rheight*2+7, 7), materials.get('minecraft:iron_chain'))
         sb(at(7, glev-rheight*2+8, 7), materials.get('minecraft:shroomlight'))
         sb(at(6, glev-rheight*2+8, 7), materials.get('minecraft:bamboo_trapdoor[open=true,facing=west]'))
         sb(at(8, glev-rheight*2+8, 7), materials.get('minecraft:bamboo_trapdoor[open=true,facing=east]'))
@@ -1663,7 +1667,7 @@ class CastleEntrance(Blank):
         island_mat = materials.get('minecraft:grass_block')
         if (dungeon.entrance.inwater is True):
             island_mat = materials._sandbar
-        d = 2
+        d = 4
         chance = 100
         s1 = at(-4, glev + 1, -4)
         s3 = at(19, glev + 1, 19)
@@ -1763,7 +1767,7 @@ class CastleEntrance(Blank):
                     # Open end
                     for p in iterate_cube(
                         start+vo*5+vs,
-                        start.up(4)+vo*5-vs
+                        start.up(4)+vo*8-vs
                     ):
                         sb(p, air)
                     for p in iterate_cube(
@@ -1783,6 +1787,8 @@ class CastleEntrance(Blank):
                         sb(start.up(p+1)-vs*2+vo*8, materials.get('minecraft:tuff_brick_wall'))
                     sb(start+vs*2+vo*8, materials.get('minecraft:tuff_wall'))
                     sb(start-vs*2+vo*8, materials.get('minecraft:tuff_wall'))
+                    sb(start.down(1)+vs*2+vo*8, materials.get('minecraft:chiseled_tuff'))
+                    sb(start.down(1)-vs*2+vo*8, materials.get('minecraft:chiseled_tuff'))
                     # Decos
                     m = materials.get('minecraft:barrel')
                     sb(start-vs+vo*5, m, {'facing':face_side})
