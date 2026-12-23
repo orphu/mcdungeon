@@ -1929,35 +1929,61 @@ class CastleEntrance(Blank):
             room_style = weighted_choice(
                 (
                     ('bedroom', 6),
-                    ('library', 10000),
+                    ('library', 1),
                 )
             )
             bed_head = materials.get(f'{bed_style}_bed[facing={direction},part=head]')
             bed_foot = materials.get(f'{bed_style}_bed[facing={direction},part=foot]')
             side_tables = (
                 (
-                    'composter',
-                    'scaffolding',
-                    'cartography_table',
-                    'decorated_pot',
-                    'chest',
-                    'crsfting_table',
-                    'bench',
-                    'barrels',
+                    ('minecraft:composter', 4),
+                    ('minecraft:scaffolding', 4),
+                    ('minecraft:cartography_table', 2),
+                    ('minecraft:crafting_table', 2),
+                    ('minecraft:barrel', 2),
                 )
             )
             table_items = (
                 (
-                    'sea_pickle',
-                    'candle',
-                    'potted_',
-                    'itemframe',
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=1]', 2),
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=2]', 2),
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=3]', 2),
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=4]', 2),
+                    ('minecraft:candle[lit=true,candles=1]', 1),
+                    ('minecraft:candle[lit=true,candles=2]', 1),
+                    ('minecraft:candle[lit=true,candles=3]', 1),
+                    ('minecraft:candle[lit=true,candles=4]', 1),
+                    ('minecraft:candle[candles=1]', 1),
+                    ('minecraft:candle[candles=2]', 1),
+                    ('minecraft:candle[candles=3]', 1),
+                    ('minecraft:candle[candles=4]', 1),
+                    ('minecraft:potted_acacia_sapling', 1),
+                    ('minecraft:potted_allium', 1),
+                    ('minecraft:potted_azalea_bush', 1),
+                    ('minecraft:potted_bamboo', 1),
+                    ('minecraft:potted_cherry_sapling', 1),
+                    ('minecraft:potted_crimson_roots', 1),
+                    ('minecraft:potted_dead_bush', 1),
+                    ('minecraft:potted_lily_of_the_valley', 1),
+                    ('minecraft:potted_warped_fungus', 1),
+                    ('minecraft:green_carpet', 3),
+                    ('minecraft:brown_carpet', 3),
+                    ('minecraft:gray_carpet', 3),
+                    ('minecraft:moss_carpet', 3),
                 )
             )
             if room_style == 'bedroom':
                 if random.randint(1, 100) <= 50:
                     sb(start+vo*3, bed_foot)
                     sb(start+vo*4, bed_head)
+                if random.randint(1, 100) <= 75:
+                    sb(start+vo*4+vs, materials.get(weighted_choice(side_tables)))
+                    if random.randint(1, 100) <= 50:
+                        sb(start.up(1)+vo*4+vs, materials.get(weighted_choice(table_items)))
+                if random.randint(1, 100) <= 75:
+                    sb(start+vo*4-vs, materials.get(weighted_choice(side_tables)))
+                    if random.randint(1, 100) <= 50:
+                        sb(start.up(1)+vo*4-vs, materials.get(weighted_choice(table_items)))
             else:
                 self.parent.parent.addlectern(start+vo*4, facing=odirection)
                 for p in range(0, 4):
