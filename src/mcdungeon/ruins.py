@@ -1856,6 +1856,7 @@ class CastleEntrance(Blank):
                 vs = Vec(0, 0, 1)
                 face_side = NORTH
             oface_side = blockprops.opposite(face_side)
+            odirection = blockprops.opposite(direction)
 
             sb(start+vo+vs*2, barrel)
             sb(start+vo-vs*2, barrel)
@@ -1882,10 +1883,10 @@ class CastleEntrance(Blank):
                 sb(start.up(p)+vo*4+vs*2, planks)
                 sb(start.up(p)+vo*4-vs*2, planks)
 
-            sb(start+vo*5, stairs, {'facing': blockprops.opposite(direction)})
+            sb(start+vo*5, stairs, {'facing': odirection})
             sb(start+vo*3-vs*2, stairs, {'facing': oface_side})
             sb(start+vo*3+vs*2, stairs, {'facing': face_side})
-            sb(start.up(3)+vo*5, stairs, {'half':'top','facing': blockprops.opposite(direction)})
+            sb(start.up(3)+vo*5, stairs, {'half':'top','facing': odirection})
             sb(start.up(3)+vo*3-vs*2, stairs, {'half':'top','facing': oface_side})
             sb(start.up(3)+vo*3+vs*2, stairs, {'half':'top','facing': face_side})
             window = materials.get('minecraft:oak_trapdoor[open=true]')
@@ -1928,7 +1929,7 @@ class CastleEntrance(Blank):
             room_style = weighted_choice(
                 (
                     ('bedroom', 6),
-                    ('library', 1),
+                    ('library', 10000),
                 )
             )
             bed_head = materials.get(f'{bed_style}_bed[facing={direction},part=head]')
@@ -1957,6 +1958,11 @@ class CastleEntrance(Blank):
                 if random.randint(1, 100) <= 50:
                     sb(start+vo*3, bed_foot)
                     sb(start+vo*4, bed_head)
+            else:
+                self.parent.parent.addlectern(start+vo*4, facing=odirection)
+                for p in range(0, 4):
+                    sb(start.up(p)+vo*4+vs, materials.get(f'minecraft:chiseled_bookshelf[facing={odirection}]'))
+                    sb(start.up(p)+vo*4-vs, materials.get(f'minecraft:chiseled_bookshelf[facing={odirection}]'))
 
         # Entry roads
         if self.pos.x > 0:

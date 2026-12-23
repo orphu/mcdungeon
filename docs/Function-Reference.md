@@ -136,6 +136,12 @@ Put a minecraft:spawner block there with setblock first. entity is the mob to sp
 
 Tune the note block at loc. The pitch is a block state property now (0-24), not block entity data.
 
+### `dungeon.addlectern(loc, book=None, page=1, facing='north')`
+
+Put a book on the lectern at loc, open at page (counting from 1).
+
+book is an item tag: a written_book, such as self.inventory.loadrandbooktext() returns, or a writable_book. The default is an empty book and quill. If there is no lectern at loc, one is placed, facing \`\`facing\`\`.
+
 ### `dungeon.addchest(loc, tier=-1, loot=[], name=None, lock=None, eid='chest')`
 
 Fill the chest (or other container) at loc with loot.

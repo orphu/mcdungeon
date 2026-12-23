@@ -934,6 +934,24 @@ class Dungeon (object):
         else:
             self.setblock(loc, materials.get('minecraft:note_block'), {'note': str(clicks % 25)})
 
+    def addlectern(self, loc, book=None, page=1, facing='north'):
+        '''Put a book on the lectern at loc, open at page (counting from 1).
+
+        book is an item tag: a written_book, such as
+        self.inventory.loadrandbooktext() returns, or a writable_book. The
+        default is an empty book and quill. If there is no lectern at loc,
+        one is placed, facing ``facing``.'''
+        block = self.blocks.get(loc)
+        if block is not None and block.material is not None and \
+                block.material.block == 'minecraft:lectern':
+            props = dict(block.props or {})
+            props['has_book'] = 'true'
+            block.props = props
+        else:
+            self.setblock(loc, materials.get('minecraft:lectern'),
+                          {'facing': facing, 'has_book': 'true'})
+        self.tile_ents[loc] = mctags.lectern((loc.x, loc.y, loc.z), book, page)
+
     def addchest(self, loc, tier=-1, loot=[], name=None, lock=None, eid='chest'):
         '''Fill the chest (or other container) at loc with loot.
 
