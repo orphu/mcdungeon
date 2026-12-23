@@ -1892,12 +1892,60 @@ class CastleEntrance(Blank):
             sb(start.up(5)+vo*5-vs*0, fence)
             sb(start.up(5)+vo*5+vs*1, fence)
             sb(start.up(6)+vo*5-vs*0, fence)
-            sb(start.up(3), lantern)
+            sb(start.up(3), lantern, {'hanging':'true'})
             sb(start.up(3)-vs, materials.get(f'minecraft:stone_stairs[half=top,facing={face_side}]'))
             sb(start.up(3)+vs, materials.get(f'minecraft:stone_stairs[half=top,facing={oface_side}]'))
             for p in range(-1,2):
                 for q in range(3):
                     sb(start.up(q)+vs*p, air)
+
+            # Room decorations
+            room_style = weighted_choice(
+                (
+                    ('bedroom', 6),
+                    ('library', 1),
+                )
+            )
+            bed_style = random.choice(
+                (
+                    'black',
+                    'blue',
+                    'brown',
+                    'gray',
+                    'green',
+                    'magenta',
+                    'orange',
+                    'purple',
+                    'red',
+                    'straw',
+                )
+            )
+            bed_head = materials.get(f'{bed_style}_bed[facing={direction},part=head]')
+            bed_foot = materials.get(f'{bed_style}_bed[facing={direction},part=foot]')
+            side_tables = (
+                (
+                    'composter',
+                    'scaffolding',
+                    'cartography_table',
+                    'decorated_pot',
+                    'chest',
+                    'crsfting_table',
+                    'bench',
+                    'barrels',
+                )
+            )
+            table_items = (
+                (
+                    'sea_pickle',
+                    'candle',
+                    'potted_',
+                    'itemframe',
+                )
+            )
+            if room_style is 'bedroom':
+                if random.randint(1, 100) <= 50:
+                    sb(start+vo*3, bed_foot)
+                    sb(start+vo*4, bed_head)
 
         # Entry roads
         if self.pos.x > 0:
