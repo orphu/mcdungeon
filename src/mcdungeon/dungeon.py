@@ -543,6 +543,13 @@ class Dungeon (object):
             return None
         return b.material.with_props(b.props)
 
+    def isair(self, loc):
+        '''True if the dungeon has placed air (of any kind) at loc. False
+        where it has placed another block, or none: there the world's own
+        block stays, which may be air or not.'''
+        b = self.blocks.get(loc)
+        return b is not None and b.material is not None and materials.is_air(b.material)
+
     def findlocation(self):
         positions = {}
         sorted_p = []

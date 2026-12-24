@@ -116,6 +116,10 @@ The Material placed at loc, or False if the dungeon has no block there.
 
 The block state placed at loc (with its properties), or None.
 
+### `dungeon.isair(loc)`
+
+True if the dungeon has placed air (of any kind) at loc. False where it has placed another block, or none: there the world's own block stays, which may be air or not.
+
 ## Block entities and entities
 
 Methods of the dungeon. Most set up a block that `setblock` has already placed: place the chest, then fill it.

@@ -1539,7 +1539,7 @@ class CastleEntrance(Blank):
 
         # Random windows
 
-        def place_window(start, direction, split=False):
+        def place_window(start, direction, split=False, banner=False):
             shutter = materials.get(f'minecraft:spruce_trapdoor[facing={direction}]')
             gate = materials.get(f'minecraft:{wood}_fence_gate[facing={blockprops.opposite(direction)},open=true]')
 
@@ -1559,6 +1559,15 @@ class CastleEntrance(Blank):
             if split:
                 place_window(start.up(1)+vr, direction)
                 place_window(start-vr, direction)
+                return
+
+            if banner:
+                # place a banner on the inside wall instead, but only if the
+                # block is free
+                flag = start.up(1)+vo*-1
+                if dungeon.isair(flag):
+                    sb(flag, materials.get('minecraft:white_wall_banner'), {'facing': blockprops.opposite(direction)})
+                    dungeon.adddungeonbanner(flag)
                 return
 
             # 50% lantern in the window
@@ -1639,7 +1648,10 @@ class CastleEntrance(Blank):
         for window in windows:
             # 40% chance no window
             if random.randint(1, 100) <= 40:
+                # parts that are not windows get a dungeon banner on the inside
+                place_window(window[0], window[1], banner=True)
                 continue
+
             # First floor windows are all iron bars
             if window[0].y > glev-rheight:
                 place_bars(window[0].up(1), window[1], materials.get('minecraft:iron_bars'))
@@ -2052,7 +2064,7 @@ class CastleEntrance(Blank):
                 grow_chance *= .85
 
         # Supply chest 
-        pos = at(12, glev - height2 - 1, 11)
+        pos = at(12, glev - height1 - 1, 11)
         sb(pos, materials.get('minecraft:chest'), {'facing': WEST})
         dungeon.addchest(pos, 0)
 
@@ -2061,7 +2073,7 @@ class CastleEntrance(Blank):
         q = 1
         while p > 0:
             for x in range(p):
-                sb(at(12-x, glev - height2 - q, 12), materials.get('minecraft:barrel'))
+                sb(at(12-x, glev - height1 - q, 12), materials.get('minecraft:barrel'))
             q += 1
             p -= random.randint(1, 2)
 
@@ -2083,8 +2095,7 @@ class CastleEntrance(Blank):
             sb(pole.up(y), materials.get('minecraft:spruce_fence'))
         sb(pole.up(6), materials.get('minecraft:lightning_rod'))
         flag = pole.trans(0, -5, 1)
-        sb(flag, materials.get('minecraft:white_wall_banner'),
-           {'facing': SOUTH})
+        sb(flag, materials.get('minecraft:white_wall_banner'), {'facing': SOUTH})
         dungeon.adddungeonbanner(flag)
 
         # (re)draw the staircase, from the entrance room up to the roof.
