@@ -28,7 +28,7 @@ A vine-hung shaft leads into the hollow mound, lined with stone-brick burial nic
 
 A tall castle tower over the entrance.
 
-Arched doorways lead to stair that climb the castle tower.
+Arched doorways lead to stairs that climb the castle tower. Furnished rooms serve as a base of operations for players.
 
 ## EvilRunestones
 
