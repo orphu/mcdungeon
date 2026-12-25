@@ -1052,7 +1052,8 @@ class RoundTowerEntrance(Blank):
 class CastleEntrance(Blank):
     """A tall castle tower over the entrance.
 
-    Arched doorways lead to stair that climb the castle tower."""
+    Arched doorways lead to stairs that climb the castle tower. Furnished rooms
+    serve as a base of operations for players."""
     _name = 'castleentrance'
     _ruin = False
     _mat = materials.meta_castlewall
@@ -2076,38 +2077,6 @@ class CastleEntrance(Blank):
                 sb(at(12-x, glev - height1 - q, 12), materials.get('minecraft:barrel'))
             q += 1
             p -= random.randint(1, 2)
-
-        return
-        # Flagpole, fenced at its foot, flying the dungeon's banner.
-        pole = at(7, rlev, 11)
-        bamboo = materials.get('minecraft:bamboo_fence')
-        ring = ((-1, -1), (0, -1), (1, -1), (1, 0),
-                (1, 1), (0, 1), (-1, 1), (-1, 0))
-        for k, (dx, dz) in enumerate(ring):
-            # Join each post to the posts on either side of it.
-            props = {}
-            for ox, oz in (ring[k - 1], ring[(k + 1) % 8]):
-                d = Vec(ox - dx, 0, oz - dz)
-                props[{(0, -1): NORTH, (0, 1): SOUTH,
-                       (-1, 0): WEST, (1, 0): EAST}[(d.x, d.z)]] = 'true'
-            sb(pole.trans(dx, -1, dz), bamboo, props)
-        for y in range(1, 6):
-            sb(pole.up(y), materials.get('minecraft:spruce_fence'))
-        sb(pole.up(6), materials.get('minecraft:lightning_rod'))
-        flag = pole.trans(0, -5, 1)
-        sb(flag, materials.get('minecraft:white_wall_banner'), {'facing': SOUTH})
-        dungeon.adddungeonbanner(flag)
-
-        # (re)draw the staircase, from the entrance room up to the roof.
-        dungeon.entrance.height = abs(room_floor - elev - 1)
-        mat = materials.get('minecraft:spruce_slab')
-        if random.randint(1, 100) <= 50:
-            mat = materials.get('minecraft:smooth_stone_slab')
-        for p in iterate_spiral(at(6, room_floor * 2 + 1, 6),
-                                at(10, room_floor * 2 + 1, 10),
-                                (room_floor - rlev) * 2 + 2):
-            sb(Vec(p.x, p.y // 2, p.z), mat,
-               blockprops.slab('top' if (p.y & 1) == 0 else 'bottom'))
 
 
 class SquareTowerEntrance(Blank):
