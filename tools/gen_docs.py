@@ -302,7 +302,6 @@ def command_line_options():
     helps = {a.dest: a.help for a in sub._choices_actions}
 
     out = [banner('the command line parser, mcdungeon.cli.buildParser()'), '\n']
-    out.append('# Command-line options\n\n')
     out.append('%s\n\n' % escape(parser.description))
     out.append('```\n%s [OPTIONS] COMMAND [COMMAND OPTIONS] ...\n```\n\n' % PROG)
     out.append('With a stand-alone build, run the `%s` executable; from source, '
@@ -436,7 +435,6 @@ def config_reference(cfg):
     fold_sections(groups)
     anchors = Anchors()
     # Every heading's anchor, in page order.
-    anchors('Config reference')
     for group in groups:
         if group['title']:
             group['anchor'] = anchors(group['title'])
@@ -451,7 +449,6 @@ def config_reference(cfg):
                                       for part in section['parts'] if part[0] == 'options']
 
     out = [banner('src/mcdungeon/configs/default.cfg'), '\n']
-    out.append('# Config reference\n\n')
     out.append('Every section and option of `default.cfg`, the config MCDungeon '
                'uses unless given another with `--config`. Each option is shown '
                'as it is in `default.cfg`, with its default value '
@@ -595,7 +592,7 @@ def by_name(names):
     return sorted(names, key=lambda n: (n.lower(), n))
 
 
-def category_page(cfg, regs, title, key, wanted):
+def category_page(cfg, regs, key, wanted):
     """A category's page, and the registry names on it."""
     module, reg = regs[key]
     sections = category_sections(cfg, wanted)
@@ -610,8 +607,7 @@ def category_page(cfg, regs, title, key, wanted):
     order = by_name(names.values())
     anchors = Anchors()
     out = [banner('the classes in src/mcdungeon/%s.py and default.cfg' % module.__name__
-                  .rsplit('.', 1)[1]), '\n', '# %s\n\n' % title]
-    anchors(title)
+                  .rsplit('.', 1)[1]), '\n']
     links = {n: anchors(n) for n in order}
     out.append(comment_to_markdown(cfg.intro(sections[0])))
     out.append('Picked by weight from %s%s in the config; the weights here are those '
@@ -633,8 +629,7 @@ def category_page(cfg, regs, title, key, wanted):
 
 
 def other_types_page(regs, listed):
-    title, _ = OTHER_TYPES
-    out = [banner('the classes in src/mcdungeon/'), '\n', '# %s\n\n' % title]
+    out = [banner('the classes in src/mcdungeon/'), '\n']
     out.append('Types that aren\'t in `default.cfg`. Most are parts of other '
                'types or used by MCDungeon itself rather than picked from a '
                'config. See [Feature types](Feature-Types.md).\n\n')
@@ -657,13 +652,12 @@ def feature_types(cfg):
     regs = registries()
     pages = {}
     listed = {key: set() for key in regs}
-    for title, page, key, wanted in CATEGORIES:
-        pages[page], names = category_page(cfg, regs, title, key, wanted)
+    for _, page, key, wanted in CATEGORIES:
+        pages[page], names = category_page(cfg, regs, key, wanted)
         listed[key] |= names
     pages[OTHER_TYPES[1]] = other_types_page(regs, listed)
 
     out = [banner('the classes in src/mcdungeon/ and default.cfg'), '\n']
-    out.append('# Feature types\n\n')
     out.append('The building blocks of dungeons and treasure hunts. A config picks '
                'each one at random from its section of the config, by weight: a type '
                'with weight 20 is picked twice as often as one with 10, and 0 '
@@ -725,7 +719,6 @@ def signature(func):
 def function_reference():
     """The page's text, and the functions without a docstring."""
     out = [banner('the docstrings in src/mcdungeon/utils.py and dungeon.py'), '\n']
-    out.append('# Function reference\n\n')
     out.append('The functions features use to build. See [Building features]'
                '(Building-Features.md) for how they fit together.\n\n')
     missing = []

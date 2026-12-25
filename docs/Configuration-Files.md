@@ -1,5 +1,3 @@
-# Configuration files
-
 A configuration file (config) decides what MCDungeon builds: the rooms,
 halls and traps it picks from, the mobs and loot, the lighting, and much
 more. Choose one with `-c` (or `--config`), or pick one from the list in
