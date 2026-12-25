@@ -7,14 +7,15 @@ Picked by weight from `[entrances]` and its biome versions in the config; the we
 | Type | default | desert | \#is_jungle | \#is_badlands | \#is_hill, #is_mountain, grove, savanna_plateau, windswept_savanna |
 |---|---|---|---|---|---|
 | [Barrow](#barrow) | 15 | 20 | – | – | – |
+| [CastleEntrance](#castleentrance) | 40 | 20 | 30 | 30 | 40 |
 | [EvilRunestones](#evilrunestones) | 10 | 5 | 10 | 1 | 1 |
 | [MazeEntrance](#mazeentrance) | 15 | 5 | 15 | 10 | 3 |
 | [Oasis](#oasis) | – | 30 | – | – | – |
-| [RoundTowerEntrance](#roundtowerentrance) | 20 | 10 | 10 | 10 | 10 |
+| [RoundTowerEntrance](#roundtowerentrance) | 10 | 10 | 10 | 10 | 10 |
 | [RuinedFane](#ruinedfane) | 10 | 20 | – | 10 | – |
-| [RuinedRoundTowerEntrance](#ruinedroundtowerentrance) | 20 | 10 | 10 | 10 | 10 |
-| [RuinedSquareTowerEntrance](#ruinedsquaretowerentrance) | 20 | 10 | 10 | 10 | 10 |
-| [SquareTowerEntrance](#squaretowerentrance) | 20 | 10 | 10 | 10 | 10 |
+| [RuinedRoundTowerEntrance](#ruinedroundtowerentrance) | 10 | 10 | 10 | 10 | 10 |
+| [RuinedSquareTowerEntrance](#ruinedsquaretowerentrance) | 10 | 10 | 10 | 10 | 10 |
+| [SquareTowerEntrance](#squaretowerentrance) | 10 | 10 | 10 | 10 | 10 |
 | [StepPyramid](#steppyramid) | 10 | 30 | 30 | 10 | – |
 
 ## Barrow
@@ -22,6 +23,12 @@ Picked by weight from `[entrances]` and its biome versions in the config; the we
 A grassy burial mound, 2x2 chunks, ringed by standing stones.
 
 A vine-hung shaft leads into the hollow mound, lined with stone-brick burial niches holding name signs and armour-stand corpses in leather armour. A supply chest sits on top. Sandstone, terracotta, or snow and quartz in desert, badlands and snowy biomes.
+
+## CastleEntrance
+
+A tall castle tower over the entrance.
+
+Arched doorways lead to stairs that climb the castle tower. Furnished rooms serve as a base of operations for players.
 
 ## EvilRunestones
 

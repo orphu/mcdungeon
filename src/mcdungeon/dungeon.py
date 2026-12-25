@@ -56,9 +56,12 @@ def block_entity_fits(be_id, block):
         return want
     return None
 
-# Blocks that put an entrance in water
+# Blocks that put an entrance in water. Kelp and seagrass hold water
+# themselves: a kelp stalk can reach the surface with no water block in it.
 _WET = ('minecraft:water', 'minecraft:ice', 'minecraft:packed_ice',
-        'minecraft:blue_ice', 'minecraft:bubble_column')
+        'minecraft:blue_ice', 'minecraft:bubble_column',
+        'minecraft:kelp', 'minecraft:kelp_plant',
+        'minecraft:seagrass', 'minecraft:tall_seagrass')
 
 # Biomes where vines grow down into the dungeon's top level
 VINE_BIOMES = game.biomes('#is_jungle, swamp, mangrove_swamp')
@@ -540,6 +543,13 @@ class Dungeon (object):
             return None
         return b.material.with_props(b.props)
 
+    def isair(self, loc):
+        '''True if the dungeon has placed air (of any kind) at loc. False
+        where it has placed another block, or none: there the world's own
+        block stays, which may be air or not.'''
+        b = self.blocks.get(loc)
+        return b is not None and b.material is not None and materials.is_air(b.material)
+
     def findlocation(self):
         positions = {}
         sorted_p = []
@@ -930,6 +940,24 @@ class Dungeon (object):
             self.blocks[loc].props = props
         else:
             self.setblock(loc, materials.get('minecraft:note_block'), {'note': str(clicks % 25)})
+
+    def addlectern(self, loc, book=None, page=1, facing='north'):
+        '''Put a book on the lectern at loc, open at page (counting from 1).
+
+        book is an item tag: a written_book, such as
+        self.inventory.loadrandbooktext() returns, or a writable_book. The
+        default is an empty book and quill. If there is no lectern at loc,
+        one is placed, facing ``facing``.'''
+        block = self.blocks.get(loc)
+        if block is not None and block.material is not None and \
+                block.material.block == 'minecraft:lectern':
+            props = dict(block.props or {})
+            props['has_book'] = 'true'
+            block.props = props
+        else:
+            self.setblock(loc, materials.get('minecraft:lectern'),
+                          {'facing': facing, 'has_book': 'true'})
+        self.tile_ents[loc] = mctags.lectern((loc.x, loc.y, loc.z), book, page)
 
     def addchest(self, loc, tier=-1, loot=[], name=None, lock=None, eid='chest'):
         '''Fill the chest (or other container) at loc with loot.
@@ -2066,16 +2094,18 @@ class Dungeon (object):
                 xInChunk = x & 0xf
                 zInChunk = z & 0xf
                 # Heightmap is a good starting place, but I need to look
-                # down through foliage.
+                # down through foliage. Water and ice stop the search: the
+                # entrance stands on the water's surface (the ruins pile a
+                # sandbar under it), not on the bed below.
                 y = int(surface[zInChunk, xInChunk]) - 1
                 while (
                     y > chunk.min_y and
                     int(chunk.blocks[y - chunk.min_y, zInChunk, xInChunk])
                     not in materials.heightmap_solids
                 ):
-                    # Water or ice over the ground
                     if chunk.get_block(xInChunk, y, zInChunk).name in _WET:
                         self.entrance.inwater = True
+                        break
                     y -= 1
                 high_height = max(y, high_height)
                 low_height = min(y, low_height)

@@ -1039,12 +1039,1044 @@ class RoundTowerEntrance(Blank):
         d = 2
         s1 = Vec(wstart.x - 3, glev + 1, wstart.z - 3)
         s3 = Vec(wstart.x + 8, glev + 1, wstart.z + 8)
-        for y in range(rheight):
+        # Down to the dungeon's top: sandbar replaces only water, so the
+        # island reaches the bed however deep the water is.
+        for y in range(abs(glev)):
             for p in iterate_disc(s1.trans(-d, y, -d),
                                   s3.trans(d, y, d)):
                 if (p not in self.parent.parent.blocks):
                     self.parent.parent.setblock(p, materials._sandbar)
             d += 1
+
+
+class CastleEntrance(Blank):
+    """A tall castle tower over the entrance.
+
+    Arched doorways lead to stairs that climb the castle tower. Furnished rooms
+    serve as a base of operations for players."""
+    _name = 'castleentrance'
+    _ruin = False
+    _mat = materials.meta_castlewall
+    _stair = materials.get('minecraft:stone_brick_stairs[facing=east]')
+    _biome = True
+    _dnamesB = (
+        ('{A}Castle', 1),
+        ('{{owners}} Castle', 1),
+    )
+
+    def setData(self):
+        # The castle may extend in the cardinal directions. 
+        # blank any adjacent ruins to make room.
+        xsize = self.parent.parent.xsize
+        zsize = self.parent.parent.zsize
+        for p in (
+            Vec(self.pos.x-1, 0, self.pos.z),
+            Vec(self.pos.x+1, 0, self.pos.z),
+            Vec(self.pos.x, 0, self.pos.z-1),
+            Vec(self.pos.x, 0, self.pos.z+1),
+        ):
+            if (
+                p.x >= 0 and
+                p.x < xsize and
+                p.z >= 0 and
+                p.z < zsize
+            ):
+                blank = new('blank', self.parent.parent.rooms[p])
+                self.parent.parent.rooms[p].ruins = [blank]
+
+
+    def render(self):
+        dungeon = self.parent.parent
+        sb = dungeon.setblock
+        air = materials.get('minecraft:air')
+        trapdoor = materials.get('minecraft:spruce_trapdoor')
+        lantern = random.choice((
+            materials.get('minecraft:lantern'),
+            materials.get('minecraft:soul_lantern'),
+            materials.get('minecraft:waxed_copper_lantern'),
+            materials.get('minecraft:waxed_exposed_copper_lantern'),
+            materials.get('minecraft:waxed_oxidized_copper_lantern'),
+            materials.get('minecraft:waxed_weathered_copper_lantern'),
+        ))
+        wood = random.choice((
+            'oak',
+            'spruce',
+            'birch',
+            'jungle',
+            'dark_oak',
+            'poplar',
+            'spruce',
+        ))
+        bed_style = random.choice(
+            (
+                'black',
+                'blue',
+                'brown',
+                'gray',
+                'green',
+                'magenta',
+                'orange',
+                'purple',
+                'red',
+                'straw',
+                )
+        )
+        # Translate local room points to dungeon points
+        L = self.parent.loc
+        def at(x, y, z):
+            return Vec(L.x + x, y, L.z + z)
+
+        # Used to make sure we have solid ground.
+        # We use Y as radius
+        island_discs = [
+            at(7, 9, 7),
+        ]
+
+        # The room floor Y location
+        room_floor = self.parent.loc.y + dungeon.room_height - 3
+        # The height of one room
+        rheight = dungeon.room_height
+        # Entrance Level (the lowest ground)
+        elev = room_floor - dungeon.entrance.low_height
+        # Ground level (the highest ground), the tower's ground floor
+        glev = room_floor - dungeon.entrance.high_height
+        # Roof level. The flagpole reaches 6 blocks above it, so keep that
+        # inside the world.
+        rlev = glev - rheight * 2 * cfg.tower
+        top = dungeon.position.y - dungeon.world.max_y
+        rlev = int(max(rlev, top + 6))
+
+        # The castle consists of four spires with adjoined walls.
+        # Two walls per side.
+        #
+        # 12
+        # 43
+        height1 = rheight * 2
+        height2 = rheight * 4
+        height3 = rheight * 6
+        height4 = rheight * 8
+
+        # Base of the tower is 13x13. Spires are 7x7 and overlap by 1 block
+
+        # Clear the interior
+        for p in iterate_cube(
+            at(1, glev, 1),
+            at(13, glev - height4, 13),
+        ):
+            sb(p, air)
+        # Foundation, from the ground floor down to the lowest ground.
+        for p in iterate_cube(at(1, glev, 1), at(13, elev + 1, 13)):
+            sb(p, self._mat)
+
+        # 2nd floor
+        for p in iterate_cube(
+            at(2, glev - height1, 2),
+            at(12, glev - height1, 12)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+        # 3rd floor
+        for p in iterate_cube(
+            at(2, glev - height2, 7),
+            at(12, glev - height2, 12)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+        for p in iterate_cube(
+            at(7, glev - height2, 2),
+            at(12, glev - height2, 7)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+        # 4th floor
+        for p in iterate_cube(
+            at(2, glev - height3, 7),
+            at(12, glev - height3, 12)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+        # 5th floor
+        for p in iterate_cube(
+            at(2, glev - height4, 7),
+            at(7, glev - height4, 12)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+        # Walls up to the first 2 levels
+        # Spire 1
+        for p in iterate_cube(
+            at(1, glev, 1),
+            at(7, glev - height1, 1),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(1, glev, 1),
+            at(1, glev - height1, 7),
+        ):
+            sb(p, self._mat)
+        # Spire 2
+        for p in iterate_cube(
+            at(7, glev, 1),
+            at(13, glev - height2, 1),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(13, glev, 1),
+            at(13, glev - height2, 7),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(7, glev - height1, 7),
+            at(7, glev - height2, 1),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(1, glev - height1, 7),
+            at(7, glev - height2, 7),
+        ):
+            sb(p, self._mat)
+        # Spire 3
+        for p in iterate_cube(
+            at(7, glev - height2, 7),
+            at(13, glev - height3, 7),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(13, glev, 7),
+            at(13, glev - height3, 13),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(7, glev, 13),
+            at(13, glev - height3, 13),
+        ):
+            sb(p, self._mat)
+        # Spire 4
+        for p in iterate_cube(
+            at(1, glev- height2, 7),
+            at(7, glev - height4, 7),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(7, glev- height3, 7),
+            at(7, glev - height4, 13),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(7, glev, 13),
+            at(1, glev - height4, 13),
+        ):
+            sb(p, self._mat)
+        for p in iterate_cube(
+            at(1, glev, 13),
+            at(1, glev - height4, 7),
+        ):
+            sb(p, self._mat)
+
+        def battlement(start, direction):
+            stairs = (
+                materials.get("minecraft:andesite_stairs"),
+                materials.get("minecraft:stone_stairs"),
+                materials.get("minecraft:stone_brick_stairs"),
+            )
+            battlementA = {'facing': 'west', 'half': 'bottom'}
+            battlementB = {'facing': 'east', 'half': 'bottom'}
+            battlementC = {'facing': 'south', 'half': 'top'}
+            button = materials.get('minecraft:stone_button[facing=north]')
+            q = Vec(1, 0, 0)
+            v = Vec(0, 0, -1)
+
+            if direction is SOUTH:
+                battlementA = {'facing': 'west', 'half': 'bottom'}
+                battlementB = {'facing': 'east', 'half': 'bottom'}
+                battlementC = {'facing': 'north', 'half': 'top'}
+                button = materials.get('minecraft:stone_button[facing=south]')
+                q = Vec(1, 0, 0)
+                v = Vec(0, 0, 1)
+            if direction is WEST:
+                battlementA = {'facing': 'north', 'half': 'bottom'}
+                battlementB = {'facing': 'south', 'half': 'bottom'}
+                battlementC = {'facing': 'east', 'half': 'top'}
+                button = materials.get('minecraft:stone_button[facing=west]')
+                q = Vec(0, 0, 1)
+                v = Vec(-1, 0, 0)
+            if direction is EAST:
+                battlementA = {'facing': 'north', 'half': 'bottom'}
+                battlementB = {'facing': 'south', 'half': 'bottom'}
+                battlementC = {'facing': 'west', 'half': 'top'}
+                button = materials.get('minecraft:stone_button[facing=east]')
+                q = Vec(0, 0, 1)
+                v = Vec(1, 0, 0)
+
+            sb(start,        random.choice(stairs), battlementA)
+            sb(start + q,    random.choice(stairs), battlementA)
+            sb(start+ q * 2, random.choice(stairs), battlementA)
+            sb(start+ q * 3, self._mat)
+            sb(start+ q * 3 + Vec(0, -1, 0), lantern)
+            sb(start+ q * 4, random.choice(stairs), battlementB)
+            sb(start+ q * 5, random.choice(stairs), battlementB)
+            sb(start+ q * 6, random.choice(stairs), battlementB)
+            start += Vec(0, 1, 0)
+            sb(start+ q * 0, random.choice(stairs), battlementC)
+            sb(start+ q * 1, self._mat)
+            sb(start+ q * 1 + v, button)
+            sb(start+ q * 2, random.choice(stairs), battlementC)
+            sb(start+ q * 3, self._mat)
+            sb(start+ q * 3 + v, button)
+            sb(start+ q * 4, random.choice(stairs), battlementC)
+            sb(start+ q * 5, self._mat)
+            sb(start+ q * 5 + v, button)
+            sb(start+ q * 6, random.choice(stairs), battlementC)
+            start += Vec(0, 1, 0)
+            sb(start+ q * 1, random.choice(stairs), battlementC)
+            sb(start+ q * 3, random.choice(stairs), battlementC)
+            sb(start+ q * 5, random.choice(stairs), battlementC)
+
+        # Spire 4 battlements
+        battlement(at(1, glev - height4 - 1, 6), NORTH)
+        battlement(at(1, glev - height4 - 1, 14), SOUTH)
+        battlement(at(0, glev - height4 - 1, 7), WEST)
+        battlement(at(8, glev - height4 - 1, 7), EAST)
+
+        # Spire 3 battlements
+        battlement(at(7, glev - height3 - 1, 6), NORTH)
+        battlement(at(7, glev - height3 - 1, 14), SOUTH)
+        battlement(at(14, glev - height3 - 1, 7), EAST)
+
+        # Spire 2 battlements
+        battlement(at(7, glev - height2 - 1, 0), NORTH)
+        battlement(at(6, glev - height2 - 1, 1), WEST)
+        battlement(at(14, glev - height2 - 1, 1), EAST)
+
+        # Spire 1 battlements
+        battlement(at(1, glev - height1 - 1, 0), NORTH)
+        battlement(at(0, glev - height1 - 1, 1), WEST)
+
+        # Draw a cool door with a gate-like situation.
+        def gate(start, direction, draw_base=True):
+            # default is NORTH
+            vf = Vec(1, 0, 0)
+            vo = Vec(0, 0, -1)
+            vi = Vec(0, 0, 1)
+            vd = Vec(0, 1, 0)
+            stair_face = 'east'
+            stair_face_base = 'south'
+            door_face = 'south'
+            door_type = materials.get('minecraft:spruce_door')
+            trap_door_type = materials.get('minecraft:dark_oak_trapdoor[open=true]')
+            # Gates above ground level are light weight
+            if start.y < glev-5:
+                door_type = materials.get('minecraft:oak_door')
+                trap_door_type = materials.get('minecraft:spruce_trapdoor[open=true]')
+
+            if direction is SOUTH:
+                vf = Vec(-1, 0, 0)
+                vo = Vec(0, 0, 1)
+                vi = Vec(0, 0, -1)
+                stair_face = 'west'
+                stair_face_base = 'north'
+                door_face = 'north'
+            if direction is EAST:
+                vf = Vec(0, 0, -1)
+                vo = Vec(1, 0, 0)
+                vi = Vec(-1, 0, 0)
+                stair_face = 'north'
+                stair_face_base = 'west'
+                door_face = 'west'
+            if direction is WEST:
+                vf = Vec(0, 0, 1)
+                vo = Vec(-1, 0, 0)
+                vi = Vec(1, 0, 0)
+                stair_face = 'south'
+                stair_face_base = 'east'
+                door_face = 'east'
+
+            # Door and door frame
+            for p in range(0, 3):
+                for q in range(1, 5):
+                    sb(start-vf+vf*p+vd*q-vo,
+                       trap_door_type,
+                       {'facing':door_face})
+            sb(start+vd*3-vo,door_type,blockprops.door(door_face, upper=True, hinge='left'))
+            sb(start+vd*4-vo,door_type,blockprops.door(door_face, upper=False, hinge='left'))
+
+            # Archway
+            sb(start + vo, materials.get('minecraft:deepslate_tiles'))
+            sb(start + vo - vf, materials.get('minecraft:deepslate_tile_slab'))
+            sb(start + vo + vf, materials.get('minecraft:deepslate_tile_slab'))
+            start += Vec(0, 1, 0)
+            sb(start - vf*2 + vo, materials.get('minecraft:deepslate_tile_stairs'),
+               {'facing': stair_face})
+            sb(start + vf*2 + vo, materials.get('minecraft:deepslate_tile_stairs'),
+               {'facing': blockprops.opposite(stair_face)})
+            sb(start - vf + vo, materials.get('minecraft:deepslate_tile_slab[type=top]'))
+            sb(start + vf + vo, materials.get('minecraft:deepslate_tile_slab[type=top]'))
+            sb(start + vo, lantern, {'hanging':'true'})
+            sb(start, air)
+            sb(start + vf, materials.get('minecraft:stone_brick_stairs[half=top]'), {'facing':stair_face})
+            sb(start - vf, materials.get('minecraft:stone_brick_stairs[half=top]'), {'facing':blockprops.opposite(stair_face)})
+            for p in range(1, 4):
+                sb(start+vo-vf*2+vd*p, materials.get('minecraft:deepslate_brick_wall'))
+                sb(start+vo-vf*1+vd*p, air)
+                sb(start+vo-vf*0+vd*p, air)
+                sb(start+vo+vf*1+vd*p, air)
+                sb(start+vo+vf*2+vd*p, materials.get('minecraft:deepslate_brick_wall'))
+                sb(start-vf*1+vd*p, air)
+                sb(start+vf*1+vd*p, air)
+                sb(start+vd*p, air)
+            if draw_base:
+                sb(start-vf*2+vd*4+vo, materials.get('minecraft:deepslate_tiles'))
+                sb(start+vf*2+vd*4+vo, materials.get('minecraft:deepslate_tiles'))
+                sb(start-vf+vd*4+vo, materials.get('minecraft:mud_brick_stairs'), {'facing':stair_face_base})
+                sb(start+vf+vd*4+vo, materials.get('minecraft:mud_brick_stairs'), {'facing':stair_face_base})
+                sb(start+vd*4+vo, materials.get('minecraft:mud_brick_stairs'), {'facing':stair_face_base})
+                sb(start-vf+vd*4, materials.get('minecraft:mud_bricks'))
+                sb(start+vf+vd*4, materials.get('minecraft:mud_bricks'))
+                sb(start+vd*4, materials.get('minecraft:mud_bricks'))
+
+        # Arches and doors on each floor
+        gate(at(7, glev - 5, 1), NORTH)
+        gate(at(10, glev - 5, 13), SOUTH)
+        gate(at(13, glev - 5, 7), EAST)
+        gate(at(1, glev - 5, 4), WEST)
+        gate(at(4, glev - height1 - 5, 7), NORTH, draw_base=False)
+        gate(at(7, glev - height1 - 5, 4), WEST, draw_base=False)
+        gate(at(10, glev - height2 - 5, 7), NORTH, draw_base=False)
+        gate(at(7, glev - height3 - 5, 10), EAST, draw_base=False)
+
+        # Bottom floor
+        for p in iterate_cube(
+            at(2, glev, 2),
+            at(12, glev, 12)
+        ):
+            sb(p, materials.get('minecraft:mud_bricks'))
+
+        # Stair drawing function
+        def stairs(start, direction, steps, material):
+            # default in NORTH
+            vs = Vec(0, -1, -1)
+            if direction is SOUTH:
+                vs = Vec(0, -1, 1)
+            if direction is EAST:
+                vs = Vec(1, -1, 0)
+            if direction is WEST:
+                vs = Vec(-1, -1, 0)
+
+            stair_mat = materials.get(f'minecraft:{material}_stairs[facing={direction}]')
+            slab_mat = materials.get(f'minecraft:{material}_slab[type=top]')
+
+            for p in range(steps):
+                sb(start + vs*p + Vec(0,-1, 0), air)
+                sb(start + vs*p + Vec(0,-2, 0), air)
+                sb(start + vs*p + Vec(0,-3, 0), air)
+                sb(start + vs*p, stair_mat)
+                sb(start + vs*p + Vec(0, 1, 0), slab_mat)
+
+        # First floor to mezzanine floor stairs
+        for p in iterate_cube(
+            at(2, glev-rheight, 2),
+            at(12, glev-rheight, 12)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+        for p in iterate_cube(
+            at(5, glev-rheight, 5),
+            at(9, glev-rheight, 9)
+        ):
+            sb(p, air)
+        for p in iterate_four_walls(
+            at(4, glev-rheight-1, 4),
+            at(10, glev-rheight-1, 10),
+            0
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_fence'))
+        stairs(at(2, glev-1, 10), NORTH, rheight, wood)
+        stairs(at(3, glev-1, 10), NORTH, rheight, wood)
+        stairs(at(8, glev-rheight-1, 11), WEST, rheight, wood)
+        stairs(at(8, glev-rheight-1, 12), WEST, rheight, wood)
+
+        # Mezzanine to 2nd floor
+        stairs(at(11, glev-rheight*2-1, 4), SOUTH, rheight, wood)
+        stairs(at(12, glev-rheight*2-1, 4), SOUTH, rheight, wood)
+        stairs(at(10, glev-rheight*3-1, 11), WEST, rheight, wood)
+        stairs(at(10, glev-rheight*3-1, 12), WEST, rheight, wood)
+        for p in iterate_cube(
+            at(11, glev-rheight*3, 10),
+            at(12, glev-rheight*3, 12)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+        # 2nd floor to 3rd floor
+        for p in iterate_cube(
+            at(2, glev-rheight*5, 8),
+            at(12, glev-rheight*5, 12)
+        ):
+            sb(p, materials.get(f'minecraft:{wood}_slab[type=top]'))
+        for p in iterate_cube(
+            at(4, glev-rheight*5, 8),
+            at(9, glev-rheight*5, 10)
+        ):
+            sb(p, air)
+        stairs(at(4, glev-rheight*4-1, 8), EAST, rheight, wood)
+        stairs(at(4, glev-rheight*4-1, 9), EAST, rheight, wood)
+
+        # Ladders to the upper floors
+        for p in iterate_cube(
+            at(2, glev-rheight*5-1, 8),
+            at(2, glev-rheight*6, 8)
+        ):
+            sb(p, materials.get('minecraft:ladder[facing=south]'))
+        sb(at(2, glev-rheight*6-1, 8), materials.get('minecraft:spruce_trapdoor[facing=south]'))
+        for p in iterate_cube(
+            at(2, glev-rheight*6-1, 12),
+            at(2, glev-rheight*8, 12)
+        ):
+            sb(p, materials.get('minecraft:ladder[facing=north]'))
+        sb(at(2, glev-rheight*8-1, 12), materials.get('minecraft:spruce_trapdoor'))
+
+        # Bring the entrance up to the first floor level
+        dungeon.entrance.height = abs(glev - 3)
+
+        # Portal exit point
+        dungeon.dinfo['portal_exit'] = at(2, glev - height4 - 1, 9)
+
+        # Random windows
+
+        def place_window(start, direction, split=False, banner=False):
+            shutter = materials.get(f'minecraft:spruce_trapdoor[facing={direction}]')
+            gate = materials.get(f'minecraft:{wood}_fence_gate[facing={blockprops.opposite(direction)},open=true]')
+
+            # Default is NORTH
+            vo = Vec(0, 0, -1)
+            vr = Vec(-1, 0, 0)
+            if direction is SOUTH:
+                vo = Vec(0, 0, 1)
+                vr = Vec(1, 0, 0)
+            if direction is WEST:
+                vo = Vec(-1, 0, 0)
+                vr = Vec(0, 0, -1)
+            if direction is EAST:
+                vo = Vec(1, 0, 0)
+                vr = Vec(0, 0, 1)
+
+            if split:
+                place_window(start.up(1)+vr, direction)
+                place_window(start-vr, direction)
+                return
+
+            if banner:
+                # place a banner on the inside wall instead, but only if the
+                # block is free
+                flag = start.up(1)+vo*-1
+                if dungeon.isair(flag):
+                    sb(flag, materials.get('minecraft:white_wall_banner'), {'facing': blockprops.opposite(direction)})
+                    dungeon.adddungeonbanner(flag)
+                return
+
+            # 50% lantern in the window
+            if random.randint(1, 100) <= 50:
+                sb(start.up(1), lantern, {'hanging':'true'})
+            else:
+                sb(start.up(1), air)
+            sb(start, air)
+            sb(start.up(1)+vo, gate)
+            sb(start.up(2)+vo, shutter)
+
+        def place_bars(start, direction, mat=materials.get(f'minecraft:{wood}_fence')):
+                place_window(start, direction)
+                sb(start.down(1), mat)
+                sb(start, mat)
+                sb(start.up(1), mat)
+
+        # Iterate though possible window locations and place them
+        windows = (
+            # floor 1
+            (at(3, glev-2, 1), NORTH),
+            (at(11, glev-2, 1), NORTH),
+            (at(13, glev-2, 3), EAST),
+            (at(13, glev-2, 11), EAST),
+            (at(3, glev-2, 13), SOUTH),
+            (at(6, glev-2, 13), SOUTH),
+            (at(1, glev-2, 8), WEST),
+            (at(1, glev-2, 11), WEST),
+            # floor 2
+            (at(3, glev-rheight-2, 1), NORTH),
+            (at(11, glev-rheight-2, 1), NORTH),
+            (at(13, glev-rheight-2, 3), EAST),
+            (at(13, glev-rheight-2, 11), EAST),
+            (at(3, glev-rheight-2, 13), SOUTH),
+            # (at(11, glev-rheight-2, 13), SOUTH), #  This one has a room
+            (at(1, glev-rheight-2, 8), WEST),
+            (at(1, glev-rheight-2, 11), WEST),
+            # Floor 3 
+            (at(10, glev-rheight*2-2, 1), NORTH),
+            (at(13, glev-rheight*2-2, 4), EAST),
+            (at(13, glev-rheight*2-2, 10), EAST),
+            (at(4, glev-rheight*2-2, 13), SOUTH),
+            (at(10, glev-rheight*2-2, 13), SOUTH),
+            (at(1, glev-rheight*2-2, 10), WEST),
+            # Floor 4
+            (at(4, glev-rheight*3-2, 7), NORTH),
+            (at(10, glev-rheight*3-2, 1), NORTH),
+            (at(13, glev-rheight*3-2, 4), EAST),
+            (at(13, glev-rheight*3-2, 10), EAST),
+            (at(4, glev-rheight*3-2, 13), SOUTH),
+            (at(10, glev-rheight*3-2, 13), SOUTH),
+            (at(7, glev-rheight*3-2, 4), WEST),
+            (at(1, glev-rheight*3-2, 10), WEST),
+            # Floor 5
+            (at(4, glev-rheight*4-2, 7), NORTH),
+            (at(13, glev-rheight*4-2, 10), EAST),
+            (at(4, glev-rheight*4-2, 13), SOUTH),
+            (at(10, glev-rheight*4-2, 13), SOUTH),
+            (at(1, glev-rheight*4-2, 10), WEST),
+            # Floor 6
+            (at(4, glev-rheight*5-2, 7), NORTH),
+            (at(10, glev-rheight*5-2, 7), NORTH),
+            (at(13, glev-rheight*5-2, 10), EAST),
+            (at(4, glev-rheight*5-2, 13), SOUTH),
+            (at(10, glev-rheight*5-2, 13), SOUTH),
+            (at(1, glev-rheight*5-2, 10), WEST),
+            # floor 7
+            (at(4, glev-rheight*6-2, 7), NORTH),
+            #(at(7, glev-rheight*6-2, 10), EAST),
+            (at(4, glev-rheight*6-2, 13), SOUTH),
+            (at(1, glev-rheight*6-2, 10), WEST),
+            # floor 8
+            (at(4, glev-rheight*7-2, 7), NORTH),
+            (at(7, glev-rheight*7-2, 10), EAST),
+            (at(4, glev-rheight*7-2, 13), SOUTH),
+            (at(1, glev-rheight*7-2, 10), WEST),
+        )
+        for window in windows:
+            # 40% chance no window
+            if random.randint(1, 100) <= 40:
+                # parts that are not windows get a dungeon banner on the inside
+                place_window(window[0], window[1], banner=True)
+                continue
+
+            # First floor windows are all iron bars
+            if window[0].y > glev-rheight:
+                place_bars(window[0].up(1), window[1], materials.get('minecraft:iron_bars'))
+                continue
+            # Random window style
+            r = random.randint(1, 100)
+            if window[0].y < glev-rheight*2 and r <= 30:  # split window
+                place_window(window[0], window[1], split=True)
+            elif r <= 70:  # Bars
+                place_bars(window[0], window[1])
+            else:  # Normal window
+                place_window(window[0], window[1])
+
+
+        # Hanging lantern
+        for p in range(1, 8):
+            if random.randint(1, 100) <= 80:
+                sb(at(7, glev-rheight*2+p, 7), materials.get('minecraft:iron_chain'))
+            else:
+                sb(at(7, glev-rheight*2+p, 7), materials.get('minecraft:lantern'), {'hanging':'true'})
+        sb(at(7, glev-rheight*2+1, 7), materials.get('minecraft:tuff_brick_wall'))
+        sb(at(7, glev-rheight*2+7, 7), materials.get('minecraft:iron_chain'))
+        sb(at(7, glev-rheight*2+8, 7), materials.get('minecraft:shroomlight'))
+        sb(at(6, glev-rheight*2+8, 7), materials.get('minecraft:bamboo_trapdoor[open=true,facing=west]'))
+        sb(at(8, glev-rheight*2+8, 7), materials.get('minecraft:bamboo_trapdoor[open=true,facing=east]'))
+        sb(at(7, glev-rheight*2+8, 6), materials.get('minecraft:bamboo_trapdoor[open=true,facing=north]'))
+        sb(at(7, glev-rheight*2+8, 8), materials.get('minecraft:bamboo_trapdoor[open=true,facing=south]'))
+
+        # Entry bases
+        def entry_base(start, direction):
+            stairs = (
+                materials.get("minecraft:andesite_stairs[half=top]"),
+                materials.get("minecraft:stone_stairs[half=top]"),
+                materials.get("minecraft:stone_brick_stairs[half=top]"),
+            )
+            # default is NORTH
+            vo = Vec(0, 0, -1)
+            vs = Vec(1, 0, 0)
+            face_side = WEST
+            if direction is SOUTH:
+                vo = Vec(0, 0, 1)
+                vs = Vec(-1, 0, 0)
+                face_side = EAST
+            if direction is WEST:
+                vo = Vec(-1, 0, 0)
+                vs = Vec(0, 0, -1)
+                face_side = SOUTH
+            if direction is EAST:
+                vo = Vec(1, 0, 0)
+                vs = Vec(0, 0, 1)
+                face_side = NORTH
+
+            # Clear the area
+            for p in iterate_cube(
+                start.up(1)-vs*2+vo*2,
+                start.up(13)+vs*2+vo*5
+            ):
+                sb(p, air)
+
+            # Ground support
+            t = start+vo*3
+            island_discs.append(
+                Vec(t.x, 3, t.z)
+            )
+
+            # Top frame is the same on all
+            sb(start.up(6)+vs*2+vo, self._mat)
+            sb(start.up(6)-vs*2+vo, self._mat)
+            sb(start.up(6)+vs*2+vo*5, self._mat)
+            sb(start.up(6)-vs*2+vo*5, self._mat)
+            for p in range(3):
+                sb(start.up(6)+vs*2+vo*2+vo*p, random.choice(stairs), {'facing':face_side})
+                sb(start.up(6)-vs*2+vo*2+vo*p, random.choice(stairs), {'facing':blockprops.opposite(face_side)})
+                sb(start.up(6)+vs-vs*p+vo*5, random.choice(stairs), {'facing':blockprops.opposite(direction)})
+            button = materials.get('minecraft:stone_button')
+            sb(start.up(6)-vs*3+vo, button, {'facing':face_side})
+            sb(start.up(6)+vs*3+vo, button,  {'facing':blockprops.opposite(face_side)})
+            sb(start.up(6)-vs*3+vo*5, button, {'facing':face_side})
+            sb(start.up(6)+vs*3+vo*5, button,  {'facing':blockprops.opposite(face_side)})
+            sb(start.up(6)-vs*2+vo*6, button, {'facing':direction})
+            sb(start.up(6)+vs*2+vo*6, button, {'facing':direction})
+            for p in range(-1, 2):
+                for q in range(1, 5):
+                    sb(start.up(6)+vs*p+vo*q, materials.get(f'minecraft:{wood}_slab[type=top]'))
+
+            # Exterior frames
+            r = random.randint(1, 100)
+            # Enclosed frame
+            if r <= 50:
+                for p in iterate_four_walls(
+                    start+vs*2,
+                    start-vs*2+vo*5,
+                    5
+                ):
+                    sb(p, self._mat)
+                for p in iterate_cube(
+                    start.up(1)+vs-vo,
+                    start.up(5)-vs
+                ):
+                    sb(p, air)
+                sb(start, materials.get('minecraft:mud_bricks'))
+                sb(start-vs, materials.get('minecraft:mud_bricks'))
+                sb(start+vs, materials.get('minecraft:mud_bricks'))
+                for p in range(3):
+                    sb(start.up(p)+vs*3+vo*2, self._mat)
+                    sb(start.up(p)-vs*3+vo*2, self._mat)
+                    sb(start.up(p)+vs*3+vo*4, self._mat)
+                    sb(start.up(p)-vs*3+vo*4, self._mat)
+                sb(start.up(3)+vs*3+vo*2, random.choice(stairs), {'half':'bottom','facing':face_side})
+                sb(start.up(3)+vs*3+vo*4, random.choice(stairs), {'half':'bottom','facing':face_side})
+                sb(start.up(3)-vs*3+vo*2, random.choice(stairs), {'half':'bottom','facing':blockprops.opposite(face_side)})
+                sb(start.up(3)-vs*3+vo*4, random.choice(stairs), {'half':'bottom','facing':blockprops.opposite(face_side)})
+
+                # Add a gate, or make the end open
+                r = random.randint(1, 100)
+                if r <= 75:
+                    gate(start.up(4)+vo*5,direction, draw_base=False)
+                    # Ground support
+                    t = start+vo*4
+                    island_discs.append(
+                        Vec(t.x, 3, t.z)
+                    )
+                else:
+                    # Open end
+                    # Ground support
+                    t = start+vo*5
+                    island_discs.append(
+                        Vec(t.x, 4, t.z)
+                    )
+                    for p in iterate_cube(
+                        start+vo*5+vs,
+                        start.up(4)+vo*8-vs
+                    ):
+                        sb(p, air)
+                    for p in iterate_cube(
+                        start.down(1)+vo*6+vs,
+                        start.down(1)+vo*8-vs
+                    ):
+                        sb(p, materials.get('minecraft:mud_bricks'))
+                        sb(p.up(1), air)
+                        sb(p.up(2), air)
+                    m = materials.get('minecraft:deepslate_tile_slab')
+                    for p in range(5):
+                        sb(start.up(4)-vs*2+vo*8+vs*p, m)
+                        sb(start.up(4)-vs*2+vo*7+vs*p, m, {'type':'top'})
+                        sb(start.up(5)-vs*2+vo*6+vs*p, m)
+                    for p in range(3):
+                        sb(start.up(p+1)+vs*2+vo*8, materials.get('minecraft:tuff_brick_wall'))
+                        sb(start.up(p+1)-vs*2+vo*8, materials.get('minecraft:tuff_brick_wall'))
+                    sb(start+vs*2+vo*8, materials.get('minecraft:tuff_wall'))
+                    sb(start-vs*2+vo*8, materials.get('minecraft:tuff_wall'))
+                    sb(start.down(1)+vs*2+vo*8, materials.get('minecraft:chiseled_tuff'))
+                    sb(start.down(1)-vs*2+vo*8, materials.get('minecraft:chiseled_tuff'))
+                    # Decos
+                    m = materials.get('minecraft:barrel')
+                    sb(start-vs+vo*5, m, {'facing':face_side})
+                    sb(start-vs+vo*6, m, {'facing':direction})
+                    sb(start.up(1)-vs+vo*6, m, {'facing':direction})
+                    sb(start.up(2)-vs+vo*6, lantern)
+                    m = materials.get('minecraft:hay_block[axis=x]')
+                    sb(start+vs+vo*5, m)
+                    sb(start+vs+vo*4, m, {'axis':'z'})
+                    sb(start+vs+vo*3, m)
+                    sb(start+vs+vo*2, m, {'axis':'z'})
+                    sb(start.up(1)+vs+vo*4, m)
+                    sb(start.up(1)+vs+vo*3, m, {'axis':'z'})
+                    sb(start.up(1)+vs+vo*2, m)
+                    sb(start.up(2)+vs+vo*3, m)
+
+            # Open frame
+            else:
+                sb(start.up(5)+vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
+                sb(start.up(5)-vs*2+vo*5, materials.get('minecraft:chiseled_tuff'))
+                for p in range(4):
+                    sb(start.up(p+1)+vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
+                    sb(start.up(p+1)-vs*2+vo*5, materials.get('minecraft:tuff_brick_wall'))
+                sb(start+vs*2+vo*5, materials.get('minecraft:tuff_wall'))
+                sb(start-vs*2+vo*5, materials.get('minecraft:tuff_wall'))
+
+        # Entry tops
+        def entry_top(start, direction):
+            barrel = materials.get('minecraft:barrel[facing=up]')
+            column = materials.get(f'minecraft:stripped_{wood}_log[axis=y]')
+            planks = materials.get(f'minecraft:{wood}_planks')
+            stairs = materials.get(f'minecraft:{wood}_stairs')
+            fence = materials.get(f'minecraft:{wood}_fence')
+            roof = (
+                materials.get('minecraft:deepslate_tile_stairs'),
+                materials.get('minecraft:polished_deepslate_stairs'),
+                materials.get('minecraft:cobbled_deepslate_stairs'),
+                materials.get('minecraft:deepslate_brick_stairs'),
+            )
+            tiles = (
+                materials.get('minecraft:deepslate_tile_slab'),
+                materials.get('minecraft:polished_deepslate_slab'),
+                materials.get('minecraft:cobbled_deepslate_slab'),
+                materials.get('minecraft:deepslate_brick_slab'),
+            )
+
+            # default is NORTH
+            vo = Vec(0, 0, -1)
+            vs = Vec(1, 0, 0)
+            face_side = WEST
+            if direction is SOUTH:
+                vo = Vec(0, 0, 1)
+                vs = Vec(-1, 0, 0)
+                face_side = EAST
+            if direction is WEST:
+                vo = Vec(-1, 0, 0)
+                vs = Vec(0, 0, -1)
+                face_side = SOUTH
+            if direction is EAST:
+                vo = Vec(1, 0, 0)
+                vs = Vec(0, 0, 1)
+                face_side = NORTH
+            oface_side = blockprops.opposite(face_side)
+            odirection = blockprops.opposite(direction)
+
+            sb(start+vo+vs*2, barrel)
+            sb(start+vo-vs*2, barrel)
+            sb(start+vo*5+vs*2, barrel)
+            sb(start+vo*5-vs*2, barrel)
+            sb(start.up(1)+vo+vs*2, column)
+            sb(start.up(1)+vo-vs*2, column)
+            sb(start.up(1)+vo*5+vs*2, column)
+            sb(start.up(1)+vo*5-vs*2, column)
+            sb(start.up(2)+vo+vs*2, column)
+            sb(start.up(2)+vo-vs*2, column)
+            sb(start.up(2)+vo*5+vs*2, column)
+            sb(start.up(2)+vo*5-vs*2, column)
+            sb(start.up(3)+vo+vs*2, barrel)
+            sb(start.up(3)+vo-vs*2, barrel)
+            sb(start.up(3)+vo*5+vs*2, barrel)
+            sb(start.up(3)+vo*5-vs*2, barrel)
+
+            for p in range(4):
+                sb(start.up(p)+vo*5+vs, planks)
+                sb(start.up(p)+vo*5-vs, planks)
+                sb(start.up(p)+vo*2+vs*2, planks)
+                sb(start.up(p)+vo*2-vs*2, planks)
+                sb(start.up(p)+vo*4+vs*2, planks)
+                sb(start.up(p)+vo*4-vs*2, planks)
+
+            sb(start+vo*5, stairs, {'facing': odirection})
+            sb(start+vo*3-vs*2, stairs, {'facing': oface_side})
+            sb(start+vo*3+vs*2, stairs, {'facing': face_side})
+            sb(start.up(3)+vo*5, stairs, {'half':'top','facing': odirection})
+            sb(start.up(3)+vo*3-vs*2, stairs, {'half':'top','facing': oface_side})
+            sb(start.up(3)+vo*3+vs*2, stairs, {'half':'top','facing': face_side})
+            window = materials.get('minecraft:oak_trapdoor[open=true]')
+            sb(start.up(1)+vo*5, window, {'facing': direction})
+            sb(start.up(1)+vo*3-vs*2, window, {'facing': face_side})
+            sb(start.up(1)+vo*3+vs*2, window, {'facing': oface_side})
+            window = materials.get('minecraft:oak_trapdoor[half=top,open=true]')
+            sb(start.up(2)+vo*5, window, {'facing': direction})
+            sb(start.up(2)+vo*3-vs*2, window, {'facing': face_side})
+            sb(start.up(2)+vo*3+vs*2, window, {'facing': oface_side})
+
+            # roofs
+            for p in range(1, 7):
+                sb(start.up(4)+vs*3+vo*p, random.choice(roof), {'facing':face_side})
+                sb(start.up(4)-vs*3+vo*p, random.choice(roof), {'facing':oface_side})
+                sb(start.up(5)+vs*2+vo*p, random.choice(roof), {'facing':face_side})
+                sb(start.up(5)-vs*2+vo*p, random.choice(roof), {'facing':oface_side})
+                sb(start.up(6)+vs*1+vo*p, random.choice(roof), {'facing':face_side})
+                sb(start.up(6)-vs*1+vo*p, random.choice(roof), {'facing':oface_side})
+                sb(start.up(7)+vo*p, random.choice(tiles))
+            sb(start.up(7)+vo*6, random.choice(roof), {'facing':direction})
+            sb(start.up(4)+vo*5-vs*2, fence)
+            sb(start.up(4)+vo*5-vs*1, fence)
+            sb(start.up(4)+vo*5-vs*0, fence)
+            sb(start.up(4)+vo*5+vs*1, fence)
+            sb(start.up(4)+vo*5+vs*2, fence)
+            sb(start.up(5)+vo*5-vs*1, fence)
+            sb(start.up(5)+vo*5-vs*0, fence)
+            sb(start.up(5)+vo*5+vs*1, fence)
+            sb(start.up(6)+vo*5-vs*0, fence)
+            for p in range(-1,2):
+                for q in range(4):
+                    sb(start.up(q)+vs*p, air)
+                    sb(start.up(q)+vs*p+vo, air)
+            sb(start.up(3), lantern, {'hanging':'true'})
+            sb(start.up(3)-vs, materials.get(f'minecraft:stone_stairs[half=top,facing={face_side}]'))
+            sb(start.up(3)+vs, materials.get(f'minecraft:stone_stairs[half=top,facing={oface_side}]'))
+
+            # Room decorations
+            room_style = weighted_choice(
+                (
+                    ('bedroom', 6),
+                    ('library', 1),
+                )
+            )
+            bed_head = materials.get(f'{bed_style}_bed[facing={direction},part=head]')
+            bed_foot = materials.get(f'{bed_style}_bed[facing={direction},part=foot]')
+            side_tables = (
+                (
+                    ('minecraft:composter', 4),
+                    ('minecraft:scaffolding', 4),
+                    ('minecraft:cartography_table', 2),
+                    ('minecraft:crafting_table', 2),
+                    ('minecraft:barrel', 2),
+                )
+            )
+            table_items = (
+                (
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=1]', 2),
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=2]', 2),
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=3]', 2),
+                    ('minecraft:sea_pickle[waterlogged=false,pickles=4]', 2),
+                    ('minecraft:candle[lit=true,candles=1]', 1),
+                    ('minecraft:candle[lit=true,candles=2]', 1),
+                    ('minecraft:candle[lit=true,candles=3]', 1),
+                    ('minecraft:candle[lit=true,candles=4]', 1),
+                    ('minecraft:candle[candles=1]', 1),
+                    ('minecraft:candle[candles=2]', 1),
+                    ('minecraft:candle[candles=3]', 1),
+                    ('minecraft:candle[candles=4]', 1),
+                    ('minecraft:potted_acacia_sapling', 1),
+                    ('minecraft:potted_allium', 1),
+                    ('minecraft:potted_azalea_bush', 1),
+                    ('minecraft:potted_bamboo', 1),
+                    ('minecraft:potted_cherry_sapling', 1),
+                    ('minecraft:potted_crimson_roots', 1),
+                    ('minecraft:potted_dead_bush', 1),
+                    ('minecraft:potted_lily_of_the_valley', 1),
+                    ('minecraft:potted_warped_fungus', 1),
+                    ('minecraft:green_carpet', 3),
+                    ('minecraft:brown_carpet', 3),
+                    ('minecraft:gray_carpet', 3),
+                    ('minecraft:moss_carpet', 3),
+                )
+            )
+            if room_style == 'bedroom':
+                if random.randint(1, 100) <= 50:
+                    sb(start+vo*3, bed_foot)
+                    sb(start+vo*4, bed_head)
+                if random.randint(1, 100) <= 75:
+                    sb(start+vo*4+vs, materials.get(weighted_choice(side_tables)))
+                    if random.randint(1, 100) <= 50:
+                        sb(start.up(1)+vo*4+vs, materials.get(weighted_choice(table_items)))
+                if random.randint(1, 100) <= 75:
+                    sb(start+vo*4-vs, materials.get(weighted_choice(side_tables)))
+                    if random.randint(1, 100) <= 50:
+                        sb(start.up(1)+vo*4-vs, materials.get(weighted_choice(table_items)))
+            else:
+                self.parent.parent.addlectern(start+vo*4, facing=odirection)
+                for p in range(0, 4):
+                    sb(start.up(p)+vo*4+vs, materials.get(f'minecraft:chiseled_bookshelf[facing={odirection}]'))
+                    sb(start.up(p)+vo*4-vs, materials.get(f'minecraft:chiseled_bookshelf[facing={odirection}]'))
+
+        # Entry roads
+        if self.pos.x > 0:
+            for p in iterate_cube(
+                at(-4, glev+1, 3),
+                at(-1, glev+1, 5),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
+            entry_base(at(1, glev, 4), WEST)
+            entry_top(at(1, glev-7, 4), WEST)
+        if self.pos.x < self.parent.parent.xsize-1:
+            for p in iterate_cube(
+                at(15, glev+1, 6),
+                at(18, glev+1, 8),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
+            entry_base(at(13, glev, 7), EAST)
+            entry_top(at(13, glev-7, 7), EAST)
+        if self.pos.z > 0:
+            for p in iterate_cube(
+                at(6, glev+1, -4),
+                at(8, glev+1, -1),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
+            entry_base(at(7, glev, 1), NORTH)
+            entry_top(at(7, glev-7, 1), NORTH)
+        if self.pos.z < self.parent.parent.zsize-1:
+            for p in iterate_cube(
+                at(9, glev+1, 15),
+                at(11, glev+1, 18),
+            ):
+                sb(p, materials.get('minecraft:mud_bricks'))
+                sb(p.up(1), air)
+                sb(p.up(2), air)
+            entry_base(at(10, glev, 13), SOUTH)
+            entry_top(at(10, glev-7, 13), SOUTH)
+
+        # Sandbar/grass island
+        # We have a list of discs that were added above based on the shape of
+        # the castle
+        island_mat = materials.get('minecraft:grass_block')
+        if (dungeon.entrance.inwater is True):
+            island_mat = materials._sandbar
+        d = 0
+        grow_chance = 100
+        for y in range(abs(glev)):
+            for disc in island_discs:
+                s1 = Vec(disc.x-disc.y-d, glev+1+y, disc.z-disc.y-d)
+                s2 = Vec(disc.x+disc.y+d, glev+1+y, disc.z+disc.y+d)
+                for p in iterate_disc(s1, s2):
+                    if (p not in dungeon.blocks):
+                        sb(p, island_mat)
+            if random.randint(1, 100) <= grow_chance:
+                d += 1
+                grow_chance *= .85
+
+        # Supply chest 
+        pos = at(12, glev - height1 - 1, 11)
+        sb(pos, materials.get('minecraft:chest'), {'facing': WEST})
+        dungeon.addchest(pos, 0)
+
+        # some barrels
+        p = 4
+        q = 1
+        while p > 0:
+            for x in range(p):
+                sb(at(12-x, glev - height1 - q, 12), materials.get('minecraft:barrel'))
+            q += 1
+            p -= random.randint(1, 2)
 
 
 class SquareTowerEntrance(Blank):
@@ -1287,7 +2319,9 @@ class SquareTowerEntrance(Blank):
         d = 2
         s1 = Vec(wstart.x - 3, glev + 1, wstart.z - 3)
         s3 = Vec(wstart.x + 8, glev + 1, wstart.z + 8)
-        for y in range(rheight):
+        # Down to the dungeon's top: sandbar replaces only water, so the
+        # island reaches the bed however deep the water is.
+        for y in range(abs(glev)):
             for p in iterate_disc(s1.trans(-d, y, -d),
                                   s3.trans(d, y, d)):
                 if (p not in self.parent.parent.blocks):
@@ -3055,7 +4089,9 @@ class MazeEntrance(Blank):
             s3 = Vec(gstart.x + self._size * 3 + 3,
                      glev + 1,
                      start.z + self._size * 3 + 3)
-            for y in range(rheight):
+            # Down to the dungeon's top: sandbar replaces only water, so the
+            # island reaches the bed however deep the water is.
+            for y in range(abs(glev)):
                 for p in iterate_disc(s1.trans(-d, y, -d),
                                       s3.trans(d, y, d)):
                     if (p not in self.parent.parent.blocks):

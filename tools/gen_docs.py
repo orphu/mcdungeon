@@ -694,7 +694,8 @@ def function_groups():
              if f.__module__ == utils.__name__
              and (n.startswith('iterate_') or n.endswith('_inside_flat_poly'))]
     methods = inspect.getmembers(dungeon.Dungeon, inspect.isfunction)
-    blocks = [(n, f) for n, f in methods if n in ('setblock', 'delblock', 'getblock', 'getstate')]
+    blocks = [(n, f) for n, f in methods
+              if n in ('setblock', 'delblock', 'getblock', 'getstate', 'isair')]
     adds = [(n, f) for n, f in methods if n.startswith('add')]
     return [
         ('Iterators', 'In `mcdungeon.utils`. Each gives `Vec` points, to pass to '

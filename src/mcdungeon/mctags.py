@@ -186,6 +186,29 @@ def spawner(pos, spawn_entity, SpawnCount=4, SpawnRange=4, Delay=0, MinSpawnDela
                         RequiredPlayerRange=Short(RequiredPlayerRange))
 
 
+def book_pages(book):
+    '''The number of pages in a written_book or writable_book item.'''
+    comps = book.get('components', {})
+    for key in ('minecraft:written_book_content', 'minecraft:writable_book_content'):
+        if key in comps:
+            return len(comps[key].get('pages', []))
+    return 0
+
+
+def lectern(pos, book=None, page=1):
+    '''A lectern holding ``book`` (an item from item(), such as
+    inventory.loadrandbooktext() returns; default an empty book and quill),
+    open at ``page``, counting from 1. The game keeps the page within the
+    book, so this does too. The lectern block needs has_book=true.'''
+    book = Compound(book) if book is not None else item('writable_book')
+    if str(book['id']) not in ('minecraft:written_book', 'minecraft:writable_book'):
+        raise ValueError('A lectern only holds a written or writable book, not %s' % book['id'])
+    book.pop('Slot', None)
+    book['count'] = Int(1)
+    page = max(0, min(int(page) - 1, book_pages(book) - 1))
+    return block_entity('lectern', pos, Book=book, Page=Int(page))
+
+
 def sign(pos, lines, glowing=False, colour='black'):
     '''A sign with up to four lines of text on the front.'''
     lines = list(lines)[:4] + [''] * (4 - len(list(lines)[:4]))

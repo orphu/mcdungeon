@@ -114,6 +114,10 @@ The Material placed at loc, or False if the dungeon has no block there.
 
 The block state placed at loc (with its properties), or None.
 
+### `dungeon.isair(loc)`
+
+True if the dungeon has placed air (of any kind) at loc. False where it has placed another block, or none: there the world's own block stays, which may be air or not.
+
 ## Block entities and entities
 
 Methods of the dungeon. Most set up a block that `setblock` has already placed: place the chest, then fill it.
@@ -133,6 +137,12 @@ Put a minecraft:spawner block there with setblock first. entity is the mob to sp
 ### `dungeon.addnoteblock(loc, clicks=0)`
 
 Tune the note block at loc. The pitch is a block state property now (0-24), not block entity data.
+
+### `dungeon.addlectern(loc, book=None, page=1, facing='north')`
+
+Put a book on the lectern at loc, open at page (counting from 1).
+
+book is an item tag: a written_book, such as self.inventory.loadrandbooktext() returns, or a writable_book. The default is an empty book and quill. If there is no lectern at loc, one is placed, facing \`\`facing\`\`.
 
 ### `dungeon.addchest(loc, tier=-1, loot=[], name=None, lock=None, eid='chest')`
 
