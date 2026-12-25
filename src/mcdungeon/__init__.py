@@ -33,7 +33,7 @@ def find(path, exists=os.path.isfile):
 
 #: Counts MCDungeon releases for one Minecraft version: bump it for each
 #: release, and reset it to 1 when moving to a new Minecraft version.
-RELEASE = 1
+RELEASE = 2
 
 
 def _recommended_game_version():

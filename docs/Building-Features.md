@@ -1,5 +1,3 @@
-# Building features
-
 Everything MCDungeon builds is drawn by a Python class: each room, hall,
 floor, feature, hall trap, ruin, entrance and landmark. This page shows
 how they work, using a feature as the example. The

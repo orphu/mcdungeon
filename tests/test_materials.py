@@ -173,6 +173,7 @@ def test_meta_materials_mix_their_blocks():
         'meta_decoratedredsandstone': {'red_sandstone', 'cut_red_sandstone',
                                        'chiseled_red_sandstone'},
         'meta_decoratedprismarine': {'prismarine', 'prismarine_bricks'},
+        'meta_castlewall': {'stone', 'andesite', 'stone_bricks'},
     }
     random.seed(0)
     for name, blocks in want.items():
